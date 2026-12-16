@@ -2,8 +2,8 @@
 -- The existing Reserve124 standard semantics are preserved for legacy call sites.
 local Policy = {}
 local FLOORS = {
-    RESERVE_STANDARD = { credits = 50000, plasteel = 2500, diamantine = 2500 },
-    RESERVE_MASTERY_POWER_CAP = { credits = 50000, plasteel = 5000, diamantine = 5000 },
+    RESERVE_STANDARD = { credits = 50000, plasteel = 0, diamantine = 0 },
+    RESERVE_MASTERY_POWER_CAP = { credits = 50000, plasteel = 0, diamantine = 0 },
     GODROLL_PURCHASE_EXEMPT = { credits = 0, plasteel = 0, diamantine = 0 },
     ARMOURY_BUY_NATIVE_ONLY = { credits = 0, plasteel = 0, diamantine = 0 },
 }
@@ -14,30 +14,34 @@ local function amount(value)
         and value >= 0 and value == math.floor(value) and value or nil
 end
 -- StoreService.combined_wallets uses account rows before character rows.
--- A missing or ambiguous balance affects only recipes spending that currency.
+-- Preserve that native resolution, but never guess between duplicate rows
+-- within one scope or accept a sparse/malformed native wallet snapshot.
 function Policy.owner_wallet_rows71(account,character,owner)
-    local result={scope62={}}
-    for index,rows in ipairs({account or false,character or false}) do
-        local seen={}
-        if type(rows)=="table" then
-            for _,row in ipairs(rows) do
-                local balance=type(row)=="table" and row.balance
-                local kind=type(balance)=="table" and balance.type
-                if kind and (kind=="marks" or FLOORS.RESERVE_STANDARD[kind]~=nil) then
-                    if seen[kind] then
-                        result[kind]=nil
-                    elseif not result.scope62[kind] then
-                        seen[kind]=true
-                        result.scope62[kind]=index==1 and "account" or owner
-                        if index==1 or not row.owner or tostring(row.owner)==tostring(owner) then
-                            result[kind]=amount(balance.amount)
-                        end
-                    end
+    if type(owner)~='string' or owner=='' then return nil end
+    local out,combined={scope62={},sequence109={} },{}
+    for scope_index,rows in ipairs({account or false,character or false}) do
+        if type(rows)~='table' then return nil end
+        local seen,count={},0
+        for k,row in pairs(rows) do
+            if type(k)~='number' or k<1 or k~=math.floor(k) or k>#rows
+                or type(row)~='table' or type(row.balance)~='table'
+                or type(row.balance.type)~='string' then return nil end
+            local kind=row.balance.type
+            if kind=='credits' or kind=='plasteel' or kind=='diamantine' or kind=='marks' then
+                local v=amount(row.balance.amount)
+                if seen[kind] or v==nil then return nil end
+                seen[kind]=true
+                if out[kind]==nil then
+                    out[kind]=v;out.scope62[kind]=scope_index==1 and 'account' or owner
+                    out.sequence109[kind]=tonumber(row.lastTransactionId)
                 end
             end
+            count=count+1
         end
+        if count~=#rows then return nil end
+        for _,row in ipairs(rows) do combined[#combined+1]=row end
     end
-    return result
+    return out,combined
 end
 local function verified_godroll(purchase)
     if type(purchase) ~= 'table' then return false end
@@ -141,6 +145,6 @@ function Policy.inspect68(wallet,cost,policy)
     end
     return detail,base_deficit
 end
-Policy.version = 'OFFLINE68_CREDIT_50000_MATERIAL_FLOORS_PRESERVED' 
+Policy.version = 'OFFLINE141_CREDIT_50000_MATERIAL_FLOORS_ZERO' 
 Policy._test = { verified_godroll = verified_godroll, amount = amount }
 return Policy

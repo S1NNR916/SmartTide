@@ -1,6 +1,7 @@
 -- HOTFIX117: PURE policy; no backend requests or game-state mutation.
 -- Physical UUID is the ledger key. A changed Mk is NOT a new item.
 local Policy = {}
+Policy.MIN_POWER = 400
 
 local function sig(traits)
     local rows = {}

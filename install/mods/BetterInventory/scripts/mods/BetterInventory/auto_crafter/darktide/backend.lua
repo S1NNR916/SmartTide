@@ -1433,9 +1433,42 @@ local function validate_trait_mutation_item(backend, kind, operation)
 	end
 
 	local maximum_ok, maximum = pcall(Items.max_expertise_level)
-	local expertise_ok, expertise = pcall(Items.expertise_level, item, true)
-	if not maximum_ok or not expertise_ok or tonumber(maximum) == nil or tonumber(expertise) == nil or tonumber(expertise) < tonumber(maximum) then
-		return nil, kind .. " replacement was blocked until authoritative item level 500"
+	local expertise_ok, expertise, expertise_verified = pcall(Items.expertise_level, item, true)
+	maximum, expertise = finite_number(maximum), finite_number(expertise)
+	if not maximum_ok or not expertise_ok or not maximum or not expertise then
+		return nil, kind .. " replacement authoritative expertise unavailable"
+	end
+
+	-- The original Auto Crafter finishes a level-500 weapon. H40 is a
+	-- different existing policy, with its own floor and an exact selected
+	-- operation. Never relax the standard controller's final-item gate.
+	local minimum = maximum
+	local selected = backend and backend._selected
+	if selected and selected.kind == "build" then
+		local entry = selected.entry
+		local expected_group = kind == "perk" and "perks" or "traits"
+		local native_owner = safe_member(raw_item, "characterId") or safe_member(raw_item, "character_id")
+		local selected_value = selected.value
+		local floor = finite_number(selected.build_min_power)
+		local item_type = safe_member(item, "item_type")
+		if not entry or not entry.strict or not entry.keeper or entry.shared or entry.migration_pending
+			or entry.move or selected.id ~= operation.gear_id or selected.group ~= expected_group
+			or selected.index ~= operation.index or type(selected_value) ~= "table"
+			or selected_value.id ~= operation.trait_id or selected_value.rarity ~= operation.tier
+			or not nonempty_string(selected.owner) or native_owner ~= selected.owner
+			or safe_member(item, "name") ~= safe_member(entry.item, "name")
+			or tonumber(safe_member(item, "rarity")) ~= 5
+			or (item_type ~= "WEAPON_MELEE" and item_type ~= "WEAPON_RANGED")
+			or not floor or floor <= 0 or floor ~= math.floor(floor) or floor > maximum then
+			return nil, kind .. " H40 replacement does not match the selected authoritative keeper"
+		end
+		if expertise_verified ~= true then
+			return nil, kind .. " H40 replacement expertise is not verified"
+		end
+		minimum = floor
+	end
+	if expertise < minimum then
+		return nil, kind .. " replacement requires authoritative Power " .. tostring(minimum) .. " (actual " .. tostring(expertise) .. ")"
 	end
 
 	local target_ok, target_item = pcall(MasterItems.get_item, operation.trait_id)
@@ -2040,15 +2073,25 @@ function Backend.new(dependencies)
 		return self:_mutate("crafting", "add_weapon_expertise", gear_id, target / tonumber(multiplier))
 	end
 
+	-- A synchronous local validation failure has not dispatched a mutation.
+	-- Selected H40 callers can report it directly without creating a pending
+	-- item operation. Original controller callers retain the Promise contract.
+	local function trait_rejection(self, description)
+		if self._selected and self._selected.kind == "build" then
+			return nil, {code = "auto_crafter_unavailable", description = description}
+		end
+		return rejected(description)
+	end
+
 	function backend:replace_perk(gear_id, index, perk_id, tier)
 		local operation, validation_error = normalized_trait_mutation("perk", gear_id, index, perk_id, tier)
 
 		if not operation then
-			return rejected(validation_error)
+			return trait_rejection(self, validation_error)
 		end
 		local _, item_error = validate_trait_mutation_item(self, "perk", operation)
 		if item_error then
-			return rejected(item_error)
+			return trait_rejection(self, item_error)
 		end
 
 		-- Darktide's CraftingService perk signature is intentionally asymmetric:
@@ -2065,11 +2108,11 @@ function Backend.new(dependencies)
 		local operation, validation_error = normalized_trait_mutation("blessing", gear_id, index, blessing_id, tier)
 
 		if not operation then
-			return rejected(validation_error)
+			return trait_rejection(self, validation_error)
 		end
 		local _, item_error = validate_trait_mutation_item(self, "blessing", operation)
 		if item_error then
-			return rejected(item_error)
+			return trait_rejection(self, item_error)
 		end
 
 		return self:_mutate("crafting", "replace_trait_in_weapon", operation.gear_id, operation.index, operation.trait_id, operation.tier)

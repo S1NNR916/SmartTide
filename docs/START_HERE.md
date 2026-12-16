@@ -1,14 +1,19 @@
-# Smart Family 1.4.3 B18 · OFFLINE-138 · 16.12.2026
+# SmartTide Smart Family 1.4.3 B18 - OFFLINE-142
 
-Pełna instalacja znajduje się w katalogu `install/`. Zawiera BetterInventory 3.9.5 oraz dopasowany DMF. Przy zewnętrznym sprawdzaniu użyj czystej kopii katalogu instalacyjnego, aby wcześniejsze moduły Lua nie pozostały obok nowych plików. Zachowaj ustawienia i historię użytkownika.
+Pełna instalacja na bazie OFF141. Poprawiona zgodność progu H40 od Power 400 z istniejącą ścieżką wykonawczą perków i błogosławieństw. Oryginalny Auto Crafter zachowuje próg maksimum gry. Czytelny log przyczyn odrzucenia, poprzedniej i nowej cechy oraz obu przedmiotów podczas zmiany presetu. Bez optymalizacji i GitHuba.
 
-Manifest `OFFLINE138_INSTALLATION_MANIFEST_SHA256.txt` zawiera ścieżki względem `install/`. Zakres i ograniczenia opisuje `docs/SMARTTIDE_B18_OFFLINE138_REPORT.md`.
+- `install/` - dotychczasowa struktura instalacji.
+- `docs/IMPLEMENTATION_REPORT.md` - bieżący zakres, format i ograniczenia logów.
+- `docs/OFFLINE141_IMPLEMENTATION_REPORT.md` - poprzedni etap.
+- `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt` - aktualny manifest.
 
-Automatyzacja uwzględnia brakujące Mk, wzmocnienia od mocy 300 i po trzy idealne ciekawostki na ikonę. Wersja rozwojowa może wydawać walutę i usuwać przedmioty po uruchomieniu automatyzacji. Przed użyciem na koncie gry wykonaj zewnętrzną weryfikację.
-
-```text
+```
+OFFLINE_CHECKPOINT=OFFLINE-142
+SOURCE_SHA256=9ec1aecfcc375f1f2ced3fea269369f5d0fc93b31c524afa880f767e77c431f4
+IMPLEMENTATION_STATUS=H40_SCOPED_TRAIT_EXECUTION_AND_OPERATION_DETAILS
 VALIDATION_STATUS=NOT_ATTEMPTED
-EXTERNAL_VALIDATION_REQUIRED=YES
 LIVE_GAME_RUNTIME_ACCEPTANCE=NOT_ATTEMPTED
 RELEASE_APPROVED=NO
 ```
+
+Nie wykonywano testów, kompilacji ani gry. Automatyzacja może nieodwracalnie wydawać waluty i usuwać przedmioty. Nie uruchamiaj na koncie przed zewnętrzną weryfikacją. Nie resetuj istniejących ustawień ani historii.

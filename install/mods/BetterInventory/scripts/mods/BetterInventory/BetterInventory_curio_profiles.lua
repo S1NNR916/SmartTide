@@ -588,6 +588,8 @@ local function reconcile_character_slots(mod, summaries, confirm_absences)
 end
 
 local function cache_profiles(mod, profiles)
+    local reporting=mod._bi_operation_reporting
+    if reporting then reporting.cache_profiles(profiles) end
 	local summaries = {}
 
 	for index = 1, #(profiles or {}) do

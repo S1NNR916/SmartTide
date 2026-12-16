@@ -17,7 +17,7 @@ end
 local Consecration = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_consecration")
 local CurioAcquisition = {}
 local Operations=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_operations")
-local runtime={writing=function() return false end}
+local runtime={}
 local ports={}
 local approval={}
 
@@ -33,10 +33,9 @@ local STORE_ROTATION_GRACE_MS = 5000
 local MAX_PENDING_REPORT_ITEMS = 8
 local MAX_PENDING_REPORTS = 8
 local MAX_ERROR_TEXT_LENGTH = 1000
-local ROTATION_HISTORY_SETTING_ID = CurioLedger.setting_id
 
 local state = {
-    builds={}, lane=0, cursors={}, retry={}, purchases={},
+    pending_actions={}, purchase_targets={}, prepared={}, build_records={}, lane=0, cursors={}, retry={},
 	active_context = nil,
 	account_key = nil,
 	rotation_history = nil,
@@ -71,18 +70,8 @@ local state = {
 }
 local processed_offer_keys = {}
 
--- A purchase POST cannot be cancelled once sent, so an "in_flight" key must
--- outlive context changes or a re-entered context could buy the same offer
--- twice. "unknown" (ambiguous timeout) is kept too unless the store rotated.
-local function clear_processed_offer_keys(keep_unknown)
-	-- Mutate in place: a pass already running holds this table.
-	for key, value in pairs(processed_offer_keys) do
-		if not (value == "in_flight" or keep_unknown and value == "unknown") then
-			processed_offer_keys[key] = nil
-		end
-	end
-end
-
+-- Exact offer keys survive context changes. The store releases a terminal key
+-- only when a different native validity period is observed.
 local function new_read_promise_container()
 	if PromiseContainer and type(PromiseContainer.new) == "function" then
 		local success, container = pcall(PromiseContainer.new, PromiseContainer)
@@ -197,6 +186,9 @@ local function log_scan_summary(mod, diagnostics)
 end
 
 local function error_text(error_value)
+    local host=get_mod("BetterInventory")
+    local reporting=host and host._bi_operation_reporting
+    if reporting then return reporting.error_text(error_value) end
 	local result
 
 	if type(error_value) == "table" then
@@ -541,7 +533,8 @@ CurioLedger.configure({
 	log_info = log_info,
 	on_account_changed = function()
 		CurioProfiles.reset_context()
-        state.builds={} state.purchases={} state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
+        state.pending_actions={} state.purchase_targets={} state.prepared={} state.build_records={}
+        state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
         state.catalogue_rest={} state.catalogue_until=nil approval={}
 		processed_offer_keys = {}
 	end,
@@ -564,12 +557,12 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms)
 	return CurioStore.scan_candidates(mod, token, minimum_rotation_boundary_ms, processed_offer_keys)
 end
 
-local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle)
-	return CurioPurchase.revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys)
+local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, pass_processed)
+	return CurioPurchase.revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, pass_processed or processed_offer_keys)
 end
 
 CurioStore.configure({
-    state=state,guard=ports,
+    state=state,ledger=CurioLedger,guard=ports,
 	application_time = application_time,
 	archetype_name = archetype_name,
 	cache_profiles = cache_profiles,
@@ -593,7 +586,7 @@ CurioStore.configure({
 })
 
 CurioPurchase.configure({
-    store=CurioStore,now=server_time,
+    state=state,ledger=CurioLedger,store=CurioStore,now=server_time,
 	call_promise = call_promise,
 	candidate_key = candidate_key,
 	context_is_current = context_is_current,
@@ -822,7 +815,7 @@ local function persist_pending_report(mod, account_key, report)
 	entry.pending_reports = pending_reports
 	history.accounts[account_key] = entry
 
-	local success = pcall(mod.set, mod, ROTATION_HISTORY_SETTING_ID, CurioLedger.persistable_rotation_history(history), false)
+	local success = CurioLedger.save(mod,state)
 
 	if not success then
 		log_info(mod, "Could not persist the pending Automatic Curio Buyer report; the confirmed result remains in the current session log.")
@@ -921,12 +914,10 @@ local function deliver_pending_report(mod)
 	end
 
 	entry.pending_reports = remaining_reports
-	local success = pcall(mod.set, mod, ROTATION_HISTORY_SETTING_ID, CurioLedger.persistable_rotation_history(history), false)
+	local success = CurioLedger.save(mod,state)
 
 	if not success then
-		table.insert(remaining_reports, 1, report)
-		entry.pending_reports = remaining_reports
-		return false
+        log_diagnostic(mod, "Report acknowledged in memory; optional report storage is unavailable.")
 	end
 
 	if state.account_key == account_key then
@@ -1002,6 +993,7 @@ local function finish_pass(delay)
 end
 
 local function purchase_candidates(mod, token, candidates, boundary_ms, owned_policy)
+    local pass_processed=processed_offer_keys
 	local purchased = {}
 	local consecrate_purchases = mod:get("automatic_curio_consecrate_transcendent") ~= false
 	local insufficient = {}
@@ -1055,10 +1047,11 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 	end
 
 	-- Backend logout cancelled a POST that may have reached the server; it never
-	-- settles. Report once as uncertain; its offer key stays protected.
+	-- settles. Report once as uncertain; its offer key and boundary stay committed.
 	function pass.abandon()
         if purchase_lease then runtime.release("automatic_purchase",purchase_lease) purchase_lease=nil end
 		local uncertain = posts_inflight > 0
+        if uncertain and pass.candidate then CurioStore.mark_offer(pass_processed,pass.candidate,"unknown") end
 		state.purchase_requests_inflight = math.max(0, state.purchase_requests_inflight - posts_inflight)
 		posts_inflight = 0
 		if not claim_report() then
@@ -1072,13 +1065,11 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 
 	state.purchase_pass = pass
 
-    local function purchase_dispatched()
-        if not runtime.current(owned_policy) then return false end
+    local function purchase_dispatched(current,wallet)
+        if not runtime.current(owned_policy) then return end
         purchase_lease=runtime.acquire("automatic_purchase")
-        if not purchase_lease then
-            log_diagnostic(mod,"Purchase deferred: current account operation.")
-            return false
-        end
+        if not purchase_lease then return end
+        pass.candidate=current
         state.pass_dispatched=true
         state.purchase_requests_inflight=state.purchase_requests_inflight+1
         posts_inflight=posts_inflight+1
@@ -1086,6 +1077,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
     end
 
 	local function purchase_settled()
+        if posts_inflight<=0 then return end
         if purchase_lease then runtime.release("automatic_purchase",purchase_lease) purchase_lease=nil end
 		state.purchase_requests_inflight = math.max(0, state.purchase_requests_inflight - 1)
 		posts_inflight = math.max(0, posts_inflight - 1)
@@ -1109,19 +1101,11 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 				return
 			end
 
-			return revalidate_and_purchase(mod, token, candidate, purchase_dispatched, purchase_settled):next(function(result)
+			return revalidate_and_purchase(mod, token, candidate, purchase_dispatched, purchase_settled, pass_processed):next(function(result)
 				if result and result.status == "purchased" and result.candidate then
-                    local c=result.candidate
-                    -- Hints for a confirmed physical purchase in this session only.
-                    -- The next profile read still has to find and grade the actual item.
-                    if report_account_key==state.account_key and result.gear_id and
-                        (c.kind=="fodder" or c.projected_target37) then
-                        state.purchases[result.gear_id]={character_id=c.character_id,track=c.track,
-                            source=c.weapon_template,target=c.replacement_target_template,replaces=c.replaces}
-                    end
 					if consecrate_purchases and result.candidate.curio_is_godroll==true then
 						local saved, save_error = pcall(Consecration.enqueue, mod, report_account_key, result.candidate.character_id, result.purchased_items)
-						if not saved then log_info(mod, "Could not persist Curio consecration receipt: " .. tostring(save_error)) end
+						if not saved then log_info(mod, "Could not enqueue Curio consecration: " .. tostring(save_error)) end
 					end
 					if result.candidate.kind=="curio" and favorite_integration and type(favorite_integration.favorite_purchase_items) == "function" then
 						pcall(favorite_integration.favorite_purchase_items, mod, result.purchased_items, "automatic_curio_favorite_purchased_curios", result.candidate.character_id)
@@ -1147,8 +1131,12 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 			return
 		end
 
-        -- One pass selects one offer. The refreshed catalogue, not this
-        -- purchase, decides when a rotation has no candidates left.
+		-- No purchase was dispatched, but the current pass completed its full
+		-- candidate queue. Consume this rotation after final evaluation so empty
+		-- and insufficient-funds passes do not repeat on every context entry.
+        -- A single selected purchase is not proof that the whole catalogue is exhausted.
+        -- The next scan decides whether the rotation is complete.
+
 		finish_pass()
 
 		if not claim_report() then
@@ -1247,7 +1235,7 @@ local function choose(s)
         if (a.kind=="discard" or a.kind=="sacrifice") and not a.entry.protected and not a.entry.is_godroll then
             approval[a.id]={raw=a.entry.raw,kind=a.kind,revision=s.revision}
         end
-        if not state.retry[a.key] then
+        if not state.retry[a.key] and not state.pending_actions[a.key] then
             local list=bins[a.kind] or {}
             list[#list+1]=a
             bins[a.kind]=list
@@ -1333,10 +1321,6 @@ local function start_scan(mod)
         state.curio_keepers=s.curio_keepers
         state.curio_revision=s.revision
         state.mastery_revision=s.revision
-        if s.finished_rotation and state.catalogue_until~=s.finished_rotation then
-            state.catalogue_until=s.finished_rotation
-            commit_rotation_boundary(mod,s.finished_rotation,state.active_context)
-        end
         local selected=choose(s)
         state.profile_cursor=(state.profile_cursor or 0)+1
         if not selected then
@@ -1393,12 +1377,7 @@ local function initialize_context(mod, context)
 	state.operation_snapshot = nil
 	ensure_rotation_history(mod)
 	state.rotation_boundary_ms = state.next_rotation_at_ms
-    state.catalogue_revision=ports.revision and ports.revision()
-    state.catalogue_until=rotation_gate_status(mod)==false and state.next_rotation_at_ms or nil
 
-	if mod:get("automatic_curio_once_per_store_rotation") == false then
-		clear_processed_offer_keys(true)
-	end
 end
 
 local function arm_rotation_refresh(mod)
@@ -1415,7 +1394,6 @@ local function arm_rotation_refresh(mod)
 	state.started = false
 	state.entry_consumed = true
 	state.rotation_wait_attempts = 0
-	clear_processed_offer_keys(true)
 	log_diagnostic(mod, "Scheduled one pass after the Armoury store rotation boundary while remaining in the current context.")
 end
 
@@ -1470,8 +1448,9 @@ CurioAcquisition.on_backend_logout = function()
 	local pass = state.purchase_pass
 	if pass then pcall(pass.abandon) end
 	state.purchase_requests_inflight = 0
+    if state.policy_lease then runtime.release("inventory_policy",state.policy_lease) end
     state.optional={} state.work=nil state.coverage=nil
-    state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
+    state.policy_lease=nil state.rotation_history=nil state.last_tracks=nil approval={}
 	pcall(Consecration.on_backend_logout)
 	CurioAcquisition.cancel()
 end
@@ -1516,14 +1495,12 @@ CurioAcquisition.set_character_options_refresh_callback = function(callback)
 	return CurioProfiles.set_character_options_refresh_callback(callback)
 end
 
-CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release, owner)
-    runtime.writing=function() return owner and owner()=="inventory_policy" end
+CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release)
     ports.revision=guard.revision
     runtime.changed=guard.changed
-    local operations=Operations.configure(mod,state,CurioStore,guard,acquire,release,context_is_current)
+    local operations=Operations.configure(mod,state,CurioStore,CurioLedger,guard,acquire,release,context_is_current)
     for k,v in pairs(operations) do runtime[k]=v end
     mod.approve_crafter_retirement=function(raw,ids,kind,confirmed)
-        if current_account_key()~=state.account_key or guard.has_pending() then return false end
         for _,id in ipairs(ids) do
             local a=approval[id]
             if not raw or not raw[id] then return false end
@@ -1544,12 +1521,14 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         if state.last_tracks and state.mastery_revision==guard.revision() then return state.last_tracks end
         return nil,"MASTERY_READ_PENDING"
     end
+    mod.penance_receipt_hold84=function()
+        if state.policy_lease or state.purchase_requests_inflight>0 then return "inventory_write_in_progress" end
+    end
     mod.approve_automatic_discard=function(item)
         local id=item and item.gear_id
         local row=item and rawget(item,"__gear")
         local a=id and approval[id]
         return a and a.kind=="discard" and a.revision==guard.revision() and row
-            and current_account_key()==state.account_key and not guard.has_pending()
             and table.equals(row.masterDataInstance,a.raw.masterDataInstance)
     end
     mod.penance_mastery_invalidate67=function() state.last_tracks=nil guard.changed() end
@@ -1558,14 +1537,14 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
             local retained=state.curio_keepers and state.curio_keepers[id]
             return retained and state.curio_revision==guard.revision() and CurioStore.confirmed_curio(item)
                 and item.name==retained.item.name and item.rarity==retained.rarity and not item.no_crafting
-                and current_account_key()==state.account_key and not guard.has_pending()
+                and not retained.pending
         end,
         available=function(owner,k,amount,price)
             return CurioStore.inventory.reserve.can_spend_single(k,amount,price)
         end,
 		guard = guard, acquire = acquire, release = release,
 		context = function()
-			if not backend_ready() or state.started or runtime.writing() or state.purchase_requests_inflight > 0 then return end
+			if not backend_ready() or state.started or state.policy_lease or state.purchase_requests_inflight > 0 then return end
             if Managers.progression and Managers.progression.is_fetching_session_report and Managers.progression:is_fetching_session_report() then return end
 			local party = Managers and Managers.party_immaterium
 			if party and type(party.is_in_matchmaking) == "function" and party:is_in_matchmaking() then return end
@@ -1643,7 +1622,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     CurioStore.step(state)
     if state.started then
         state.scan_clock=(state.scan_clock or 0)+update_dt
-        if state.scan_clock>45 and not runtime.writing() and state.purchase_requests_inflight==0 then
+        if state.scan_clock>45 and not state.policy_lease and state.purchase_requests_inflight==0 then
             state.token=state.token+1
             reset_read_requests()
             finish_pass(5)
@@ -1733,14 +1712,12 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	local now = server_time()
 
 	if state.next_rotation_at_ms and now and now >= state.next_rotation_at_ms + STORE_ROTATION_GRACE_MS and state.ledger_rotation_boundary_ms == state.next_rotation_at_ms then
-		-- Offer IDs are safe to reuse only after the observed store boundary. A
-		-- fresh ledger lets the new rotation consider the same slot again.
-		clear_processed_offer_keys(false)
+		-- The next native scan determines whether an exact offer has a new validity period.
 		state.ledger_rotation_boundary_ms = nil
 	end
 
 	Consecration.update(mod, update_dt, automatic_discard_busy or state.started or state.purchase_requests_inflight > 0)
-	if Consecration.busy() or runtime.writing() then return end
+	if Consecration.busy() or state.policy_lease then return end
 
     if state.completed then
         state.wait=(state.wait or 2)-update_dt
@@ -1853,12 +1830,12 @@ end
 CurioAcquisition.consecration_busy = Consecration.busy
 
 CurioAcquisition.account_mutation_inflight = function()
-	return not not (runtime.writing() or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight())
+	return state.policy_lease~=nil or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight()
 end
 
 CurioAcquisition.defer_for_account_operation = function(mod)
-	if CurioAcquisition.account_mutation_inflight() then
-		return false, "automatic inventory mutation in flight"
+	if state.policy_lease or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight() then
+		return false, "automatic Curio acquisition has a purchase request in flight"
 	end
 
 	Consecration.cancel()

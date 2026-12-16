@@ -35,6 +35,63 @@ local function references(rows,snapshot,owner,kind)
         end
     end
 end
+local function session_evidence(mod,s,state,tick)
+    s.purchase_targets=state.purchase_targets or {}
+    s.prepared=state.prepared or {}
+    s.build_records=state.build_records or {}
+    -- Keep old build preferences/completion information read-only. Do not
+    -- traverse old intents, receipt lists or historical pending fields.
+    local ok,physical=pcall(function()
+        local dmf=get_mod("DMF")
+        if dmf and type(dmf._get_setting_value)=="function" then
+            return dmf._get_setting_value(mod:get_name(),"_hf117_h40_physical_weapon_ledger_v1")
+        end
+    end)
+    local book=ok and type(physical)=="table" and (physical[s.save_account] or physical[s.account])
+    s.physical=type(book)=="table" and type(book.items)=="table" and book.items or {}
+    if not s.partial then
+        for id in pairs(s.purchase_targets) do if not s.gear[id] then s.purchase_targets[id]=nil end end
+        for id in pairs(s.prepared) do if not s.gear[id] then s.prepared[id]=nil end end
+    end
+    for key,op in pairs(state.pending_actions or {}) do
+        tick()
+        local id=op.gear_id
+        local source=id and s.gear[id]
+        local resolved=false
+        if op.kind=="claim" then
+            resolved=Progress.claim_confirmed63(s.tracks and s.tracks[op.track],op.claim)
+        elseif op.kind=="points" then
+            -- A new sticker-book read precedes every points dispatch.
+            resolved=true
+        elseif id and not source then
+            -- The exact physical item is no longer present in the fresh account inventory.
+            resolved=true
+        elseif source and (source.characterId or source.character_id)==op.owner then
+            local src,to=s.refs[id] or {},s.refs[op.target] or {}
+            if op.kind=="equip" and op.slot then
+                resolved=to.owner==op.owner and to.equipped==op.slot and src.equipped~=op.slot
+            elseif op.kind=="preset" and op.slot then
+                resolved=to.owner==op.owner and to.saved and to.saved[op.slot] and not (src.saved and src.saved[op.slot])
+            elseif op.kind=="reservation" then
+                resolved=to.owner==op.owner and to.reserved and not src.reserved
+            elseif op.kind=="favorite_move" then
+                resolved=to.owner==op.owner and to.favorite and not src.favorite
+            elseif op.before and source.masterDataInstance then
+                -- A changed authoritative precondition is a new policy decision,
+                -- not a fabricated success or replay of the old request.
+                resolved=not table.equals(op.before,source.masterDataInstance)
+            end
+        end
+        if resolved and not s.partial then
+            state.pending_actions[key]=nil
+        elseif id and source then
+            s.pending[id]=true
+            if (op.kind=="equip" or op.kind=="preset" or op.kind=="reservation" or op.kind=="favorite_move")
+                and type(op.target)=="string" and s.gear[op.target] then s.pending[op.target]=true end
+        end
+    end
+end
+
 local function pending_gear(character_id)
     -- DMF injects get_mod into the script environment, including after reload;
     -- rawget(_G) can be nil while the pending-build provider is installed.
@@ -108,8 +165,8 @@ local function known_slots(item)
 end
 
 function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
-    local s={account=state.account_key,build_records=state.builds,purchases=state.purchases,profiles=result.profiles,gear=result.gear,tracks=tracks,
-        profiles_by_id={},saves={},entries={},by_id={},groups={},gadgets={},marks={},enabled={},wallets={},
+    local s={account=state.account_key,profiles=result.profiles,gear=result.gear,tracks=tracks,partial=result.partial==true,
+        profiles_by_id={},saves={},pending={},hold_claim={},entries={},by_id={},groups={},gadgets={},marks={},enabled={},wallets={},
         priority=mod:get("bi_material_priority46"),floor=Reserve.floor(),candidates={},unknown={},eligible={}}
     local save=Managers.save
     if save and save.save_data_account_id then
@@ -127,15 +184,16 @@ function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
     end
     table.sort(s.eligible,function(a,b) return a.character_id<b.character_id end)
     Inventory.references(s)
+    session_evidence(mod,s,state,tick)
     local defs=MasterItems.get_cached()
     local function assign(id,raw,item,p,shared)
         local owner=p.character_id
         local ref=s.refs[id] or {}
         local save=s.saves[owner]
-        local lock=not save or save.favorite_items~=nil and type(save.favorite_items)~="table" or raw.locked or item.locked or item.is_locked
+        local lock=not save or save.favorite_items~=nil and type(save.favorite_items)~="table" or s.pending[id] or raw.locked or item.locked or item.is_locked
             or ref.shared or ref.owner and ref.owner~=owner or raw.is_locked or item.no_discard
         local e={item=item,raw=raw,gear_id=id,owner=owner,character_id=owner,profile=p,archetype=p.archetype.name,
-            shared=shared,ref=ref,equipped=ref.equipped~=nil,slot=ref.equipped,favorite=ref.favorite,
+            pending=s.pending[id],shared=shared,ref=ref,equipped=ref.equipped~=nil,slot=ref.equipped,favorite=ref.favorite,
             locked=lock or s.unresolved[owner] or ref.reserved or ref.vault or ref.equipped or ref.preset or ref.favorite,unavailable=lock,rarity=tonumber(item.rarity) or 0,
             priority=s.priority,floor=s.floor,active=known_slots(item)}
         if item.item_type=="GADGET" then
@@ -158,7 +216,7 @@ function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
                 g={items={},marks=marks,marks_known=known,owner=owner,pattern=pattern}
                 s.groups[key]=g
             end
-            e.purchase=s.purchases[id]
+            e.purchase=s.purchase_targets[id]
             if e.purchase and e.purchase.character_id~=owner then e.purchase=nil end
             Weapon.grade(e,g.marks,true)
             if not e.verdict then s.unknown[key]=true g.unknown=true end
@@ -221,6 +279,14 @@ function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
         Weapon.assign(g)
     end
     s.frontier=Progress.frontier(s.entries,tracks,Craft)
+    -- An ambiguous current-session operation can suppress paid fodder only
+    -- for its own Mastery track, not unrelated families or earned claims.
+    for _,act in pairs(state.pending_actions or {}) do
+        if act.track and s.frontier.needs[act.track]
+            and (act.kind=="sacrifice" or act.kind=="claim" or act.kind=="empower" or act.kind=="prepare") then
+            s.frontier.needs[act.track]=nil
+        end
+    end
     if s.uncertain or not next(s.frontier.needs) then s.frontier.paid=false end
     local crafting=Managers.data_service.crafting
     if crafting then
@@ -258,7 +324,7 @@ function Inventory.actions(mod,s,tick)
     end
     local function replacement(e,k)
         if not k or e==k or e.owner~=k.owner or e.shared or k.shared or e.unavailable or k.unavailable or k.move or e.move
-            or (k.item.characterLevel or 0)>(e.profile.current_level or 0) then return end
+            or s.pending[k.gear_id] or (k.item.characterLevel or 0)>(e.profile.current_level or 0) then return end
         if e.ordinary and mod:get("automatic_non_godroll_migration32")==false then return end
         local r=e.ref
         if not (r.equipped or r.saved or r.reserved or r.favorite) then return end
@@ -281,7 +347,7 @@ function Inventory.actions(mod,s,tick)
         for pattern,m in pairs(s.tracks or {}) do
             tick()
             local ok,claim=pcall(Progress.claim_pending63,m)
-            if ok and claim then
+            if ok and claim and not s.hold_claim[pattern] then
                 add("claim",nil,{track=pattern,claim=claim,mastery=m})
                 claims[pattern]=true
             end
@@ -296,7 +362,7 @@ function Inventory.actions(mod,s,tick)
     local has_donor=false
     for _,row in ipairs(s.frontier.unlocked) do
         local e=row.entry
-        if automatic and not e.move and not e.migration_pending then
+        if automatic and not s.pending[e.gear_id] and not e.move and not e.migration_pending then
             local cost=Craft.validate_costs(Craft.empowerment_costs(e.item,e.power,row.target,row.cap,row.maximum))
             if cost then add("empower",e,{cost=cost,target=row.target,cap=row.cap,reserve="RESERVE_MASTERY_POWER_CAP"}) end
         end
@@ -304,7 +370,7 @@ function Inventory.actions(mod,s,tick)
     local seen={}
     local prepare={}
     for _,e in ipairs(s.entries) do
-        if e.strict and e.keeper and not e.migration_pending and not e.favorite and not e.shared and not e.move
+        if e.strict and e.keeper and not e.migration_pending and not e.favorite and not e.shared and not e.move and not s.pending[e.gear_id]
             and mod:get("automatic_curio_godroll_favorite")==true and weapons and not s.unresolved[e.owner] then
             add("favorite",e)
         end
@@ -318,7 +384,7 @@ function Inventory.actions(mod,s,tick)
         end
         tick()
         local item=e.item
-        if weapons then
+        if weapons and not s.pending[e.gear_id] then
             local k=e.replacement
             if k and not k.migration_pending and Weapon.preserves(e.item,k.item) and (e.ordinary or e.strict or e.alternative) and (k.strict or k.ordinary and e.ordinary)
                 and k.power and e.power and k.power>=e.power and k.rarity>=e.rarity
@@ -337,21 +403,23 @@ function Inventory.actions(mod,s,tick)
                     if cost then add("rarity",e,{cost=cost}) end
                 end
                 if mod:get("h40_auto_craft117_enabled")~=false and s.tracks and s.tracks[e.pattern] then
-                    if e.rarity==5 and e.power>=400 and not e.shared then
-                        local prior=s.build_records[e.gear_id] or {}
+                    if e.rarity==5 and e.power>=Build.MIN_POWER and not e.shared then
+                        local prior=s.build_records[e.gear_id] or s.physical[e.gear_id] or {}
                         if not prior.completed_once and not prior.blocked and (not prior.mark or prior.mark==e.template) then
                             local record=table.clone_instance(prior)
                             record.mark=e.template
-                            if Build.ensure_group(record,"perks",item.perks) and Build.ensure_group(record,"traits",item.traits) then
-                                add("build",e,{record=record})
+                            local perks_ok=Build.ensure_group(record,"perks",item.perks)
+                            local traits_ok=Build.ensure_group(record,"traits",item.traits)
+                            if perks_ok or traits_ok then
+                                add("build",e,{record=record,allowed_groups={perks=perks_ok,traits=traits_ok},build_min_power=Build.MIN_POWER})
                             end
                         end
                     end
                 end
             elseif e.ordinary and e.replacement and not e.unavailable and not e.shared and e.active then
-                if e.surplus and not e.locked and e.power and e.rarity>0 and s.rules and s.tracks then
+                if e.surplus and not e.locked and e.power and e.rarity>0 and s.rules and s.tracks and not s.pending[e.replacement.gear_id] then
                     local donor,done=XP.track_for(e,s.tracks,s.rules,s.frontier.needs)
-                    local ready=e.purchase and e.purchase.track and e.purchase
+                    local ready=s.prepared[e.gear_id]
                     local can_native=not item.no_crafting and e.power>=s.rules.min_expertise and e.rarity>=s.rules.min_rarity
                     local decision=Disposition.decide({verified_surplus=e.surplus,protection_known=true,strict_godroll=e.strict,
                         alt_godroll=e.alternative,projected_godroll=e.projected,mastery_known=next(s.tracks)~=nil,mastery_maxed=done==true,
@@ -363,12 +431,13 @@ function Inventory.actions(mod,s,tick)
                             donor.recovery=salvage(e)
                             add("sacrifice",e,donor)
                         end
-                    elseif ready and not item.no_crafting and e.rarity==1 and s.rules.min_rarity==2 and donor and s.frontier.needs[ready.track] then
-                        local need=s.frontier.needs[ready.track]
+                    elseif not item.no_crafting and e.rarity==1 and s.rules.min_rarity==2 and donor
+                        and e.power>=s.rules.min_expertise and s.frontier.needs[ready and ready.track or e.pattern] then
+                        local need=s.frontier.needs[ready and ready.track or e.pattern]
                         local price=Craft.validate_costs(Craft.rarity_costs(item))
                         local cap=Craft.validate_costs(Craft.empowerment_costs(need.entry.item,need.entry.power,need.target,need.next_cap,need.maximum))
-                        if price and cap and s.frontier.paid and need.entry.owner==e.owner then
-                            prepare[#prepare+1]={entry=e,cost=price,budget=XP.add_cost(price,cap),reserve="RESERVE_MASTERY_POWER_CAP",track=ready.track}
+                        if price and cap and s.frontier.paid and need.entry.owner==e.owner and need.pattern==e.pattern then
+                            prepare[#prepare+1]={entry=e,cost=price,budget=XP.add_cost(price,cap),reserve="RESERVE_MASTERY_POWER_CAP",track=need.pattern}
                         end
                     elseif cleanup and decision=="SELL_FOR_CREDITS" and (not ready or done) then
                         add("discard",e)
@@ -382,17 +451,18 @@ function Inventory.actions(mod,s,tick)
     end
     -- Do not order another grey while one already bought for this cap
     -- is still waiting for a green upgrade or a native eligibility read.
-    for id,receipt in pairs(s.purchases) do
-            local owned=s.by_id[id]
-            if owned and owned.owner==receipt.character_id and receipt.track then
-                s.frontier.needs[receipt.track]=nil
-            end
+    for id,confirmed in pairs(s.prepared) do
+        local owned=s.by_id[id]
+        if owned and owned.owner==confirmed.character_id and confirmed.track
+            and owned.rarity==1 and owned.ordinary and owned.surplus and not owned.locked then
+            s.frontier.needs[confirmed.track]=nil
+        end
     end
     if has_donor or #prepare>0 or not next(s.frontier.needs) then s.frontier.paid=false end
     local dispose=mod:get("automatic_curio_godroll_cleanup_weaker_copies")~=false
     for owner,inventory in pairs(s.gadgets) do
         tick()
-        local plan=Curio.evaluate31(inventory,3,nil,s.refs,nil,false)
+        local plan=Curio.evaluate31(inventory,3,nil,s.refs,nil,false,nil,s.pending)
         local group=plan.owners[owner]
         for _,e in ipairs(inventory.all) do
             tick()
@@ -436,7 +506,7 @@ function Inventory.confirmed_spare(mod,state,p,raw,id,kind)
     local item=MasterItems.get_item_instance(table.clone(raw[id]),id)
     local keeper=item and held[item.weapon_template]
     if not keeper or id==keeper or not raw[keeper] or not state.last_tracks[item.parent_pattern] then return false end
-    local result={profiles={p},gear={[id]=raw[id],[keeper]=raw[keeper]}}
+    local result={profiles={p},gear={[id]=raw[id],[keeper]=raw[keeper]},partial=true}
     local function noop() end
     local s=Inventory.snapshot(mod,result,state.last_tracks,state,function() return true end,noop,noop)
     local e,k=s.by_id[id],s.by_id[keeper]

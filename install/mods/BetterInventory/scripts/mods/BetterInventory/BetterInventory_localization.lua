@@ -138,7 +138,7 @@ localization.automatic_curio_godroll_enabled_tooltip = {en="Collect one GodRoll 
 localization.automatic_curio_godroll_favorite = {en="Add GodRolls to favorites"}
 localization.automatic_curio_godroll_favorite_tooltip = {en="Favorite confirmed GodRoll keepers on the owning operative."}
 localization.bi_material_priority46 = {en="Material conservation"}
-localization.bi_material_priority46_tooltip = {en="Keep 50,000 Credits and 2,500 of each material, or 5,000 each for Mastery and Power cap progression. Conserve Plasteel on a tie or choose a material. Qualifying GodRolls use native affordability."}
+localization.bi_material_priority46_tooltip = {en="Keep 50,000 Credits and 0 Plasteel / 0 Diamantine for standard crafting, Mastery and Power cap progression. Conserve Plasteel on a tie or choose a material. Qualifying GodRolls use native affordability."}
 localization.bi_material_auto = {en="Automatic"}
 localization.bi_diamantine_first46 = {en="Conserve Diamantine first"}
 localization.bi_plasteel_first46 = {en="Conserve Plasteel first"}
@@ -150,7 +150,7 @@ localization.automatic_curio_godroll_auto_equip_better_non_godroll_tooltip = {en
 localization.automatic_curio_godroll_auto_empower = {en="Empower GodRoll weapons from 300 to 500 Power"}
 localization.automatic_curio_godroll_auto_empower_tooltip = {en="Start with the highest Power strict GodRoll keeper and continue with other eligible weapons if blocked. Any unlocked step suspends fodder purchases even when materials are short."}
 localization.h40_auto_craft117_enabled = {en="Apply H40 profiles"}
-localization.h40_auto_craft117_enabled_tooltip = {en="Use the weapon profile for perks and blessings. Preserve matching tier IV traits."}
+localization.h40_auto_craft117_enabled_tooltip = {en="Use the H40 weapon profile for tier IV perks and blessings on qualifying GodRoll keepers of rarity 5 from Power 400, subject to native eligibility, Mastery and reserves. Preserve matching traits."}
 localization.option_requires_automatic_curio_godroll = {en="Requires automatic GodRoll acquisition."}
 localization.automatic_curio_complete_final_t4 = {en="Copy Curio perks (disabled)"}
 localization.automatic_curio_complete_final_t4_tooltip = {en="Historical setting. Curio perks are preserved."}
@@ -237,7 +237,7 @@ local _jpl_pl = {
 	["automatic_curio_godroll_favorite_tooltip"] = "Dodawaj wybrane idealne egzemplarze do ulubionych właściwej postaci.",
 	["bi_material_priority46"] = "Oszczędzanie materiałów",
 
-	["bi_material_priority46_tooltip"] = "Rezerwa wynosi 50 000 kredytów i po 2500 jednostek obu materiałów, a dla mistrzostwa i limitu mocy po 5000. Przy równym obciążeniu oszczędzaj plastal. Możesz wskazać preferowany materiał. Idealne zakupy podlegają zasadom płatności gry.",
+	["bi_material_priority46_tooltip"] = "Rezerwa wynosi 50 000 kredytów, 0 plastalu i 0 diamantyny zarówno dla zwykłego craftingu, jak i dla mistrzostwa oraz limitu mocy. Przy równym obciążeniu oszczędzaj plastal. Możesz wskazać preferowany materiał. Idealne zakupy podlegają zasadom płatności gry.",
 	["bi_material_auto"] = "Automatycznie",
 	["bi_diamantine_first46"] = "Oszczędzaj przede wszystkim diamantynę",
 	["bi_plasteel_first46"] = "Oszczędzaj przede wszystkim plastal",
@@ -252,7 +252,7 @@ local _jpl_pl = {
 
 	["automatic_curio_godroll_auto_empower_tooltip"] = "Zacznij od broni o największej mocy. Gdy ulepszenie jest niedostępne, przejdź do kolejnej. Jeśli mistrzostwo pozwala już na wzmocnienie, wstrzymaj zakupy do poświęcenia nawet przy braku materiałów.",
 	["h40_auto_craft117_enabled"] = "Stosuj profile H40",
-	["h40_auto_craft117_enabled_tooltip"] = "Dobieraj atuty i błogosławieństwa według profilu broni. Zachowuj zgodne cechy IV poziomu.",
+	["h40_auto_craft117_enabled_tooltip"] = "Dobieraj atuty i błogosławieństwa IV poziomu według profilu H40 dla kwalifikowanej broni GodRoll o rzadkości 5 od mocy 400, zgodnie z wymaganiami gry, Mastery i rezerwami. Zachowuj zgodne cechy.",
 	["option_requires_automatic_curio_godroll"] = "Wymaga włączenia automatycznego zakupu idealnych egzemplarzy.",
 	["automatic_curio_complete_final_t4"] = "Kopiowanie atutów ciekawostek (wyłączone)",
 	["automatic_curio_complete_final_t4_tooltip"] = "Ustawienie historyczne. Atuty ciekawostek pozostają bez zmian.",

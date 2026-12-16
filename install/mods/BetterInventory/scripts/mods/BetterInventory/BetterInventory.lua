@@ -1,5 +1,9 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=a8d6cc391347b42fb425d9ced40dab85a38bcb35bcff52592935019cd5a11a03 revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=9ec1aecfcc375f1f2ced3fea269369f5d0fc93b31c524afa880f767e77c431f4 revision=18 build=R9_SMM_143_FIX_B18 checkpoint=OFFLINE-142") end
+
+local reporting_ok, reporting = pcall(mod.io_dofile,mod,"BetterInventory/scripts/mods/BetterInventory/BetterInventory_operation_reporting")
+mod._bi_operation_reporting = reporting_ok and type(reporting)=="table" and reporting or nil
+if not mod._bi_operation_reporting then mod:warning("BI_OPERATION reporting module unavailable: %s",tostring(reporting)) end
 
 local function no_op_fallback(defaults)
 	return setmetatable({}, {
@@ -626,9 +630,13 @@ if type(ItemCustomization.set_change_listener) == "function" then
 	end)
 end
 
+if mod._bi_operation_reporting then
+    mod._bi_operation_reporting.set_pending_check(AccountMutationGuard.has_pending)
+end
 AccountMutationGuard.configure({
 	mod = mod,
 	auto_crafter = AutoCrafter,
+	additional_busy = CurioAcquisition.consecration_busy,
 	-- Promise callbacks release these; a backend logout cancels them all.
 	logout_resets = {
 		curio = CurioAcquisition.on_backend_logout,
@@ -697,7 +705,7 @@ do
 end
 
 if type(CurioAcquisition.set_consecration_dependencies) == "function" then
-	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation, Features.discard_owner)
+	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation)
 end
 
 AutoCrafter.configure({

@@ -1,5 +1,5 @@
--- Confirmed owned GodRolls. Persist before POST and reconcile rarity
--- after interruptions instead of replaying a potentially accepted mutation.
+-- Confirmed owned GodRolls. Existing executor with a session-local queue.
+-- Preserve exact item evidence without requiring a settings write before POST.
 local MasterItems = require("scripts/backend/master_items")
 local CraftingSettings = require("scripts/settings/item/crafting_settings")
 local Consecration = {}
@@ -19,20 +19,23 @@ local function valid_id(value)
 	return type(value) == "string" and value ~= "" and #value <= 128
 end
 
-local function journal(mod)
-	local value = mod:get(JOURNAL)
-	if value~=nil and type(value)~="table" then error("unreadable curio queue") end
-    return value or {}
-end
-
-local function persist(mod, value)
-	mod:set(JOURNAL, value, false)
-	local dmf = get_mod("DMF")
-	assert(dmf and type(dmf.save_unsaved_settings_to_file) == "function", "Curio consecration persistence unavailable")
-	dmf.save_unsaved_settings_to_file(mod:get_name(),JOURNAL)
-	-- DMF logs serialization failures without throwing or returning a status.
-	local saved = Application.user_setting("mods_settings", mod:get_name(), JOURNAL)
-	assert(type(saved) == "table" and table.equals(value, saved), "Curio consecration recovery record was not saved")
+local queues = {}
+local function journal(mod, account)
+    if queues[account] == nil then
+        local entries = {}
+        queues[account] = entries
+        local ok, old = pcall(mod.get, mod, JOURNAL)
+        local prior = ok and type(old)=="table" and old[account]
+        if type(prior)=="table" then
+            for id, row in pairs(prior) do
+                if valid_id(id) and type(row)=="table" and valid_id(row.character)
+                    and type(row.attempted_rarity)=="number" and row.attempted_rarity>=1 and row.attempted_rarity<=4 then
+                    entries[id]={character=row.character,sequence=tonumber(row.sequence) or 0,attempted_rarity=row.attempted_rarity}
+                end
+            end
+        end
+    end
+    return queues
 end
 
 local function notice(mod, key, text)
@@ -95,7 +98,7 @@ end
 
 function Consecration.enqueue(mod, account, character, items)
 	if not valid_id(account) or account == "default" or not valid_id(character) then return end
-	local data = journal(mod)
+	local data = journal(mod, account)
 	if data[account]~=nil and type(data[account])~="table" then return end
     local entries = data[account] or {}
 	data[account] = entries
@@ -113,7 +116,7 @@ function Consecration.enqueue(mod, account, character, items)
 			changed = true
 		end
 	end
-	if changed then persist(mod, data) end
+
 end
 
 local function current_context(mod)
@@ -147,7 +150,7 @@ function Consecration.update(mod, dt, blocked)
 	poll_interval = 2
 	local guard = dependencies.guard
 	if not valid_id(account) or account == "default" or not guard or type(guard.has_pending) ~= "function" or type(guard.scope) ~= "function" or guard.has_pending() then return end
-	local readable,data=pcall(journal,mod)
+	local readable,data=pcall(journal,mod,account)
     if not readable then return end
     local entries = data[account]
 	if type(entries) ~= "table" then return end
@@ -174,14 +177,25 @@ function Consecration.update(mod, dt, blocked)
 	local lease = dependencies.acquire and dependencies.acquire(OWNER)
 	if not lease then return end
 	local current = { context = context, age = 0, lease = lease, scope = scope }
+    local reporting=mod._bi_operation_reporting
+    local function report(event,fields)
+        if reporting then
+            pcall(function()
+                fields=fields or {}; fields.source="automatic_curio"; fields.gear_id=id; fields.character_id=entry.character
+                for k,v in pairs(entry._bi_report_item or {}) do fields[k]=v end
+                fields.cost=fields.cost or entry._bi_report_cost
+                reporting.event(mod,event,"curio",fields)
+            end)
+        end
+    end
 	request = current
 	local function save_entry(value)
 		-- Read again: a purchase receipt can arrive during our asynchronous read.
-		local latest = journal(mod)
+		local latest = journal(mod, account)
 		latest[account] = type(latest[account]) == "table" and latest[account] or {}
 		latest[account][id] = value
 		if value == nil then notices[id] = nil; backoff = 0 end
-		persist(mod, latest)
+
 	end
 	local ok, chain = pcall(function()
 		-- Bypass UI read caches without cancelling another consumer's GET.
@@ -196,8 +210,14 @@ function Consecration.update(mod, dt, blocked)
 			end
 			local item = MasterItems.get_item_instance(raw, id)
 			assert(item and item.item_type == "GADGET", "Queued item is not a Curio")
+            if reporting then entry._bi_report_item=reporting.item_fields(item) end
 			local rarity = tonumber(item.rarity)
 			assert(rarity and rarity == math.floor(rarity) and rarity >= 1 and rarity <= 5, "Curio rarity unavailable")
+            if type(entry.attempted_rarity)=="number" and rarity>entry.attempted_rarity then
+                local confirmed=entry._bi_native_response==true and rarity==entry.attempted_rarity+1
+                report(confirmed and "CONFIRMED" or "OBSERVED_RARITY_CHANGE",{item=item.name,rarity_before=entry.attempted_rarity,rarity_after=rarity,evidence="inventory_readback"})
+                entry._bi_native_response=nil
+            end
 			if rarity == 5 then save_entry(nil); notices[id] = nil; return end
 			if entry.attempted_rarity ~= nil then
 				if type(entry.attempted_rarity) ~= "number" or rarity <= entry.attempted_rarity then
@@ -233,8 +253,11 @@ function Consecration.update(mod, dt, blocked)
 				if guard.has_pending() or not is_current(mod, current) or not dependencies.approved(item,id) then return end
                 guard.changed()
 				entry.attempted_rarity = rarity
+                entry._bi_native_response=nil
 				save_entry(entry)
 				current.writing = true
+                if reporting then entry._bi_report_cost=totals end
+                report("REQUESTED",{item=item.name,rarity_before=rarity,rarity_target=rarity+1,cost=totals})
 				backoff = 0
 				return current.scope.with_owned_call(function()
 					return service:upgrade_gadget_rarity(id, costs)
@@ -243,17 +266,21 @@ function Consecration.update(mod, dt, blocked)
 		end)
 	end)
 	if not ok or not chain or type(chain.next) ~= "function" then
+        if not ok then report("FAILED",{reason=reporting and reporting.error_text(chain) or tostring(chain)}) end
 		finish(current)
 		notice(mod, id, mod:localize("automatic_curio_consecrate_failed"))
 		return
 	end
     chain:next(function()
         if current.writing then
+            entry._bi_native_response=true
+            report("NATIVE_RESPONSE",{rarity_before=entry.attempted_rarity,evidence="awaiting_inventory_readback"})
             local gear=Managers.data_service and Managers.data_service.gear
             if gear and gear.invalidate_gear_cache then pcall(gear.invalidate_gear_cache,gear) end
         end
         finish(current)
-    end, function()
+    end, function(err)
+        report(current.writing and "UNCONFIRMED" or "FAILED",{reason=reporting and reporting.error_text(err) or tostring(err)})
 		finish(current)
 		notice(mod, id, mod:localize("automatic_curio_consecrate_failed"))
 	end)

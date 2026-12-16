@@ -57,6 +57,9 @@ local function player_profile(player)
 end
 
 local function error_text(error_value)
+    local host=get_mod("BetterInventory")
+    local reporting=host and host._bi_operation_reporting
+    if reporting then return reporting.error_text(error_value) end
 	if type(error_value) == "table" then
 		local message = error_value.message or error_value.error or error_value[1]
 
@@ -284,11 +287,14 @@ function AutomaticDiscard.new(transaction, dependencies)
 			local candidates = type(dependencies.candidates_from_items) == "function" and dependencies.candidates_from_items(mod, items, protection.equipped_gear_ids, captured_ids, protection.favorite_gear_ids) or {}
 			local gear_ids = {}
 			local notification_candidates = {}
+            local reporting=mod._bi_operation_reporting
+            local report_items={}
             candidates=approved(mod,candidates)
 
 			for index = 1, #candidates do
 				local candidate = candidates[index]
 				gear_ids[index] = candidate.gear_id
+                if reporting then report_items[candidate.gear_id]=reporting.item_fields(candidate) end
 				-- A slow DELETE must not retain full backend item records merely to
 				-- render the eventual rarity summary.
 				notification_candidates[index] = {
@@ -306,6 +312,15 @@ function AutomaticDiscard.new(transaction, dependencies)
 				return
 			end
 
+            local function report_item(event,id,rewards,reason)
+                if not reporting then return end
+                pcall(function()
+                    local fields={source="automatic_discard",character_id=character_id,gear_id=id,rewards=rewards,reason=reason}
+                    for k,v in pairs(report_items[id] or {}) do fields[k]=v end
+                    reporting.event(mod,event,"discard",fields)
+                end)
+            end
+            if reporting then for _,id in ipairs(gear_ids) do report_item("REQUESTED",id) end end
 			local delete_ok, delete_promise = pcall(gear_service.delete_gear_batch, gear_service, gear_ids)
 
 			if not delete_ok or not delete_promise or type(delete_promise.next) ~= "function" or type(delete_promise.catch) ~= "function" then
@@ -322,6 +337,18 @@ function AutomaticDiscard.new(transaction, dependencies)
 					state.delete_transaction_token = nil
 				end
 
+                if reporting then
+                    local returned={}
+                    for _,op in ipairs(type(result)=="table" and result or {}) do
+                        if type(op)=="table" and op.gearId then
+                            returned[op.gearId]=true
+                            report_item(op.error and "UNCONFIRMED" or "NATIVE_RESPONSE",op.gearId,reporting.costs(op.rewards),op.error and reporting.error_text(op.error) or nil)
+                        end
+                    end
+                    for _,id in ipairs(gear_ids) do
+                        if not returned[id] then report_item("UNCONFIRMED",id,nil,"no native batch result") end
+                    end
+                end
 				notify_result(mod, notification_candidates, result)
 				release_mutation_pipeline(transaction_token)
 

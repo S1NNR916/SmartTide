@@ -73,13 +73,14 @@ local function resolve_actions(backend,s,a,inv)
                 local price=tier and tonumber(costs.tier_costs[tostring(tier)] or costs.tier_costs[tier])
                 if not id or not price or price>unlocked-spent then return false end
                 a.trait_id,a.tier,a.category=id,tier,catalog.trait_category
+                a._bi_report_points_cost=price
                 return a
             end)
         end
         if not targets or not e.strict or e.item.no_crafting then return false end
         a.targets=targets
         for _,group in ipairs({"perks","traits"}) do
-            local plan=inv.build.plan_group(e.item[group],targets[group])
+            local plan=(not a.allowed_groups or a.allowed_groups[group]) and inv.build.plan_group(e.item[group],targets[group])
             for _,op in ipairs(plan or {}) do
                 local t=op.target
                 local valid=group=="perks" and (Mastery.get_max_perk_rarity_unlocked_level(s.tracks[a.track]) or 0)>=t.rarity
@@ -249,6 +250,8 @@ local function readback(backend,inv,s,a,result)
         if not row or not a.entry.shared and (row.characterId or row.character_id)~=a.owner then return false end
         local item=MasterItems.get_item_instance(row,a.id)
         if not item then return false end
+        local reporting=host._bi_operation_reporting
+        if reporting then reporting.capture_after(a,item) end
         if a.kind=="mark" then
             if item.name~=a.mark or item.weapon_template~=a.target or item.parent_pattern~=a.track then return false end
             local actual={item=item,archetype=a.entry.archetype}
@@ -279,7 +282,7 @@ local function same_gear(before,after)
         and before.locked==after.locked and before.is_locked==after.is_locked
         and table.equals(before.masterDataInstance,after.masterDataInstance)
 end
-function Operations.configure(mod,state,store,guard,acquire,release,current)
+function Operations.configure(mod,state,store,ledger,guard,acquire,release,current)
     local inv=store.inventory
     local runtime={release=release,acquire=acquire}
     function runtime.current(s)
@@ -323,6 +326,8 @@ function Operations.configure(mod,state,store,guard,acquire,release,current)
     end
     local function run(a,s,b)
         if not runtime.current(s) then return false end
+        local records=state.pending_actions
+        if records[a.key] then return false end
         if a.kind=="empower" and (not inv.craft.eligible(a.entry) or a.entry.migration_pending or a.entry.move) then return false end
         if a.kind=="claim" then
             local mastery=Managers.data_service.mastery
@@ -357,51 +362,73 @@ function Operations.configure(mod,state,store,guard,acquire,release,current)
         end
         local lease=acquire("inventory_policy")
         if not lease then return false end
-        -- One arbiter token for the native write only. Never hold it while
-        -- fetching the updated inventory, profile or sticker book.
-        local function settled()
-            if lease then
-                release("inventory_policy",lease)
-                lease=nil
+        state.policy_lease=lease
+        local reporting=mod._bi_operation_reporting
+        local reported,stage,result_value=false,"selection",nil
+        local function report(event,err)
+            if reporting then reporting.policy(mod,event,a,result_value,err,stage) end
+        end
+        local function finish(success)
+            if reported then
+                report(success==true and "CONFIRMED" or "UNCONFIRMED")
+                reported=false
             end
+            if state.policy_lease==lease then
+                if success==true and state.account_key==s.account then
+                    if a.kind=="build" then state.build_records[a.id]=a.record end
+                    records[a.key]=nil
+                elseif a.kind=="claim" or a.kind=="points" then
+                    -- A fresh native claim/sticker read is required before a retry.
+                    -- Never let an optional receipt permanently suppress earned rewards.
+                    records[a.key]=nil
+                end
+                release("inventory_policy",lease)
+                state.policy_lease=nil
+            end
+            return success==true
         end
         local ok,work=pcall(function()
             if a.kind=="favorite" then
+                reported=true; stage="favorite"; report("REQUESTED")
                 local favorites=mod:io_dofile(root.."BetterInventory_favorite_integration")
                 local n=favorites.favorite_purchase_items(mod,{{uuid=a.id}},"automatic_curio_godroll_favorite",a.owner)
                 if n>0 then guard.changed() end
-                settled()
                 return Promise.resolved(n>0)
             end
+            local before=a.id and s.gear[a.id] and type(s.gear[a.id].masterDataInstance)=="table"
+                and table.clone_instance(s.gear[a.id].masterDataInstance) or nil
+            if reporting then reporting.capture_before(a) end
             local dispatched,promise=Controller.dispatch_selected(b,a,{preset=preset,protection=function()
                 local ids=inv.references(s)
                 return {equipped=ids,favorites=ids}
             end})
-            if not dispatched then return false end
+            if not dispatched then
+                stage="pre_dispatch"; report("NOT_DISPATCHED",promise)
+                return false
+            end
+            reported=true; stage="dispatch"; report("REQUESTED")
+            records[a.key]={kind=a.kind,gear_id=a.id,owner=a.owner,track=a.track,target=a.target,
+                slot=a.slot,mark=a.mark,claim=a.claim,before=before,
+                xp_before=a.track and s.tracks and s.tracks[a.track] and s.tracks[a.track].current_xp}
             guard.changed()
             return promise:next(function(result)
-                settled()
+                result_value=result; stage="readback"
                 if state.account_key~=s.account then return false end
                 if Managers.data_service.gear and Managers.data_service.gear.invalidate_gear_cache then
                     Managers.data_service.gear:invalidate_gear_cache()
                 end
-                local result_read=readback(b,inv,s,a,result)
-                if type(result_read)=="table" and result_read.next then return store.read_optional(result_read) end
-                return result_read
+                return readback(b,inv,s,a,result)
             end)
         end)
-        if not ok or not work then settled() return false end
-        return work:next(function(success)
-            settled()
-            if success==true and a.kind=="build" and state.account_key==s.account then
-                state.builds[a.id]=a.record
-            end
-            return success==true
-        end):catch(function(err)
-            settled()
-            local code=type(err)=="table" and (err.code or err.status)
-            if mod.warning then mod:warning("Automatic %s failed (%s)",a.kind,tostring(code or "native error")) end
-            return false
+        if not ok or not work then
+            if not ok then report("FAILED",work); reported=false end
+            return finish(false)
+        end
+        return work:next(finish):catch(function(err)
+            if reporting then report("FAILED",err)
+            elseif mod.warning then mod:warning("%s",tostring(err)) end
+            reported=false
+            return finish(false)
         end)
     end
     function runtime.dispatch(s,a)

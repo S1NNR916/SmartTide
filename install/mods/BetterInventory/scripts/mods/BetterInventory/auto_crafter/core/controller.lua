@@ -171,10 +171,10 @@ end
 
 -- UI and automatic work use the same operation entry and native Promise.
 local function dispatch_operation(fn)
-    local ok,promise=safe_call(fn)
+    local ok,promise,local_error=safe_call(fn)
     if not ok then return false,promise end
     if not promise or type(promise.next)~="function" or type(promise.catch)~="function" then
-        return false,"operation returned no Promise"
+        return false,local_error or "operation returned no Promise"
     end
     return true,promise
 end

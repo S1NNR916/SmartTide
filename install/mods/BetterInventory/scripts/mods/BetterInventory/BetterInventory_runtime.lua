@@ -543,7 +543,9 @@ function mod.on_game_state_changed(status, state_name)
 end
 
 -- Operative Selection lifecycle stays separate from gameplay scheduling.
-mod:hook_safe(MainMenuView, "on_enter", function()
+mod:hook_safe(MainMenuView, "on_enter", function(view)
+    local reporting=mod._bi_operation_reporting
+    if reporting then reporting.menu_enter(view) end
 	if AutoCrafter and type(AutoCrafter.on_context_exit) == "function" then
 		AutoCrafter.on_context_exit("operative_selection_entered")
 	end
@@ -553,7 +555,9 @@ mod:hook_safe(MainMenuView, "on_enter", function()
 	end
 end)
 
-mod:hook_safe(MainMenuView, "on_exit", function()
+mod:hook_safe(MainMenuView, "on_exit", function(view)
+    local reporting=mod._bi_operation_reporting
+    if reporting then reporting.menu_exit(view) end
 	if AutoCrafter and type(AutoCrafter.on_context_exit) == "function" then
 		AutoCrafter.on_context_exit("operative_selection_exited")
 	end
@@ -561,6 +565,11 @@ mod:hook_safe(MainMenuView, "on_exit", function()
 	if type(CurioAcquisition.leave_operative_selection) == "function" then
 		CurioAcquisition.leave_operative_selection()
 	end
+end)
+
+mod:hook_safe(MainMenuView, "update", function(view,dt)
+    local reporting=mod._bi_operation_reporting
+    if reporting then reporting.update_menu_wallet(mod,view,dt) end
 end)
 
 function mod.update(dt)

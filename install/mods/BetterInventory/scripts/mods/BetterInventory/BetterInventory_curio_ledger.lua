@@ -1,21 +1,16 @@
--- Curio rotation ledger. Sanitizes persisted history and bounded pending reports,
--- owns migration/eviction rules, and receives live acquisition state explicitly.
+-- Curio rotation metadata and pending notifications only. No transaction admission.
 local CurioLedger = {}
 local dependencies = {}
 
 local STORE_ROTATION_GRACE_MS = 5000
 local STORE_ROTATION_HOUR_MS = 60 * 60 * 1000
 local MAX_STORE_ROTATION_AHEAD_MS = 2 * STORE_ROTATION_HOUR_MS
-local MAX_ROTATION_HISTORY_ACCOUNTS = 4
 local MAX_PENDING_REPORT_ITEMS = 8
 local MAX_PENDING_REPORTS = 8
 local MAX_PENDING_REPORT_TEXT_LENGTH = 96
 local MAX_PENDING_REPORT_ID_LENGTH = 64
--- The previous shared setting can contain private opaque transaction data.
--- Leave it entirely untouched. Only original schema-3 rotations and reports
--- live here. Losing this optional cache must not cancel a native operation.
-local ROTATION_HISTORY_SETTING_ID = "_automatic_curio_store_rotation"
-CurioLedger.setting_id = ROTATION_HISTORY_SETTING_ID
+local LEGACY_ROTATION_SETTING_ID = "_automatic_curio_rotation_history"
+local ROTATION_HISTORY_SETTING_ID = "_automatic_curio_rotation_reports"
 local ROTATION_HISTORY_SCHEMA_VERSION = 3
 
 CurioLedger.configure = function(options)
@@ -327,8 +322,46 @@ local function sanitize_rotation_history(source, now)
 	return result
 end
 
+-- Only the new report-only setting is ever written. Do not decode, migrate,
+-- or replace the old mixed transaction setting, including opaque typed data.
+local function read_setting(mod, id)
+    local ok, value = pcall(function()
+        local dmf = get_mod("DMF")
+        if dmf and type(dmf._get_setting_value) == "function" then
+            return dmf._get_setting_value(mod:get_name(), id)
+        end
+        if id == ROTATION_HISTORY_SETTING_ID then return mod:get(id) end
+    end)
+    return ok, value
+end
+
+local function save(mod, state)
+    if not state.rotation_history or state.account_key ~= account_key() or not state.rotation_persist then
+        return false
+    end
+    local ok, result = pcall(function()
+        mod:set(ROTATION_HISTORY_SETTING_ID, persistable_rotation_history(state.rotation_history), false)
+        local dmf = get_mod("DMF")
+        if dmf and type(dmf.save_unsaved_settings_to_file) == "function" then
+            return dmf.save_unsaved_settings_to_file(mod:get_name(), ROTATION_HISTORY_SETTING_ID) ~= false
+        end
+        return true -- Normal DMF save lifecycle; never an operation prerequisite.
+    end)
+    if not ok or result ~= true then
+        if not state.rotation_save_failed then
+            log_info(mod, "Rotation/report metadata could not be saved; native operations are unaffected.")
+        end
+        state.rotation_save_failed = true
+        return false
+    end
+    state.rotation_save_failed = nil
+    return true
+end
+CurioLedger.save = save
+
 local function ensure_rotation_history(mod, state)
 	local account_key = account_key()
+	if not account_key or account_key == "default" then return nil end
 
 	if state.account_key == account_key and state.rotation_history then
 		local entry = state.rotation_history.accounts[account_key]
@@ -362,31 +395,37 @@ local function ensure_rotation_history(mod, state)
 		end
 	end
 
-	state.account_key = account_key
-	local ok, saved = pcall(mod.get, mod, ROTATION_HISTORY_SETTING_ID)
-	state.rotation_history = sanitize_rotation_history(ok and saved or nil, server_time())
-	local entry = state.rotation_history.accounts[account_key]
-
-	if not entry then
-		entry = {
-			pending_reports = {},
-		}
-		state.rotation_history.accounts[account_key] = entry
-	end
-
-	entry.pending_reports = entry.pending_reports or {}
-
-	state.next_rotation_at_ms = entry.next_refresh_at_ms
-	state.rotation_boundary_ms = state.next_rotation_at_ms
-
-	return entry
+    state.account_key = account_key
+    state.rotation_save_failed = nil
+    local ok, raw = read_setting(mod, ROTATION_HISTORY_SETTING_ID)
+    local readable = ok and (raw == nil or type(raw) == "table" and type(raw.accounts) == "table")
+    state.rotation_persist = readable == true
+    local sanitized, history = pcall(sanitize_rotation_history, readable and raw or nil, server_time())
+    if not sanitized then
+        state.rotation_persist = false
+        history = {schema_version=ROTATION_HISTORY_SCHEMA_VERSION, accounts={}}
+    end
+    if readable and raw == nil then
+        local old_ok, old = read_setting(mod, LEGACY_ROTATION_SETTING_ID)
+        local prior = old_ok and type(old) == "table" and type(old.accounts) == "table" and old.accounts[account_key]
+        if type(prior) == "table" then
+            -- Preserve the normal account metadata; ignore every custom transaction field.
+            local valid, plain = pcall(sanitize_rotation_history, {schema_version=old.schema_version, accounts={[account_key]=prior}}, server_time())
+            if valid then history.accounts[account_key] = plain.accounts[account_key] end
+        end
+    end
+    state.rotation_history = history
+    local entry = history.accounts[account_key] or {pending_reports={}}
+    history.accounts[account_key] = entry
+    state.next_rotation_at_ms = entry.next_refresh_at_ms
+    return entry
 end
 
 local function persist_rotation_boundary(mod, state, boundary_ms, context)
 	local entry = ensure_rotation_history(mod, state)
 	local now = server_time() or 0
 
-	if not boundary_ms or boundary_ms <= now then
+	if not entry or not boundary_ms or boundary_ms <= now then
 		return false
 	end
 
@@ -396,55 +435,29 @@ local function persist_rotation_boundary(mod, state, boundary_ms, context)
 	entry.last_context = context
 	state.next_rotation_at_ms = entry.next_refresh_at_ms
 
-	local accounts = state.rotation_history.accounts
-	local account_count = 0
-
-	for _ in pairs(accounts) do
-		account_count = account_count + 1
-	end
-
-	while account_count > MAX_ROTATION_HISTORY_ACCOUNTS do
-		local oldest_key
-		local oldest_time = math.huge
-
-		for key, value in pairs(accounts) do
-			if key ~= state.account_key then
-				local used_at = tonumber(value.last_used_at_ms) or 0
-
-				if used_at < oldest_time then
-					oldest_key = key
-					oldest_time = used_at
-				end
-			end
-		end
-
-		if not oldest_key then
-			break
-		end
-
-		accounts[oldest_key] = nil
-		account_count = account_count - 1
-	end
-
-    local success, reason = pcall(mod.set, mod, ROTATION_HISTORY_SETTING_ID,
-        persistable_rotation_history(state.rotation_history), false)
-    if not success then
-        log_info(mod, "Rotation retained in this session only: " .. tostring(reason))
-    end
-    return success
+    save(mod, state)
+    return true
 end
 
--- Commit a finished scan, never an intention to purchase. DMF saves the
--- original bounded setting normally. No synchronous flush on a purchase.
-local function commit_rotation_boundary(mod,state,boundary_ms,context)
-    boundary_ms=sane_rotation_boundary(boundary_ms)
-    if not boundary_ms then return false end
-    state.rotation_boundary_ms=boundary_ms
-    state.ledger_rotation_boundary_ms=boundary_ms
-    if mod:get("automatic_curio_once_per_store_rotation")~=false then
-        return persist_rotation_boundary(mod,state,boundary_ms,context)
-    end
-    return true
+local function commit_rotation_boundary(mod, state, boundary_ms, context)
+	local now = server_time()
+	boundary_ms = sane_rotation_boundary(boundary_ms, now)
+
+	if not boundary_ms then
+		return false
+	end
+
+	-- Rotation metadata is advisory to the scanner, not a purchase receipt.
+	state.rotation_boundary_ms = boundary_ms
+	state.next_rotation_at_ms = boundary_ms
+	state.ledger_rotation_boundary_ms = boundary_ms
+
+	if mod:get("automatic_curio_once_per_store_rotation") ~= false then
+		persist_rotation_boundary(mod, state, boundary_ms, context)
+		state.next_rotation_at_ms = boundary_ms
+	end
+
+	return true
 end
 
 local function rotation_gate_status(mod, state)
@@ -459,7 +472,7 @@ local function rotation_gate_status(mod, state)
 	end
 
 	local entry = ensure_rotation_history(mod, state)
-	local next_refresh_at_ms = tonumber(entry.next_refresh_at_ms or state.next_rotation_at_ms)
+	local next_refresh_at_ms = tonumber(entry and entry.next_refresh_at_ms or state.next_rotation_at_ms)
 
 	if not next_refresh_at_ms then
 		return true

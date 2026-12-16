@@ -68,7 +68,7 @@ function M.evaluate31(inventory,target,_,refs,favorites,detailed,ordinary_t4,exc
             local prior=ids[id]
             if prior and (owner(prior)~=owner(e) or prior.primary_trait~=e.primary_trait
                 or prior.variant_id~=e.variant_id or prior.is_godroll~=e.is_godroll) then
-                bad[owner(e)],bad[owner(prior)]=true,true
+                bad[id]=true
             end
             ids[id]=e
         end
@@ -78,7 +78,7 @@ function M.evaluate31(inventory,target,_,refs,favorites,detailed,ordinary_t4,exc
         local who=owner(e)
         local g=report.owners[who] or {ordinary={},variants={},keepers={},gods=0,total=0}
         report.owners[who]=g
-        if not bad[who] and not e.pending and not e.pending_replacement and not e.identity_conflict31
+        if not bad[id] and not e.pending and not e.pending_replacement and not e.identity_conflict31
             and not (excluded and excluded[id]) and e.is_godroll~=nil and e.primary_trait then
             g.total=g.total+1
             if e.is_godroll then

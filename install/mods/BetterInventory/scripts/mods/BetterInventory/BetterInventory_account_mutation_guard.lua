@@ -2,9 +2,11 @@ local Promise = require("scripts/foundation/utilities/promise")
 
 local Guard = {}
 local auto_crafter
+local additional_busy
 local logout_resets = {}
 local host_mod
 local owned_call_depth = 0
+local blocked_notice_keys = {}
 -- DMF owns this tiny table across Ctrl+Shift+R. It contains no views, promises,
 -- callbacks or controller references; only native-write settlement counters.
 local fence = { generation = 0, pending = 0 }
@@ -61,6 +63,18 @@ local function log(level, message)
 	end
 end
 
+local function notify(message)
+	local managers = rawget(_G, "Managers")
+	local event_manager = managers and managers.event
+
+	if event_manager and type(event_manager.trigger) == "function" then
+		pcall(event_manager.trigger, event_manager, "event_add_notification_message", "custom", {
+			line_1 = "Auto Crafter Helper",
+			line_2 = message,
+		})
+	end
+end
+
 local function rejected(kind)
 	return Promise.rejected({
 		code = "better_inventory_auto_crafter_busy",
@@ -68,10 +82,23 @@ local function rejected(kind)
 	})
 end
 
+local function rejected_invalid_mark(gear_id, mark_id)
+	local description = "Malformed weapon-mark request was ignored (gear_id=" .. tostring(gear_id) .. ", mark_id=" .. tostring(mark_id) .. ")"
+
+	log("error", description)
+	notify(description)
+
+	return Promise.rejected({
+		code = "better_inventory_invalid_mark_request",
+		description = description,
+	})
+end
+
 function Guard.configure(dependencies)
 	dependencies = dependencies or {}
 	host_mod = dependencies.mod or host_mod
 	auto_crafter = dependencies.auto_crafter or auto_crafter
+	additional_busy = dependencies.additional_busy or additional_busy
 	-- Replaced, not appended: a reconfigure can never duplicate or keep a stale reset.
 	logout_resets = dependencies.logout_resets or logout_resets
 	if host_mod and type(host_mod.persistent_table) == "function" then
@@ -81,6 +108,7 @@ function Guard.configure(dependencies)
 	fence.pending = fence.pending or 0
 	generation = fence.generation
 	active = true
+	blocked_notice_keys = {}
 end
 
 function Guard.has_pending()
@@ -112,6 +140,7 @@ function Guard.on_backend_logout()
 	fence.epoch = (fence.epoch or 0) + 1
 	fence.pending = 0
 	fence.owner_generation = nil
+	blocked_notice_keys = {}
 	if auto_crafter and type(auto_crafter.on_backend_logout) == "function" then
 		local ok, err = pcall(auto_crafter.on_backend_logout)
 		if not ok then log("error", "Auto Crafter logout reset failed: " .. tostring(err)) end
@@ -141,10 +170,10 @@ local function observe_settlement(result)
 			if state.pending == 0 then state.owner_generation = nil end
 		end
 	end
-    -- Observe, never substitute, the native Promise. An observer which
-    -- failed to attach cannot own a pending count indefinitely.
+	-- Observe the original promise, not a cancelable read wrapper or a
+	-- controller-generation callback. Failure to attach stays fail-closed.
 	local ok, err = pcall(result.next, result, settle, settle)
-	if not ok then settle() log("error", "Could not observe native write settlement: " .. tostring(err)) end
+	if not ok then log("error", "Could not observe native write settlement: " .. tostring(err)) end
 end
 
 function Guard.scope()
@@ -194,7 +223,12 @@ Guard.observe_penance_write67=function(promise)
 end
 function Guard.intercept(kind,original,service,...)
     -- Native callers retain their own result, error, and Promise identity.
-    if not active or Guard.is_owned_call() then return original(service,...) end
+    if Guard.is_owned_call() then
+        local result=pack_values(original(service,...))
+        local reporting=host_mod and host_mod._bi_operation_reporting
+        if reporting then reporting.observe_native(host_mod,kind,true,result[1],...) end
+        return unpack_values(result,1,result.n)
+    end
     Guard.changed()
     if auto_crafter and type(auto_crafter.interrupt_for_external_mutation)=="function"
         and type(auto_crafter.is_busy)=="function" then
@@ -205,6 +239,8 @@ function Guard.intercept(kind,original,service,...)
     end
     local result=pack_values(original(service,...))
     observe_settlement(result[1])
+    local reporting=host_mod and host_mod._bi_operation_reporting
+    if reporting then reporting.observe_native(host_mod,kind,false,result[1],...) end
     return unpack_values(result,1,result.n)
 end
 
@@ -236,6 +272,18 @@ function Guard.install_hooks(mod)
 			end
 		end
 	end
+
+    -- Observe actual native tier claims, including mission-earned claims. Do not
+    -- enroll them in the guard or change their scheduling or Promise identity.
+    local mastery_ok, mastery_class=pcall(require,"scripts/managers/data_service/services/mastery_service")
+    if mastery_ok and type(mastery_class)=="table" and type(mastery_class.claim_level)=="function" then
+        pcall(mod.hook,mod,mastery_class,"claim_level",function(original,service,...)
+            local result=pack_values(original(service,...))
+            local reporting=host_mod and host_mod._bi_operation_reporting
+            if reporting then reporting.observe_native(host_mod,"mastery.claim_level",Guard.is_owned_call(),result[1],...) end
+            return unpack_values(result,1,result.n)
+        end)
+    end
 
 	local backend_ok, backend_manager = pcall(require, "scripts/foundation/managers/backend/backend_manager")
 	if backend_ok and type(backend_manager) == "table" and type(backend_manager.logout) == "function" and type(mod.hook_safe) == "function" then
