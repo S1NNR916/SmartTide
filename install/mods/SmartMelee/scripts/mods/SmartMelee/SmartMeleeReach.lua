@@ -128,10 +128,10 @@ function M.new(load_data, sweep_settings, clock)
                         acquisition=math.max(acquisition,(math.acos(math.max(-1,math.min(1,y/length(x,y,z))))+
                             math.asin(math.min(1,radius/length(x,y,z))))*180/math.pi)
                     end
-                    track.frames[#track.frames+1]={x=x,y=y,z=z,b=a}
+                    track.frames[#track.frames+1]={x=x,y=y,z=z,b=a,t=times[i]}
                 else
                     local hx,hy,hz=box[1]*width,box[2]*height,box[3]*range
-                    track.frames[#track.frames+1]={x=x+a[9]*hz,y=y+a[10]*hz,z=z+a[11]*hz,b=a}
+                    track.frames[#track.frames+1]={x=x+a[9]*hz,y=y+a[10]*hz,z=z+a[11]*hz,b=a,t=times[i]}
                     -- Exported matrices use their third axis for weapon length.
                     -- _modify_sweep_position adds one half length, then OBB extends +/- it.
                     for _,sx in ipairs({-1,1}) do for _,sy in ipairs({-1,1}) do for _,sz in ipairs({0,2}) do
@@ -165,15 +165,26 @@ function M.new(load_data, sweep_settings, clock)
     end
     -- Coordinates are relative to the native first-person position/rotation.
     -- A positive result is a geometric prediction, not a server hit acknowledgement.
-    function s:contains24(action,template,x,y,z)
+    function s:contains24(action,template,x,y,z,elapsed)
         if not finite(x) or not finite(y) or not finite(z) then return false,'invalid-point' end
         local reach,reason=self:action(action,template)
         if not reach then return false,reason end
         local data=self.cache[action]
+        if elapsed~=nil and (not finite(elapsed) or elapsed>action.damage_window_end) then
+            return false,'outside-contact-time'
+        end
         for _,track in ipairs(data.geometry or {}) do
             for i,f in ipairs(track.frames) do
                 local g=track.frames[i+1] or f
-                if positive(track.radius) then
+                -- Camera evaluation during a sweep cannot recover a missed
+                -- segment. Planning still uses the entire exported path.
+                if elapsed and elapsed>f.t and elapsed<g.t then
+                    local a=(elapsed-f.t)/(g.t-f.t)
+                    f={x=f.x+a*(g.x-f.x),y=f.y+a*(g.y-f.y),z=f.z+a*(g.z-f.z),b=f.b}
+                end
+                if elapsed and elapsed>g.t then
+                    -- Past both endpoints.
+                elseif positive(track.radius) then
                     if swept_sphere(f,g,x,y,z,track.radius) then return true,'native-sphere-volume' end
                 elseif swept_box(f,g,f.b,x,y,z,track.hx,track.hy,track.hz)
                     or swept_box(f,g,g.b,x,y,z,track.hx,track.hy,track.hz) then

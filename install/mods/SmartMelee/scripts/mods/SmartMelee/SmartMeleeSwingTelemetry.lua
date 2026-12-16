@@ -342,6 +342,18 @@ function M.current_sweep98(unit,template,name,target,epoch,clock,include_finishe
     end
     return match,phase
 end
+-- Camera-only lookup for a confirmed automatic swing, including an intent
+-- whose original victim has died. Keep all existing native identity checks.
+function M.aim_sweep142(unit,epoch,clock)
+    for _,slot in pairs(active) do
+        local intent=slot.intent
+        if slot.owner_r8==unit and intent and intent.input_source23=='melee_trigger'
+            and M.current_sweep98(unit,intent.template_ref,slot.action,intent.target,epoch,clock,true)==slot then
+            return {template=intent.template_ref,name=slot.action,id=slot.id,started=slot.native_start,
+                target=intent.target,slot='slot_primary',automatic=true}
+        end
+    end
+end
 function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
     if M.installed then return true end
     if type(core) ~= 'table' or type(core.hook_safe) ~= 'function' then return false, 'no-hook-api' end

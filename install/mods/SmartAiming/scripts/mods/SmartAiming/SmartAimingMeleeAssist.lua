@@ -249,12 +249,14 @@ return function(shared)
         end
         if not finite(fixed) or fixed<0 or not finite(start) or start<0 or fixed<start
             or not finite(scale) or scale<=0 then return 'unknown' end
-        local elapsed=(fixed-start)*scale
-        if action.kind=='windup' or action.kind=='block_windup' then return 'windup' end
+        local offset=action.action_time_offset or 0
+        if not finite(offset) then return 'unknown' end
+        local elapsed=(fixed-start)*scale+offset
+        if action.kind=='windup' or action.kind=='block_windup' then return 'windup',elapsed-offset end
         local first,last=action.damage_window_start,action.damage_window_end
         if not finite(first) or not finite(last) or first<0 or last<first then return 'unknown' end
-        if elapsed<first then return 'sweep_prepare' end
-        if elapsed<=last then return 'impact' end
+        if elapsed<first then return 'sweep_prepare',elapsed end
+        if elapsed<=last then return 'impact',elapsed end
         return 'recovery'
     end
 
@@ -679,6 +681,8 @@ return function(shared)
         if shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
         local fraction=shared._melee_turn_fraction_next21(config.strength/100,dt,math.abs(dy),config.speed*RAD)
         local step=dy*fraction
+        local cap=config.speed*RAD*dt
+        step=math.max(-cap,math.min(cap,step))
         if type(constraints)=='table' and finite(constraints.yaw) and constraints.yaw>=0 then
             step=math.max(-constraints.yaw*dt,math.min(constraints.yaw*dt,step))
         end

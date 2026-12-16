@@ -610,6 +610,23 @@ return function(shared)
                 and action.current_action_name==native_manual.name and action.start_t==native_manual.started
                 and action.action_context_id==native_manual.id
         end
+        local telemetry=core and core._sms and core._sms.swing_telemetry
+        local sweep142=mod._melee_sweep43
+        local owner142=live and native_manual or telemetry and telemetry.aim_sweep142
+            and telemetry.aim_sweep142(unit,core._intent_epoch or 0,core.smart_time)
+        if owner142 and sweep142 and sweep142.contact142 then
+            local pos,fwd=_hook_camera(self,player,unit,targeting_ext)
+            sweep142:contact142(self,unit,owner142,pos,fwd,main_dt,t,rotation_constraints)
+            -- This confirmed action owns this callback through recovery.
+            -- Do not perform a second correction from a cached sensor.
+            if live and not mod._aim_melee_paused103 then _suspend_aim(o)
+            else
+                _stop_fire_simulation()
+                mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+            end
+            mod._aim_melee_paused103=true
+            return
+        end
         if live or manual_primary and manual_primary.unit==unit and manual_primary.manual_primary==true
             and type(manual_primary.t)=='number' and t>=manual_primary.t and t-manual_primary.t<=.20 then
             if not mod._aim_melee_paused103 then

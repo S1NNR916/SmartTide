@@ -199,3 +199,61 @@ do
     assert(not core._sd_automatic_dodge_view57(player) and not core._sd_dodge_receipt18.edge_fixed)
     print('PASS pre-input dodge ownership, identity and deadline without false acknowledgement')
 end
+do
+    local oldget,oldquat,oldmod=get_mod,Quaternion,math.mod_two_pi
+    math.mod_two_pi=function(a)return a%(2*math.pi)end
+    Quaternion={inverse=function()return {}end,rotate=function(_,v)return v end}
+    local function frame(x,y)return {1,0,0,0,0,1,0,0,0,0,1,0,x,y,0,1}end
+    local mats={[.2]=frame(0,1),[.4]=frame(0,2)}
+    local reach=module('SmartMelee','SmartMeleeReach').new(function()return mats end)
+    local action={kind='sweep',damage_window_start=.2,damage_window_end=.4,action_time_offset=.1,
+        sweeps={{matrices_data_location='content/test'}},use_sphere_sweep=true,sphere_radius=.05}
+    local template={name='test',actions={cut=action,prepare={kind='windup',total_time=2,
+        allowed_chain_actions={heavy_attack={chain_time=.6,action_name='cut'}},
+        conditional_state_to_action_input={action_end={input_name='heavy_attack'}}}}}
+    assert(reach:contains24(action,template,0,1,0))
+    assert(not reach:contains24(action,template,0,1,0,.32))
+    assert(reach:contains24(action,template,0,1.8,0,.32))
+    local player,enemy,dead={},{},{}
+    local fixed=10.05
+    local core={_sms={reach20=reach,action_timing={chain_time=function(entry)return entry.chain_time end}},
+        smart_time={now=function()return fixed end},_physical_rmb_held=false,_physical_rmb_t=10,
+        daemonhost_policy={target_allowed=function()return true end}}
+    local feature={is_enabled=function()return true end,get=function(_,key)
+        if key=='smart_melee_aim_lmb_only20' then return true end end}
+    get_mod=function(name)return name=='SmartCombatCore' and core or feature end
+    local point=setmetatable({x=.18,y=1.8,z=0},{__sub=function(a)return a end})
+    local wa={template_name='test',current_action_name='cut',start_t=10,action_context_id=7,time_scale=1}
+    local swing={sweep_state='before_damage_window',sweep_aborted_t=0}
+    local data={weapon_action=wa,action_sweep=swing,inventory={wielded_slot='slot_primary'},first_person={position={},rotation={}}}
+    local mod={}
+    local env={mod=mod,_read_component=function(_,name)return data[name]end,
+        _smartdefense_busy=function()return false end,_companion_owns_view=function()return false end,
+        _is_enemy_unit146=function()return true end,_health_alive=function(v)return v~=dead end,
+        _breed=function()return {},'horde',{} end,_center_mass_point=function()return point end,
+        _angle=function()return .1 end,_nearby_enemy_units146=function()return {dead,enemy}end,
+        _ray_first_hit=function()return true,nil,point,'torso'end,_is_blocking_shield_zone=function()return false end,
+        _angle_delta=function(a,b)return b-a end}
+    module('SmartAiming','SmartAimingMeleeAssist')(env)
+    module('SmartAiming','SmartAimingMeleeSweep')(env)
+    local owner={primary=true,template=template,slot='slot_primary',name='cut',started=10,id=7}
+    local function turn()
+        local o={_orientation={yaw=1,pitch=0}}
+        mod._melee_sweep43:contact142(o,player,owner,{}, {},.01,10,{yaw=1})
+        return math.abs(o._orientation.yaw-1)
+    end
+    assert(turn()>0 and turn()<=.010001)
+    core._dodge_request=true;assert(turn()==0);core._dodge_request=false
+    mod._last_final_yaw=.7;mod._last_final_pitch=0;assert(turn()==0);mod._last_final_yaw=nil
+    wa.action_context_id=8;assert(turn()==0);wa.action_context_id=7
+    fixed=10.2;swing.sweep_state='during_damage_window'
+    owner.automatic=true;owner.target=dead;assert(turn()>0)
+    point.x=0;assert(turn()==0);point.x=.18
+    swing.sweep_aborted_t=10.1;assert(turn()==0);swing.sweep_aborted_t=0
+    fixed=10.31;assert(turn()==0) -- offset has already closed the window
+    owner.automatic=false;owner.name='prepare';wa.current_action_name='prepare';core._physical_lmb_held=true
+    assert(turn()==0);fixed=10.7;assert(turn()>0)
+    core._physical_lmb_held=false;assert(turn()==0)
+    get_mod,Quaternion,math.mod_two_pi=oldget,oldquat,oldmod
+    print('PASS manual and automatic contact, remaining volume, heavy opening, retarget, manual and dodge vetoes')
+end

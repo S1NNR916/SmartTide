@@ -44,7 +44,7 @@ return function(shared)
         local height=cap(tonumber(breed.base_height) or 1.8,0.9,3)
         return Vector3(root.x,root.y,root.z+height*.55)
     end
-    function G.choose(items,action,template,reach20,limit_deg)
+    function G.choose(items,action,template,reach20,limit_deg,elapsed,required)
         if type(items)~='table' or #items<3 or not reach20
             or type(reach20.contains24)~='function' then return nil,'insufficient-data' end
         if not action or action.kind~='sweep' then return nil,'no-sweep' end
@@ -55,18 +55,19 @@ return function(shared)
         for _,degrees in ipairs(sample) do
             local a=degrees*RAD
             local c,s=cos(a),sin(a)
-            local count,weight=0,0
+            local count,weight,kept=0,0,not required
             for i=1,math.min(#items,8) do
                 if os.clock()-started>.0015 then return nil,'geometry-budget-yield' end
                 local e=items[i]
                 local x,y,z=e.x*c+e.y*s,-e.x*s+e.y*c,e.z
-                local ok,hit=pcall(reach20.contains24,reach20,action,template,x,y,z)
+                local ok,hit=pcall(reach20.contains24,reach20,action,template,x,y,z,elapsed)
                 if ok and hit==true then
+                    if required==e then kept=true end
                     count=count+1;weight=weight+(tonumber(e.weight) or 1)
                 end
             end
             ranked[#ranked+1]={angle=degrees,hits=count,weight=weight,
-                score=weight-abs(degrees)*.045}
+                score=kept and weight-abs(degrees)*.045 or -math.huge}
         end
         local base=ranked[3]
         local best=base
@@ -196,6 +197,108 @@ return function(shared)
         group.applied_deg14626=(group.applied_deg14626 or 0)+step/RAD
         self.stats.turns=self.stats.turns+1
         return true,'group-sweep-alignment'
+    end
+    -- Render-only. Do not feed replacement targets to input, damage or
+    -- learning. Only native primary actions can enter this path.
+    function G:contact142(orientation,unit,owner,pos,fwd,dt,now,constraints)
+        local core=get_mod('SmartCombatCore')
+        local reach=core and core._sms and core._sms.reach20
+        local dh=core and core.daemonhost_policy
+        local config=shared._melee_aim_settings19()
+        if not config or config.strength<=0 or not reach or not dh or not dh.target_allowed
+            or not pos or not fwd or not finite(dt) or dt<=0 or owner.slot~='slot_primary'
+            or not owner.automatic and (not owner.primary or owner.special)
+            or core._physical_rmb_held~=false or not finite(core._physical_rmb_t)
+            or now<core._physical_rmb_t or now-core._physical_rmb_t>.20
+            or core._smart_melee_manual_guard_latch or core._auto_block_required or core._auto_block_active
+            or core._dodge_request or core._parry_request or core._auto_push_request or core._sa_claw_focus
+            or shared._smartdefense_busy(now) or shared._companion_owns_view()
+            or now<(mod._release_until or 0) or shared._melee_manual_move14627(orientation) then return end
+        local survival=core.smart_survival14608
+        if survival and survival.current_melee36014615(core._smart_melee_360_threat14614,now,core._threat_ranked) then return end
+        local template=owner.template
+        local action=template and template.actions and template.actions[owner.name]
+        local wa=shared._read_component(unit,'weapon_action')
+        local inv=shared._read_component(unit,'inventory')
+        if not action or not inv or inv.wielded_slot~=owner.slot
+            or not wa or wa.template_name~=template.name or wa.current_action_name~=owner.name
+            or wa.start_t~=owner.started or wa.action_context_id~=owner.id then return end
+        local phase,elapsed=shared._melee_native_phase_next21(unit,template)
+        if phase=='windup' and action.kind=='windup' and not owner.automatic and core._physical_lmb_held then
+            -- While the light/heavy choice is ambiguous leave the camera free.
+            -- Use a held heavy only after its own explicit opening, and only
+            -- if the native end-of-windup branch names the same parser key.
+            local branch=action.allowed_chain_actions and action.allowed_chain_actions.heavy_attack
+            local ending=action.conditional_state_to_action_input and action.conditional_state_to_action_input.action_end
+            local timing=core._sms.action_timing
+            local opening=branch and branch.chain_time and timing and timing.chain_time(branch,wa.used_input)
+            if not finite(opening) or elapsed<opening or not ending or ending.input_name~='heavy_attack'
+                or not finite(action.total_time) or elapsed>=action.total_time then return end
+            action=template.actions[branch.action_name]
+            if not action or action.kind~='sweep' then return end
+            elapsed=nil
+        elseif phase=='sweep_prepare' or phase=='impact' then
+            local swing=shared._read_component(unit,'action_sweep')
+            if not swing or (swing.sweep_state~='before_damage_window' and swing.sweep_state~='during_damage_window')
+                or swing.is_sticky or (swing.sweep_aborted_t or 0)>0 then return end
+        else return end
+        local radius=reach:action(action,template)
+        if not finite(radius) or radius<=0 then return end
+        if dh.sleeping_near and dh.sleeping_near(unit,radius)~=false then return end
+        local fp=shared._read_component(unit,'first_person')
+        local points,selected,proposal,probes={},nil,nil,0
+        local function inspect(target)
+            if not target or not shared._is_enemy_unit146(unit,target) then return end
+            local breed,tags=eligible(target)
+            if not breed or not dh.target_allowed(target,breed) then return end
+            local p=shared._center_mass_point(target) or shared._node_pos(target,'j_spine')
+            if not p then return end
+            local err=shared._angle(fwd,p-pos)
+            if not finite(err) or err>config.fov*RAD then return end
+            probes=probes+1
+            local hit,_,surface,zone=shared._ray_first_hit(pos,p,target,false)
+            if not hit or not zone or shared._is_blocking_shield_zone(zone,target) then return end
+            local v=local_coordinates(fp,surface or p)
+            if not v or dot(v,v)>radius*radius then return end
+            local e={unit=target,x=v.x,y=v.y,z=v.z,error=err,
+                weight=(tags.elite or tags.disabler or tags.special or tags.monster) and 1.5 or 1}
+            points[#points+1]=e
+            if selected and (selected.unit==owner.target or err>=selected.error) then return end
+            local function covers(a)
+                local c,s=cos(a),sin(a)
+                return reach:contains24(action,template,e.x*c+e.y*s,-e.x*s+e.y*c,e.z,elapsed)
+            end
+            if covers(0) then selected,proposal=e,0;return end
+            for degrees=3,12,3 do
+                local a=math.min(degrees,config.fov)*RAD
+                if covers(-a) then selected,proposal=e,-a;return end
+                if covers(a) then selected,proposal=e,a;return end
+                if degrees>=config.fov then break end
+            end
+        end
+        inspect(owner.target)
+        if not selected or config.group_mode then
+            local units=shared._nearby_enemy_units146(unit,radius,nil,true)
+            for i=1,math.min(24,units and #units or 0) do
+                if probes>=4 then break end
+                if units[i]~=owner.target then inspect(units[i]) end
+            end
+        end
+        if not selected then return end
+        if config.group_mode and #points>=3 and config.fov>=1 then
+            local gain=G.choose(points,action,template,reach,math.min(5,config.fov),elapsed,selected)
+            if gain then proposal=gain*RAD end
+        end
+        if proposal==0 then return end
+        local moved=shared._melee_volume_yaw98(orientation,proposal,dt,now,config,constraints)
+        if moved then
+            self.stats.turns=self.stats.turns+1
+            if mod._live_event146 and self.logged142~=wa.start_t then
+                self.logged142=wa.start_t
+                local source=owner.automatic and (selected.unit==owner.target and 'auto' or 'reselect') or 'manual'
+                mod._live_event146('MELEE_CORRECTION142',table.concat({source,template.name,owner.name,phase},'/'),now)
+            end
+        end
     end
     mod._melee_sweep43=G
     shared._melee_sweep43=G
