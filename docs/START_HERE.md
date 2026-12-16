@@ -1,19 +1,27 @@
-# SmartTide Smart Family 1.4.3 B18 - OFFLINE-142
+# Praca na gałęzi offline-142
 
-Pełna instalacja na bazie OFF141. Poprawiona zgodność progu H40 od Power 400 z istniejącą ścieżką wykonawczą perków i błogosławieństw. Oryginalny Auto Crafter zachowuje próg maksimum gry. Czytelny log przyczyn odrzucenia, poprzedniej i nowej cechy oraz obu przedmiotów podczas zmiany presetu. Bez optymalizacji i GitHuba.
+Repozytorium [SmartTide](https://github.com/S1NNR916/SmartTide/tree/offline-142) zawiera bieżący stan projektu. Gałąź powstała z `offline-139`. Tag `archive/offline-139` zachowuje wcześniejszy stan. Pozostałe historyczne gałęzie mają tagi `archive/…`.
 
-- `install/` - dotychczasowa struktura instalacji.
-- `docs/IMPLEMENTATION_REPORT.md` - bieżący zakres, format i ograniczenia logów.
-- `docs/OFFLINE141_IMPLEMENTATION_REPORT.md` - poprzedni etap.
-- `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt` - aktualny manifest.
+## Wybór wersji
 
+- `aeffb684` zawiera import 12 679 plików z paczki OFF142 po usunięciu katalogu opakowującego. SHA-256 po połączeniu trzech części w kolejności 001, 002, 003 wynosi `e298159c83711b964ed14ab8d26d8a2290b34136f21b77f43b6ae54157a3e9a7`.
+- `offline-142` zawiera także późniejsze zmiany bojowe. Nowe zmiany trafiają na tę gałąź w osobnych commitach. Katalog `install/` zawiera pliki instalacyjne z zachowaniem ścieżek względem katalogu gry. Źródła odniesienia i narzędzia walidacji pozostają poza instalacją.
+- Metadane wydania B18, pliki `SMM_143_SOURCE_*` i [raport OFF142](IMPLEMENTATION_REPORT.md) opisują stan historyczny. Do weryfikacji kodu rozwojowego użyj identyfikatora commitu i manifestów instalacji.
+
+## Kontrola przed testami
+
+Z katalogu repozytorium w środowisku Bash z Pythonem 3, biblioteką Lua 5.4 i GNU coreutils można wykonać poniższe polecenia. Nie wymagają połączenia z kontem gracza.
+
+```sh
+git status -sb
+(cd install && sha256sum --strict --quiet -c ../OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt)
+(cd native_source/Darktide-Source-Code-1.14.2 && sha256sum --strict --quiet -c ../../validation/manifests/CURRENT_NATIVE_FILES_SHA256.txt)
+python3 validation/harness/lua54.py compile install
+python3 -B validation/harness/check142.py
 ```
-OFFLINE_CHECKPOINT=OFFLINE-142
-SOURCE_SHA256=9ec1aecfcc375f1f2ced3fea269369f5d0fc93b31c524afa880f767e77c431f4
-IMPLEMENTATION_STATUS=H40_SCOPED_TRAIT_EXECUTION_AND_OPERATION_DETAILS
-VALIDATION_STATUS=NOT_ATTEMPTED
-LIVE_GAME_RUNTIME_ACCEPTANCE=NOT_ATTEMPTED
-RELEASE_APPROVED=NO
-```
 
-Nie wykonywano testów, kompilacji ani gry. Automatyzacja może nieodwracalnie wydawać waluty i usuwać przedmioty. Nie uruchamiaj na koncie przed zewnętrzną weryfikacją. Nie resetuj istniejących ustawień ani historii.
+[Raport bojowy](COMBAT142.md) opisuje zakres testów i ograniczenia. Przed testem w grze zachowaj ustawienia gracza. Osobno sprawdź stan opcji gwizdka Cybermastiffa i celowania melee. Zapisane wyłączenie gwizdka nadal obowiązuje.
+
+## BetterInventory
+
+Dla standardowego craftingu, Mastery i progresji Power obowiązuje minimum 50 000 kredytów, 0 plasteelu i 0 diamantyny. Polityki zakupów i wyjątki pozostają bez zmian. Automatyczna konfiguracja perków i błogosławieństw od Power 400 w operacji H40 wymaga potwierdzenia w grze. Oryginalny Auto Crafter zachowuje dotychczasowy próg maksymalny. Automatyzacja może usuwać przedmioty i wydawać waluty. Nie używaj konta do walidacji offline.

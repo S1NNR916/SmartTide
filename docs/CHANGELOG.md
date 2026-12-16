@@ -1,3 +1,12 @@
+# offline-142 po imporcie OFF142
+
+- GitHub przechowuje pełny import w `aeffb684`, a tagi `archive/…` zachowują sześć poprzednich gałęzi. Gałąź `main` pozostała bez zmian.
+- SmartAbilities i SmartPetCommander uwzględniają tempo odnowienia, stan puli i dostępne cele. Gwizdek działa domyślnie przy braku zapisanego ustawienia.
+- SmartDefense i SmartCombatCore odkładają zwykłą reakcję na hordę, jeżeli istnieje kolejna legalna okazja do obrony. Zatwierdzony unik zachowuje kierunek już przed wysłaniem wejścia.
+- SmartMelee sprawdza aktualny stan speciala i koszty, obsługuje pojedynczy start wyładowania maula oraz chroni ładowanie naboju specjalnego. Planer uwzględnia zegary akcji, koszt przytrzymania i zakończenie poprzedniego zamachu.
+- SmartAiming weryfikuje zagrożenie przy ADS. Ręczne i automatyczne zamachy korzystają z odczytu fazy i pozostałego toru ruchu.
+- [Katalogi i wyniki weryfikacji](COMBAT142.md) obejmują źródła 1.14.2. Brakuje potwierdzenia w grze. Kod BetterInventory pozostał zgodny z importem.
+
 # OFFLINE-142
 
 - H40: próg 400 w wybranej operacji, bez zmiany końcowego progu oryginalnego Auto Craftera.
