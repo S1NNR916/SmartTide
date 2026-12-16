@@ -1073,6 +1073,11 @@ return function(shared)
         if timing.native_elapsed21 then elapsed=timing.native_elapsed21(ws,now)
         elseif not ws.action and fixed_t>=ws.action_start_t then elapsed=fixed_t-ws.action_start_t end
         if not elapsed then return false end
+        local running=ws.template.actions[ws.action_name]
+        if running and running.kind=='sweep' and not timing.offensive_departure143(
+            ws,_local_player_ctx_raw(),running,step.native_link,elapsed,step.raw,_fixed_step()) then
+            return false
+        end
         -- Order the receipts chronologically: a REQUEST is not yet an
         -- ActionHandler admission, and an admission is not a cache write.
         if tx.next4_input_requested_step~=tx.step then
@@ -1247,6 +1252,81 @@ return function(shared)
         end
         return true
     end
+    -- Project a parser path to its FIRST contact. Charge clocks start when
+    -- the writer obtains admission, after the source action can be left.
+    -- Live state, costs and the exact native edge are checked again at input.
+    function mod._sms.route_contact142(ws,ctx,path)
+        local dt=ctx.fixed_step27
+        local age=ctx.root_exact_elapsed24
+        local scale=ws.time_scale
+        local timing=mod._sms.action_timing
+        if not ctx.fixed_identity25 or not lifecycle_finite146(dt) or dt<=0
+            or not lifecycle_finite146(age) or age<0 or not lifecycle_finite146(scale) or scale<=0
+            or not timing or not timing.native_chain_window146 or ctx.weapon_template~=ws.template then return end
+        local actions=ws.template.actions
+        local name,at=ws.action_name,0
+        local tick=mod._sms.fixed_tick25
+        local resource=ctx.powered_resource146
+        local balance=resource and resource.balance
+        local powered=ctx.runtime_special_active
+        for i,part in ipairs(path) do
+            local source,target=actions[name],actions[part.to]
+            local link=part.native_link
+            if part.from~=name or not source or not target or not link or link.action_name~=part.to
+                or not part.raw or ctx._planner_budget45 and ctx._planner_budget45.stop() then return end
+            local begin=at-age
+            local earliest=math.max(age,part.native_min or 0)
+            if source.kind=='sweep' then
+                local _,exit=mod._sms.contact_window25(source,begin,scale,ctx)
+                if not exit then return end
+                earliest=math.max(earliest,exit+dt-begin)
+            elseif source.kind=='activate_special' or source.kind=='toggle_special'
+                or source.kind=='toggle_special_with_block' or source.kind=='weapon_shout'
+                or source.kind=='push' then
+                local effect=mod._sms.event_delay142(source,scale,false)
+                if not effect then return end
+                earliest=math.max(earliest,tick(effect,dt,false)+dt)
+            end
+            local owner={template=ws.template,action_name=name,time_scale=scale}
+            local sample=tick(earliest,dt,false)
+            if not sample then return end
+            local open,wait=timing.native_chain_window146(owner,link,part.raw,sample)
+            if not open and not lifecycle_finite146(wait) then return end
+            local request=tick(sample+(wait or 0),dt,false)
+            if not request then return end
+            local release=tick(request+(part.minimum_hold or 0),dt,false)
+            if not release or not timing.native_chain_window146(owner,link,part.raw,release)
+                or part.release_window and release-request>(part.minimum_hold or 0)+part.release_window
+                or i==1 and ctx.root_native_end25 and begin+release>ctx.root_native_end25
+                or lifecycle_finite146(source.total_time) and release>source.total_time/scale then return end
+            if resource and resource.class=='WeaponSpecialBlockCharges' then
+                balance=mod._sms.project_special_balance146(resource,balance,target,powered)
+                if balance==nil then return end
+            end
+            if target.kind=='activate_special' or target.kind=='toggle_special' then
+                if powered then return end
+                powered=true
+            end
+            at=begin+release
+            if at<0 and at>-.000001 then at=0 end
+            scale=mod._sms.action_time_scale18(ctx,target,at,true)
+            if not lifecycle_finite146(scale) or scale<=0 then return end
+            if target.kind=='sweep' then
+                if i~=#path then return end
+                return mod._sms.contact_window25(target,at,scale,ctx)
+            end
+            name,age=part.to,0
+        end
+    end
+    local function route_fits142(ctx,contact)
+        if not lifecycle_finite146(contact) or contact<0 or ctx.defense_selected146
+            or ctx.defense_requested146 or ctx.defense_native_started146 then return false end
+        if ctx.imminent_tti==nil then return not ctx.incoming_proven end
+        local response=ctx.defense_response_time or ctx.defense_plan_response_time146
+        return lifecycle_finite146(ctx.imminent_tti) and lifecycle_finite146(response) and response>=0
+            and lifecycle_finite146(ctx.fixed_step27) and ctx.fixed_step27>0
+            and contact+response+ctx.fixed_step27<ctx.imminent_tti
+    end
     function mod._sms.chain_tactical_candidate146(ws,ctx,plan)
         -- A safe autonomous route is ONLY considered with a real, current
         -- reticle target and no proven imminent defensive preemption.
@@ -1254,8 +1334,7 @@ return function(shared)
             or not ctx.status or not ctx.status.unit or ctx.status.reachable~=true
             or ctx.reticle_checked~=true or ctx.reticle_hit_zone==nil
             or ctx.suppress_special or ctx.force_normal_attack or ctx.special_ready==false
-            or ctx.other_urgent141==true or (tonumber(ctx.imminent_tti) or 9)<1.6
-            or (tonumber(ctx.status.distance) or 99)>4.0 then return nil end
+            or ctx.other_urgent141==true or not route_fits142(ctx,0) then return nil end
         if mod._smart_melee_chain_tx146 or mod._smart_melee_special_hold_action
             or mod._physical_lmb_held==true
             or mod._smart_melee_charge_lock then return nil end
@@ -1302,7 +1381,7 @@ return function(shared)
                 local value=final and final.ordered_value27
                 if value and type(action)=='table' and action.kind=='sweep' and route_owned_releases_next4(path)
                     and not (normal_from_sweep and path[1].key=='block')
-                    and value.contact<math.max(.1,(tonumber(ctx.imminent_tti) or 9)-.3) then
+                    and route_fits142(ctx,value.contact) then
                     local reach=mod._sms.verified_sweep_reach146(ws,action)
                     local wins=value.projected_lethal and (not baseline.projected_lethal or value.projected_lethal<baseline.projected_lethal)
                         or not baseline.projected_lethal and not value.projected_lethal and value.value>baseline.value
@@ -1341,35 +1420,11 @@ return function(shared)
                         -- Conservative sequence value: first-hit utility must
                         -- repay the entire activation + native parser hold cost.
                         -- This is a planning estimate, NOT runtime admission.
-                        local preparation=0
-                        local resource=ctx.powered_resource146
-                        local balance=resource and resource.balance
-                        for j=1,#path do
-                            local part=path[j]
-                            local source_action=actions[part.from]
-                            if resource and resource.class=="WeaponSpecialBlockCharges" then
-                                balance=mod._sms.project_special_balance146(resource,balance,actions[part.to],
-                                    ctx.runtime_special_active)
-                                if balance==nil then break end
-                            end
-                            local from_window=type(part.native_link)=='table'
-                                and mod._sms.action_timing
-                                and mod._sms.action_timing.chain_time
-                                and mod._sms.action_timing.chain_time(part.native_link,part.raw)
-                            local wait=lifecycle_finite146(from_window) or part.native_min or 0
-                            local native_total=lifecycle_finite146(source_action and source_action.total_time)
-                            preparation=preparation+math.max(wait,part.minimum_hold or 0,
-                                math.min(.55,math.max(0,native_total or 0)))
-                        end
-                        local arrival=lifecycle_finite146(action.damage_window_start) or .18
-                        local scale=lifecycle_finite146(ws.time_scale) or 1
-                        if scale<=0 then scale=1 end
-                        local cost=(preparation+math.max(0,arrival))/scale
+                        local cost=mod._sms.route_contact142(ws,ctx,path)
                         -- A slow special is not worth losing a safe one-shot
                         -- Light. Penalize risk before the first hit; keep
                         -- offense out of emergency-defense windows.
-                        if (not resource or balance~=nil)
-                            and cost<math.max(.1,(tonumber(ctx.imminent_tti) or 9)-.3) then
+                        if route_fits142(ctx,cost) then
                             local adjusted=value/(1+cost)
                             if adjusted>math.max(0,nvalue)*1.10+0.5 and adjusted>score then
                                 best={path=path,goal=name,action=action,

@@ -66,6 +66,24 @@ return function(shared)
         local tick=(strict and math.floor(n)+1 or math.ceil(n))*step
         return scalar24(tick) and tick or nil
     end
+    -- ActionSweep uses animation time. ActionPush, ActionWeaponShout and
+    -- ActionToggleWeaponSpecial compare fixed time_in_action directly.
+    function mod._sms.event_delay142(action,scale,deactivate)
+        if not action or not scalar24(scale) or scale<=0 then return nil end
+        local t
+        if action.kind=='push' then t=action.damage_time or 0
+        elseif action.kind=='weapon_shout' then t=action.shout_at_time
+        elseif action.kind=='activate_special' or action.kind=='toggle_special'
+            or action.kind=='toggle_special_with_block' then
+            if deactivate then t=action.deactivation_time else t=action.activation_time end
+        elseif action.damage_window_start~=nil then
+            local offset=action.action_time_offset or 0
+            if scalar24(action.damage_window_start) and scalar24(offset) then
+                t=math.max(0,action.damage_window_start-offset)/scale
+            end
+        end
+        if scalar24(t) and t>=0 then return t end
+    end
     function mod._sms.contact_window25(action,start,scale,ctx)
         if not scalar24(start) or not scalar24(scale) or scale<=0 or type(action)~='table' or type(ctx)~='table' then return end
         local lo,hi=action.damage_window_start,action.damage_window_end
@@ -607,7 +625,7 @@ return function(shared)
         local f = {
             direct = _melee_action_direct_damage(action), attack = 0, impact = 0, cleave_attack = 0,
             cleave_impact = 0, armor = 0, stagger = 0, profile_count = 0, special_variant = false, special_effect = 0, chain_attack = 0, chain_impact = 0,
-            aoe = 0, reach = mod._sms.action_reach(action), hit_delay = 0.22,
+            aoe = 0, reach = mod._sms.action_reach(action), hit_delay = math.huge,
             damage_type = action and action.damage_type or nil,
         }
         if type(action) ~= "table" then return f end
@@ -669,11 +687,7 @@ return function(shared)
         f.aoe = f.aoe + math.max(0, (type(action.sweeps) == "table" and #action.sweeps or 0) - 1) * 0.25
         if tonumber(action.push_radius) and tonumber(action.push_radius) > 0 then f.aoe = f.aoe + 0.75 end
         if action.kind == "push" then f.stagger, f.aoe = f.stagger + 2.5, f.aoe + 1.0 end
-        local hit = tonumber(action.damage_window_start)
-        if hit then f.hit_delay = math.max(0.04, hit) else
-            local total = tonumber(action.total_time)
-            if total and total < math.huge then f.hit_delay = math.min(0.55, math.max(0.10, total * 0.30)) end
-        end
+        f.hit_delay=mod._sms.event_delay142(action,1,special_active) or math.huge
         by_armor[cache_key] = f
         return f
     end

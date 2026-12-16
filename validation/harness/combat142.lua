@@ -257,3 +257,48 @@ do
     get_mod,Quaternion,math.mod_two_pi=oldget,oldquat,oldmod
     print('PASS manual and automatic contact, remaining volume, heavy opening, retarget, manual and dodge vetoes')
 end
+do
+    local sms={_lifecycle_stat146={},_lifecycle_finite146=function(n)
+        if type(n)=='number' and n==n and math.abs(n)<math.huge then return n end end}
+    local env=setmetatable({mod={_sms=sms},require=function()return {}end,CFG={SMART_MELEE_SOLVER_MIN_STEP=.01}},{__index=_G})
+    local hitzone='scripts/utilities/attack/hit_zone'
+    local old=package.loaded[hitzone]
+    package.loaded[hitzone]={}
+    sms.action_timing=module('SmartMelee','SmartMeleeActionTiming')
+    package.loaded[hitzone]=old
+    for _,m in ipairs({'SpecialSemantics','NativeActionGraph','NativeChainRouting'}) do
+        module('SmartMelee','SmartMelee'..m)(env)
+    end
+    local function eq(a,b)assert(a and math.abs(a-b)<.00001,tostring(a)..' expected '..b)end
+    local from={kind='sweep',damage_window_start=.2,damage_window_end=.6,total_time=2}
+    local setup={kind='activate_special',activation_time=.3,total_time=1,scale=2}
+    local swing={kind='sweep',damage_window_start=.4,action_time_offset=.1,damage_window_end=.6,total_time=2,scale=.5}
+    local template={actions={from=from,setup=setup,swing=swing}}
+    local ws={melee=true,template=template,action_name='from',time_scale=1}
+    local ctx={fixed_identity25=true,root_exact_elapsed24=.4,fixed_step27=.05,weapon_template=template,
+        timing_handler18={_weapon_extension={},_buff_extension={},stats={},calculate=function(_,a)return a.scale end},
+        status={unit={},distance=2,reachable=true},reticle_checked=true,reticle_hit_zone='torso',now=1}
+    local path={{from='from',to='setup',key='special_action',raw='weapon_extra_pressed',value=true,
+        native_link={action_name='setup',chain_time=.1}},
+        {from='setup',to='swing',raw='action_one_hold',value=true,minimum_hold=.1,
+        native_link={action_name='swing',chain_time={action_one_hold=.4,default=.9}}}}
+    -- .30 to leave the existing sweep, .35 to observe activation, .10 raw hold, .60 to contact.
+    eq(sms.route_contact142(ws,ctx,path),1.35)
+    eq(sms.event_delay142({kind='push',damage_time=.2},2),.2)
+    eq(sms.event_delay142({kind='weapon_shout',shout_at_time=.55},2),.55)
+    eq(sms.edge_time({prep_time=0},swing,ctx,0),.6)
+    assert(sms.edge_time({prep_time=0},{kind='sweep'},ctx,0)==math.huge)
+    swing.scale=2;ctx.action_scales18=nil
+    eq(sms.route_contact142(ws,ctx,path),.9)
+    ctx.runtime_special_active=true;assert(not sms.route_contact142(ws,ctx,path));ctx.runtime_special_active=false
+    ctx.fixed_identity25=false;assert(not sms.route_contact142(ws,ctx,path));ctx.fixed_identity25=true
+    sms.native_chain_special_routes_next4=function()return {swing=path} end
+    sms.verified_sweep_reach146=function()return 2.1 end
+    sms.attack_utility=function()return 20,{direct=true} end
+    ctx.imminent_tti=1.2;ctx.defense_plan_response_time146=.15
+    eq(sms.chain_tactical_candidate146(ws,ctx).estimated_first_hit,.9)
+    ctx.imminent_tti=1;assert(not sms.chain_tactical_candidate146(ws,ctx))
+    ctx.imminent_tti=nil;ctx.defense_requested146=true;assert(not sms.chain_tactical_candidate146(ws,ctx))
+    ctx.defense_requested146=false;ctx.timing_handler18=nil;assert(not sms.chain_tactical_candidate146(ws,ctx))
+    print('PASS scaled multi-action routes, release time, prior sweep, cooldown state and defense deadline')
+end

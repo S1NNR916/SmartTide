@@ -206,16 +206,18 @@ return function(shared)
         local actions=ctx and ctx.weapon_template and ctx.weapon_template.actions
         local source=actions and edge and actions[edge.source_action]
         local scale=root and mod._sms.action_time_scale18(ctx,nil) or mod._sms.action_time_scale18(ctx,source)
-        local impact_scale=mod._sms.action_time_scale18(ctx,target)
         local prep = math.max(0, tonumber(edge and edge.prep_time) or 0)
         if root then
             prep = math.max(0, prep - math.max(0, tonumber(ctx.root_elapsed) or 0))
         end
-        local hit = target and tonumber(target.damage_window_start) or nil
-        if hit then return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+hit/impact_scale) end
+        local ready=prep/scale
+        local impact_scale=mod._sms.action_time_scale18(ctx,target,(elapsed or 0)+ready)
+        local off=edge and (edge._sms_special_behavior=='deactivation'
+            or edge._sms_special_behavior=='mode_toggle' and ctx.runtime_special_active)
+        local delay=mod._sms.event_delay142(target,impact_scale,off)
+        if delay then return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,ready+delay) end
+        if target and target.kind=='sweep' then return math.huge end
         local total = target and tonumber(target.total_time) or nil
-        local duration=total and total < math.huge and math.min(.55,total*.30) or .18
-        local estimate=math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+duration/impact_scale)
         -- Generic reset releases guard before the next ordinary attack. Native
         -- ActionHandler._update_stop_input measures minimum_hold_time in fixed
         -- clock seconds, not action-scaled seconds. This is a lower bound only;
@@ -226,9 +228,10 @@ return function(shared)
             and hold>=0 and hold<math.huge then
             local entry=math.max(0,(tonumber(edge.prep_time) or 0)-CFG.SMART_MELEE_SOLVER_RESET_COST)
             if root then entry=math.max(0,entry-math.max(0,tonumber(ctx.root_elapsed) or 0)) end
-            estimate=math.max(estimate,entry/scale+hold)
+            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,entry/scale+hold)
         end
-        return estimate
+        if not total or total~=total or total<0 or total==math.huge then return math.huge end
+        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,ready+total/impact_scale)
     end
 
     function mod._sms.add_edge(out, seen, edge)

@@ -193,8 +193,9 @@ return function(shared)
         end
         seen = seen or {}
         seen._memo = seen._memo or {}
-        local bucket = math.floor((tonumber(elapsed) or 0) * 10 + 0.5)
-        local memo_key = node_key .. "|" .. tostring(bucket)
+        -- Two legal routes inside one tenth of a second can straddle a
+        -- strike deadline or the expiry of a speed buff.
+        local memo_key = node_key .. "|" .. tostring(elapsed)
         local cached = seen._memo[memo_key]
         if cached then return cached.score, cached.seq, cached.aim end
         if (seen[node_key] or 0) >= 2 then return -0.05, {}, nil end
@@ -362,7 +363,8 @@ return function(shared)
                     end
                     if not exact_step24 and preferred and (special_setup or special_toggle)
                         and type(target.total_time)=='number' and target.total_time<math.huge then
-                        step_time=math.max(step_time,target.total_time/ctx.time_scale27)
+                        local projected=mod._sms.action_time_scale18(ctx,target,elapsed)
+                        step_time=math.max(step_time,target.total_time/projected)
                     end
                     if not slot_state24 and special_setup and marginal and marginal.impact_cooldown146 then
                         consumed_special=step_time<marginal.impact_cooldown146.expires
