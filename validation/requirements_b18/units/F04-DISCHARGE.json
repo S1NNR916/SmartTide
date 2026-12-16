@@ -1,0 +1,120 @@
+{
+  "unit_id": "F04-DISCHARGE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P0",
+  "batch_id": "DEV_03",
+  "original_requirement_ids": [
+    14,
+    16,
+    17,
+    20,
+    21,
+    24,
+    29,
+    45
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Stamp actual emitted edge with current local player, current ability ID/template/pool, handler/component/context and native fixed clock, before balance. Do not ack from unrelated charge decrease or unrelated same-player start. Use exact fresh native action identity and actual cost from the native action; allow resource change to corroborate, not replace ownership.",
+    "On context/owner/manual generation change retire the ticket without suppressing real F or creating automatic retry; retain unresolved observation if native terminal absent. Native action is uninterruptible once started; no artificial cancellation.",
+    "Resolve actual effect charge count from current native talent keyword (always-full bonus) for forecast radius, independent of actual spend and reserve. Do not credit server-only arcs as hits.",
+    "Use current action finish/terminal where observable; separate accepted local start, same-pool debit, actual end and server effect. Preserve defense rescue priority.",
+    "Core parser and SmartPet fallback emit through their existing mutually exclusive owners; update both callers of gate:emitted/ack/observe consistently and existing hook callbacks."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F04-DISCHARGE",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        16,
+        17,
+        20,
+        21,
+        24,
+        29,
+        45
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Both automatic discharge gates acknowledge any local ActionCrypticDischarge.start or charge decrease while pending; the observed input can belong to a different manual/generation route. In SmartPet final forecast base radius uses charges spent but native always-full keyword can change effect count independently of debit.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDischargeGate.lua",
+          "functions_and_lines": "new/ack/observe/allow/emitted:5-68"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMeleePolicy.lua",
+          "functions_and_lines": "_v45_f_final_allowed:256-316; _v47_f_note_emitted:317-325; start hook:326-345"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCompanionPriority.lua",
+          "functions_and_lines": "request_external_voltaic:65-96"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatManualOverrides.lua",
+          "functions_and_lines": "parse_input140:1506-1556"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatRuntimeHooks.lua",
+          "functions_and_lines": "ActionCrypticDischarge.start hook:105-110"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_discharge_base.lua",
+          "functions_and_lines": "action_activate:23-39"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_discharge.lua",
+          "functions_and_lines": "action_activate:23-39"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_cryptic_discharge.lua",
+          "functions_and_lines": "start:35-135, finish:136+, native actual cost/effect count"
+        }
+      ],
+      "existing_state": "Both gates have pending/last serial, before charge, token reason and time; native start hook currently matches local player only; Core parser separately rejects physical F before actual injection.",
+      "required_changes": [
+        "Stamp actual emitted edge with current local player, current ability ID/template/pool, handler/component/context and native fixed clock, before balance. Do not ack from unrelated charge decrease or unrelated same-player start. Use exact fresh native action identity and actual cost from the native action; allow resource change to corroborate, not replace ownership.",
+        "On context/owner/manual generation change retire the ticket without suppressing real F or creating automatic retry; retain unresolved observation if native terminal absent. Native action is uninterruptible once started; no artificial cancellation.",
+        "Resolve actual effect charge count from current native talent keyword (always-full bonus) for forecast radius, independent of actual spend and reserve. Do not credit server-only arcs as hits.",
+        "Use current action finish/terminal where observable; separate accepted local start, same-pool debit, actual end and server effect. Preserve defense rescue priority."
+      ],
+      "caller_changes": "Core parser and SmartPet fallback emit through their existing mutually exclusive owners; update both callers of gate:emitted/ack/observe consistently and existing hook callbacks.",
+      "state_transition_invariants": [
+        "No second SmartAbilities owner.",
+        "No manual start attributed to pending auto.",
+        "No timer-only resend.",
+        "Reserve is paid cost, not predicted effect charge count."
+      ],
+      "expected_behavior": "Both native IDs settle only their own injected generation; talent forecast corresponds to native effect count; real player F remains unchanged.",
+      "existing_behavior_to_preserve": "Existing reserve, Hound/Trapper and daemonhost safety, manual priorities and forecast-only logs.",
+      "regression_risks": "False ack, missed short native transition, stale target token, conflating manual versus auto.",
+      "development_completion_criteria": "Both native IDs settle only their own injected generation; talent forecast corresponds to native effect count; real player F remains unchanged.",
+      "future_independent_acceptance": "Both IDs, base/emitter charge variants, always-full keyword on/off, same frame manual F, wrong generation, actual payment and terminal, no server hit fabrication.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 3
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

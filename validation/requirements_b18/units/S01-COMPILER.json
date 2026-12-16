@@ -1,0 +1,91 @@
+{
+  "unit_id": "S01-COMPILER",
+  "canonical_class": "EXTERNAL_EVIDENCE_ONLY",
+  "canonical_priority": "P4",
+  "batch_id": null,
+  "original_requirement_ids": [
+    42,
+    43,
+    45
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "LuaJIT unavailable in development. No installation or execution. Required real LuaJIT 2.1 proof is external, not a development or packaging blocker."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Preserve existing partition/loader. Only split new closures if static capture evidence warrants; do not run compiler in development. Record external exact-current prerequisite.",
+    "Existing loader and module partition, no speculative global redesign."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "S01-COMPILER",
+      "priority": "P4",
+      "change_class": "review",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "original_requirement_ids": [
+        42,
+        43,
+        45
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Source partition and loader corrections are present. Static reading cannot establish compiled LuaJIT prototype headroom or real native loader behavior.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "partitioned helper table:3585-3626"
+        },
+        {
+          "path": "install/mods/dmf/scripts/mods/dmf/modules/core/io.lua",
+          "functions_and_lines": "11-12,65-103: BOM/raw read/compile/runtime contract"
+        },
+        {
+          "path": "install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua",
+          "functions_and_lines": "10-42: native splash ownership"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatRuntimeHooks.lua",
+          "functions_and_lines": "442-468: disable/unload"
+        },
+        {
+          "path": "validation/final_acceptance18.py",
+          "functions_and_lines": "compile_luajit:35-66"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/game_states/game/state_splash.lua",
+          "functions_and_lines": "native splash lifecycle"
+        }
+      ],
+      "existing_state": "Existing coordinator partition, loader safe/unsafe modes and callbacks.",
+      "required_changes": [
+        "Preserve existing partition/loader. Only split new closures if static capture evidence warrants; do not run compiler in development. Record external exact-current prerequisite."
+      ],
+      "caller_changes": "Existing loader and module partition, no speculative global redesign.",
+      "state_transition_invariants": [
+        "No executable validation in development."
+      ],
+      "expected_behavior": "No unsupported completeness claim; preserve existing correction, track exact-current compile proof.",
+      "existing_behavior_to_preserve": "BOM, errors, safe/unsafe args/returns, splash exact ownership.",
+      "regression_risks": "Unnecessary partition or callback removal.",
+      "development_completion_criteria": "No unsupported completeness claim; preserve existing correction, track exact-current compile proof.",
+      "future_independent_acceptance": "Real LuaJIT 2.1, 55-upvalue ceiling and loader lifecycle; separately authorized.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 31,
+      "previous_disposition": "REQUIRES_EXTERNAL_EVIDENCE"
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "EXTERNAL_EVIDENCE_PENDING",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

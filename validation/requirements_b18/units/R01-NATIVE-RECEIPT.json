@@ -1,0 +1,1441 @@
+{
+  "unit_id": "R01-NATIVE-RECEIPT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_17",
+  "original_requirement_ids": [
+    3,
+    7,
+    14,
+    20,
+    23,
+    24,
+    26,
+    27,
+    29,
+    31,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "For production strict requests require all handler/unit/slot/template/action component/context/start/raw/fixed generation prerequisites; do not allow finite previous-start to bypass missing identity. Bind one admission token before actual raw write; no token for rejected/unknown input. During physical conflict record exact physical admission; never infer origin from a timer.",
+    "Extend existing native observation path (SmartFireCycle.install and existing Core shooting/ammo hook integration, not another input writer) with a compact exact emission record for local non-resim ActionShoot generation: handler/component identities, slot/template, native action start/context, used_input, current fire_configuration/index, monotonic per-generation ordinal, actual post-native _shoot and matching _spend_ammunition/shot-concluded boundary. Observe _prepare_shooting only as preparation; counter increment alone is not dispatch. Keep one bounded outstanding generation receipt/consumer, clear on terminal/retirement; no retaining world or action-object graph. If Core telemetry is disabled, exact control receipt must still work via the existing Aiming observation owner; do not depend on opt-in mission metrics.",
+    "Use ActionShoot.start reset as a verified reset boundary, not a sampled positive first baseline. In s:tick consume each verified emission once, including first shot before first parser ACK, and accept real terminal even if component has reset. If no exact first/terminal proof, retain unknown, do not manufacture delta or renew authorization from unrelated snapshot. Snapshot time/ammo remains diagnostics/fallback for non-exact legacy paths only, not a strict receipt.",
+    "Use actual resource readback paired with that emission; native no-cost/crit/reduced/double ammo proc may cause zero/different debit, so no universal one-round delta assertion for live buffs. Record actual amount; controlled base fixtures expect one round. Native data_valid and ranged attack concluded are separate from dispatch; server hit/accuracy remain separate.",
+    "At shot_observed/burst_observed pass the exact observed generation and count (not one callback per arbitrary sample). Preserve real terminal even for shortened burst. At native auto stop or hard handoff, settle only already-owned receipts, stop writing immediately on lost owner, no next trigger until current terminal/handoff confirmed.",
+    "Update responsive context and M.requested_start143 callers to supply exact request and current native identity; replace strict advanced(snapshot,p.before) credit with consumed native emission record; feed same count to existing learning and Veteran offer settlement without inventing target hit. Keep _shot_auto_authorization13 as presentation/diagnostic unless exact generation linked. Extend existing A02 controlled observer rather than building duplicate test framework.",
+    "Extend the SAME observer from RANGED_01 at the existing ActionShoot observation points. Capture pre-advance fire configuration identity and generation immediately before actual native emission, complete after spend for that emission. Do not rely on post-advance index or count increment alone. Retain one per-generation emission sequence and bounded history.",
+    "For dual auto/stub store actual selected hand/config identity even if damage and resource pool are the same. Never infer index 2 from index 1 or from prior action.",
+    "For conventional and warp flame gas distinguish actual emitted pulse from contacts and later burn ticks. Store native actual resource mutation (ammo or warp) from the matched pulse; no receipt per target contact.",
+    "For Staff projectile use existing native dispatch/payment boundary (ActionSpawnProjectile._pay_for_projectile, actual projectile emission provenance). For Voidblast use native ActionExplosion.start charge/payment and distinct server effect evidence. For Electrokinetic use start, ongoing owned channel, stop/finish and actual warp payment, not a fictitious bullet sequence.",
+    "Keep Staff primary root ACK and charge-controller fire-start ACK as admission only. Advance actual fired/spread/settlement evidence only when typed emission/terminal is observed. Preserve meaningful admission-only counters if explicitly named and not reused as hit/payment proof.",
+    "For P1 and P2 Lasguns pair actual debit of multiple ammo units with a single native emission, preserve zero-debit or buff-modified native outcome rather than force nominal cost. Unknown/missing debit stays unresolved, not PASS.",
+    "SmartAimingTriggerAndLedger responsive shot_observed and burst_observed consume bounded same-generation receipt; ResponsiveTrigger uses correct family-specific continuation/terminal, existing writer only.",
+    "SmartStaffController.tick and SmartAimingNativeInput.new_lifecycle consume typed proof; action acceptance, actual emitted event, paid cost and terminal remain separate.",
+    "N02 opt-in consumer receives exact native stat and resource proof only; missile remains F03 owner and not routed through ordinary secondary.",
+    "Keep parent one observer: in actual ActionShoot.fixed_update emission boundary observe selected fire_config before _next_fire_state, actual _shoot dispatch and matching _spend_ammunition/_handle_shot_concluded_stats once. Store compact current local same handler/unit/slot/template/component/start/context/raw/config/ordinal, actual before/after clip, native reported consumption (including clipped/zero) and attack-concluded validity separately. Do not increment on _prepare_shooting alone. Preserve exact prior parent local nonresim and no extra hooks/input writer; distinguish one config and one attack from ammunition count and actual damage.",
+    "Extend existing SmartFireCycle.resources nominal forecast, not receipt, to retain native fixed/charged range and allow_shots_with_less_than_required_ammo distinction. For P2M3, calculate current native rounded 2..9 from actual charge, native admission nominal4 or partial clip; P3M3=2, Laspistol M1=2/M3=3, others ordinary1, plasma quick3 and charged1..8. Never fabricate no-ammo-on-crit/Leadbelcher payment from forecast. Native missing fixed usage is not an implicit one-unit cost. Capture actual native keyword-adjusted cost and observed clipped debit separately; preserve valid zero-cost attack.",
+    "In ResponsiveTrigger.s:tick and existing _maybe_auto_fire shot_observed/burst_observed, consume each actual native emission exactly once, including emissions before first sampled parser tick, during native minimum-hold drain, and after physical takeover only as native/physical, not synthetic proof. P3 hip .15, P1 Stubber .5/.5 or .025/.1, P2 hip .3; do not generate repeated pulses or truncate legal native minimum hold. P2 ADS single must not inherit hip auto profile.",
+    "In existing M.new_lifecycle for charge_ammo, use actual charge root and exact native release/shot generation and payment. P2M3 ADS keep_charge and fully_charged native automatic release; hip action_end/stunned and ADS stunned also native dispatch paths. If forced release after withdrawal, record separately, do not call it a canceled-with-no-shot or fabricated intended release.",
+    "In SmartPlasmaController.tick preserve primary/secondary ACK counters as admission counters (rename labels if necessary, retain telemetry compatibility); add settlement consumption of parent exact emitted record. Bind root/chain request and observed context even when no competing physical sample (primary_receipt143 absent at 528). Retire pending after observed emission/payment/terminal or explicitly canceled/failed, not only action name/start. Preserve no replacement during unresolved native commit; native direct auto-chain/stun and braced LMB/stun treated distinctly. Keep manual assist only when matching physical root.",
+    "In existing vent_goal branch 562-580 and SmartOverloads request/cancel owner, distinguish requested cooling, reached heat goal, native vent admission (action_vent vs override, exact same slot and context), actual overheat_remove_at_t advance with heat removal, native terminal. completed_vents only after native owned vent evidence, not passive cooling/reload/other manual vent. Request can end when heat goal reached but native uninterruptible action continues; await actual terminal before new offense. Do not write vent or heat from Aiming. No duplicate native hook: extend parent action/terminal observation plus existing same-slot heat state.",
+    "Existing Aiming _weapon_aim_profile and _maybe_auto_fire pass current exact selected config and owner; SmartFireCycle observer feeds ResponsiveTrigger, charge-ammo lifecycle, SmartPlasmaController and opt-in Veteran, not a second independent event ledger.",
+    "Core and Aiming current owner retirement; existing SmartOverloads plan reports native vent phase/terminal only for same generation. A02 and A05 normalize actual emitted observations and exact field assertions.",
+    {
+      "function": "SmartFireCycle.install: extend existing shared dispatch/processed callback",
+      "edit": "Capture actual native action generation, selected fire configuration/pool, slot identity, and pre-dispatch native counters at the existing observation point; append exactly one emission ordinal after actual native dispatch. For pellets, bind _prepare_shooting and completed _process_hits/_next_fire_state to that ordinal; incomplete fragments and repeated processed callbacks never count as a second shell. Do not equate _process_hits with actual hit on predicted target. Use the existing native hook locations, not additional parallel observers."
+    },
+    {
+      "function": "_shot_snapshot / _observe_shot",
+      "edit": "Replace loose OR with the same-generation emission receipt from parent. Keep ammo_t, clip, reserve, native action count, shell completion and resource cost as separate observations. Record cost zero only from native path, do not infer shot from clip transfer/refill. Preserve native concluded-attack statistic separately. A P2 double is one emission/one shell attack with actual selected 32-pellet shell and nominal cost2 or one-round fallback; a Ripper burst is per-shell ordinals; projectile dispatch is not impact."
+    },
+    {
+      "function": "ResponsiveTrigger.tick and _inject_fire",
+      "edit": "Consume only matching receipt for current owned generation; retain native minimum-hold and raw input continuation through bounded burst/auto; if no matching terminal, record unknown/cancel and do not fabricate attack. Preserve exact physical/defense priority; do not force repeated presses to mimic cadence."
+    },
+    "Pass existing pending action identity and selected shell/config/pool to shared receipt and terminal consumer; retain parent R01 configuration identity. Feed A02 exactly one distinct per-emission receipt and link terminal separately.",
+    "Reuse prior R01-NATIVE-RECEIPT exact attack/action/emission identity. Classify native Veteran/Gunlugger reload, Focus free-ammo clip/reserve transfer and exit restore, barrage ammo return as non-shot resource events. Match actual shot only with its native firing action/emission and ammo disposition, including native saved ammo; no separate ledger. Expose read-only valid scalar forecast to F01.",
+    "Existing SmartAiming/Core receipts and F03 native ability observer.",
+    "Do not add G to ordinary ammo or shot-cardinality ledger. Reuse native action/owner identity contract and existing observation boundary where applicable; F03 owns exact G debit/dispatch/terminal, existing native stats owns effects. Extra grenade/child effects are not additional ordinary shots.",
+    "Shared observer if required by F03, not second hook; preserve SmartAbilities release writer.",
+    "Extend existing shared observation contract to retain ordered native emission identity, selected configuration, conclusion occurrence and actual debit independently; consume only matching current owner/generation, distinguish resimulation and actual native event, no repeated polling marker reuse. Correlate native conclusion and debit with existing hook/receipt owner; if unavailable keep unknown, not another parallel hook/ledger. N02 consumes the same receipt and read-only native stat deltas."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R01-NATIVE-RECEIPT",
+      "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+      "priority": "P1",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        "03",
+        "07",
+        "21",
+        "22",
+        "23",
+        "24",
+        "27",
+        "31",
+        "45",
+        "50"
+      ],
+      "assigned_identities": [
+        "arc_rifle_p1_m1",
+        "autogun_p1_m1",
+        "autogun_p1_m2",
+        "autogun_p1_m3",
+        "autogun_p2_m1",
+        "autogun_p2_m2",
+        "autogun_p2_m3",
+        "autogun_p3_m1",
+        "autogun_p3_m2",
+        "autogun_p3_m3",
+        "autopistol_p1_m1",
+        "bolter_p1_m1",
+        "bolter_p1_m2",
+        "boltpistol_p1_m1",
+        "boltpistol_p1_m2"
+      ],
+      "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+      "defect": "ResponsiveTrigger.requested_start143 finite-prior branch enforces component/context/raw only when all three pre-fields are nonnil, otherwise accepts name/time. On first acknowledgement s:tick records current num_shots_fired as baseline (248-255) even if an actual first shot has occurred since input parsing; ActionShoot.start resets it to zero (174) and finish resets (707). Later native delta and advanced() OR timestamp/ammo decrease are not exact same-generation emission receipts. This can undercount the first emission, accept a resource change as a shot, or discard a terminal before attribution. Existing native fire cadence remains authoritative and does not need replacement. Mission telemetry certificate uses time-window authorization, not an exact input receipt, and is diagnostic only.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+          "functions_and_lines": "M.requested_start143, advanced, s:tick, stop/cancel 37-65, 86-116, 117-376"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+          "functions_and_lines": "responsive context, shot_observed, burst_observed, hold/release, mod._trigger49_stop 530-663, 717-790"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+          "functions_and_lines": "_shot_snapshot, _observe_shot, _stop_fire_simulation 550-681"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "M.install existing _prepare_shooting hook 862-912"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua",
+          "functions_and_lines": "certificate, origin, shooting, _spend_ammunition hook 175-190, 505-560"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "functions_and_lines": "start; fixed_update; _prepare_shooting; _spend_ammunition; _next_fire_state; finish; _handle_shot_concluded_stats 100-232, 244-374, 402-567, 653-713, 1168-1230"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_start_action, _update_action, _finish_action 136-184, 266-316, 547-607"
+        }
+      ],
+      "existing_state": "Pending request p with before_action/component/context/start/raw, native_seen, native_start_t/native_context146, native_component/count/first_count, p.before, native_shots_in_generation, current _shot_auto_authorization13; exact native action_shoot component and fire_last_t; existing scoped native observer hooks and Core telemetry.",
+      "required_changes": [
+        "For production strict requests require all handler/unit/slot/template/action component/context/start/raw/fixed generation prerequisites; do not allow finite previous-start to bypass missing identity. Bind one admission token before actual raw write; no token for rejected/unknown input. During physical conflict record exact physical admission; never infer origin from a timer.",
+        "Extend existing native observation path (SmartFireCycle.install and existing Core shooting/ammo hook integration, not another input writer) with a compact exact emission record for local non-resim ActionShoot generation: handler/component identities, slot/template, native action start/context, used_input, current fire_configuration/index, monotonic per-generation ordinal, actual post-native _shoot and matching _spend_ammunition/shot-concluded boundary. Observe _prepare_shooting only as preparation; counter increment alone is not dispatch. Keep one bounded outstanding generation receipt/consumer, clear on terminal/retirement; no retaining world or action-object graph. If Core telemetry is disabled, exact control receipt must still work via the existing Aiming observation owner; do not depend on opt-in mission metrics.",
+        "Use ActionShoot.start reset as a verified reset boundary, not a sampled positive first baseline. In s:tick consume each verified emission once, including first shot before first parser ACK, and accept real terminal even if component has reset. If no exact first/terminal proof, retain unknown, do not manufacture delta or renew authorization from unrelated snapshot. Snapshot time/ammo remains diagnostics/fallback for non-exact legacy paths only, not a strict receipt.",
+        "Use actual resource readback paired with that emission; native no-cost/crit/reduced/double ammo proc may cause zero/different debit, so no universal one-round delta assertion for live buffs. Record actual amount; controlled base fixtures expect one round. Native data_valid and ranged attack concluded are separate from dispatch; server hit/accuracy remain separate.",
+        "At shot_observed/burst_observed pass the exact observed generation and count (not one callback per arbitrary sample). Preserve real terminal even for shortened burst. At native auto stop or hard handoff, settle only already-owned receipts, stop writing immediately on lost owner, no next trigger until current terminal/handoff confirmed."
+      ],
+      "caller_changes": [
+        "Update responsive context and M.requested_start143 callers to supply exact request and current native identity; replace strict advanced(snapshot,p.before) credit with consumed native emission record; feed same count to existing learning and Veteran offer settlement without inventing target hit. Keep _shot_auto_authorization13 as presentation/diagnostic unless exact generation linked. Extend existing A02 controlled observer rather than building duplicate test framework."
+      ],
+      "state_transition_invariants": [
+        "One input admission -> at most one action generation, one emitted shot ordinal counted once; prepare != emission != ammo debit != confirmed hit != terminal. Only same exact owner can settle a receipt. Physical takeover, resim or replacement never credits old action. Native ActionShoot controls cadence and early termination."
+      ],
+      "expected_behavior": "First actual shot is accounted once when ACK is late; unrelated ammo transfer/previous generation never credited; exact current terminal survives counter reset. All assigned ordinary fire lanes use the same receipt contract.",
+      "existing_behavior_to_preserve": [
+        "Exact idle/ADS root rule and accepted continuation, native max_shots, manual input arbitration, native release and controller exclusivity; no changes to native _shoot calls or game damage."
+      ],
+      "regression_risks": [
+        "Do not double-hook or call native emission function twice; no extra per-shot broadphase or unbounded telemetry. Do not change cadence to make receipts easier."
+      ],
+      "development_completion_criteria": [
+        "First actual shot is accounted once when ACK is late; unrelated ammo transfer/previous generation never credited; exact current terminal survives counter reset. All assigned ordinary fire lanes use the same receipt contract."
+      ],
+      "future_independent_acceptance": [
+        "First-frame and delayed ACK for single/burst/auto; P3 M1=3 and M3=2, short burst; same action new context, physical same-frame input, no-cost/reduced/double debit, last round, reload/weapon switch, resim, terminal before next sample. Live native stat accuracy remains external."
+      ],
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "preserve_parent_unit": null
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P1",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          23,
+          24,
+          26,
+          27,
+          31,
+          44,
+          50
+        ],
+        "assigned_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "RANGED_01 already isolated pre-dispatch/after-index mismatch. In this batch alternating dual configurations, single multi-entry twirl, charged ammo, flame pulses and Staff actions show why one generic shot counter cannot settle every route. SmartFireCycle.install _prepare_shooting is before _shoot and spend; Staff primary ACK and charge-controller action-start acknowledgment are not emissions.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-648; install 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+            "functions_and_lines": "_legacy_release_owned18 69-84; _direct_enemy19 265-354; _maybe_auto_fire 384+; _trigger49_profile 482; native responsive context 513-663; shot_observed 717-733; burst_observed 734-741; press/hold/release 742-780"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+            "functions_and_lines": "native lifecycle 221-312"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "live_validator 354-401; fire_route 402-419; reload_route 420-445; charge_route 446-510; new_lifecycle 522-969"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+            "functions_and_lines": "native_plan28 1107-1315; manual_charge_handoff 1321-1361; tick 1423-2437; primary root acknowledgment 1467-1522; lower goal 2105; marker read 1038-1106"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "charge fire start 798-807; released pending 813-823"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "existing_state": [
+          "Existing exact owned request and action context, pending/active/released token, native action generation, configuration index, fixed clock; parent bounded receipt ledger.",
+          "ActionShoot chooses configuration before preparation; stats and actual resource delta separate. Spawn, explosion, chain, gas differ."
+        ],
+        "required_changes": [
+          "Extend the SAME observer from RANGED_01 at the existing ActionShoot observation points. Capture pre-advance fire configuration identity and generation immediately before actual native emission, complete after spend for that emission. Do not rely on post-advance index or count increment alone. Retain one per-generation emission sequence and bounded history.",
+          "For dual auto/stub store actual selected hand/config identity even if damage and resource pool are the same. Never infer index 2 from index 1 or from prior action.",
+          "For conventional and warp flame gas distinguish actual emitted pulse from contacts and later burn ticks. Store native actual resource mutation (ammo or warp) from the matched pulse; no receipt per target contact.",
+          "For Staff projectile use existing native dispatch/payment boundary (ActionSpawnProjectile._pay_for_projectile, actual projectile emission provenance). For Voidblast use native ActionExplosion.start charge/payment and distinct server effect evidence. For Electrokinetic use start, ongoing owned channel, stop/finish and actual warp payment, not a fictitious bullet sequence.",
+          "Keep Staff primary root ACK and charge-controller fire-start ACK as admission only. Advance actual fired/spread/settlement evidence only when typed emission/terminal is observed. Preserve meaningful admission-only counters if explicitly named and not reused as hit/payment proof.",
+          "For P1 and P2 Lasguns pair actual debit of multiple ammo units with a single native emission, preserve zero-debit or buff-modified native outcome rather than force nominal cost. Unknown/missing debit stays unresolved, not PASS."
+        ],
+        "caller_changes": [
+          "SmartAimingTriggerAndLedger responsive shot_observed and burst_observed consume bounded same-generation receipt; ResponsiveTrigger uses correct family-specific continuation/terminal, existing writer only.",
+          "SmartStaffController.tick and SmartAimingNativeInput.new_lifecycle consume typed proof; action acceptance, actual emitted event, paid cost and terminal remain separate.",
+          "N02 opt-in consumer receives exact native stat and resource proof only; missile remains F03 owner and not routed through ordinary secondary."
+        ],
+        "state_transition_invariants": [
+          "Native action/generation/handler/slot/template/config identity must match. One actual event may be consumed only once for a current observation.",
+          "No synthetic local server hits or native effects. Physical input delivered unchanged. Stop and retire on owner/generation/world loss; never reuse stale receipt."
+        ],
+        "expected_behavior": [
+          "One parent receipt owner, bounded lifetime and exact typed emission/pay/terminal; no action-start or synthetic counter accepted as shot.",
+          "Separate receipt types for same native contracts; 14 assigned ordinary weapon marks accounted, delegated missile unchanged."
+        ],
+        "existing_behavior_to_preserve": [
+          "All valid native auto/burst/single cadence, current charge state machine, native weapon switches, alternate-shell valuation, no duplicate observers or writers."
+        ],
+        "regression_risks": [
+          "Index captured after native advance; double-count on resimulation; count before dispatch; pulse multiplied by hit count; assuming debit==1; changing primary ACK semantics incorrectly."
+        ],
+        "development_completion_criteria": [
+          "One parent receipt owner, bounded lifetime and exact typed emission/pay/terminal; no action-start or synthetic counter accepted as shot.",
+          "Separate receipt types for same native contracts; 14 assigned ordinary weapon marks accounted, delegated missile unchanged."
+        ],
+        "future_independent_acceptance": [
+          "Later independent current fixture: reject preparation-only, wrong config/generation, repeated receipt, resimulation, no emission, missing debit; verify both dual indices, special twirl indices, modified ammo, flame hip/stream, each of four Staff types and charged release. Live actual native damage/effect evidence remains separate."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-NATIVE-RECEIPT",
+        "additional_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "precise_delta": [
+          "Extend the SAME observer from RANGED_01 at the existing ActionShoot observation points. Capture pre-advance fire configuration identity and generation immediately before actual native emission, complete after spend for that emission. Do not rely on post-advance index or count increment alone. Retain one per-generation emission sequence and bounded history.",
+          "For dual auto/stub store actual selected hand/config identity even if damage and resource pool are the same. Never infer index 2 from index 1 or from prior action.",
+          "For conventional and warp flame gas distinguish actual emitted pulse from contacts and later burn ticks. Store native actual resource mutation (ammo or warp) from the matched pulse; no receipt per target contact.",
+          "For Staff projectile use existing native dispatch/payment boundary (ActionSpawnProjectile._pay_for_projectile, actual projectile emission provenance). For Voidblast use native ActionExplosion.start charge/payment and distinct server effect evidence. For Electrokinetic use start, ongoing owned channel, stop/finish and actual warp payment, not a fictitious bullet sequence.",
+          "Keep Staff primary root ACK and charge-controller fire-start ACK as admission only. Advance actual fired/spread/settlement evidence only when typed emission/terminal is observed. Preserve meaningful admission-only counters if explicitly named and not reused as hit/payment proof.",
+          "For P1 and P2 Lasguns pair actual debit of multiple ammo units with a single native emission, preserve zero-debit or buff-modified native outcome rather than force nominal cost. Unknown/missing debit stays unresolved, not PASS."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          "03",
+          "07",
+          "21",
+          "22",
+          "23",
+          "24",
+          "27",
+          "31",
+          "45",
+          "50"
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P1",
+        "priority_contract": {
+          "parent_versions": [
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P1",
+              "dependencies": [
+                "C02-CONTEXT"
+              ]
+            },
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P1",
+              "dependencies": [
+                "C02-CONTEXT",
+                "C01-HOLD"
+              ]
+            }
+          ],
+          "change_to_parent_priority_authorized": false,
+          "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          23,
+          24,
+          27,
+          31,
+          50
+        ],
+        "assigned_identities": [
+          "lasgun_p2_m3",
+          "lasgun_p3_m1",
+          "lasgun_p3_m2",
+          "lasgun_p3_m3",
+          "laspistol_p1_m1",
+          "laspistol_p1_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+        "defect": "Parent R01 native receipt defect applies to all fifteen: preparation hook, action-start/time/ammo proxy and terminal are not distinct actual emission evidence. Plasma ACK at 417-429 and 526-550 is an action admission observation; active native forced chain or action may precede actual dispatch. A nominal debit of two, three, or charged cost can be zero or clipped; min hold can cause additional emissions. Existing native planner and exact ordinary mode selection do not cure this.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-649; native_dot_snapshot146 709-776; observe 778-813; decision 814-861; install shared_report 862-902 and native preparation 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+            "functions_and_lines": "native lifecycle 221-312"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "live_validator 354-401; fire_route 402-419; reload_route 420-445; charge_route 446-510; new_lifecycle 522-969"
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "functions_and_lines": "_ranged_special_timing25 1853-1958; _ranged_push_worthwhile 3411-3490; _request_ranged_push 3576+"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+            "functions_and_lines": "reset/cancel_vent 50-70; native_valid/template_charge/costs 84-117; current_heat/ammo_available/guard_attack 118-143; plasma_m2_group/target_context 144-205; native_plan28 207-278; new_action_observed 358-370; tick 371-699 (secondary ACK 417-429, manual/defense gates 438-505, primary ACK 526-550, vent 560-584, brace 596-638, admission 655-699)"
+          },
+          {
+            "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+            "functions_and_lines": "plasma_vent_health_safe67 522-546; _sc_auto_attack_allowed67 548-602; _sc_request_plasma_vent114 / _sc_cancel_plasma_vent114 632-657; update_vent and tactical_plasma_band 1162-1185; physical interruption 1818-1828; existing input writer 1992-2004"
+          },
+          {
+            "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+            "functions_and_lines": "ammo_state 106-131; stat_snapshot 132-149; projection 150-164; native_whole_mission 212-223; settle_shot 282-315; primary_offer 324-371; primary_requested/primary_observed 374-409; update 410-467"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "9-23",
+            "contract": "Native required-ammo admission, partial-clip exception, missing fixed usage is not proof of unit cost."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge_ammo.lua",
+            "lines": "13-34",
+            "contract": "Charge-ammo max-charge uses actual clip and native max_ammo_charge."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+            "lines": "26-88",
+            "contract": "Actual charge component cap, current charge template, keep_charge, reset at native finish, ready state."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+            "lines": "8-35",
+            "contract": "Inherits ActionCharge, delegates heat state; not ActionChargeAmmo."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+            "lines": "31-61,82-172,191-219",
+            "contract": "Shot and elapsed-charge heat, critical multiplier, passive/reload cooling and distinct timed vent mutations."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_vent_overheat.lua",
+            "lines": "24-137",
+            "contract": "Native vent start, tick heat removal, self damage gate, actual finish; request/goal not equivalent to native vent."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+            "lines": "580-603",
+            "contract": "Native no-ammo-consumption-on-crits keyword in Veteran buff; native cost must not be inferred from nominal."
+          }
+        ],
+        "existing_state": [
+          "Existing SmartFireCycle.install preparation observer and existing Core report path; parent one exact local non-resim generation receipt.",
+          "ResponsiveTrigger pending generation; charge lifecycle M.new_lifecycle; SmartPlasmaController primary_pending/primary_receipt143, secondary_pending/secondary_receipt18, owns_brace, native context and slot; SmartOverloads existing vent plan."
+        ],
+        "required_changes": [
+          "Keep parent one observer: in actual ActionShoot.fixed_update emission boundary observe selected fire_config before _next_fire_state, actual _shoot dispatch and matching _spend_ammunition/_handle_shot_concluded_stats once. Store compact current local same handler/unit/slot/template/component/start/context/raw/config/ordinal, actual before/after clip, native reported consumption (including clipped/zero) and attack-concluded validity separately. Do not increment on _prepare_shooting alone. Preserve exact prior parent local nonresim and no extra hooks/input writer; distinguish one config and one attack from ammunition count and actual damage.",
+          "Extend existing SmartFireCycle.resources nominal forecast, not receipt, to retain native fixed/charged range and allow_shots_with_less_than_required_ammo distinction. For P2M3, calculate current native rounded 2..9 from actual charge, native admission nominal4 or partial clip; P3M3=2, Laspistol M1=2/M3=3, others ordinary1, plasma quick3 and charged1..8. Never fabricate no-ammo-on-crit/Leadbelcher payment from forecast. Native missing fixed usage is not an implicit one-unit cost. Capture actual native keyword-adjusted cost and observed clipped debit separately; preserve valid zero-cost attack.",
+          "In ResponsiveTrigger.s:tick and existing _maybe_auto_fire shot_observed/burst_observed, consume each actual native emission exactly once, including emissions before first sampled parser tick, during native minimum-hold drain, and after physical takeover only as native/physical, not synthetic proof. P3 hip .15, P1 Stubber .5/.5 or .025/.1, P2 hip .3; do not generate repeated pulses or truncate legal native minimum hold. P2 ADS single must not inherit hip auto profile.",
+          "In existing M.new_lifecycle for charge_ammo, use actual charge root and exact native release/shot generation and payment. P2M3 ADS keep_charge and fully_charged native automatic release; hip action_end/stunned and ADS stunned also native dispatch paths. If forced release after withdrawal, record separately, do not call it a canceled-with-no-shot or fabricated intended release.",
+          "In SmartPlasmaController.tick preserve primary/secondary ACK counters as admission counters (rename labels if necessary, retain telemetry compatibility); add settlement consumption of parent exact emitted record. Bind root/chain request and observed context even when no competing physical sample (primary_receipt143 absent at 528). Retire pending after observed emission/payment/terminal or explicitly canceled/failed, not only action name/start. Preserve no replacement during unresolved native commit; native direct auto-chain/stun and braced LMB/stun treated distinctly. Keep manual assist only when matching physical root.",
+          "In existing vent_goal branch 562-580 and SmartOverloads request/cancel owner, distinguish requested cooling, reached heat goal, native vent admission (action_vent vs override, exact same slot and context), actual overheat_remove_at_t advance with heat removal, native terminal. completed_vents only after native owned vent evidence, not passive cooling/reload/other manual vent. Request can end when heat goal reached but native uninterruptible action continues; await actual terminal before new offense. Do not write vent or heat from Aiming. No duplicate native hook: extend parent action/terminal observation plus existing same-slot heat state."
+        ],
+        "caller_changes": [
+          "Existing Aiming _weapon_aim_profile and _maybe_auto_fire pass current exact selected config and owner; SmartFireCycle observer feeds ResponsiveTrigger, charge-ammo lifecycle, SmartPlasmaController and opt-in Veteran, not a second independent event ledger.",
+          "Core and Aiming current owner retirement; existing SmartOverloads plan reports native vent phase/terminal only for same generation. A02 and A05 normalize actual emitted observations and exact field assertions."
+        ],
+        "state_transition_invariants": [
+          "One native generation/ordinal per actual dispatch; no receipt reuse, no fired count inferred from clip delta, no damage inferred from emission; actual spend may be zero/clipped. Native prepare/start, dispatch, spend, valid stats, effect, stop/terminal are distinct.",
+          "Native manual input and minimum-hold drain take precedence; source-proven forced transitions remain native and are not claimed as synthetic success.",
+          "No new shot on stale world/slot/component or unresolved old input; same-pool native spend only. Vent goal/passive cooling/reload not vent terminal."
+        ],
+        "expected_behavior": [
+          "All fifteen use one exact native emission/terminal contract; clip and concluded attack cardinality independent; all pending/root cases are identity-bound and retire safely. Existing native sustained automatic mode remains native; no extra synthetic cadence.",
+          "Plasma native vent completion requires matched activation, actual cooling evidence and terminal; passive/reload goal-reaching is classified separately."
+        ],
+        "existing_behavior_to_preserve": [
+          "All previous R01 and R02 receipt contracts, native cadence and stop behavior, physical fallback/charge handoff, SmartPlasmaController manual/heat protection, existing SmartOverloads vent health and interruption gates."
+        ],
+        "regression_risks": [
+          "Double accounting first shot; duplicate `_shoot`/Core hooks; attributing forced/manual shot to synthetic owner; miscounting multi-unit or critical zero payment; late receipt retaining native extension; false vent completion."
+        ],
+        "development_completion_criteria": [
+          "All fifteen use one exact native emission/terminal contract; clip and concluded attack cardinality independent; all pending/root cases are identity-bound and retire safely. Existing native sustained automatic mode remains native; no extra synthetic cadence.",
+          "Plasma native vent completion requires matched activation, actual cooling evidence and terminal; passive/reload goal-reaching is classified separately."
+        ],
+        "future_independent_acceptance": [
+          "Current exact native same-generation distinct receipt per actual emission including first before poll, multi-emission/min-hold stop, manual conflict, zero/clipped cost, reload/aim switch, forced charge release, native canceled/no emission, real native vent vs passive/reload cooling and terminal. Preserve independent current A02/A05."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-NATIVE-RECEIPT",
+        "additional_identities": [
+          "lasgun_p2_m3",
+          "lasgun_p3_m1",
+          "lasgun_p3_m2",
+          "lasgun_p3_m3",
+          "laspistol_p1_m1",
+          "laspistol_p1_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "precise_delta": [
+          "Keep parent one observer: in actual ActionShoot.fixed_update emission boundary observe selected fire_config before _next_fire_state, actual _shoot dispatch and matching _spend_ammunition/_handle_shot_concluded_stats once. Store compact current local same handler/unit/slot/template/component/start/context/raw/config/ordinal, actual before/after clip, native reported consumption (including clipped/zero) and attack-concluded validity separately. Do not increment on _prepare_shooting alone. Preserve exact prior parent local nonresim and no extra hooks/input writer; distinguish one config and one attack from ammunition count and actual damage.",
+          "Extend existing SmartFireCycle.resources nominal forecast, not receipt, to retain native fixed/charged range and allow_shots_with_less_than_required_ammo distinction. For P2M3, calculate current native rounded 2..9 from actual charge, native admission nominal4 or partial clip; P3M3=2, Laspistol M1=2/M3=3, others ordinary1, plasma quick3 and charged1..8. Never fabricate no-ammo-on-crit/Leadbelcher payment from forecast. Native missing fixed usage is not an implicit one-unit cost. Capture actual native keyword-adjusted cost and observed clipped debit separately; preserve valid zero-cost attack.",
+          "In ResponsiveTrigger.s:tick and existing _maybe_auto_fire shot_observed/burst_observed, consume each actual native emission exactly once, including emissions before first sampled parser tick, during native minimum-hold drain, and after physical takeover only as native/physical, not synthetic proof. P3 hip .15, P1 Stubber .5/.5 or .025/.1, P2 hip .3; do not generate repeated pulses or truncate legal native minimum hold. P2 ADS single must not inherit hip auto profile.",
+          "In existing M.new_lifecycle for charge_ammo, use actual charge root and exact native release/shot generation and payment. P2M3 ADS keep_charge and fully_charged native automatic release; hip action_end/stunned and ADS stunned also native dispatch paths. If forced release after withdrawal, record separately, do not call it a canceled-with-no-shot or fabricated intended release.",
+          "In SmartPlasmaController.tick preserve primary/secondary ACK counters as admission counters (rename labels if necessary, retain telemetry compatibility); add settlement consumption of parent exact emitted record. Bind root/chain request and observed context even when no competing physical sample (primary_receipt143 absent at 528). Retire pending after observed emission/payment/terminal or explicitly canceled/failed, not only action name/start. Preserve no replacement during unresolved native commit; native direct auto-chain/stun and braced LMB/stun treated distinctly. Keep manual assist only when matching physical root.",
+          "In existing vent_goal branch 562-580 and SmartOverloads request/cancel owner, distinguish requested cooling, reached heat goal, native vent admission (action_vent vs override, exact same slot and context), actual overheat_remove_at_t advance with heat removal, native terminal. completed_vents only after native owned vent evidence, not passive cooling/reload/other manual vent. Request can end when heat goal reached but native uninterruptible action continues; await actual terminal before new offense. Do not write vent or heat from Aiming. No duplicate native hook: extend parent action/terminal observation plus existing same-slot heat state."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "9-23",
+            "contract": "Native required-ammo admission, partial-clip exception, missing fixed usage is not proof of unit cost."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge_ammo.lua",
+            "lines": "13-34",
+            "contract": "Charge-ammo max-charge uses actual clip and native max_ammo_charge."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+            "lines": "26-88",
+            "contract": "Actual charge component cap, current charge template, keep_charge, reset at native finish, ready state."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+            "lines": "8-35",
+            "contract": "Inherits ActionCharge, delegates heat state; not ActionChargeAmmo."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+            "lines": "31-61,82-172,191-219",
+            "contract": "Shot and elapsed-charge heat, critical multiplier, passive/reload cooling and distinct timed vent mutations."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_vent_overheat.lua",
+            "lines": "24-137",
+            "contract": "Native vent start, tick heat removal, self damage gate, actual finish; request/goal not equivalent to native vent."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+            "lines": "580-603",
+            "contract": "Native no-ammo-consumption-on-crits keyword in Veteran buff; native cost must not be inferred from nominal."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "parent_source": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "priority": "P1",
+            "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+            "original_requirement_ids": [
+              "03",
+              "07",
+              "21",
+              "22",
+              "23",
+              "24",
+              "27",
+              "31",
+              "45",
+              "50"
+            ]
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "priority": "P1",
+            "operation": "EXTEND_EXISTING",
+            "original_requirement_ids": [
+              3,
+              7,
+              23,
+              24,
+              26,
+              27,
+              31,
+              44,
+              50
+            ]
+          }
+        ],
+        "parent_original_requirement_ids": [
+          "03",
+          "07",
+          "21",
+          "22",
+          "23",
+          23,
+          24,
+          "24",
+          26,
+          27,
+          "27",
+          3,
+          31,
+          "31",
+          44,
+          "45",
+          "50",
+          50,
+          7
+        ],
+        "parent_merge": "Union scopes, references, required changes, invariants, dependencies and later acceptance. Retain all parent instructions, including other marks. Do not replace parent record or priority."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P1",
+        "priority_contract": {
+          "original_priority": "P1",
+          "prior_priority_history": [
+            {
+              "batch": "RANGED_01",
+              "priority": "P1"
+            },
+            {
+              "batch": "RANGED_02",
+              "priority": "P1"
+            },
+            {
+              "batch": "RANGED_03",
+              "priority": "P1"
+            }
+          ],
+          "decision": "Preserve parent priority and all additive dependencies. Do not overwrite any earlier differing priority; original priority retained here. New work ordered after actual declared dependencies; no additional priority promotion."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          23,
+          24,
+          27,
+          31,
+          50
+        ],
+        "assigned_identities": [
+          "ogryn_rippergun_p1_m1",
+          "ogryn_rippergun_p1_m2",
+          "ogryn_rippergun_p1_m3",
+          "ogryn_thumper_p1_m1",
+          "ogryn_thumper_p1_m2",
+          "ogryn_thumper_p1_m3",
+          "shotgun_p1_m1",
+          "shotgun_p1_m2",
+          "shotgun_p1_m3",
+          "shotgun_p2_m1",
+          "shotgun_p2_m3",
+          "shotgun_p3_m1",
+          "shotgun_p4_m1",
+          "shotgun_p4_m2",
+          "shotpistol_shield_p1_m1",
+          "stubrevolver_p1_m1",
+          "stubrevolver_p1_m2",
+          "needlepistol_p1_m1",
+          "needlepistol_p1_m2",
+          "needlepistol_p1_m3"
+        ],
+        "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+        "defect": "Current _observe_shot accepts a time advance OR ammo timestamp OR decreased magazine OR salvo_complete as a verified shot. The callback in SmartFireCycle.install is not an exact generation-bound dispatch and shell completion proof. For multi-frame shell, finite bursts, doubles, reload transfer, zero-cost modifier, and delayed projectile, these are different events. R04 adds native shell/emission semantics to the already confirmed parent, not a second hook.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+            "function": "_shot_snapshot, _observe_shot",
+            "lines": [
+              550,
+              654
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "function": "install",
+            "lines": [
+              862,
+              930
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "function": "live_description/resources",
+            "lines": [
+              452,
+              648
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+            "function": "tick/admit continuation",
+            "lines": [
+              94,
+              312
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+            "function": "_inject_fire and release owner",
+            "lines": [
+              977,
+              1110
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartDamageEvidence.lua",
+            "function": "install_hooks",
+            "lines": [
+              229,
+              287
+            ]
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+            "function": "generate_unwield_action; base actions; base hierarchy; generate_action_overrides; generate_wield_chain_actions",
+            "lines": [
+              110,
+              377
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_input_hierarchy.lua",
+            "function": "add_missing: keep ordered destination, append missing input keys only",
+            "lines": [
+              48,
+              62
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "function": "native action start/context/used input",
+            "lines": [
+              215,
+              316
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_action_handler_data.lua",
+            "function": "native ranged_load_special admission; native action-kind dispatch",
+            "lines": [
+              338,
+              374
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "function": "start: nominal-ammo conditional special state",
+            "lines": [
+              170,
+              200
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "function": "fire state, dispatch, spend and native state transition",
+            "lines": [
+              315,
+              374
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "function": "_prepare_shooting and _spend_ammunition: native buff/cost accounting",
+            "lines": [
+              402,
+              563
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "function": "_handle_shot_concluded_stats; actual ammo pool and timestamp",
+            "lines": [
+              1168,
+              1218
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+            "function": "_shoot/_save_pellet_hits",
+            "lines": [
+              151,
+              357
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+            "function": "_process_hits; _add_shotshell_buff",
+            "lines": [
+              358,
+              775
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+            "function": "_next_fire_state, _prepare_shooting, _shotshell_template",
+            "lines": [
+              824,
+              915
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "function": "shots_fired, shots_missed, native accuracy",
+            "lines": [
+              274,
+              325
+            ]
+          }
+        ],
+        "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+        "required_changes": [
+          {
+            "function": "SmartFireCycle.install: extend existing shared dispatch/processed callback",
+            "edit": "Capture actual native action generation, selected fire configuration/pool, slot identity, and pre-dispatch native counters at the existing observation point; append exactly one emission ordinal after actual native dispatch. For pellets, bind _prepare_shooting and completed _process_hits/_next_fire_state to that ordinal; incomplete fragments and repeated processed callbacks never count as a second shell. Do not equate _process_hits with actual hit on predicted target. Use the existing native hook locations, not additional parallel observers."
+          },
+          {
+            "function": "_shot_snapshot / _observe_shot",
+            "edit": "Replace loose OR with the same-generation emission receipt from parent. Keep ammo_t, clip, reserve, native action count, shell completion and resource cost as separate observations. Record cost zero only from native path, do not infer shot from clip transfer/refill. Preserve native concluded-attack statistic separately. A P2 double is one emission/one shell attack with actual selected 32-pellet shell and nominal cost2 or one-round fallback; a Ripper burst is per-shell ordinals; projectile dispatch is not impact."
+          },
+          {
+            "function": "ResponsiveTrigger.tick and _inject_fire",
+            "edit": "Consume only matching receipt for current owned generation; retain native minimum-hold and raw input continuation through bounded burst/auto; if no matching terminal, record unknown/cancel and do not fabricate attack. Preserve exact physical/defense priority; do not force repeated presses to mimic cadence."
+          }
+        ],
+        "caller_changes": [
+          "Pass existing pending action identity and selected shell/config/pool to shared receipt and terminal consumer; retain parent R01 configuration identity. Feed A02 exactly one distinct per-emission receipt and link terminal separately."
+        ],
+        "state_transition_invariants": [
+          "One local generation per native owner; emission ordinal monotonically scoped; one receipt consumed once; no resource debit inferred from name/timestamp; no post-terminal replay; native physical input and safety win."
+        ],
+        "expected_behavior": [
+          "All 20 templates use same existing receipt path; source supports shell vs projectile vs hitscan distinctions and exact cost. No competing native hook or writer. M3 controlled template only pending mapping."
+        ],
+        "existing_behavior_to_preserve": [
+          "Correct native burst/automatic continuation, manual input, projectile tracking, weakspot/armor; actual ammo modifiers and all prior parent contracts."
+        ],
+        "regression_risks": [
+          "Losing finite burst due to premature terminal; double-counting pellet frames; ignoring zero-cost native shot; falsely attributing reload or manual fire."
+        ],
+        "development_completion_criteria": [
+          "All 20 templates use same existing receipt path; source supports shell vs projectile vs hitscan distinctions and exact cost. No competing native hook or writer. M3 controlled template only pending mapping."
+        ],
+        "future_independent_acceptance": [
+          "Current exact source receipts for 680 historical rows, Ripper 2/3/auto with min hold, P2 1/2 rounds, P4 charge/refill vs ordinary shot, interrupted salvo, native dispatch/impact separation, manual/defense/switch/cancel."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "dependency_additions": [],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-NATIVE-RECEIPT",
+        "parent_sources": [
+          {
+            "source": "RANGED_01",
+            "priority": "P1",
+            "depends_on": [
+              "C02-CONTEXT"
+            ]
+          },
+          {
+            "source": "RANGED_02",
+            "priority": "P1",
+            "depends_on": [
+              "C02-CONTEXT",
+              "C01-HOLD"
+            ]
+          },
+          {
+            "source": "RANGED_03",
+            "priority": "P1",
+            "depends_on": [
+              "C02-CONTEXT",
+              "C01-HOLD"
+            ]
+          }
+        ],
+        "precise_delta": [
+          {
+            "function": "SmartFireCycle.install: extend existing shared dispatch/processed callback",
+            "edit": "Capture actual native action generation, selected fire configuration/pool, slot identity, and pre-dispatch native counters at the existing observation point; append exactly one emission ordinal after actual native dispatch. For pellets, bind _prepare_shooting and completed _process_hits/_next_fire_state to that ordinal; incomplete fragments and repeated processed callbacks never count as a second shell. Do not equate _process_hits with actual hit on predicted target. Use the existing native hook locations, not additional parallel observers."
+          },
+          {
+            "function": "_shot_snapshot / _observe_shot",
+            "edit": "Replace loose OR with the same-generation emission receipt from parent. Keep ammo_t, clip, reserve, native action count, shell completion and resource cost as separate observations. Record cost zero only from native path, do not infer shot from clip transfer/refill. Preserve native concluded-attack statistic separately. A P2 double is one emission/one shell attack with actual selected 32-pellet shell and nominal cost2 or one-round fallback; a Ripper burst is per-shell ordinals; projectile dispatch is not impact."
+          },
+          {
+            "function": "ResponsiveTrigger.tick and _inject_fire",
+            "edit": "Consume only matching receipt for current owned generation; retain native minimum-hold and raw input continuation through bounded burst/auto; if no matching terminal, record unknown/cancel and do not fabricate attack. Preserve exact physical/defense priority; do not force repeated presses to mimic cadence."
+          }
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "title": "Stance ammo transfer is not a native attack",
+        "operation": "EXTEND",
+        "priority": "P1",
+        "priority_note": "Retain original parent priority and existing dependencies. No silent override of earlier extensions.",
+        "change_class": "production",
+        "parent_change_class": null,
+        "original_requirement_ids": [
+          3,
+          7,
+          14,
+          20,
+          29,
+          47
+        ],
+        "assigned_identities": [
+          "veteran_combat_ability_stance",
+          "veteran_combat_ability_stance_improved",
+          "ogryn_ranged_stance",
+          "broker_ability_focus",
+          "broker_ability_focus_improved"
+        ],
+        "prior_ranged_extensions": [
+          {
+            "batch": "RANGED_01",
+            "priority": "P1",
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
+          },
+          {
+            "batch": "RANGED_02",
+            "priority": "P1",
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
+          },
+          {
+            "batch": "RANGED_03",
+            "priority": "P1",
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
+          },
+          {
+            "batch": "RANGED_04",
+            "priority": "P1",
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
+          }
+        ],
+        "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
+        "defect": "Native reload/focus fill/stop/return mutates ammo without a shot; do not let an ability-related delta satisfy a native fire observation. This is a scoped extension of the previously demonstrated shared receipt gap, not a new hook.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "600-795",
+            "function_or_definition": "base_snapshot and native ammo forecast"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "lines": "319-429",
+            "function_or_definition": "stance window"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+            "lines": "615-679,771-905,1035-1124,1209-1262,1367-1445,1605-1625",
+            "function_or_definition": "can_use_ability, _update_ability_resources, consume_ability_resource, pause/resume, get_target_ability_resource_pool, native cost and consumption proc"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316,697-709,762-905,910-973,1105-1122",
+            "function_or_definition": "finish/start action, used_input/context, ordered chain validity"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_ability_base.lua",
+            "lines": "25-65",
+            "function_or_definition": "ActionAbilityBase.start/finish; pay at start or finish; cooldown pause"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buff_extension_base.lua",
+            "lines": "434-488,605-621,764-794,938-940",
+            "function_or_definition": "_add_buff, buff_start_time, has_buff_using_buff_template, buffs"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buffs/buff.lua",
+            "lines": "366-370,518-537,615-622",
+            "function_or_definition": "instance_id, duration, start_time"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_stance_change.lua",
+            "lines": "36-206",
+            "function_or_definition": "start/finish, native wield, buff, reload, refill, vent, action blocks"
+          }
+        ],
+        "existing_state": "Use exact existing state and fields described in required_changes and record native contracts; proposed scalar receipt fields are additions to the current transaction owner, not native APIs.",
+        "required_changes": [
+          "Reuse prior R01-NATIVE-RECEIPT exact attack/action/emission identity. Classify native Veteran/Gunlugger reload, Focus free-ammo clip/reserve transfer and exit restore, barrage ammo return as non-shot resource events. Match actual shot only with its native firing action/emission and ammo disposition, including native saved ammo; no separate ledger. Expose read-only valid scalar forecast to F01."
+        ],
+        "caller_changes": [
+          "Existing SmartAiming/Core receipts and F03 native ability observer."
+        ],
+        "state_transition_invariants": [
+          "Ability resource, ammo transfer and shot cardinality distinct."
+        ],
+        "expected_behavior": "No native attack count from stance ammo mutation.",
+        "existing_behavior_to_preserve": [
+          "All earlier ranged receipt contracts, no duplicate observer."
+        ],
+        "regression_risks": [
+          "Losing real shots across stance change; double count refund."
+        ],
+        "development_completion_criteria": [
+          "Exact classifier and current action generation."
+        ],
+        "future_independent_acceptance": [
+          "Real shots before/during/after stance; reload, no-ammo and refund without shot."
+        ],
+        "depends_on": [],
+        "merge_rule": "Add only scoped deltas. Preserve prior implementations and acceptance inventory; no executable validation."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "title": "FG_02 compatibility with exact ranged receipt owner",
+        "operation": "EXTEND",
+        "priority": "P1",
+        "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+        "change_class": "REVIEW_ONLY",
+        "parent_change_class": "PRODUCTION",
+        "original_requirement_ids": [
+          "03",
+          "07",
+          "21",
+          "22",
+          "23",
+          "24",
+          "27",
+          "31",
+          "45",
+          "50"
+        ],
+        "assigned_identities": [
+          "arc_grenade",
+          "adamant_grenade",
+          "adamant_grenade_improved",
+          "adamant_shock_mine",
+          "veteran_frag_grenade",
+          "veteran_smoke_grenade",
+          "veteran_krak_grenade",
+          "zealot_shock_grenade",
+          "zealot_fire_grenade",
+          "ogryn_grenade_box",
+          "ogryn_grenade_box_cluster",
+          "ogryn_grenade_frag",
+          "ogryn_grenade_friend_rock",
+          "broker_tox_grenade"
+        ],
+        "prior_extensions": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+            "priority": "P1",
+            "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "operation": "EXTEND_EXISTING",
+            "priority": "P1",
+            "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "operation": "EXTEND_EXISTING",
+            "priority": "P1",
+            "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "operation": "EXTEND_EXISTING_UNIT",
+            "priority": "P1",
+            "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-NATIVE-RECEIPT",
+            "operation": "EXTEND",
+            "priority": "P1",
+            "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+          }
+        ],
+        "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+        "defect": "Review-only boundary: grenade dispatch must not be conflated with ordinary ranged shooting statistics or create duplicate observers.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "2921-2954,4419-4518",
+            "function_or_definition": "throw_observation18 and current receipt intake"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+            "lines": "230-270",
+            "function_or_definition": "release edge"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+            "lines": "1-34",
+            "function_or_definition": "ability registration / resource normalization"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+            "lines": "377-395",
+            "function_or_definition": "native grenade template registry"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+            "lines": "11-20,110-135,323-377",
+            "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+            "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+            "lines": "30-71,73-164,166-182",
+            "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+            "lines": "81-85",
+            "function_or_definition": "ActionWeaponBase.start consumption condition"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+            "lines": "20-94",
+            "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+            "lines": "912-1084",
+            "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+            "lines": "149-432,433-733,736-806,879-945",
+            "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "52-88",
+            "function_or_definition": "ActionUtility.projectile_template; ability_item"
+          }
+        ],
+        "existing_state": [
+          "Existing ranged exact native receipt parent and existing SmartAbilities G transaction."
+        ],
+        "required_changes": [
+          "Do not add G to ordinary ammo or shot-cardinality ledger. Reuse native action/owner identity contract and existing observation boundary where applicable; F03 owns exact G debit/dispatch/terminal, existing native stats owns effects. Extra grenade/child effects are not additional ordinary shots."
+        ],
+        "caller_changes": [
+          "Shared observer if required by F03, not second hook; preserve SmartAbilities release writer."
+        ],
+        "state_transition_invariants": [
+          "Distinct resource pools, generation and receipt domains; no cross-credit."
+        ],
+        "expected_behavior": "Existing ranged receipts remain unchanged, G uses exact owned route.",
+        "existing_behavior_to_preserve": [
+          "All RANGED_01-04 contracts, no new input writer."
+        ],
+        "regression_risks": [
+          "Cross-credit, duplicate native hook."
+        ],
+        "development_completion_criteria": [
+          "No ordinary ammo assumption or generic receipt reuse in G routes."
+        ],
+        "future_independent_acceptance": [
+          "G while ordinary weapon is active, physical/manual handoff, no false ranged shot."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "C01-HOLD"
+        ],
+        "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "extends_unit_id": "R01-NATIVE-RECEIPT",
+        "unit_id": "R01-NATIVE-RECEIPT",
+        "priority": "P1",
+        "change_type": "PRODUCTION",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          3,
+          7,
+          31
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "work_units",
+            "priority": "P1"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          }
+        ],
+        "production_functions": [
+          "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua:507-575,619-780",
+          "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua:140-162,221-312",
+          "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua:296-314"
+        ],
+        "native_contract": [
+          "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua:244-374,481-565,1168-1178",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua:151-242,730-743",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:269-328,3974-3997"
+        ],
+        "root_cause": "Nominal resource costs and native shot start/dispatch do not necessarily equal concluded attack or actual debit. Ammo hook does not contain action generation.",
+        "required_changes": [
+          "Extend existing shared observation contract to retain ordered native emission identity, selected configuration, conclusion occurrence and actual debit independently; consume only matching current owner/generation, distinguish resimulation and actual native event, no repeated polling marker reuse. Correlate native conclusion and debit with existing hook/receipt owner; if unavailable keep unknown, not another parallel hook/ledger. N02 consumes the same receipt and read-only native stat deltas."
+        ],
+        "state_transition_invariants": [
+          "No duplicate observation or synthetic stat. Native event may have zero cost; delayed result not guessed."
+        ],
+        "additional_dependencies": [],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "All RANGED_01-04 receipt and specialist contracts."
+        ],
+        "regression_risks": [
+          "Receipt double use, resim duplicate, one-shot/multi-pellet mismatch."
+        ],
+        "development_completion_criteria": [
+          "One exact event/debit pairing or unknown with no false proof."
+        ],
+        "future_external_acceptance": [
+          "Distinct concluded events, shell frames, charge costs, zero-cost proc, resim/reload/manual mismatch; A02 distinct ordinals."
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/G",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness and exact selected native slot/admission remain necessary. Prefer one configured native emission remaining before reload only when already useful and non-delaying; never postpone an actual requested or admitted reload. During protected reload or its qualified start intent, defer automatic Focus even if refill/native legality would allow it. After actual native reload completion or retirement freshly reevaluate normal usefulness and legality. Urgent/short-lived/unknown forecast may preserve immediate ordinary behavior only outside protection. Keep actual ammo cost/cadence, bounded one-owner opportunity and retirement on context/equipment/effect loss. No forced reload, shot, native refill, mutation, fire suppression, independent owner or automatic interruption. Physical F/reload and necessary defense retain priority; exact native payment, buff/refill/terminal readbacks and both authorized Focus Penance readbacks preserved. J narrowly supersedes all historical automatic earliest-legal-reload activation expectations.",
+      "implemented": "OFFLINE-19 focused removal of automatic reload exception, shared candidate and commit fences; preserve previous nonconflicting source and exact native receipts.",
+      "remaining": "Exact native selected shot/burst/multi-mode consumption and reload transfer phase coverage where supported, selected benefit lifetime and effect-specific magazine refill witness; all 20 future acceptance cases unexecuted. Native reload terminal/continuation and all J writers remain partial.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "historical_contract_before_J": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness remains necessary; no reload-only or clip-empty prerequisite. Prefer one configured native emission remaining, imminent necessary reload or earliest native legal reload boundary when better than immediate. Use actual current ammo, selected shot/burst cost, cadence, native admission and reload phase. Bounded intentional deferral tied to one owner, original useful opportunity, weapon/equipment, ability, context, generation, deadline; no per-frame reset. Urgent/short-lived opportunity or unknown forecast preserves ordinary immediate behavior. No forced reload, ammo spending/refill/mutation, fire suppression, independent camera/input/transaction owner. Physical F/reload and defense retain priority. Retire on changed weapon, context, active effect, lost opportunity; exact actual ability payment/buff/refill/terminal, not inferred refill. Preserve both authorized Focus Penance readbacks and unrelated Veteran/Ogryn behavior.",
+      "superseded_by_J": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "historical_implemented_before_J": "Exact Broker-specific refill configuration, verified current secondary ammo, native reload gate; allows known empty and native legal reload only. One weak-ref bounded advisory deferral after useful candidate and legality; exact fresh existing aiming hint cost/cadence when qualified. Immediate urgency/unknown/not-imminent/one-emission/reload/expired exceptions. No new input writer or ammo mutation."
+    },
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
+      "disposition": "PENDING_RECONCILIATION",
+      "contract": "Separate OFFLINE-07 Psyker and Broker receipts; observe terminal boundary, never equate registration with loss or sum unrelated counters.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
+    }
+  ]
+}

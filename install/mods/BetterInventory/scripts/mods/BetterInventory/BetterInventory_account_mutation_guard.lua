@@ -1,0 +1,283 @@
+local Promise = require("scripts/foundation/utilities/promise")
+
+local Guard = {}
+local auto_crafter
+local additional_busy
+local logout_resets = {}
+local host_mod
+local owned_call_depth = 0
+local blocked_notice_keys = {}
+-- DMF owns this tiny table across Ctrl+Shift+R. It contains no views, promises,
+-- callbacks or controller references; only native-write settlement counters.
+local fence = { generation = 0, pending = 0 }
+local generation = 0
+local active = true
+local installed_hooks = {}
+local logout_hook
+local pack_values = table.pack or function(...)
+	return { n = select("#", ...), ... }
+end
+local unpack_values = table.unpack or unpack
+
+local SERVICE_MUTATIONS = {
+    {path="scripts/managers/data_service/services/profiles_service",methods={"equip_items_in_slots"},prefix="profiles"},
+	{
+		path = "scripts/managers/data_service/services/store_service",
+		methods = { "purchase_item", "purchase_item_with_wallet" },
+		prefix = "store",
+	},
+	{
+		path = "scripts/managers/data_service/services/crafting_service",
+		methods = {
+			"add_weapon_expertise",
+			"extract_weapon_mastery",
+			"replace_perk_in_weapon",
+			"replace_trait_in_weapon",
+			"upgrade_weapon_rarity",
+			"upgrade_gadget_rarity",
+		},
+		prefix = "crafting",
+	},
+	{
+		path = "scripts/managers/data_service/services/mastery_service",
+		methods = { "claim_levels_by_new_exp", "purchase_traits", "switch_mark" },
+		prefix = "mastery",
+	},
+	{
+		path = "scripts/managers/data_service/services/gear_service",
+		methods = { "delete_gear_batch" },
+		prefix = "gear",
+	},
+	{
+		path = "scripts/utilities/items",
+		methods = { "set_item_id_as_favorite" },
+		prefix = "items",
+	},
+}
+
+local function log(level, message)
+	local logger = host_mod and host_mod[level]
+
+	if type(logger) == "function" then
+		pcall(logger, host_mod, "%s", "[AutoCrafterGuard] " .. tostring(message))
+	end
+end
+
+local function notify(message)
+	local managers = rawget(_G, "Managers")
+	local event_manager = managers and managers.event
+
+	if event_manager and type(event_manager.trigger) == "function" then
+		pcall(event_manager.trigger, event_manager, "event_add_notification_message", "custom", {
+			line_1 = "Auto Crafter Helper",
+			line_2 = message,
+		})
+	end
+end
+
+local function rejected(kind)
+	return Promise.rejected({
+		code = "better_inventory_auto_crafter_busy",
+		description = "Auto Crafter has an account request in flight; " .. tostring(kind) .. " was blocked until it settles",
+	})
+end
+
+local function rejected_invalid_mark(gear_id, mark_id)
+	local description = "Malformed weapon-mark request was ignored (gear_id=" .. tostring(gear_id) .. ", mark_id=" .. tostring(mark_id) .. ")"
+
+	log("error", description)
+	notify(description)
+
+	return Promise.rejected({
+		code = "better_inventory_invalid_mark_request",
+		description = description,
+	})
+end
+
+function Guard.configure(dependencies)
+	dependencies = dependencies or {}
+	host_mod = dependencies.mod or host_mod
+	auto_crafter = dependencies.auto_crafter or auto_crafter
+	additional_busy = dependencies.additional_busy or additional_busy
+	-- Replaced, not appended: a reconfigure can never duplicate or keep a stale reset.
+	logout_resets = dependencies.logout_resets or logout_resets
+	if host_mod and type(host_mod.persistent_table) == "function" then
+		fence = host_mod:persistent_table("account_write_fence", { generation = 0, pending = 0 })
+	end
+	fence.generation = (fence.generation or 0) + 1
+	fence.pending = fence.pending or 0
+	generation = fence.generation
+	active = true
+	blocked_notice_keys = {}
+end
+
+function Guard.has_pending()
+	return fence.pending > 0
+end
+
+function Guard.set_active(value)
+	if active and value ~= true then
+		fence.generation = fence.generation + 1
+		generation = fence.generation
+	end
+	active = value == true
+	-- DMF disables hooks before on_disabled. Retain only the account guard
+	-- while a native write is pending; once settled it is a pass-through.
+	if not active and Guard.has_pending() and host_mod and type(host_mod.hook_enable) == "function" then
+		for _, hook in ipairs(installed_hooks) do
+			pcall(host_mod.hook_enable, host_mod, hook[1], hook[2])
+		end
+	end
+	-- Logout only clears state that can never settle, so it stays live while disabled.
+	if not active and logout_hook and host_mod and type(host_mod.hook_enable) == "function" then
+		pcall(host_mod.hook_enable, host_mod, logout_hook, "logout")
+	end
+end
+
+-- BackendManager.logout runs Promise.reset() and cancels every backend promise;
+-- a canceled promise never runs next/catch, so in-flight writes can never settle.
+function Guard.on_backend_logout()
+	fence.epoch = (fence.epoch or 0) + 1
+	fence.pending = 0
+	fence.owner_generation = nil
+	blocked_notice_keys = {}
+	if auto_crafter and type(auto_crafter.on_backend_logout) == "function" then
+		local ok, err = pcall(auto_crafter.on_backend_logout)
+		if not ok then log("error", "Auto Crafter logout reset failed: " .. tostring(err)) end
+	end
+	for name, reset in pairs(logout_resets) do
+		local ok, err = pcall(reset)
+		if not ok then log("error", tostring(name) .. " logout reset failed: " .. tostring(err)) end
+	end
+end
+
+local function observe_settlement(result)
+	if type(result) ~= "table" or type(result.next) ~= "function" then
+		return
+	end
+	local state = fence
+	if state.pending == 0 then
+		state.owner_generation = generation
+	end
+	state.pending = state.pending + 1
+	local epoch = state.epoch
+	local settled = false
+	local function settle()
+		-- A write from before a logout reset was already dropped from pending.
+		if not settled and state.epoch == epoch then
+			settled = true
+			state.pending = state.pending - 1
+			if state.pending == 0 then state.owner_generation = nil end
+		end
+	end
+	-- Observe the original promise, not a cancelable read wrapper or a
+	-- controller-generation callback. Failure to attach stays fail-closed.
+	local ok, err = pcall(result.next, result, settle, settle)
+	if not ok then log("error", "Could not observe native write settlement: " .. tostring(err)) end
+end
+
+function Guard.scope()
+	local epoch = generation
+	return {
+		with_owned_call = function(callback)
+			if epoch ~= fence.generation then return rejected("stale runtime dispatch") end
+			return Guard.with_owned_call(callback)
+		end,
+	}
+end
+
+function Guard.with_owned_call(callback)
+	if type(callback) ~= "function" then
+		error("owned account mutation callback is unavailable")
+	end
+	if not active or generation ~= fence.generation or fence.pending > 0 and fence.owner_generation ~= generation then
+		return rejected("previous runtime dispatch")
+	end
+
+	owned_call_depth = owned_call_depth + 1
+	local results = pack_values(pcall(callback))
+	owned_call_depth = math.max(0, owned_call_depth - 1)
+
+	if not results[1] then
+		error(results[2], 0)
+	end
+	observe_settlement(results[2])
+
+	return unpack_values(results, 2, results.n)
+end
+
+function Guard.is_owned_call()
+	return owned_call_depth > 0
+end
+
+function Guard.revision()
+    return fence.revision or 0
+end
+function Guard.changed()
+    fence.revision=Guard.revision()+1
+end
+Guard.observe_penance_write67=function(promise)
+    observe_settlement(promise)
+    Guard.changed()
+    return true
+end
+function Guard.intercept(kind,original,service,...)
+    -- Native callers retain their own result, error, and Promise identity.
+    if Guard.is_owned_call() then return original(service,...) end
+    Guard.changed()
+    if auto_crafter and type(auto_crafter.interrupt_for_external_mutation)=="function"
+        and type(auto_crafter.is_busy)=="function" then
+        local ok,busy=pcall(auto_crafter.is_busy)
+        if ok and busy then
+            pcall(auto_crafter.interrupt_for_external_mutation,kind)
+        end
+    end
+    local result=pack_values(original(service,...))
+    observe_settlement(result[1])
+    return unpack_values(result,1,result.n)
+end
+
+function Guard.install_hooks(mod)
+	if not mod or type(mod.hook) ~= "function" then
+		return false
+	end
+
+	local installed = 0
+
+	for _, definition in ipairs(SERVICE_MUTATIONS) do
+		local ok, service_class = pcall(require, definition.path)
+
+		if ok and type(service_class) == "table" then
+			for _, method_name in ipairs(definition.methods) do
+				if type(service_class[method_name]) == "function" then
+					local kind = definition.prefix .. "." .. method_name
+					local hook_ok, hook_error = pcall(mod.hook, mod, service_class, method_name, function(original, service, ...)
+						return Guard.intercept(kind, original, service, ...)
+					end)
+
+					if hook_ok then
+						installed = installed + 1
+						installed_hooks[#installed_hooks + 1] = { service_class, method_name }
+					else
+						log("error", "Could not hook " .. kind .. ": " .. tostring(hook_error))
+					end
+				end
+			end
+		end
+	end
+
+	local backend_ok, backend_manager = pcall(require, "scripts/foundation/managers/backend/backend_manager")
+	if backend_ok and type(backend_manager) == "table" and type(backend_manager.logout) == "function" and type(mod.hook_safe) == "function" then
+		local hook_ok, hook_error = pcall(mod.hook_safe, mod, backend_manager, "logout", function() Guard.on_backend_logout() end)
+		if hook_ok then logout_hook = backend_manager else log("error", "Could not hook backend logout: " .. tostring(hook_error)) end
+	end
+
+	log("info", string.format("Installed %d account-mutation interception hook(s).", installed))
+
+	return installed > 0
+end
+
+
+Guard.SERVICE_MUTATIONS = SERVICE_MUTATIONS
+
+return Guard

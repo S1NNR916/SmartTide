@@ -1,0 +1,163 @@
+{
+  "unit_id": "A04-JIT",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P0-ACCEPTANCE",
+  "batch_id": "DEV_47",
+  "original_requirement_ids": [
+    42,
+    43,
+    45,
+    50
+  ],
+  "dependencies_original_union": [
+    "A06-RECEIPTS"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_46"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "LuaJIT unavailable in development. No installation or execution. Required real LuaJIT 2.1 proof is external, not a development or packaging blocker."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Require actual verified LuaJIT 2.1 version and current compile PASS before dependent execution (including direct, ranged, supplemental, determinism and performance as applicable). Preserve Lua 5.4 separately; never use its PASS to substitute.",
+    "Record absent/wrong version/failure/blocked precisely; no stale compile receipt from other bytes or unverified executable. In report/resume bind exact candidate/toolchain identity.",
+    "Current main stage guards and existing compile_luajit; keep existing runner and prerequisite ordering, not a second framework.",
+    "Do not execute or install LuaJIT in development; user reports unavailable. Actual external LuaJIT 2.1 full per-file/prototype coverage, project target <=55 upvalues and exit receipt distinct from Lua54. On later authorized external preflight unavailable -> BLOCKED_LUAJIT_UNAVAILABLE; no final dependent PASS. Optional separately authorized provisional Lua54 evidence explicitly nonfinal."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "A04-JIT",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        42,
+        43,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Lua 5.4 syntax_ok alone admits direct/ranged/supplemental after missing/failed real LuaJIT. Performance gate has stricter prerequisite.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "main:265-337"
+        },
+        {
+          "path": "validation/final_acceptance18.py",
+          "functions_and_lines": "compile_luajit:35-66"
+        },
+        {
+          "path": "validation/harness/run_offline.py",
+          "functions_and_lines": "invoke:48-55"
+        },
+        {
+          "path": "AGENTS.md",
+          "functions_and_lines": "actual prerequisite order"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Actual LuaJIT 2.1 version, compile receipt for current source, 55-upvalue ceiling; Lua 5.4 supplemental syntax result.",
+      "required_changes": [
+        "Require actual verified LuaJIT 2.1 version and current compile PASS before dependent execution (including direct, ranged, supplemental, determinism and performance as applicable). Preserve Lua 5.4 separately; never use its PASS to substitute.",
+        "Record absent/wrong version/failure/blocked precisely; no stale compile receipt from other bytes or unverified executable. In report/resume bind exact candidate/toolchain identity."
+      ],
+      "caller_changes": "Current main stage guards and existing compile_luajit; keep existing runner and prerequisite ordering, not a second framework.",
+      "state_transition_invariants": [
+        "No dependent acceptance before required real toolchain PASS.",
+        "Separate toolchain receipts."
+      ],
+      "expected_behavior": "All dependent guards check required real version and compile receipt; reporting remains available when blocked.",
+      "existing_behavior_to_preserve": "55-upvalue check, real LuaJIT requirement, supplemental Lua 5.4.",
+      "regression_risks": "Deadlock report-only or independent evidence reading; accidentally allowing Lua 5.4 fallback for required stage.",
+      "development_completion_criteria": "All dependent guards check required real version and compile receipt; reporting remains available when blocked.",
+      "future_independent_acceptance": "Later authorized missing/wrong/fail/PASS real toolchain cases, nested prototypes and loader; none executed now.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 24,
+      "previous_disposition": "CONFIRMED_ACCEPTANCE_DEFECT"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
+      "contract": {
+        "extends_unit_id": "A04-JIT",
+        "change_class": "validation",
+        "original_requirement_ids": [
+          42,
+          43,
+          45,
+          50
+        ],
+        "additional_dependencies": [
+          "A06-RECEIPTS"
+        ],
+        "production_or_acceptance_files": [
+          "validation/current_acceptance18.py:251-339",
+          "validation/harness/final_acceptance18.py:35-83"
+        ],
+        "required_changes": [
+          "Do not execute or install LuaJIT in development; user reports unavailable. Actual external LuaJIT 2.1 full per-file/prototype coverage, project target <=55 upvalues and exit receipt distinct from Lua54. On later authorized external preflight unavailable -> BLOCKED_LUAJIT_UNAVAILABLE; no final dependent PASS. Optional separately authorized provisional Lua54 evidence explicitly nonfinal."
+        ],
+        "development_completion_criteria": [
+          "External runner requires actual JIT proof for required dependent stages; no development or structural ZIP dependency on tool availability."
+        ],
+        "future_independent_acceptance": [
+          "External actual LuaJIT2.1; missing/wrong version, partial coverage, failed compilation and explicit provisional path."
+        ],
+        "executable_validation_authorized": false
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

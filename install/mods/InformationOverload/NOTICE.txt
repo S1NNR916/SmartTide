@@ -1,0 +1,8 @@
+Information Overload 1.1.2 - CUSTOM_LOCAL_MORTIS
+
+Upstream Information Overload credits
+HijaKer - data, records and tracking
+LilyMods - interface and layout
+
+The customized edition merges the supplied Polish variant with upstream 1.1.2.
+Original Havoc map photography is credited in assets/havoc_gallery/NOTICE.txt.

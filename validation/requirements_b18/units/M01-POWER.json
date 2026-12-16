@@ -1,0 +1,473 @@
+{
+  "unit_id": "M01-POWER",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_07",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    11,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend current build_plan and Engine.choose projected state with only native-derived class-specific resource/expiry/transition fields; no invented native APIs. Keep separate projected versus actual spend, exact context invalidation and existing writer. Coordinate the following five independently completable class units. Do not reimplement a generic executor or add duplicate mark-specific logic.",
+    "Catalog -> legal geometry frontier -> PlanLifecycle -> build_plan -> Engine.choose -> existing charge/execution/parser. Feed selected native transition and current authoritative resource through existing admission and continuation; re-read actual balance before next input.",
+    "Register these source-proven additional class-specific gaps under the existing shared umbrella, implemented via MELEE01-SNAPSHOT, MELEE01-ORDERED-BRANCH, M01-COOLDOWN extension, MELEE03-IMPACT-EFFECT and MELEE03-UNMETERED-LANE. Do not add a competing generic resource planner. Retain the five original specialized units and their original 11 powered-mark applicability; these are additional verified contracts, not replacement of previously completed work.",
+    "Use shared changes in MELEE01-SNAPSHOT/ORDERED-BRANCH/CONTACT-FORECAST, MELEE03-IMPACT-EFFECT, M01-COOLDOWN, MELEE02-CROWBAR-MODE/HIT-MASS and MELEE04-SHOUT-PROJECTION."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "M01-POWER",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Shared beam state lacks representation for class-specific resource transitions in the 11 powered marks identified; Dual Shivs remain separate M02. Existing Arc and other supported paths retained.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:6-49; special_behavior:51-125; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756; state creation:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:772+; 815-821,980-982,1054-1064"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+          "functions_and_lines": "existing admission/resource policy"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "functions_and_lines": "legal_root_probe_next22:146+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "planner call:196-197; follow-up:307-323"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_block_charges.lua",
+          "functions_and_lines": "30-82: blocked_attack/passive resource; actual charge source"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_charging.lua",
+          "functions_and_lines": "23-83: Overheat charge, action continuation and lockout"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_kill_count_charges.lua",
+          "functions_and_lines": "33-57,78-136: kill/decay, qualifying breed; exact active state"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_cooldown_charges.lua",
+          "functions_and_lines": "10-63: native activation and recharge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_self_disorientation.lua",
+          "functions_and_lines": "42-94: hit/abort and condition-dependent disorientation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "damage-window exit, including qualifying abort"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+          "functions_and_lines": "actual per-hit and passive charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_warp_charged_attacks.lua",
+          "functions_and_lines": "native charged consumption"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+          "functions_and_lines": "native impact deactivation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "native impact and cooldown"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+          "functions_and_lines": "2155,2219-2220: sweep/shout cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m1.lua",
+          "functions_and_lines": "1345+: block charge and native activation cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m2.lua",
+          "functions_and_lines": "1554+: block charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords_2h/forcesword_2h_p1_m1.lua",
+          "functions_and_lines": "2384-2420: live kill-count wave activation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+          "functions_and_lines": "60: native clear on activation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+          "functions_and_lines": "139-157: native activation debit"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_sword_transonic_knife/transonic_sword_transonic_knife_p1_m1.lua",
+          "functions_and_lines": "3160: toggle"
+        }
+      ],
+      "existing_state": "Existing native graph, planner candidate/beam state, slot_special active/count/required/max/expiry, current variant, existing spent and contact count, exact native input/handler ownership. CSV provides exact per-mark action branches and native special classes.",
+      "required_changes": [
+        "Extend current build_plan and Engine.choose projected state with only native-derived class-specific resource/expiry/transition fields; no invented native APIs. Keep separate projected versus actual spend, exact context invalidation and existing writer. Coordinate the following five independently completable class units. Do not reimplement a generic executor or add duplicate mark-specific logic."
+      ],
+      "caller_changes": "Catalog -> legal geometry frontier -> PlanLifecycle -> build_plan -> Engine.choose -> existing charge/execution/parser. Feed selected native transition and current authoritative resource through existing admission and continuation; re-read actual balance before next input.",
+      "state_transition_invariants": [
+        "Projected event is never a real hit/kill/block receipt.",
+        "Charge, clear, debit, expiration and abort follow selected native action and class.",
+        "Native persistent mode survives target replacement.",
+        "No automatic spend from unobserved acquired resource."
+      ],
+      "expected_behavior": "Route-specific projections cover the identified classes/marks; evidence of shared identical paths used once; all remaining unproved routes stay explicitly bounded in the ledger.",
+      "existing_behavior_to_preserve": "Arc verified sweep/shout; Transonic legal mode graph; legal Light/Heavy continuation, exact target/camera/guard owner; native activation gates; existing bounded beam.",
+      "regression_risks": "Reset persistent mode, fabricate future charge, price non-consuming attacks as consuming or miss abort, universal damage multiplier, unbounded combinatorics.",
+      "development_completion_criteria": "Shared projection copies branch state without mutating actual native state; existing correct class branches preserved. Per-class units implement and finish actual behavior.",
+      "future_independent_acceptance": "71 marks, 1846 positions, class-specific activation/expiry/debit/charge/abort, shield partial charge, wave and charge cancel, Arc exhaustion, new target and native defense handoff; compare equal legal work.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 5,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "M01-POWER",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2",
+          "forcesword_p1_m3",
+          "ogryn_club_p1_m2",
+          "ogryn_club_p1_m3",
+          "ogryn_powermaul_p1_m1",
+          "ogryn_hammer_2h_p1_m1"
+        ],
+        "precise_delta": [
+          "Register these source-proven additional class-specific gaps under the existing shared umbrella, implemented via MELEE01-SNAPSHOT, MELEE01-ORDERED-BRANCH, M01-COOLDOWN extension, MELEE03-IMPACT-EFFECT and MELEE03-UNMETERED-LANE. Do not add a competing generic resource planner. Retain the five original specialized units and their original 11 powered-mark applicability; these are additional verified contracts, not replacement of previously completed work."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "decision_edges:392-521; reachable_frontier_snapshot:713-768"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_root_edges146:446-499; native_admission146:500-556"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "project:304-398; eligible:399-405; choose:772-1399"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "special_behavior:51-125; action_features:128-208; runtime_special_state:249-276; estimate_action_damage:354-492"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+            "functions_and_lines": "_smart_melee_apply_input:474+; special and L/H input:1032-1150; push continuation:1317-1328"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+            "functions_and_lines": "T:_request:381-409 physical takeover"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+            "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          9,
+          10,
+          12
+        ],
+        "caller_changes": [
+          "Register these source-proven additional class-specific gaps under the existing shared umbrella, implemented via MELEE01-SNAPSHOT, MELEE01-ORDERED-BRANCH, M01-COOLDOWN extension, MELEE03-IMPACT-EFFECT and MELEE03-UNMETERED-LANE. Do not add a competing generic resource planner. Retain the five original specialized units and their original 11 powered-mark applicability; these are additional verified contracts, not replacement of previously completed work."
+        ],
+        "state_transition_invariants": [
+          "One projected state owner; exact native admission and real resource state."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Cross-class regression: Force Sword/charge count, folded mode, finite impact charge, unmetered hammer, existing Arc, PowerSword, Force Greatsword, shield and Thunderhammer; no common fake counter."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "M01-POWER",
+        "additional_identities": [
+          "powermaul_2h_p1_m1",
+          "powermaul_2h_p1_m2",
+          "powersword_p1_m1",
+          "powersword_p1_m2",
+          "powermaul_p2_m1",
+          "powermaul_p3_m1",
+          "saw_p1_m1",
+          "transonic_sword_transonic_knife_p1_m1"
+        ],
+        "precise_delta": [
+          "Register the exact class/action-specific additions above under existing umbrella. M1/M2 2h maul explosion and finite M2 cooldown, original P1 count PowerSword, transient P2 shock, Arc actual shout dispatch, persistent Saw and combined Transonic are different contracts. Do not replace original M01-SHIELD/HEAT/WAVE/HAMMER or introduce competing generic special controller. Retain already-correct Arc economy, Crusher ACK, native count bonuses, persistent states and prior batch changes."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "native_manual_special_off18 / persistent_mode_after_action18:6-18; native_contact_activations:20-49; runtime_special_state:249-276"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:517-621; decision_plan:114"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:975-989,1043-1076"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-315"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; special_post_policy:360-560"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "transonic_alternate_entries:316-334; transonic_runtime_mode:336-346; transonic_desired_mode:348-362; transonic_edge_matches_transition:364-378; mode_switch_context_bonus:380-449"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "normal_moveset_entries:586-652; runtime_moveset_signature:666-712; entries_frontier_snapshot:713-747"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; mode_toggle ACK:460-503; final ACK:526+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:114; build_plan:551-621"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+            "functions_and_lines": "fixed_update:40-44; process_hit:51-87; on_special_activation:93-100; on_sweep_action_finish / on_exit_damage_window:110-124"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish / on_exit_damage_window:130-144"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+            "functions_and_lines": "human_powermaul_activated_impact:221-265; human_heavy_powermaul_activated_impact:266-310; human_powermaul_activated_impact_m2:311-355"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+            "functions_and_lines": "fixed_update:39-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+            "functions_and_lines": "update_active:7-27"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+            "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1246"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "native special_active_at_start:324-326"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; _exit_damage_window:932-946; snapshot-dependent hit profiles:1318-1344"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+            "functions_and_lines": "fixed_update:25-28; process_hit:53-57; on_exit_damage_window:63-76"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+            "functions_and_lines": "fixed_update:27-44; on_sweep_action_finish:57-72; on_weapon_shout_action_finish:73-82; process_hit:83-104; on_exit_damage_window:109-123"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "functions_and_lines": "init:15-45; start:46-70; fixed_update:71-97; finish:98-120; _start_shout:121-162; _update_shout:163-199; _collect_targets:200-281"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_shout_templates.lua",
+            "functions_and_lines": "powermaul_p3_pushfollow:30-41"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "chain setup:111-119; actual chain guard:1456+"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+            "functions_and_lines": "fixed_update:29-50; activation/deactivation and sweep callbacks:51-102"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+            "functions_and_lines": "start:18-38; fixed_update:40-52; finish:54-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special_with_block.lua",
+            "functions_and_lines": "start / fixed_update / finish:16-46"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p2_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/saws/saw_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_sword_transonic_knife/transonic_sword_transonic_knife_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [],
+        "caller_changes": [
+          "Use shared changes in MELEE01-SNAPSHOT/ORDERED-BRANCH/CONTACT-FORECAST, MELEE03-IMPACT-EFFECT, M01-COOLDOWN, MELEE02-CROWBAR-MODE/HIT-MASS and MELEE04-SHOUT-PROJECTION."
+        ],
+        "state_transition_invariants": [
+          "No invented charge, universal timeout, target reset, or duplicate input owner."
+        ],
+        "development_completion_criteria": [
+          "Specific additions integrated under existing project ledger; no separate implementation of already-complete specialist behavior."
+        ],
+        "future_independent_acceptance": [
+          "All exact mark-specific future witnesses in inventory delta."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/C",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
+      "implemented": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
+      "remaining": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
+}

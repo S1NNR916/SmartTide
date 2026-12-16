@@ -1,0 +1,294 @@
+{
+  "unit_id": "MELEE03-IMPACT-EFFECT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_33",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "M01-COOLDOWN",
+    "M01-POWER",
+    "MELEE01-ORDERED-BRANCH",
+    "MELEE01-SNAPSHOT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_07",
+    "DEV_10",
+    "DEV_21",
+    "DEV_23",
+    "DEV_24"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Resolve actual class and action_settings.weapon_special_tweak_data or live weapon class tweak, use native explosion_template including item-resolved effective radii/close/outer profile and native static power. Do not mutate or call native Explosion.create_explosion. In action_features retain immutable action-only feature cache; do not cache target/buff-dependent explosion or infer a constant +AoE bonus.",
+    "In Engine.project and choose, use projected first qualifying living enemy contact and native count1; conditional additional armored/super_armor contact only with current exact keyword and unused extra flag. Keep bounded conservative source-backed exposure and use native scalar DamageCalculation for known eligible close/outer targets only; native hit location/obstruction and actual explosion receipt remain later evidence. Unknown target coverage = unknown, not guaranteed target damage. Do not award extra explosion for every armored contact or after first native activation ends.",
+    "Share activation/exit/expiry and recovery state with existing M01-COOLDOWN and MELEE01-SNAPSHOT; select actual activation node and combo root through MELEE01-ORDERED-BRANCH. In activation_marginal compare same target frontier and horizon including real activation cost .75/.85 chain and cooldown opportunity, not fixed generic bonus. Current actual admission remains charge gate; do not turn off current mode on target replacement or use Crusher/Thunderhammer-specific disorientation path.",
+    "Extend activation_marginal and Engine.project shared effect forecast; pass exact action/tweak and observed native slot/buff context, preserve executor and native class receipt."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "MELEE03-IMPACT-EFFECT",
+      "priority": "P2",
+      "change_class": "PRODUCTION_IMPLEMENTATION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_powermaul_p1_m1"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "M01-COOLDOWN",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "C02-CONTEXT",
+        "S03-BUDGET"
+      ],
+      "defect": "Native ExplodeOnImpactCooldown class triggers a conditional first-hit explosion (and optional one additional armored/super_armor explosion); existing action_features calls Action.explosion_template only on actions and never resolves class-level tweak, so native explosion value and its once-per-activation state are absent from actual special comparison.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "action_features:128-208; estimate_action_damage:354-492; native_contact_activations:20-49"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_marginal:190-233"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:565-625"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "project:304-398; choose:772-1095"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+          "functions_and_lines": "ogryn_powermaul_activated_impact:176-220"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_traits_buff_templates/base_weapon_trait_buff_templates.lua",
+          "functions_and_lines": "extra armor explosion keyword:1209"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action.lua",
+          "functions_and_lines": "Action.explosion_template:137-199 (does not resolve class tweak)"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "activation1708-1832; item tweak2115-2116; class2413-2426"
+        }
+      ],
+      "existing_state": [
+        "Existing exact charge gate and projected active state; current action/slot, observed buffs, same bounded target frontier; class flags num_hit_enemies, extra_explosion_triggered and next_charge_recovery_time are native-owned."
+      ],
+      "required_edits": [
+        "Resolve actual class and action_settings.weapon_special_tweak_data or live weapon class tweak, use native explosion_template including item-resolved effective radii/close/outer profile and native static power. Do not mutate or call native Explosion.create_explosion. In action_features retain immutable action-only feature cache; do not cache target/buff-dependent explosion or infer a constant +AoE bonus.",
+        "In Engine.project and choose, use projected first qualifying living enemy contact and native count1; conditional additional armored/super_armor contact only with current exact keyword and unused extra flag. Keep bounded conservative source-backed exposure and use native scalar DamageCalculation for known eligible close/outer targets only; native hit location/obstruction and actual explosion receipt remain later evidence. Unknown target coverage = unknown, not guaranteed target damage. Do not award extra explosion for every armored contact or after first native activation ends.",
+        "Share activation/exit/expiry and recovery state with existing M01-COOLDOWN and MELEE01-SNAPSHOT; select actual activation node and combo root through MELEE01-ORDERED-BRANCH. In activation_marginal compare same target frontier and horizon including real activation cost .75/.85 chain and cooldown opportunity, not fixed generic bonus. Current actual admission remains charge gate; do not turn off current mode on target replacement or use Crusher/Thunderhammer-specific disorientation path."
+      ],
+      "caller_changes": [
+        "Resolve actual class and action_settings.weapon_special_tweak_data or live weapon class tweak, use native explosion_template including item-resolved effective radii/close/outer profile and native static power. Do not mutate or call native Explosion.create_explosion. In action_features retain immutable action-only feature cache; do not cache target/buff-dependent explosion or infer a constant +AoE bonus.",
+        "In Engine.project and choose, use projected first qualifying living enemy contact and native count1; conditional additional armored/super_armor contact only with current exact keyword and unused extra flag. Keep bounded conservative source-backed exposure and use native scalar DamageCalculation for known eligible close/outer targets only; native hit location/obstruction and actual explosion receipt remain later evidence. Unknown target coverage = unknown, not guaranteed target damage. Do not award extra explosion for every armored contact or after first native activation ends.",
+        "Share activation/exit/expiry and recovery state with existing M01-COOLDOWN and MELEE01-SNAPSHOT; select actual activation node and combo root through MELEE01-ORDERED-BRANCH. In activation_marginal compare same target frontier and horizon including real activation cost .75/.85 chain and cooldown opportunity, not fixed generic bonus. Current actual admission remains charge gate; do not turn off current mode on target replacement or use Crusher/Thunderhammer-specific disorientation path."
+      ],
+      "state_transition_invariants": [
+        "One paid activation, one ordinary first-contact effect, at most one qualifying extra; miss cannot spend contact or guarantee explosion; no simulation native mutators, no live resource forgery; preserve same shared 3ms budget."
+      ],
+      "invariants": [
+        "One paid activation, one ordinary first-contact effect, at most one qualifying extra; miss cannot spend contact or guarantee explosion; no simulation native mutators, no live resource forgery; preserve same shared 3ms budget."
+      ],
+      "development_completion": [
+        "Class-specific effect participates in comparable ordinary vs powered option using exact native effect and conservative target evidence; distinct native resource/effect/terminal; no duplicate cooldown owner."
+      ],
+      "development_completion_criteria": [
+        "Class-specific effect participates in comparable ordinary vs powered option using exact native effect and conservative target evidence; distinct native resource/effect/terminal; no duplicate cooldown owner."
+      ],
+      "future_acceptance": [
+        "Future controlled class callback first hit, subsequent armored hit and keyword, nonliving hit, no hit, effect once and actual terminal/expiry; native near/far/blocked geometry, source-resolved effective radii and profile, actual observed explosion, live context and no false damage."
+      ],
+      "future_independent_acceptance": [
+        "Future controlled class callback first hit, subsequent armored hit and keyword, nonliving hit, no hit, effect once and actual terminal/expiry; native near/far/blocked geometry, source-resolved effective radii and profile, actual observed explosion, live context and no false damage."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE03-IMPACT-EFFECT",
+        "additional_identities": [
+          "powermaul_2h_p1_m1",
+          "powermaul_2h_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend class-level resolver to WeaponSpecialExplodeOnImpact and WeaponSpecialExplodeOnImpactCooldown. Native process_hit reads action_settings.weapon_special_tweak_data OR template tweak, not Action.explosion_template. M1 two heavies override to human_heavy_powermaul_activated_impact, ordinary uses human_powermaul_activated_impact; M2 uses human_powermaul_activated_impact_m2. Read current actual registered/tweaked effect data and valid bounded target snapshot.",
+          "Represent live-slot gate, living first qualifying num_hit_enemies==1 and one keyword-gated armor extra per activation. Separate blast center and current bounded nearby cohort; uncertain radius/power/LOS/armor remains bounded opportunity, not guaranteed damage. Respect native explosion profile/range interpolation and do not duplicate initial melee hit or existing action explosion.",
+          "Activation comparison must use actual legal post-activation successor and effect, not merely same ordinary profile with powered flag. Use M1 left vs M2 third windup; finite M2 cost through M01-COOLDOWN, no charge imposed on M1."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "native_manual_special_off18 / persistent_mode_after_action18:6-18; native_contact_activations:20-49; runtime_special_state:249-276"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:517-621; decision_plan:114"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:975-989,1043-1076"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-315"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; special_post_policy:360-560"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "project:304-398"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "action_features:128-208; estimate_action_damage:354+"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+            "functions_and_lines": "fixed_update:40-44; process_hit:51-87; on_special_activation:93-100; on_sweep_action_finish / on_exit_damage_window:110-124"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish / on_exit_damage_window:130-144"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+            "functions_and_lines": "human_powermaul_activated_impact:221-265; human_heavy_powermaul_activated_impact:266-310; human_powermaul_activated_impact_m2:311-355"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+            "functions_and_lines": "fixed_update:39-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+            "functions_and_lines": "update_active:7-27"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+            "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1246"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "native special_active_at_start:324-326"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; _exit_damage_window:932-946; snapshot-dependent hit profiles:1318-1344"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "MELEE01-SNAPSHOT",
+          "M01-COOLDOWN"
+        ],
+        "caller_changes": [
+          "Extend activation_marginal and Engine.project shared effect forecast; pass exact action/tweak and observed native slot/buff context, preserve executor and native class receipt."
+        ],
+        "state_transition_invariants": [
+          "Native effect owner alone executes explosions; count first and optional extra only once; no assumed current hit, no duplicate damage, no synthetic resource credit."
+        ],
+        "development_completion_criteria": [
+          "M1 light vs both heavy overrides and M2 base effect valued with correct current slot state; no extra owner or unconditional blast."
+        ],
+        "future_independent_acceptance": [
+          "Native first hit, armor extra keyword on/off, blast radius/profile actual witness, miss/expiry/interrupt, ordinary alternative and same-slot debit."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/C",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
+      "implemented": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
+      "remaining": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/D",
+      "disposition": "PENDING_SOURCE",
+      "contract": "Both dual_shivs_p1_m1/m2 actual native ordered action graphs, first legal conditional branch, left/right and offhand sweep, native timing, multi-contact, armor/hit-zone, current resource, legal throw/special/push continuation and interruption. Compare complete useful bounded sequences, preserve useful existing legal chain, no fixed universal combo or unbounded search. Preserve DEV_13 throw-versus-melee. Exact native action/generation/contact learning attribution only; unmatched client reports remain unmatched. Shared 3 ms.",
+      "implemented": "Persisted scope and observed source/report boundary; no Dual Shivs planner production change in this increment.",
+      "remaining": "Native graph/contact/snapshot/ordered-branch and complete sequence comparison plus exact learning attribution; do not treat low utility or aborted/censored scope as proof of failure.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
+}

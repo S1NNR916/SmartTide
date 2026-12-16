@@ -1,0 +1,1073 @@
+{
+  "unit_id": "A02-FIRE",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P0-ACCEPTANCE",
+  "batch_id": "DEV_48",
+  "original_requirement_ids": [
+    3,
+    7,
+    8,
+    31,
+    50
+  ],
+  "dependencies_original_union": [
+    "A04-JIT",
+    "A06-RECEIPTS",
+    "R01-NATIVE-RECEIPT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_46",
+    "DEV_47"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Preserve all 2286 historical rows. Parse every applicable actual marker occurrence, validate its required native fields and start/context/terminal semantics. Group by same historical semantic key and consume distinct fresh observations, not set membership.",
+    "Define fresh receipt identity from exact candidate/harness/run/suite/scenario/raw output digest and marker ordinal, plus logical native action/shot occurrence evidence. Deduplicate copied/resumed raw receipts; do not invent repeated auto shot identity if native sequence absent.",
+    "Historical timestamps/context IDs are not required to equal fresh run. Preserve multiplicity, raw markers, unmatched reasons, invalid/failed statuses, no reuse.",
+    "report and direct/resumed ranged adapters share same receipt consumption contract; A05 exact field evaluator reuses this raw identity.",
+    "Use inventory delta historical_fire_observations with original row, exact group key and occurrence. Preserve all 2286 historical positions; compare required cardinality to distinct current receipt identities. In existing fixture extend native emission marker with per-action ordinal, actual fire config/index, start/context, native terminal and same-generation ammo settlement; preserve legacy format as historical input only. Do not count duplicate same generation/ordinal or invalid terminal; keep raw receipt and reason.",
+    "In report parse every actual current marker occurrence (not generic PASS), validate exact execution identity/hash and case status, consume each distinct valid current observation once per compatible key. Historical start/context are historical, not equality keys; fresh timestamps/generation are proof of distinctness. Wrong mode or wrong scenario cannot fill another row. Retain surplus/unmatched/current applicable modes and failures.",
+    "Reuse current report and native fixture; all 195 group counts and 630 original rows are in delta. Preserve A04-JIT prerequisite and current-only exact candidate provenance.",
+    "Extend existing A02 occurrence consumer to all exact 398 historical positions and 171 groups in inventory delta. Preserve original ordinal and every row field. Track current distinct event identity and consume once per required occurrence. No reuse across cases, configs, actions, or unrelated fields.",
+    "Use typed native current evidence from R01-NATIVE-RECEIPT (pulse/projectile/explosion/channel/ordinary hitscan) and current exact source/harness/run metadata. Current start/context values identify current generation; do not equal historical timestamps.",
+    "Explicit crosswalk for Inferno immediate primary historical charged tag and Electrokinetic historical auto channel. Preserve historical keys/cardinality and document actual native current family. No fake configuration index, repeated event or server hit.",
+    "Dual Stub special indices: preserve historical observations; if actual native selection cannot reproduce a recorded index, keep the position NOT_VERIFIED with exact current evidence, never fabricate index or infer it from config count.",
+    "Current report uses normalized raw evidence consumer; existing responsive/specialized fixtures add exact typed raw observations and sufficient distinct occurrences. Missing registration added only in existing harness.",
+    "Extend the existing A02-FIRE occurrence consumer using the exact 578 historical ordinals, raw reference fields and group cardinalities in inventory delta. Every current occurrence consumed once, with exact current candidate/source/harness/run, actual case, native local action generation, action start/context, actual selected config/index, family/cadence/special and per-generation emitted ordinal; distinguish physical/synthetic origin and actual payment/terminal. Do not compare historical absolute clocks/context with current ones.",
+    "Native P3/Stubber minimum-hold drain and native selected hip vs ADS modes require distinct observations. Nominal multi-unit, clipped or zero actual debit is independent of emission cardinality. Charged P2M3 and Plasma quick/brace root ACK is not emission; preserve historical charged cadence and actual same native endpoint. Native Phosphor conditional effect cannot multiply one fire receipt. Retain original keys and ordinals even if a future native current observation cannot reproduce them.",
+    "Require native current raw marker identity/ordinal; reject duplicates/reused receipts, mismatched config/action/generation/case, generic PASS without exact receipt; separate current typed event proof and native/live effect proof. Add actual marker production to existing responsive/charge/specialized fixture, no duplicate harness.",
+    "Use current_acceptance18.report and existing normalized current evidence; responsive/charge/specialized fixtures add raw typed markers under exact scenario IDs. Parent R01-NATIVE-RECEIPT supplies actual event facts.",
+    {
+      "function": "current_acceptance18.report",
+      "edit": "Use original historical row ordinal, scenario/template/action/index/config/family/cadence/special and required occurrence cardinality from delta. Authenticate fresh exact candidate/harness/run/raw log and distinct current emission occurrence; match each once and preserve actual terminal and pool evidence. Keep old clock/context as historical, not equality keys. A P2 double shell is one occurrence, Ripper finite burst emits distinct shells; no generic action start or duplicate pellet completion can fill several rows."
+    },
+    "Existing raw logs and current evidence identity; parent A02 no second framework.",
+    "Retain 2286 historical ordinals, exact current scenario/template/action/configuration/sequence grouping and distinct authenticated marker occurrence; for N02 require per-event conclusion/debit fields and independently correlated stat delta. Never infer native hit from a historical or predicted receipt. Keep all earlier RANGED extensions unchanged.",
+    "Preserve all 2286 historical ordinals, 804 original key groups; parse all intended distinct current marker occurrences with exact authenticated current selected config/action/suite/generation and terminal; per group consume each occurrence once; copied direct receipt is same occurrence. Changed config needs exact source-supported crosswalk. Keep historical marker role separate, no generic repeated receipt or fake native stat."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "A02-FIRE",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        7,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Report maps 2286 historical positions to 804 keys and can reuse one fresh marker repeatedly; max historical multiplicity 20. First match/parser does not prove every distinct occurrence.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "report:471-491,573-595"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "all 2286 historical positions"
+        },
+        {
+          "path": "validation/harness/test_native_ranged143.lua",
+          "functions_and_lines": "native shot marker generation"
+        },
+        {
+          "path": "validation/harness/ranged_scope18.py",
+          "functions_and_lines": "normalized receipt consumption"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Raw current stdout, exact case/source/harness/execution identity, historical scenario/template/action/index/config/family/cadence/special key; raw start/context/terminal and occurrence evidence.",
+      "required_changes": [
+        "Preserve all 2286 historical rows. Parse every applicable actual marker occurrence, validate its required native fields and start/context/terminal semantics. Group by same historical semantic key and consume distinct fresh observations, not set membership.",
+        "Define fresh receipt identity from exact candidate/harness/run/suite/scenario/raw output digest and marker ordinal, plus logical native action/shot occurrence evidence. Deduplicate copied/resumed raw receipts; do not invent repeated auto shot identity if native sequence absent.",
+        "Historical timestamps/context IDs are not required to equal fresh run. Preserve multiplicity, raw markers, unmatched reasons, invalid/failed statuses, no reuse."
+      ],
+      "caller_changes": "report and direct/resumed ranged adapters share same receipt consumption contract; A05 exact field evaluator reuses this raw identity.",
+      "state_transition_invariants": [
+        "One verified occurrence credits one applicable position.",
+        "Wrong context, missing terminal or duplicate raw evidence cannot inflate count.",
+        "Historical denominator unchanged."
+      ],
+      "expected_behavior": "Example 1 marker vs 6 required positions counts 1; full independent six count six. All 2286 dispositions preserved.",
+      "existing_behavior_to_preserve": "Existing native fixture IDs, historical reference positions, raw log and resume exact identity.",
+      "regression_risks": "Over-dedup distinct valid repeated shots or accept same copied receipt twice; conflating mode names with observations.",
+      "development_completion_criteria": "Example 1 marker vs 6 required positions counts 1; full independent six count six. All 2286 dispositions preserved.",
+      "future_independent_acceptance": "Authorized exact-current acceptance of distinct repeated native observations, including duplicate/invalid/partial receipts and current native absence.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 23,
+      "previous_disposition": "CONFIRMED_ACCEPTANCE_DEFECT"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A02-FIRE",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P7",
+        "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+        "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          "03",
+          "07",
+          "50"
+        ],
+        "assigned_identities": [
+          "arc_rifle_p1_m1",
+          "autogun_p1_m1",
+          "autogun_p1_m2",
+          "autogun_p1_m3",
+          "autogun_p2_m1",
+          "autogun_p2_m2",
+          "autogun_p2_m3",
+          "autogun_p3_m1",
+          "autogun_p3_m2",
+          "autogun_p3_m3",
+          "autopistol_p1_m1",
+          "bolter_p1_m1",
+          "bolter_p1_m2",
+          "boltpistol_p1_m1",
+          "boltpistol_p1_m2"
+        ],
+        "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+        "defect": "630 assigned historical rows in 195 selected join groups, maximum multiplicity 8; global 2286 positions preserved. current_acceptance18.report reuses each matching marker for every historical row. Current controlled fixture emits identity tokens, not actual server hit receipts. Exact current cardinality must consume independently identified observations.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/current_acceptance18.py",
+            "functions_and_lines": "report 471-491, 573-619"
+          },
+          {
+            "path": "validation/harness/test_native_ranged143.lua",
+            "functions_and_lines": "observed_identities, native shooting fixture / run_responsive_case 297, 534, 621-635, 1393-1945"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "functions_and_lines": "inventory 42-73"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "functions_and_lines": "native start, emission, spend, terminal 100-232, 244-374, 481-567, 653-713"
+          }
+        ],
+        "existing_state": "Existing raw marker parsing, current candidate/source/harness/execution identity, historical key fields, per-case raw output and sha256, current direct fixtures.",
+        "required_changes": [
+          "Use inventory delta historical_fire_observations with original row, exact group key and occurrence. Preserve all 2286 historical positions; compare required cardinality to distinct current receipt identities. In existing fixture extend native emission marker with per-action ordinal, actual fire config/index, start/context, native terminal and same-generation ammo settlement; preserve legacy format as historical input only. Do not count duplicate same generation/ordinal or invalid terminal; keep raw receipt and reason.",
+          "In report parse every actual current marker occurrence (not generic PASS), validate exact execution identity/hash and case status, consume each distinct valid current observation once per compatible key. Historical start/context are historical, not equality keys; fresh timestamps/generation are proof of distinctness. Wrong mode or wrong scenario cannot fill another row. Retain surplus/unmatched/current applicable modes and failures."
+        ],
+        "caller_changes": [
+          "Reuse current report and native fixture; all 195 group counts and 630 original rows are in delta. Preserve A04-JIT prerequisite and current-only exact candidate provenance."
+        ],
+        "state_transition_invariants": [
+          "No historical PASS transfer; one current observation cannot satisfy two required distinct observations. Multiple same-generation rounds need distinct emission ordinals, not merely same start/context. No fabricated server hits."
+        ],
+        "expected_behavior": "Assigned 630 historical rows each have independently consumable current requirement; entire report preserves original denominator and explicit unresolved/missing/duplicate evidence.",
+        "existing_behavior_to_preserve": [
+          "All 2286 historical records, current raw markers, existing fixture case IDs, all 19 gate definitions."
+        ],
+        "regression_risks": [],
+        "development_completion_criteria": [
+          "Assigned 630 historical rows each have independently consumable current requirement; entire report preserves original denominator and explicit unresolved/missing/duplicate evidence."
+        ],
+        "future_independent_acceptance": [
+          "Later authorized test of one marker against six required -> one; eight distinct valid markers -> eight; duplicated ordinal, incorrect mode, failed fixture, stale source, missing terminal or payment fail."
+        ],
+        "depends_on": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "preserve_parent_unit": "Retain all prior requirements and findings outside this batch. This is additive guidance, not replacement.",
+        "existing_unit_id": "A02-FIRE",
+        "additional_identities": [
+          "arc_rifle_p1_m1",
+          "autogun_p1_m1",
+          "autogun_p1_m2",
+          "autogun_p1_m3",
+          "autogun_p2_m1",
+          "autogun_p2_m2",
+          "autogun_p2_m3",
+          "autogun_p3_m1",
+          "autogun_p3_m2",
+          "autogun_p3_m3",
+          "autopistol_p1_m1",
+          "bolter_p1_m1",
+          "bolter_p1_m2",
+          "boltpistol_p1_m1",
+          "boltpistol_p1_m2"
+        ],
+        "precise_delta": [
+          "Use inventory delta historical_fire_observations with original row, exact group key and occurrence. Preserve all 2286 historical positions; compare required cardinality to distinct current receipt identities. In existing fixture extend native emission marker with per-action ordinal, actual fire config/index, start/context, native terminal and same-generation ammo settlement; preserve legacy format as historical input only. Do not count duplicate same generation/ordinal or invalid terminal; keep raw receipt and reason.",
+          "In report parse every actual current marker occurrence (not generic PASS), validate exact execution identity/hash and case status, consume each distinct valid current observation once per compatible key. Historical start/context are historical, not equality keys; fresh timestamps/generation are proof of distinctness. Wrong mode or wrong scenario cannot fill another row. Retain surplus/unmatched/current applicable modes and failures."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "functions_and_lines": "native start, emission, spend, terminal 100-232, 244-374, 481-567, 653-713"
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A02-FIRE",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P0-ACCEPTANCE",
+        "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+        "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          50
+        ],
+        "assigned_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "398 historical positions in this batch have 171 distinct selected join keys. Parent report accepts any matching current controlled PASS and can reuse one marker. Native classifications in Inferno primary and Electrokinetic channel also require explicit typed crosswalk, not arbitrary generic marker reuse.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/current_acceptance18.py",
+            "functions_and_lines": "main 265-337; report 456-498,552,573-612"
+          },
+          {
+            "path": "validation/harness/ranged_scope18.py",
+            "functions_and_lines": "execution_case 19-73; run 75-103,117-138"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "functions_and_lines": "inventory 41-72"
+          },
+          {
+            "path": "validation/harness/test_native_ranged143.lua",
+            "functions_and_lines": "push_scope 354; native Gauntlet special_lifecycle 1394-1474; existing responsive, charge and special adapters"
+          },
+          {
+            "path": "validation/harness/native_projection/specialized/test_native_ranged143.lua",
+            "functions_and_lines": "existing specialized Staff adapter and native observation cases"
+          },
+          {
+            "path": "validation/harness/staff_override18.lua",
+            "functions_and_lines": "existing manual/native equipment guard adapter"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "existing_state": [
+          "Original fire CSV and raw current case receipt, selected key, normalized parent distinct occurrence accounting."
+        ],
+        "required_changes": [
+          "Extend existing A02 occurrence consumer to all exact 398 historical positions and 171 groups in inventory delta. Preserve original ordinal and every row field. Track current distinct event identity and consume once per required occurrence. No reuse across cases, configs, actions, or unrelated fields.",
+          "Use typed native current evidence from R01-NATIVE-RECEIPT (pulse/projectile/explosion/channel/ordinary hitscan) and current exact source/harness/run metadata. Current start/context values identify current generation; do not equal historical timestamps.",
+          "Explicit crosswalk for Inferno immediate primary historical charged tag and Electrokinetic historical auto channel. Preserve historical keys/cardinality and document actual native current family. No fake configuration index, repeated event or server hit.",
+          "Dual Stub special indices: preserve historical observations; if actual native selection cannot reproduce a recorded index, keep the position NOT_VERIFIED with exact current evidence, never fabricate index or infer it from config count."
+        ],
+        "caller_changes": [
+          "Current report uses normalized raw evidence consumer; existing responsive/specialized fixtures add exact typed raw observations and sufficient distinct occurrences. Missing registration added only in existing harness."
+        ],
+        "state_transition_invariants": [
+          "Original 2286 historical positions immutable, current distinct evidence identity, exact ordinal and scenario/action/config; current native semantics crosswalk explicit and auditable.",
+          "No historical PASS transfer, no generic action-start receipt as emission."
+        ],
+        "expected_behavior": [
+          "All 398 positions map to precise current case and distinct evidence requirement; every missing/failed position remains individually truthful."
+        ],
+        "existing_behavior_to_preserve": [
+          "Parent A02 and all old definitions, raw logs, current-only workflow, exact gate accounting."
+        ],
+        "regression_risks": [
+          "Counting one observation repeatedly, removing old mislabeled rows, treating channel duration as shot count, fake special index."
+        ],
+        "development_completion_criteria": [
+          "All 398 positions map to precise current case and distinct evidence requirement; every missing/failed position remains individually truthful."
+        ],
+        "future_independent_acceptance": [
+          "Later authorized current run with repeated keys, one-vs-many count rejection, wrong mode/ordinal and special configuration, typed native fire observations and exact candidate receipts."
+        ],
+        "depends_on": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "A02-FIRE",
+        "additional_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "precise_delta": [
+          "Extend existing A02 occurrence consumer to all exact 398 historical positions and 171 groups in inventory delta. Preserve original ordinal and every row field. Track current distinct event identity and consume once per required occurrence. No reuse across cases, configs, actions, or unrelated fields.",
+          "Use typed native current evidence from R01-NATIVE-RECEIPT (pulse/projectile/explosion/channel/ordinary hitscan) and current exact source/harness/run metadata. Current start/context values identify current generation; do not equal historical timestamps.",
+          "Explicit crosswalk for Inferno immediate primary historical charged tag and Electrokinetic historical auto channel. Preserve historical keys/cardinality and document actual native current family. No fake configuration index, repeated event or server hit.",
+          "Dual Stub special indices: preserve historical observations; if actual native selection cannot reproduce a recorded index, keep the position NOT_VERIFIED with exact current evidence, never fabricate index or infer it from config count."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          "03",
+          "07",
+          "50"
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A02-FIRE",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P0-ACCEPTANCE",
+        "priority_contract": {
+          "parent_versions": [
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P0-ACCEPTANCE",
+              "dependencies": []
+            },
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P7",
+              "dependencies": [
+                "R01-NATIVE-RECEIPT",
+                "A04-JIT"
+              ]
+            },
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P0-ACCEPTANCE",
+              "dependencies": [
+                "R01-NATIVE-RECEIPT",
+                "A04-JIT"
+              ]
+            }
+          ],
+          "change_to_parent_priority_authorized": false,
+          "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+        },
+        "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+        "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          50
+        ],
+        "assigned_identities": [
+          "lasgun_p2_m3",
+          "lasgun_p3_m1",
+          "lasgun_p3_m2",
+          "lasgun_p3_m3",
+          "laspistol_p1_m1",
+          "laspistol_p1_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+        "defect": "578 original historical fire positions in 174 distinct selected join keys. Parent current-only report accepts any matching current controlled PASS and may reuse one marker. Native charged endpoints, minimum-hold auto modes and multi-unit single costs require actual distinct dispatch evidence, not generic action or payment proof.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/current_acceptance18.py",
+            "functions_and_lines": "main 265-337; report 456-498,552,573-612"
+          },
+          {
+            "path": "validation/harness/ranged_scope18.py",
+            "functions_and_lines": "execution_case 19-73; run 75-103,117-138"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "functions_and_lines": "inventory 41-72"
+          },
+          {
+            "path": "validation/final_acceptance18.py",
+            "functions_and_lines": "witness_rows 105-145"
+          },
+          {
+            "path": "validation/harness/test_native_ranged143.lua",
+            "functions_and_lines": "run_charge_case 832+; source_ranged_lifecycle 1037+; run_responsive_case 1393+; source template adapter 1983-1999; preserve actual native graph/loader"
+          },
+          {
+            "path": "validation/harness/native_projection/specialized/test_native_ranged143.lua",
+            "functions_and_lines": "native_vent 960-975; run_specialized_case 977-1143,1513-1597; load_template 1600-1631; existing specialized plasma adapter"
+          },
+          {
+            "path": "validation/harness/test_production143.lua",
+            "functions_and_lines": "Existing target-switch, side/rear and generation fixture cases; exact recorded scenario IDs retained."
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "9-23",
+            "contract": "Native required-ammo admission, partial-clip exception, missing fixed usage is not proof of unit cost."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge_ammo.lua",
+            "lines": "13-34",
+            "contract": "Charge-ammo max-charge uses actual clip and native max_ammo_charge."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+            "lines": "8-35",
+            "contract": "Inherits ActionCharge, delegates heat state; not ActionChargeAmmo."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+            "lines": "31-61,82-172,191-219",
+            "contract": "Shot and elapsed-charge heat, critical multiplier, passive/reload cooling and distinct timed vent mutations."
+          }
+        ],
+        "existing_state": [
+          "Original fire CSV and raw current case identity; existing parent occurrence consumer and typed native emission ledger."
+        ],
+        "required_changes": [
+          "Extend the existing A02-FIRE occurrence consumer using the exact 578 historical ordinals, raw reference fields and group cardinalities in inventory delta. Every current occurrence consumed once, with exact current candidate/source/harness/run, actual case, native local action generation, action start/context, actual selected config/index, family/cadence/special and per-generation emitted ordinal; distinguish physical/synthetic origin and actual payment/terminal. Do not compare historical absolute clocks/context with current ones.",
+          "Native P3/Stubber minimum-hold drain and native selected hip vs ADS modes require distinct observations. Nominal multi-unit, clipped or zero actual debit is independent of emission cardinality. Charged P2M3 and Plasma quick/brace root ACK is not emission; preserve historical charged cadence and actual same native endpoint. Native Phosphor conditional effect cannot multiply one fire receipt. Retain original keys and ordinals even if a future native current observation cannot reproduce them.",
+          "Require native current raw marker identity/ordinal; reject duplicates/reused receipts, mismatched config/action/generation/case, generic PASS without exact receipt; separate current typed event proof and native/live effect proof. Add actual marker production to existing responsive/charge/specialized fixture, no duplicate harness."
+        ],
+        "caller_changes": [
+          "Use current_acceptance18.report and existing normalized current evidence; responsive/charge/specialized fixtures add raw typed markers under exact scenario IDs. Parent R01-NATIVE-RECEIPT supplies actual event facts."
+        ],
+        "state_transition_invariants": [
+          "2286 historical positions immutable; no one receipt consumed twice; current source/harness identity exact; no historical PASS or fabricated native effects."
+        ],
+        "expected_behavior": [
+          "All 578 positions preserve exact original ordinals and independently auditable distinct current evidence requirements; any insufficient current observation remains NOT_VERIFIED."
+        ],
+        "existing_behavior_to_preserve": [
+          "Parent A02/A04 prerequisites, historical evidence and case IDs; existing current-only path."
+        ],
+        "regression_risks": [
+          "Miscounting multi-unit ammo as attacks, action ACK as emission, one historical row as several unrelated fields, repeated receipt reuse."
+        ],
+        "development_completion_criteria": [
+          "All 578 positions preserve exact original ordinals and independently auditable distinct current evidence requirements; any insufficient current observation remains NOT_VERIFIED."
+        ],
+        "future_independent_acceptance": [
+          "Later authorized exact current run: one marker for multiple required positions counts one; actual repeated native auto receipts distinct, P2M3/Plasma charged, both Stubber modes, multi-unit single and conditional effect; wrong generation/config rejection."
+        ],
+        "depends_on": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "A02-FIRE",
+        "additional_identities": [
+          "lasgun_p2_m3",
+          "lasgun_p3_m1",
+          "lasgun_p3_m2",
+          "lasgun_p3_m3",
+          "laspistol_p1_m1",
+          "laspistol_p1_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend the existing A02-FIRE occurrence consumer using the exact 578 historical ordinals, raw reference fields and group cardinalities in inventory delta. Every current occurrence consumed once, with exact current candidate/source/harness/run, actual case, native local action generation, action start/context, actual selected config/index, family/cadence/special and per-generation emitted ordinal; distinguish physical/synthetic origin and actual payment/terminal. Do not compare historical absolute clocks/context with current ones.",
+          "Native P3/Stubber minimum-hold drain and native selected hip vs ADS modes require distinct observations. Nominal multi-unit, clipped or zero actual debit is independent of emission cardinality. Charged P2M3 and Plasma quick/brace root ACK is not emission; preserve historical charged cadence and actual same native endpoint. Native Phosphor conditional effect cannot multiply one fire receipt. Retain original keys and ordinals even if a future native current observation cannot reproduce them.",
+          "Require native current raw marker identity/ordinal; reject duplicates/reused receipts, mismatched config/action/generation/case, generic PASS without exact receipt; separate current typed event proof and native/live effect proof. Add actual marker production to existing responsive/charge/specialized fixture, no duplicate harness."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "9-23",
+            "contract": "Native required-ammo admission, partial-clip exception, missing fixed usage is not proof of unit cost."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge_ammo.lua",
+            "lines": "13-34",
+            "contract": "Charge-ammo max-charge uses actual clip and native max_ammo_charge."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+            "lines": "8-35",
+            "contract": "Inherits ActionCharge, delegates heat state; not ActionChargeAmmo."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+            "lines": "31-61,82-172,191-219",
+            "contract": "Shot and elapsed-charge heat, critical multiplier, passive/reload cooling and distinct timed vent mutations."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "parent_source": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "A02-FIRE",
+            "priority": "P0-ACCEPTANCE",
+            "operation": "ORIGINAL",
+            "original_requirement_ids": [
+              3,
+              7,
+              50
+            ]
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "A02-FIRE",
+            "priority": "P7",
+            "operation": "EXTEND_EXISTING_UNIT",
+            "original_requirement_ids": [
+              "03",
+              "07",
+              "50"
+            ]
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "A02-FIRE",
+            "priority": "P0-ACCEPTANCE",
+            "operation": "EXTEND_EXISTING",
+            "original_requirement_ids": [
+              3,
+              7,
+              50
+            ]
+          }
+        ],
+        "parent_original_requirement_ids": [
+          "03",
+          "07",
+          3,
+          "50",
+          50,
+          7
+        ],
+        "parent_merge": "Union scopes, references, required changes, invariants, dependencies and later acceptance. Retain all parent instructions, including other marks. Do not replace parent record or priority."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A02-FIRE",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P0-ACCEPTANCE",
+        "priority_contract": {
+          "original_priority": "P0-ACCEPTANCE",
+          "prior_priority_history": [
+            {
+              "batch": "FINAL",
+              "priority": "P0-ACCEPTANCE"
+            },
+            {
+              "batch": "RANGED_01",
+              "priority": "P7"
+            },
+            {
+              "batch": "RANGED_02",
+              "priority": "P0-ACCEPTANCE"
+            },
+            {
+              "batch": "RANGED_03",
+              "priority": "P0-ACCEPTANCE"
+            }
+          ],
+          "decision": "Preserve parent priority and all additive dependencies. Do not overwrite any earlier differing priority; original priority retained here. New work ordered after actual declared dependencies; no additional priority promotion."
+        },
+        "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+        "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          7,
+          50
+        ],
+        "assigned_identities": [
+          "ogryn_rippergun_p1_m1",
+          "ogryn_rippergun_p1_m2",
+          "ogryn_rippergun_p1_m3",
+          "ogryn_thumper_p1_m1",
+          "ogryn_thumper_p1_m2",
+          "ogryn_thumper_p1_m3",
+          "shotgun_p1_m1",
+          "shotgun_p1_m2",
+          "shotgun_p1_m3",
+          "shotgun_p2_m1",
+          "shotgun_p2_m3",
+          "shotgun_p3_m1",
+          "shotgun_p4_m1",
+          "shotgun_p4_m2",
+          "shotpistol_shield_p1_m1",
+          "stubrevolver_p1_m1",
+          "stubrevolver_p1_m2",
+          "needlepistol_p1_m1",
+          "needlepistol_p1_m2",
+          "needlepistol_p1_m3"
+        ],
+        "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+        "defect": "Original 680 historical observations have 264 selected keys. Current report permits same marker reuse across equal keys. Batch retains every original ordinal and cardinality, not a deduplicated denominator.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/current_acceptance18.py",
+            "function": "current matrix and native fire report",
+            "lines": [
+              456,
+              498
+            ]
+          },
+          {
+            "path": "validation/current_acceptance18.py",
+            "function": "report exact field and fire counts",
+            "lines": [
+              573,
+              612
+            ]
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "function": "native concluded attack",
+            "lines": [
+              1168,
+              1180
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+            "function": "native per-shell end",
+            "lines": [
+              824,
+              849
+            ]
+          }
+        ],
+        "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+        "required_changes": [
+          {
+            "function": "current_acceptance18.report",
+            "edit": "Use original historical row ordinal, scenario/template/action/index/config/family/cadence/special and required occurrence cardinality from delta. Authenticate fresh exact candidate/harness/run/raw log and distinct current emission occurrence; match each once and preserve actual terminal and pool evidence. Keep old clock/context as historical, not equality keys. A P2 double shell is one occurrence, Ripper finite burst emits distinct shells; no generic action start or duplicate pellet completion can fill several rows."
+          }
+        ],
+        "caller_changes": [
+          "Existing raw logs and current evidence identity; parent A02 no second framework."
+        ],
+        "state_transition_invariants": [
+          "680 positions in this batch, 2286 across all batches, distinct observations consumed once; no historical PASS."
+        ],
+        "expected_behavior": [
+          "Distinct counts and unmatched reasons explicit for all current rows."
+        ],
+        "existing_behavior_to_preserve": [
+          "Historical raw data, all 19 gate definitions, current-only no-baseline distinction."
+        ],
+        "regression_risks": [
+          "Collapsing different action/config/mode, reusing same evidence, treating old historical timestamp as current identity."
+        ],
+        "development_completion_criteria": [
+          "Distinct counts and unmatched reasons explicit for all current rows."
+        ],
+        "future_independent_acceptance": [
+          "Future exact candidate run after LuaJIT prerequisite; one receipt against six required counts one, independent sequence counts each; preserve failures."
+        ],
+        "depends_on": [
+          "R01-NATIVE-RECEIPT",
+          "A04-JIT"
+        ],
+        "dependency_additions": [],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "A02-FIRE",
+        "parent_sources": [
+          {
+            "source": "FINAL",
+            "priority": "P0-ACCEPTANCE",
+            "depends_on": []
+          },
+          {
+            "source": "RANGED_01",
+            "priority": "P7",
+            "depends_on": [
+              "R01-NATIVE-RECEIPT",
+              "A04-JIT"
+            ]
+          },
+          {
+            "source": "RANGED_02",
+            "priority": "P0-ACCEPTANCE",
+            "depends_on": [
+              "R01-NATIVE-RECEIPT",
+              "A04-JIT"
+            ]
+          },
+          {
+            "source": "RANGED_03",
+            "priority": "P0-ACCEPTANCE",
+            "depends_on": [
+              "R01-NATIVE-RECEIPT",
+              "A04-JIT"
+            ]
+          }
+        ],
+        "precise_delta": [
+          {
+            "function": "current_acceptance18.report",
+            "edit": "Use original historical row ordinal, scenario/template/action/index/config/family/cadence/special and required occurrence cardinality from delta. Authenticate fresh exact candidate/harness/run/raw log and distinct current emission occurrence; match each once and preserve actual terminal and pool evidence. Keep old clock/context as historical, not equality keys. A P2 double shell is one occurrence, Ripper finite burst emits distinct shells; no generic action start or duplicate pellet completion can fill several rows."
+          }
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "extends_unit_id": "A02-FIRE",
+        "unit_id": "A02-FIRE",
+        "priority": "P0-ACCEPTANCE",
+        "change_type": "ACCEPTANCE_INFRASTRUCTURE",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          31,
+          50
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "work_units",
+            "priority": "P0-ACCEPTANCE"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P7"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P0-ACCEPTANCE"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P0-ACCEPTANCE"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P0-ACCEPTANCE"
+          }
+        ],
+        "production_functions": [
+          "validation/current_acceptance18.py:471-491,573-595",
+          "validation/CURRENT_MATRIX_CASES_143.csv"
+        ],
+        "native_contract": [],
+        "root_cause": "Historical position matching can reuse current marker; native concluded attack and ammo debit are not generic shot observations.",
+        "required_changes": [
+          "Retain 2286 historical ordinals, exact current scenario/template/action/configuration/sequence grouping and distinct authenticated marker occurrence; for N02 require per-event conclusion/debit fields and independently correlated stat delta. Never infer native hit from a historical or predicted receipt. Keep all earlier RANGED extensions unchanged."
+        ],
+        "state_transition_invariants": [
+          "Every evidence occurrence consumed at most once for corresponding exact historical position; no extra denominator."
+        ],
+        "additional_dependencies": [
+          "R01-NATIVE-RECEIPT"
+        ],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "A02 parent priority, raw evidence and historical counts."
+        ],
+        "regression_risks": [
+          "Double-credit, incorrect field proof."
+        ],
+        "development_completion_criteria": [
+          "Distinct receipt mapping and field validation."
+        ],
+        "future_external_acceptance": [
+          "Current independent evidence only; replay/duplicate rejection."
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
+      "contract": {
+        "extends_unit_id": "A02-FIRE",
+        "change_class": "validation",
+        "original_requirement_ids": [
+          3,
+          7,
+          8,
+          31,
+          50
+        ],
+        "additional_dependencies": [
+          "A06-RECEIPTS",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "production_or_acceptance_files": [
+          "validation/current_acceptance18.py:471-491",
+          "validation/CURRENT_MATRIX_CASES_143.csv",
+          "validation/harness/test_native_ranged143.lua"
+        ],
+        "required_changes": [
+          "Preserve all 2286 historical ordinals, 804 original key groups; parse all intended distinct current marker occurrences with exact authenticated current selected config/action/suite/generation and terminal; per group consume each occurrence once; copied direct receipt is same occurrence. Changed config needs exact source-supported crosswalk. Keep historical marker role separate, no generic repeated receipt or fake native stat."
+        ],
+        "development_completion_criteria": [
+          "Every original ordinal accounted with distinct verified current proof or explicit missing/blocked."
+        ],
+        "future_independent_acceptance": [
+          "External duplicate, partial, wrong-config, repeated marker, copied direct receipt, actual native stat separate."
+        ],
+        "executable_validation_authorized": false
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/K",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer valid close local rear/flank committed or approaching threats over distant ordinary and nonmandatory distant protective candidates within existing permitted 5m maximum and authorized targeting mode, including ordinary primary fire hold. Preserve manual camera takeover, release, trust/profile eligibility, native geometry and fresh firing admission, committed charge, reload and necessary defense. No new scanner, camera, firing writer or deadline. Tracking-only is not fire authorization.",
+      "implemented": [
+        "SmartAimingTargetSelection.rear360_permission allows ordinary primary fire hold only in the existing authorized, known noncharged ranged route; secondary native input remains conservatively fenced. _rear360_prefer146 checks fresh local rank before old distant rescue, daemon, objective and boss exclusions, with existing actual survival exceptions intact. _rear_threat146/rear360_candidate carry approach/commitment, local distance and rank; passive nearby candidate does not become an imminent attack.",
+        "SmartAimPriority protection_order22/protection_compare22/evaluate/compare_threat, SmartAimingTargetEvaluation offensive_better/root rank, SmartAimingTargetUtility.same_tier, SmartAimingTrackingAndFire._apply_aim and _choose_candidate/_refresh_locked_candidate retain the elevated classification through incumbent and utility selection. Current Staff/Plasma owned charge is preserved rather than force-released on a higher-priority target. Existing fresh rear geometry and first-hit/fire gate unchanged."
+      ],
+      "remaining": [
+        "SmartAimingTargetSelection.rear360_permission: combined physical primary/secondary input with ordinary native ADS versus committed secondary and exact deliberate camera takeover needs selected-action provenance reconciliation; current secondary hold remains a conservative veto. Active charge target/context switch beyond existing Staff/Plasma owner branch not claimed complete.",
+        "SmartAimingTargetSelection._choose_candidate and current tracking: confirm exact ordinary/rear lock retirement and all current source-qualified flank approach versus passive actor cases; preserve native admission and J. No measured turn time or observed runtime input ordering."
+      ],
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/L",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Give actual visible downed/netted teammate threat priority below immediate local danger, independent of whitelist. Exact current victim identity and current relevant native threat/action, FOV/visibility, hostile identity and final native fire safety required. No proximity-only attribution, automatic movement or equipment override. Preserve Beast consumed-victim rescue.",
+      "implemented": [
+        "SmartCombatTeamAwareness.roster14613 retains exact native roster id-to-unit and current status; target14613 preserves original role and also returns exact victim/id; ally_status22 uses actual native knocked_down/netted and disabling status, excludes dead/end-zone and other disabled/unknown. _scan uses its existing roster and bounded 12-row candidate set, optional shared Core token; no independent scan. ally_attack22/live_ally_attack22 require actual current native perception target and supported committed phase; Aiming ally_protection22 revalidates exact victim, current leaf, FOV and native solid-wall visibility using per-call scratch. No whitelist check for combat.",
+        "Candidate rank, incumbent/sticky and utility integration retains downed/netted tier below current close local danger. Existing Beast rescue_focus preserved; no friendly target or change to final native fire admission."
+      ],
+      "remaining": [
+        "SmartCombatTeamAwareness.ally_attack22 / SmartCombatThreatEvidence_02._scan: current directly targeted known phase is implemented; exact active disabling-unit relationship for a netted teammate when disabler has retargeted, and source-qualified approaching/standing-over cases without current committed phase remain missing. Do not equate proximity with a confirmed attacker.",
+        "Native FOV and exact victim/phase revalidation still have UNKNOWN where client does not replicate native action scratchpad. No invented attribution."
+      ],
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/M",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prioritize useful prevention of actual current imminent damage to standing visible teammates below local and incapacitated ally danger. Exact victim and current native attack evidence; no prior damage requirement. Preserve selected legal weapon, FOV, geometry, manual/reload and native fire safety; no guaranteed stagger or prevention, no equipment or movement override.",
+      "implemented": [
+        "SmartCombatTeamAwareness.ally_attack22/live_ally_attack22 supports current source-qualified melee windup/sweep, sniper aim/fire, Trapper aiming, Hound leap, Mutant charge and ranged aiming/firing with actual perception target and applicable LOS. No prior damage receipt prerequisite. Recheck exact replicated victim and current native attack before ranking.",
+        "SmartAimingTargetEvaluation.ally_protection22 limits standing protective opportunity to known noncharged hitscan/pellet/single-shell mode and current resource/first-shot delay; known impact requires estimated angle/turn plus startup before impact. Unknown projectile travel or charged action not credited as timely prevention. Same ranking and incumbent owners as L."
+      ],
+      "remaining": [
+        "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
+        "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
+      ],
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
+}

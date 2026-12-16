@@ -1,0 +1,255 @@
+local mod = get_mod("crosshairs_fix")
+local Fov = require("scripts/utilities/camera/fov")
+local Crosshair = require("scripts/ui/utilities/crosshair")
+local UIWidget = require("scripts/managers/ui/ui_widget")
+local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
+local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
+local Suppression = require("scripts/utilities/attack/suppression")
+local WeaponMovementState = require("scripts/extension_systems/weapon/utilities/weapon_movement_state")
+local SQRT_075 = math.sqrt(0.75)
+
+local function _spread_settings(weapon_extension, movement_state_component, locomotion_component, inair_state_component)
+	local spread_template = weapon_extension:spread_template()
+
+	if not spread_template then
+		return nil
+	end
+
+	local weapon_movement_state = WeaponMovementState.translate_movement_state_component(movement_state_component, locomotion_component, inair_state_component)
+	local spread_settings = spread_template[weapon_movement_state]
+
+	return spread_settings
+end
+
+local template_paths = {
+	"crosshairs_fix/scripts/mods/crosshairs_fix/crosshair_template_assault",
+	"crosshairs_fix/scripts/mods/crosshairs_fix/crosshair_template_flamer",
+	"crosshairs_fix/scripts/mods/crosshairs_fix/crosshair_template_shotgun",
+	"crosshairs_fix/scripts/mods/crosshairs_fix/crosshair_template_shotgun_wide",
+}
+
+-- A single standard shotgun reticle: no extra pellet/deviation marker templates.
+-- Existing DMF settings for the upstream two-reticle mode are deliberately ignored.
+mod.shotgun_include_pellet_spread = (mod:get("shotgun_include_pellet_spread") ~= false)
+mod.smooth_reticle_spread = (mod:get("smooth_reticle_spread") ~= false)
+mod.shotshells = {}
+
+mod.on_setting_changed = function()
+	mod.shotgun_include_pellet_spread = (mod:get("shotgun_include_pellet_spread") ~= false)
+	mod.smooth_reticle_spread = (mod:get("smooth_reticle_spread") ~= false)
+end
+
+-- supplied with spread_offset_x and spread_offset_y and the angle of a crosshair segment, returns x and y coordinates adjusted for the rotation.
+-- minimum_offset is the mininum number of 1080 pixels the returned x, y should be from center. e.g. a value of 1 at an angle of 45° would set a minumum x and y value of 0.707. optional. Don't forget to include half crosshair here as well.
+-- texture_rotation is an optional parameter in case the crosshair texture needs additional rotation. e.g. If you add 90 deg to _crosshair_segment() to rotate the texture, then pass 90 deg to texture_rotation so it undoes the rotation for the purposes of crosshair placement
+-- As usual for lua all angles should be supplied in radians.
+-- angle is per a unit circle. i.e. 0° is the right side and rotation is counter clockwise. Vanilla style names might be misnamed but the angle is the important bit so it works fine.
+mod.crosshair_rotation = function(x, y, angle, half_crosshair_size, minimum_offset, texture_rotation)
+	minimum_offset = minimum_offset or 0
+	texture_rotation = texture_rotation or 0
+	x = math.cos(angle - texture_rotation) * math.max(x + half_crosshair_size, minimum_offset)
+	y = -math.sin(angle - texture_rotation) * math.max(y + half_crosshair_size, minimum_offset)
+	return x, y
+end
+
+mod.get_active_shotshell = function()
+	if mod.inventory_slot_component and (mod.inventory_slot_component.special_active or (mod.anim_event_func and (mod.anim_event_func(mod.inventory_slot_component) == "attack_shoot_special"))) then
+		return mod.shotshells.shotshell_special or mod.shotshells.shotshell
+	else
+		return mod.shotshells.shotshell
+	end
+end
+
+mod.shotshell_spread_yaw_pitch = function()
+	local shotshell = mod.get_active_shotshell()
+	if shotshell then
+		local pitch, yaw = Fov.apply_fov_to_crosshair(shotshell.corrected_pitch, shotshell.corrected_yaw)
+		return yaw, pitch
+	end
+end
+
+-- Tracking allowed chainable actions was the only way I could find to track the shotshell that the next fired shot will use
+mod:hook_safe("ActionHandler", "start_action", function(self, id, action_objects, action_name, action_params, action_settings, used_input, t, transition_type, condition_func_params, automatic_input, reset_combo_override)
+	local handler_data = self._registered_components[id]
+	local component = handler_data.component
+	local weapon_template = WeaponTemplate.current_weapon_template(component)
+	if weapon_template then
+		local actions = weapon_template.actions
+		local action
+		local fire_configuration
+		for k,v in pairs(action_settings.allowed_chain_actions or {}) do -- actions are named somewhat inconsistently so I just have to check all of them for the shoot.
+			if string.find(k,"shoot") then
+				action = actions[v.action_name]
+				break
+			end
+		end
+		action = action or actions.action_shoot_hip -- If an action doesn't define chain actions then it defaults to hipfire
+		fire_configuration = action and action.fire_configuration
+		if fire_configuration and fire_configuration.projectile == nil then
+			mod.anim_event_func = fire_configuration.anim_event_func
+			mod.shotshells.shotshell = fire_configuration.shotshell
+			mod.shotshells.shotshell_special = fire_configuration.shotshell_special
+			local correction
+			for _, shotshell in pairs(mod.shotshells) do
+				if shotshell.no_random_roll then
+					correction = 1
+					if shotshell.num_spread_circles * 2 + (shotshell.bullseye and 1 or 0) == shotshell.num_pellets then -- if shotshell_wide
+						shotshell.wide = true
+					end
+				else
+					correction = SQRT_075
+				end
+				shotshell.corrected_yaw = shotshell.spread_yaw * correction
+				shotshell.corrected_pitch = shotshell.spread_pitch * correction
+			end
+		else
+			mod.shotshells.shotshell = nil
+			mod.shotshells.shotshell_special = nil
+		end
+		local inventory_component = self._inventory_component
+		local wielded_slot = inventory_component.wielded_slot
+		if PlayerUnitVisualLoadout.is_slot_of_type(wielded_slot, "weapon") then
+			mod.inventory_slot_component = self._unit_data_extension:read_component(wielded_slot)
+		else
+			mod.inventory_slot_component = nil
+		end
+	end
+end)
+
+-- Smooth presentation only; never change weapon spread, recoil or projectile mechanics.
+-- Quick interpolation removes first-shot multiplier jumps and preserves dynamic growth.
+-- Using frame-time exponential damping keeps the perceived duration stable at different FPS.
+local RETICLE_GROWTH_RATE = 20       -- 95% of a sudden expansion in roughly 150 ms
+local RETICLE_RECOVERY_RATE = 16     -- 95% of a sudden contraction in roughly 190 ms
+local MAX_INTERPOLATION_DT = 0.20   -- avoid stale animation after a long pause or alt-tab
+
+local function _smooth_axis(current, target, dt)
+	local rate = target > current and RETICLE_GROWTH_RATE or RETICLE_RECOVERY_RATE
+	local alpha = 1 - math.exp(-rate * dt)
+	return current + (target - current) * alpha
+end
+
+local function _smooth_crosshair_spread(self, yaw, pitch, dt, weapon_template)
+	if not mod.smooth_reticle_spread then
+		self._crosshairs_fix_spread_state = nil
+		return yaw, pitch
+	end
+
+	if type(yaw) ~= "number" or type(pitch) ~= "number" then
+		self._crosshairs_fix_spread_state = nil
+		return yaw, pitch
+	end
+
+	local state = self._crosshairs_fix_spread_state
+	local crosshair_type = self._crosshair_type
+	if type(dt) ~= "number" or dt <= 0 or dt > MAX_INTERPOLATION_DT
+		or not state or state.weapon_template ~= weapon_template
+		or state.crosshair_type ~= crosshair_type then
+		-- Keep the first frame and weapon/reticle switches immediate, not smeared.
+		self._crosshairs_fix_spread_state = {
+			yaw = yaw,
+			pitch = pitch,
+			weapon_template = weapon_template,
+			crosshair_type = crosshair_type,
+		}
+		return yaw, pitch
+	end
+
+	state.yaw = _smooth_axis(state.yaw, yaw, dt)
+	state.pitch = _smooth_axis(state.pitch, pitch, dt)
+	return state.yaw, state.pitch
+end
+
+mod:hook_origin("HudElementCrosshair", "_spread_yaw_pitch", function (self, dt) -- for whatever reason every vanilla call of _spread_yaw_pitch passes dt but it is unused, hence _
+	local parent = self._parent
+	local player_extensions = parent:player_extensions()
+
+	if player_extensions then
+		local unit_data_extension = player_extensions.unit_data
+		local buff_extension = player_extensions.buff
+		local yaw, pitch
+
+		if unit_data_extension then
+			local spread_component = unit_data_extension:read_component("spread")
+			local suppression_component = unit_data_extension:read_component("suppression")
+
+			yaw = spread_component.yaw
+			pitch = spread_component.pitch
+
+			if buff_extension then
+				local stat_buffs = buff_extension:stat_buffs()
+				local modifier = stat_buffs.spread_modifier or 1
+
+				yaw = yaw * modifier
+				pitch = pitch * modifier
+			end
+
+			pitch, yaw = Suppression.apply_suppression_offsets_to_spread(suppression_component, pitch, yaw)
+
+			-- PlayerUnitWeaponSpreadExtension.randomized_spread applies additional scalars to spread that spread_component doesn't include.
+			local weapon_extension = player_extensions.weapon
+			local movement_state_component = unit_data_extension:read_component("movement_state")
+			local locomotion_component = unit_data_extension:read_component("locomotion")
+			local inair_state_component = unit_data_extension:read_component("inair_state")
+			local shooting_status_component = unit_data_extension:read_component("shooting_status")
+			local spread_settings = (weapon_extension and movement_state_component and locomotion_component and inair_state_component) and _spread_settings(weapon_extension, movement_state_component, locomotion_component, inair_state_component)
+			if spread_settings and shooting_status_component then
+				local randomized_spread = spread_settings.randomized_spread or {}
+				local min_spread_ratio = randomized_spread.min_ratio or 0.25
+				local random_spread_ratio = randomized_spread.random_ratio or 0.75
+				local first_shot = shooting_status_component.num_shots == 0
+				if first_shot then
+					min_spread_ratio = randomized_spread.first_shot_min_ratio or 0.25
+					random_spread_ratio = randomized_spread.first_shot_random_ratio or 0.4
+				end
+				local multiplier = min_spread_ratio + random_spread_ratio
+				pitch = pitch * multiplier
+				yaw = yaw * multiplier
+			end
+
+			-- potential feature: some weapons have a max_delta for spread which is used in _rotation_from_offset()
+			-- The game tracks the currently rolled spread offsets, and the previous shot's final offsets.
+			-- A max_delta of 0.7 would mean the final trajectory will be 70% of the distance toward the currently rolled offset measured from the previous.
+			-- This could conceivably be represented by the crosshair but might not actually be very readable.
+
+			local shotshell = mod.get_active_shotshell()
+			if shotshell and mod.shotgun_include_pellet_spread then
+				yaw = yaw + (shotshell.corrected_yaw or 0)
+				pitch = pitch + (not shotshell.wide and shotshell.corrected_pitch or 0)
+			else
+				local size_of_flame_template = weapon_extension and weapon_extension:size_of_flame_template()
+				if size_of_flame_template then -- TODO: flamer uses target_style for hipfire but uniform_circle for braced.
+					local spread_angle = size_of_flame_template.spread_angle
+					yaw = (spread_angle or yaw)
+					pitch = (spread_angle or pitch)
+				end
+			end
+			pitch, yaw = Fov.apply_fov_to_crosshair(pitch, yaw)
+		end
+
+		local weapon_action_component = unit_data_extension and unit_data_extension:read_component("weapon_action")
+		local weapon_template = weapon_action_component and WeaponTemplate.current_weapon_template(weapon_action_component)
+		return _smooth_crosshair_spread(self, yaw, pitch, dt, weapon_template)
+	end
+end)
+
+-- most templates multiply pitch and yaw by 10, and apply_fov_to_crosshair by 37. The result is 370 but needs to be 540, the number of pixels from center of crosshair to top of screen with a 1080p monitor.
+-- on a similar note: if you make any custom crosshairs then use a spread_distance of 10.
+mod:hook(Fov, "apply_fov_to_crosshair", function(func, pitch, yaw)
+	pitch, yaw = func(pitch, yaw)
+	local correction = 54/37
+	pitch = pitch and pitch * correction
+	yaw = yaw and yaw * correction
+
+	return pitch, yaw
+end)
+
+mod:hook_safe("HudElementCrosshair", "init", function(self, parent, draw_layer, start_scale, definitions)
+	local scenegraph_id = "pivot"
+	for _, template_path in ipairs(template_paths) do
+		local template = mod:io_dofile(template_path)
+		local name = template.name
+		self._crosshair_templates[name] = template
+		self._crosshair_widget_definitions[name] = template.create_widget_defintion(template, scenegraph_id)
+	end
+end)

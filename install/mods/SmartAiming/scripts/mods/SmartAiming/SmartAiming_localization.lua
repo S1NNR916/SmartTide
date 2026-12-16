@@ -1,0 +1,241 @@
+return {
+    auto_ranged_special135={en='Automatic ranged weapon special',pl='Automatyczny special broni dystansowej'},
+    auto_ranged_special135_description={en='Optional native special shell loading; manual input remains unchanged.',pl='Opcjonalne ladowanie specjalnego naboju; reczne sterowanie pozostaje bez zmian.'},
+    range_policy146={en='Weapon range policy',pl='Polityka zasięgu broni'},
+    range_auto146={en='AUTO NATIVE RANGE',pl='AUTO - fizyczny zasięg aktywnego trybu'},
+    range_manual146={en='MANUAL RANGE LIMIT',pl='RĘCZNY - własny limit dystansu'},
+    range_policy146_description={en='AUTO uses active native physical reach, independently of damage falloff. Unknown physics stays restricted and uses its existing trajectory owner. MANUAL applies the enemy distance slider as an additional cap. Legacy non-default limits migrate to MANUAL; old default 55m becomes AUTO. HIP/ADS stays manual.',pl='AUTO używa fizycznego zasięgu aktywnego trybu, niezależnie od spadku obrażeń. Nieznana fizyka pozostaje ograniczona i korzysta z obecnego kontrolera trajektorii. RĘCZNY dodaje limit z suwaka dystansu. Dawne limity inne niż 55 m przechodzą na RĘCZNY; dawne domyślne 55 m przechodzi na AUTO. HIP/ADS pozostaje ręczny.'},
+
+    intelligent_targeting102 = {en='Intelligent targeting (within FOV)', pl='Inteligentne celowanie (w granicach FOV)'},
+    intelligent_targeting102_description = {
+        en='ON (default): choose the most valuable visible and shootable enemy inside current FOV, using imminent melee hits, disablers, Trappers, safe Poxbursters, Crusher/Ragers, specialists, distance and low-HP finish opportunities. Preserves manual mouse control, LoS, native firing limits, teammate safety, boss immunity, target-stability and weapon-economy checks. OFF: original closest-reticle-angle scoring. No wider FOV or extra rays.',
+        pl='WL. (domyslnie): wsrod widocznych i mozliwych do trafienia celow w bieżącym FOV wybiera bardziej oplacalny, uwzgledniajac nadchodzace ciosy melee, disablery, Trappery, bezpieczne Poxburstery, Crusher/Ragery, specjalistow, dystans oraz szanse na dobicie. Pozostawia kontrole myszy, LoS, natywne ograniczenia strzalu, bezpieczenstwo druzyny, niewrazliwosc bossow, stabilnosc celu i ekonomie broni. WYL.: dotychczasowy wybor blisko celownika. Nie poszerza FOV ani nie dodaje nowych promieni.'
+    },
+    -- HOTFIX88: separate destructible target group.
+    group_destructible_targets88 = { en = "Destructible Targets", pl = "Destructible Targets - cele zniszczalne" },
+    dt88_enabled = { en = "Aim at native ranged-destructible mission objects", pl = "Namierzaj natywne cele misji zniszczalne ranged" },
+    dt88_filtration = { en = "Filtration tanks (mission, safe only)", pl = "Zbiorniki filtracyjne (cel misji, tylko bezpiecznie)" },
+    dt88_druglab = { en = "Druglab tanks (mission, safe only)", pl = "Zbiorniki druglab (cel misji, tylko bezpiecznie)" },
+    dt88_tank_shields = { en = "Druglab tank shields (only when objective active)", pl = "Oslony zbiornikow druglab (tylko aktywny cel)" },
+    dt88_fuseboxes = { en = "Electrical fuseboxes (mission)", pl = "Skrzynki bezpiecznikowe (cel misji)" },
+    dt88_train_cogitators = { en = "Train cogitators (mission)", pl = "Kogitatory pociagu (cel misji)" },
+    dt88_heresy_altars = { en = "Heresy altars (mission)", pl = "Oltarze herezji (cel misji)" },
+    dt88_ice_chunks = { en = "Ice chunks (active objective, ammo gated)", pl = "Bryly lodu (aktywny cel, oszczedzaj amunicje)" },
+    dt88_nurgle_totems = { en = "Nurgle totems (ranged x0.05; OFF by default)", pl = "Totemy Nurgle (ranged x0,05; domyslnie WYL.)" },
+    dt88_barrels = { en = "Smart barrels: group or priority NPC benefit; native cover and limited predicted exposure; conservative fire safety", pl = "Inteligentne beczki: grupa lub wazny NPC; oslona i ograniczone przewidywane narazenie; ostroznosc przy ogniu" },
+    dt88_environmental_hazards = { en = "Other environmental hazards (OFF; conservative)", pl = "Inne zagrozenia srodowiskowe (WYL.; zachowawczo)" },
+    dt88_ammo_saving = { en = "Ammo economy for low ranged multipliers", pl = "Oszczedzanie amunicji przy niskich mnoznikach ranged" },
+
+    aim_profile80 = { en = 'Aim profile', pl = 'Profil aima' },
+    live_diagnostics146 = { en = 'Live combat diagnostics (limited, local only)', pl = 'Diagnostyka walki LIVE (limitowana, lokalna)' },
+    rear360_semi_rage146 = { en = 'Semi Rage: close rear 360 aim (max 4 m)', pl = 'Semi Rage: celowanie 360 zza plecow (do 4 m)' },
+    rear360_rage146 = { en = 'Rage: close rear 360 aim (max 4 m)', pl = 'Rage: celowanie 360 zza plecow (do 4 m)' },
+    rear360_max_distance146 = { en = 'Rear360 acquisition distance, absolute maximum 5 m', pl = 'Zasieg Rear360, bezwzglednie maks. 5 m' },
+    rear360_turn_speed146 = { en = 'Rear360 turn speed (120-3000 deg/s)', pl = 'Rear360: predkosc obrotu (120-3000 stopni/s)' },
+    rear360_urgent_speed146 = { en = 'Rear360 urgent speed (120-3000 deg/s)', pl = 'Rear360: predkosc przy zagrozeniu (120-3000 stopni/s)' },
+    profile80_legit = { en = 'Legit', pl = 'Legit' },
+    profile80_semi_rage = { en = 'Semi Rage', pl = 'Semi Rage' },
+    profile80_rage = { en = 'Rage', pl = 'Rage' },
+    profile80_custom = { en = 'Custom', pl = 'Własne / Custom' },
+    profile80_description = {
+        en = 'One shared FOV / strength / speed for SmartAim and SmartTrigger. Choosing a preset applies it once. Manual slider edits select Custom. Custom remembers its last values, even after switching presets. A remote human spectator temporarily applies Legit during gameplay without changing saved sliders. SmartMelee is independent.',
+        pl = 'Wspólne FOV / siła / prędkość dla SmartAim i SmartTrigger. Wybór profilu ustawia wartości jednorazowo. Ręczna zmiana suwaka wybiera Własne / Custom. Powrót do Własne przywraca ostatnie ręczne wartości. Obserwator tymczasowo wymusza Legit podczas gry, bez zmiany zapisanych suwaków. SmartMelee działa niezależnie.',
+    },
+    trigger80_shared_description = {
+        en = 'Automatic fire uses the SAME three aim profile sliders. This toggle controls whether automatic fire is enabled, not separate aim correction settings.',
+        pl = 'Automatyczne strzelanie używa DOKŁADNIE tych samych trzech suwaków co SmartAim. Ten przełącznik włącza auto-strzał, a nie osobny profil korekty.',
+    },
+    smartaim_spectator_legit80 = {
+        en = 'Temporarily use Legit when another human observes',
+        pl = 'Tymczasowy Legit, gdy inny gracz obserwuje',
+    },
+    smartaim_spectator_legit80_description = {
+        en = 'Only an untrusted remote human who is confirmed dead/hogtied or joined without a spawned pawn can temporarily use Legit 1.6/20/360. Bots and whitelisted humans never trigger it. Intelligent targeting remains in the current FOV. The saved profile and SmartMelee are unchanged.',
+        pl = 'Tylko obcy prawdziwy gracz spoza whitelisty, natywnie martwy/uwieziony albo bez postaci po dolaczeniu, moze tymczasowo wlaczyc Legit 1.6/20/360. Martwy bot i gracz z whitelisty nigdy tego nie robia. Inteligentne celowanie nadal dziala w aktualnym FOV. Zapisany profil i SmartMelee bez zmian.',
+    },
+    smart_staff68_auto_secondary={
+        en="Smart Staff H40: tactical LMB + charged RMB with native Peril safety",
+        pl="Smart Staff H40: taktyczny LPM + ladowany PPM, kontrola Peril"},
+    smart_staff114_weave_quell={
+        en="H40 Staff: weave short native Quell between useful attacks",
+        pl="H40 Staff: krotkie Quell miedzy atakami, gdy warto"},
+    smart_plasma114_combat={
+        en="H40 Plasma: adaptive quick LMB / valuable charged RMB",
+        pl="H40 Plasma: szybki LPM / wartosciowy ladowany PPM"},
+    smart_plasma114_charged={
+        en="Plasma: allow tactical charged RMB for heavy targets",
+        pl="Plasma: ladowany PPM tylko na wartosciowe ciezkie cele"},
+    smart_plasma114_heat_weave={
+        en="Plasma: strategic vent when heat-limited and survivable",
+        pl="Plasma: odpowietrzaj przy braku zapasu ciepla, gdy bezpiecznie"},
+    smart_staff68_manual_secondary_assist={
+        en="Smart Staff: help fire after I hold RMB (native Peril safety)",
+        pl="Smart Staff: wspomagaj PPM wyciagniete recznie (ochrona Peril)"},
+    trigger_activation_mode19={en="Trigger activation (independent from aiming)",pl="Trigger: kiedy strzelac (niezaleznie od namierzania)"},
+    trigger_overkill_wait19={en="Wait for predicted lethal hit confirmation (up to 220 ms)",pl="Czekaj na przewidywane zabicie (do 220 ms; domyslnie OFF)"},
+    stable_hit_zone19={en="Keep the fired-at hit zone while visible",pl="Utrzymuj ostrzeliwana strefe dopoki jest dostepna"},
+    zone_dwell_ms19={en="Minimum hit-zone dwell (ms, outside firing)",pl="Minimum utrzymania strefy (ms, poza strzelaniem)"},
+    zone_switch_gain19={en="Required expected TTK gain for zone switch (%%)",pl="Wymagana poprawa prognozy TTK do zmiany strefy (%%)"},
+
+    corrupted_growths={en="Corrupted Growths (native objective)",pl="Corrupted Growths - narosla i oko Corruptora"},
+    corrupted_growths_description={
+        en="ON by default. Uses enemy aim/activation/FOV and enemy trigger settings. Enemies win until a real shot starts this objective. Then keep its linked visible pustules/eye until destroyed or interrupted. Manual override, rescue, defense, reload and LOS remain authoritative. No shooting armor/invulnerable eyes.",
+        pl="Domyslnie ON. Uzywa ustawien namierzania wrogow, FOV i ich triggera. Wrogowie maja pierwszenstwo do rzeczywistego strzalu w cel. Potem utrzymuje ten sam cel i jego dostepne narosla/oko. Reczna mysz, ratowanie, obrona, reload i widocznosc nadal obowiazuja. Bez strzelania w oslone lub nietykalne oko."},
+    tracking_controller_v46={en="On-target tracking controller",pl="Regulator utrzymania celownika na celu"},
+    motion_feedforward_v13={en="Compensate target angular motion",pl="Kompensacja ruchu celu"},
+    motion_feedforward_v13_description={
+        en="Follow the verified live aim region after arrival. One-frame angular feed-forward stays on the same visible target/zone; manual input and safety always win. Does not predict network delay or projectile travel.",
+        pl="Utrzymuje celownik w zweryfikowanej strefie. Kompensuje ruch w jednej klatce tylko po kontroli widocznosci i tej samej strefy. Reczne sterowanie i obrona maja pierwszenstwo."},
+    shot_calibration_v13={en="Native shot calibration (separate cohorts)",pl="Kalibracja rzeczywistych strzalow - oddzielne grupy"},
+    shot_calibration_v13_description={
+        en="Separate auto trigger, manual-after-alignment and unassisted shots. Train only completed native hitscan evidence; server damage reports are separate. Unknown is never a miss. Persistent bounded model; no HUD changes.",
+        pl="Rozdziela trigger, strzaly reczne po namierzeniu i bez namierzenia. Uczy z pelnych wynikow natywnych testow trafien. Brak raportu nie oznacza pudla. Bez zmian HUD."},
+    tracking_controller_runtime_services={
+        en="Adaptive target tracking and overshoot damping",
+        pl="Adaptacyjne prowadzenie celu i tlumienie przestrzelen",
+    },
+    global_ttk_optimizer={
+        en="Global expected TTK / hit chance targeting",
+        pl="Globalny TTK i szansa trafienia przy wyborze punktu",
+    },
+    force_headshots = {en="Force Headshots",pl="Wymuszaj trafienia w głowę"},
+    force_headshots_description = {
+        en="For eligible precision single/auto hitscan and chain modes, require a visible natural head weakspot. Pellets (including stun/incendiary ammo) never force heads: aim at the best whole-salvo damage/control point. A one-pellet slug uses normal native damage-aware body-vs-weakspot selection, without a compulsory head-only lock. Unsupported, charged and explosive modes keep normal auto-fire when legal. Physical LMB, melee, abilities and objectives are untouched. Does not change weapon spread, recoil, ADS, ammo or saved settings.",
+        pl="Dla precyzyjnych trybów hitscan/chain wymaga trafienia w widoczna prawdziwa glowe. Shotgun ze srutem (takze ogluszajacym i zapalajacym) NIE wymusza glowy: wybiera skuteczny punkt dla calej salwy. Slug z jednym pociskiem korzysta ze zwyklego wyboru tulow/weakspot wedlug obrazen, bez przymusowego head-only. Pozostale tryby, w tym ladowane i wybuchowe, zachowuja legalny automat. Reczny LPM, melee, F/G, ADS, amunicja i zapisane ustawienia bez zmian.",
+    },
+    force_headshots_until_complete = {en="Only until BOTH headshot penances are complete",pl="Tylko do ukończenia OBU pokut"},
+    force_headshots_until_complete_description = {
+        en="ON: force heads until the native game confirms both 20 consecutive ranged weakspot kills and tier III: 15 within 10 seconds. Unknown/loading state keeps head-only ON. Read-only: no fake counters or achievement writes. OFF: always force heads, including after completion and during training. The Force Headshots checkbox is preserved when the penances complete.",
+        pl="ON: wymusza glowe do potwierdzenia przez gre OBU pokut: 20 kolejnych zabojstw dystansowych w slaby punkt oraz III progu 15 zabojstw w 10 sekund. Brak danych = nadal tylko glowa. Wylacznie odczyt; bez zmiany statystyk. OFF: wymuszanie zawsze, takze po ukonczeniu pokut i na treningu. Po ukonczeniu checkbox Force Headshots pozostaje zapisany, ale wymuszanie przestaje dzialac.",
+    },
+    smart_shotgun_value61={en="Shotgun: skip low-value automatic aim (native pellets / falloff)",pl="Shotgun: nie namierzaj nieskutecznego celu (pellety / dystans)"},
+    smart_native_weapon_profiles62={en="Native weapon modes: intelligent auto-aim range (HIP / ADS / special)",
+        pl="Profile broni: inteligentny zasieg auto-aim (HIP / ADS / special)"},
+    smart_native_weapon_profiles62_description={en="Uses currently equipped weapon's live native fire mode. Shotguns evaluate pellet coverage and falloff, slugs and precision rifles keep long-range aim, and stream weapons use native range when available. Does not change manual fire, ADS, FOV or saved settings.",
+        pl="Aktualny natywny tryb broni: pellety i spadek obrazen dla shotgunow, zasieg sluga i broni precyzyjnych bez sztucznych limitow, natywny zasieg miotaczy jesli dostepny. Bez zmian recznego ognia, ADS, FOV i zapisanych ustawien."},
+    smart_shotgun_value61_description={
+        en="Read-only estimate from CURRENT native HIP/ADS shotshell, estimated pellet coverage and native damage falloff. Do not pull the camera toward poor long-range shotgun targets. Urgent threats and near/lethal shots are still admitted. Does not auto-enable ADS, alter hitboxes or block physical LMB. Estimates are approximate. Existing saved settings are not overwritten.",
+        pl="Ocenia AKTUALNY HIP/ADS na podstawie natywnego rozkladu pelletow, dystansu i spadku obrazen. Nie przyciaga do odleglych celow o zbyt malej wartosci salwy. Bliskie cele i pilne zagrozenia zachowuja pierwszenstwo. Nie wlacza ADS, nie blokuje recznego LPM i nie zmienia zapisanych ustawien. Wynik jest oszacowaniem."},
+    smart_recoil_adaptive73={en="Adaptive recoil response (native, manual-safe)",pl="Adaptacyjna reakcja na odrzut (natywna, bezpieczna dla myszy)"},
+    smart_spread_gate56={en="Smart spread / recoil: hitscan, pellets, projectile, flamer",pl="SMART: celność wszystkich rodzin ranged (auto trigger)"},
+    smart_spread_gate56_description={
+        en="ON: before a SYNTHETIC auto-trigger shot, sample read-only native randomized-spread and weapon-only recoil against visible enemies. Keep native firing speed when hit coverage is good; skip low-value shots at range. Close targets and dense hordes receive relaxed coverage. Normal physical LMB and other weapon types are never delayed. This is a geometric approximation, not a guaranteed hit.",
+        pl="WŁ.: przed automatycznym strzałem triggera ocenia odczytany z gry spread i odrzut broni przez promienie do widocznych przeciwników. Przy dobrej skuteczności nie zwalnia strzelania. Na dystansie wstrzymuje strzały o małej szansie trafienia. Blisko i w hordzie uwzględnia trafienie w dowolnego wroga. Nie spowalnia ręcznego LPM ani broni bez obsługi czujnika. To estymacja geometryczna, nie gwarancja trafienia."},
+    smart_spread_min_coverage56={en="Smart trigger minimum target hit coverage (%%)",pl="SMART trigger: minimalne pokrycie celu (%%)"},
+    smart_spread_min_coverage56_description={
+        en="Baseline geometric hit coverage for all supported ranged weapon families. Default 75%%; pellets, projectiles, flamer, close-range and horde have dedicated policies. A higher value may save ammunition but can delay AUTO-TRIGGER fire at range.",
+        pl="Próg bazowy pokrycia celu dla obsługiwanych rodzin ranged, domyślnie 75%%. Shotgun, projectile, flamer, zwarcie i horda mają osobne reguły. Wyższa wartość może oszczędzać amunicję, lecz wydłużać przerwy auto-triggera na dystansie."},
+    full_auto_semi55 = {en="Hold LMB = repeated shots for semi-auto ranged weapons (ON/OFF)", pl="FULL AUTO dla broni dystansowych semi: trzymaj LPM (ON/OFF)"},
+    protect_dormant_daemonhost34 = {en="Protect dormant Daemonhosts (verified direct hitscan)", pl="Chroń uśpione Daemonhosty (potwierdzony kontakt hitscan)"},
+    protect_dormant_daemonhost34_description = {
+        en="Blocks a new physical primary input only when the existing native selected hitscan detects a protected live Daemonhost. Release LMB to start a fresh input. Does not cancel committed effects or infer event exceptions.",
+        pl="Blokuje nowe fizyczne wejście LPM tylko przy potwierdzonym natywnym kontakcie hitscan z chronionym żywym Daemonhostem. Puść LPM, aby rozpocząć nowe wejście. Nie przerywa już rozpoczętych efektów i nie zgaduje wyjątków wydarzeń.",
+    },
+    full_auto_semi55_description = {
+        en="ON by default. Repeats physical LMB presses for native single-shot ranged hitscan, pellets and projectile weapons (including explosive single-shots), only when the weapon action graph allows it. Existing automatic/burst/stream weapons retain native behavior. Charged-release mechanics are excluded because a synthetic press cannot safely complete their charge cycle. No cooldown bypass or RPC changes.",
+        pl="Domyślnie WŁ. Przytrzymanie fizycznego LPM powtarza pojedyncze strzały broni dystansowych (hitscan, śrut, pociski, także wybuchowe) tylko wtedy, gdy natywne akcje na to pozwalają. Broń auto/seria/strumień pracuje natywnie. Broń z ładowaniem i wyzwoleniem po puszczeniu LPM jest wyłączona, gdyż samo ponowne naciśnięcie nie zapewni poprawnego ładowania. Bez obejścia cooldownów i zmian RPC.",
+    },
+    enemy_regular_profile_description = {
+        en = "Independent profile (no auto-fire). Normal aim speed is user-controlled from 120 to 3000 deg/s; Rage/Semi Rage retain 1080 as a preset default, not a limit. Safety and manual input still take priority.",
+        pl = "Osobny profil (bez auto-fire). Prędkość normalnego celowania ustawiana od 120 do 3000 stopni/s; 1080 w Rage/Semi Rage to domyślna wartość profilu, nie ograniczenie. Priorytet obrony i myszy pozostaje.",
+    },
+    enemy_autofire_profile_description = {
+        en = "Independent trigger profile: FOV 3°, strength 10, speed 720°/s by default. FOV captures the enemy silhouette; visible damage points are chosen within that enemy, never used to widen acquisition. Native cadence unchanged; adaptive spread can avoid wasted auto-trigger shots.",
+        pl = "Niezależny profil triggera: FOV 3°, siła 10, prędkość 720°/s. FOV przechwytuje sylwetkę przeciwnika; punkt najlepszych obrażeń wybierany jest wewnątrz tego przeciwnika, a nie jako warunek przechwycenia. Natywne tempo broni bez zmian; smart spread może odrzucać niecelne auto-strzały.",
+    },
+
+    mod_name = { en = "SmartAiming", pl = "SmartAiming" },
+    mod_description = {
+        en = "Subtle aim friction / magnetism for ranged weapons. For the final enemy it evaluates reachable hit zones with the game's live non-crit damage model, breakpoints and angular movement cost. Hard disablers move more aggressively toward the best practical DPS point. Opposing manual mouse movement always keeps final control. Objective x/4 destructibles use a stronger, fail-closed profile.",
+        pl = "Subtelny aim friction / magnetism dla broni dystansowej. Dla finalnego przeciwnika ocenia osiągalne hit-zony bieżącym niekrytycznym modelem obrażeń gry, breakpointami i kosztem ruchu celownika. Hard disablery agresywniej przechodzą na najlepszy praktycznie dostępny punkt DPS. Przeciwny świadomy ruch myszy zawsze zachowuje kontrolę gracza. Cele x/4 mają mocniejszy profil fail-closed.",
+    },
+
+    group_enemy = { en = "SmartAim and SmartTrigger - shared aim settings", pl = "SmartAim i SmartTrigger - wspólne suwaki" },
+    enemy_assist = { en = "Enable enemy aim friction", pl = "Włącz aim friction przeciwników" },
+    activation_mode = { en = "Activation", pl = "Aktywacja" },
+    activation_ads = { en = "ADS only", pl = "Tylko ADS" },
+    activation_firing = { en = "Firing only", pl = "Tylko podczas strzelania" },
+    activation_ads_or_firing = { en = "ADS or firing", pl = "ADS lub strzelanie" },
+    activation_always = { en = "Always while ranged weapon is wielded", pl = "Zawsze przy wyciągniętej broni ranged" },
+    enemy_fov = { en = "SmartAim / SmartTrigger FOV (degrees)", pl = "SmartAim / SmartTrigger - FOV (stopnie)" },
+    group_enemy_regular_profile = { en = "Normal aim assist - auto-fire OFF", pl = "Zwykłe celowanie - auto-fire WYŁ." },
+    group_enemy_autofire_profile = { en = "SmartTrigger - automatic fire options", pl = "SmartTrigger - opcje automatycznego strzału" },
+    group_enemy_safety = { en = "Safety", pl = "Safety - bezpiecznik" },
+    group_enemy_targeting = { en = "Target preferences", pl = "Preferencje celowania" },
+    enemy_autofire_fov = { en = "Auto-fire FOV (degrees)", pl = "Auto-fire - FOV (stopnie)" },
+    enemy_autofire_strength = { en = "Auto-fire correction strength (%%)", pl = "Auto-fire - siła korekty (%%)" },
+    enemy_autofire_max_speed = { en = "Auto-fire speed (deg/s, max 720, independent trigger)", pl = "Auto-fire - prędkość (°/s, maks. 720, bez drugiego limitu)" },
+    enemy_fov_dead_human_cap = { en = "Safety: reduce FOV when a human teammate is dead", pl = "Safety: ogranicz FOV, gdy prawdziwy gracz nie żyje" },
+    enemy_fov_dead_human_cap_description = {
+        en = "ON by default. When a connected HUMAN teammate is DEAD (not a bot or merely downed), cap the selected normal or auto-fire FOV to 3° maximum. Both Safety limits are directly editable from 0.1° to 3°. Existing values above 3° are normalized when upgrading. The weapon-specific shotgun bonus is applied after the cap. Saved normal/auto-fire profiles, strength, speed and trigger behavior are unchanged. Reads native death/respawn signals; does NOT detect spectators.",
+        pl = "Domyślnie WŁ. Gdy prawdziwy gracz z drużyny nie żyje (nie bot ani tylko powalony), ogranicza FOV wybranego profilu zwykłego lub auto-fire maksymalnie do 3°. Oba limity Safety można ustawiać ręcznie w zakresie 0,1-3°. Stare wartości powyżej 3° są korygowane po aktualizacji. Dodatek strzelb naliczany jest po ograniczeniu. Zapisane profile, siła, prędkość i działanie triggera pozostają bez zmian. Nie wykrywa obserwatorów.",
+    },
+    safety_regular_fov = { en = "Safety - maximum normal FOV (degrees)", pl = "Safety - maks. FOV zwykły (stopnie)" },
+    safety_regular_fov_description = {
+        en = "Maximum normal-profile enemy FOV when Safety is active and a human teammate is dead. Default and maximum 3°; you may select a smaller cap. Does not change the saved normal-profile FOV.",
+        pl = "Maksymalny FOV zwykłego profilu, gdy Safety jest aktywny i prawdziwy gracz nie żyje. Domyślnie i maksymalnie 3°; można ustawić niższą wartość. Nie zmienia zapisanego FOV profilu.",
+    },
+    safety_autofire_fov = { en = "Safety - maximum auto-fire FOV (degrees)", pl = "Safety - maks. FOV auto-fire (stopnie)" },
+    safety_autofire_fov_description = {
+        en = "Maximum auto-fire-profile enemy FOV when Safety is active and a human teammate is dead. Default and maximum 3°, with no multipliers. You may select a smaller cap. Existing saved 9° Safety limits are normalized to 3° on upgrade. Your manually configured auto-fire profile is preserved.",
+        pl = "Maksymalny FOV profilu auto-fire, gdy Safety jest aktywny i prawdziwy gracz nie żyje. Domyślnie i maksymalnie 3°, bez mnożników. Można wybrać niższy limit. Wcześniej zapisane 9° Safety zostanie przestawione na 3° po aktualizacji. Ręcznie ustawiony profil auto-fire pozostaje bez zmian.",
+    },
+    penance_headshot_spread_check = { en = "Headshot spread check only during Smart Penances", pl = "Kontrola rozrzutu headshotów tylko przy Smart Pokuty" },
+    penance_headshot_spread_check_description = {
+        en = "Only with PenanceAdvisor Smart Auto Penance ON, its managed Pokuty preset ACTIVE and Force Headshots effective. Estimate head coverage using native weapon spread and collision rays; block low-coverage automatic shots. Ordinary ResponsiveTrigger, mouse fire, abilities and non-penance play are unchanged. Unsupported spread falls back to the current trigger. Estimate is NOT an exact probability.",
+        pl = "Działa tylko gdy Smart Pokuty jest WŁ., zestaw Pokuty jest AKTYWNY i obowiązuje Wymuszanie headshotów. Sprawdza przybliżony udział promieni rozrzutu trafiających w głowę i wstrzymuje słabo rokujące auto-strzały. Zwykły ResponsiveTrigger, ręczne strzały i rozgrywka poza pokutami bez zmian. Przy nieznanym rozrzucie zachowuje dotychczasowy trigger. Wynik NIE jest dokładnym prawdopodobieństwem trafienia.",
+    },
+    penance_headshot_min_coverage = { en = "Minimum sampled head coverage (%%)", pl = "Min. szacowane pokrycie głowy (%%)" },
+    penance_headshot_min_coverage_description = {
+        en = "Percentage of deterministic spread-envelope test rays that first hit the head; 85%% default. This is a geometric coverage proxy, NOT statistically calibrated hit probability. More strict means fewer automatic shots in Smart Penances.",
+        pl = "Odsetek próbnych promieni w obszarze możliwego rozrzutu, które najpierw trafiają w głowę. Domyślnie 85%%. To przybliżenie geometryczne, NIE skalibrowane prawdopodobieństwo. Wyższy próg = mniej automatycznych strzałów w Smart Pokuty.",
+    },
+    enemy_strength = { en = "SmartAim / SmartTrigger correction strength (%%)", pl = "SmartAim / SmartTrigger - siła korekty (%%)" },
+    enemy_max_speed = { en = "Normal aiming correction speed (120-3000 deg/s)", pl = "Zwykłe celowanie - prędkość (120-3000°/s)" },
+    model_guided_convergence = { en = "Model-guided smooth aim convergence", pl = "Płynne dociąganie do punktu wyznaczonego przez model" },
+    model_guided_convergence_description = {
+        en = "After choosing a verified visible hit zone using damage, learned hit probability and expected TTK, smoothly converge toward it. Stronger far away and damped on arrival. Preserves manual overrides, line of sight, weapon safety and native shot authorization.",
+        pl = "Po wybraniu potwierdzonej widocznej strefy na podstawie obrażeń, modelowanej szansy trafienia i oczekiwanego TTK płynnie prowadzi do jej punktu. Mocniej na początku, delikatnie przy dotarciu. Zachowuje pierwszeństwo myszy, LOS, bezpieczeństwo broni i natywny strzał.",
+    },
+    model_guided_strength_multiplier = { en = "Model-guided convergence strength multiplier", pl = "Model - mnożnik siły dociągania" },
+    weakspot_priority = { en = "Prefer useful weakspots", pl = "Preferuj użyteczny weakspot" },
+    weakspot_priority_description = {
+        en = "For the final admitted enemy SmartAim probes every runtime-declared reachable weakspot and a bounded set of visible body/armor zones. It uses the game's live non-crit damage calculation with the current weapon, distance, armor, perks/stat buffs, target buffs and current HP/breakpoints, then subtracts angular movement cost. Hidden or body-blocked weakspots are never chased. Hard disablers use lower switching costs and stronger DPS preference. Crit chance is never assumed; deliberate manual head aim still wins. No snap.",
+        pl = "Dla finalnie złapanego przeciwnika SmartAim sprawdza wszystkie zadeklarowane przez grę i faktycznie osiągalne weakspoty oraz ograniczony zestaw widocznych stref ciała/armoru. Używa bieżącej niekrytycznej kalkulacji gry: aktualnej broni, dystansu, armoru, atutów, wzmocnień statystyk i wzmocnień celu, HP i breakpointów, a następnie uwzględnia koszt kątowego ruchu celownika. Ukryty weakspot ani weakspot zasłonięty inną częścią ciała nie jest goniony. Hard disablery mają niższy koszt przejścia i mocniejszą preferencję najlepszego DPS. Crit chance nie jest zakładany; świadome ręczne celowanie w głowę nadal wygrywa. Bez snapu.",
+    },
+    visible_body_fallback = { en = "Use another visible body point when weakspot is blocked", pl = "Użyj innej widocznej części ciała, gdy weakspot jest zasłonięty" },
+    stickiness_ms = { en = "Target stickiness (ms)", pl = "Stickiness celu (ms)" },
+    disabler_sticky_bonus = { en = "Extra disabler hold while LMB is held (%%)", pl = "Dodatkowe trzymanie disablera podczas LPM (%%)" },
+    disabler_sticky_bonus_description = {
+        en = "Relative boost to smooth assistance, only on the current disabler while physical primary fire is held. 5%% means 35%% becomes at most 36.75%%. No snap, larger FOV or faster speed cap. Deliberate mouse movement still releases. 0 disables the bonus.",
+        pl = "Względne wzmocnienie płynnej asysty tylko na aktualnym disablerze podczas ręcznego trzymania LPM. 5%%: siła 35%% rośnie najwyżej do 36,75%%. Bez snapu, większego FOV i podnoszenia limitu prędkości. Wyraźny ruch myszy nadal zwalnia cel. 0 wyłącza dodatek.",
+    },
+    auto_fire = { en = "Auto-trigger: automatic weapon-adaptive fire (ON by default)", pl = "Auto-trigger: inteligentny ogień (domyślnie WŁ.)" },
+    auto_fire_fov = { en = "Enemy auto-fire alignment FOV (degrees)", pl = "FOV zgodności auto-fire przeciwników (stopnie)" },
+
+    group_objective = { en = "x/4 destructible objective assist", pl = "Assist celów zniszczalnych x/4" },
+    objective_assist = { en = "Strong assist for registered collectible destructibles", pl = "Mocniejszy assist dla zarejestrowanych celów zniszczalnych" },
+    smart_prophet_orbs87 = {en="Prophet of Decay: target native breakable force balls", pl="Prophet of Decay: namierzaj zniszczalne kule"},
+    objective_always_active = { en = "Idol aim always active (ON by default)", pl = "Bożki x/4: celowanie zawsze ON (domyślnie)" },
+    objective_fov = { en = "Idol assist FOV (degrees; default 10)", pl = "Bożki x/4: FOV (stopnie; domyślnie 10)" },
+    objective_strength = { en = "Objective correction strength (%%)", pl = "Siła korekty x/4 (%%)" },
+    objective_max_speed = { en = "Objective maximum correction speed (deg/s)", pl = "Maks. prędkość korekty x/4 (°/s)" },
+    objective_auto_fire = { en = "Idol trigger / auto-fire (ON, only with direct live ray)", pl = "Bożki x/4: trigger/auto-fire ON (tylko bezpośredni ray)" },
+    objective_fire_interval = { en = "Objective auto-fire minimum interval (s)", pl = "Minimalny odstęp auto-fire x/4 (s)" },
+
+    group_advanced = { en = "Safety / advanced", pl = "Bezpieczeństwo / zaawansowane" },
+    max_enemy_distance = { en = "Maximum enemy assist distance (m)", pl = "Maks. dystans assistu przeciwników (m)" },
+    max_objective_distance = { en = "Maximum x/4 assist distance (m)", pl = "Maks. dystans assistu x/4 (m)" },
+    user_override_threshold = { en = "Manual mouse override threshold (deg/frame)", pl = "Próg ręcznego override myszy (°/klatkę)" },
+    user_override_threshold_description = {
+        en = "Opposing mouse movement at or above this per-frame angle releases SmartAim and starts the normal release cooldown. Default: 0.15°. Lower values release more easily; higher values make the hold fight small mouse corrections more strongly. The separate hard-manual safety release remains unchanged.",
+        pl = "Przeciwny ruch myszy równy lub większy od tego kąta na klatkę zwalnia SmartAim i uruchamia zwykły cooldown. Domyślnie: 0,15°. Niższa wartość łatwiej odpuszcza; wyższa sprawia, że trzymanie mocniej przeciwstawia się drobnym korektom myszy. Osobny twardy bezpiecznik mocnego ruchu ręcznego pozostaje bez zmian.",
+    },
+    user_release_ms = { en = "Release cooldown after opposing manual input (ms)", pl = "Cooldown po przeciwnym ruchu myszy (ms)" },
+    pause_for_smartdefense = { en = "Pause while SmartDefense owns a critical defensive window", pl = "Wstrzymaj przy krytycznym oknie SmartDefense" },
+
+    group_diag = { en = "Diagnostics", pl = "Diagnostyka" },
+    mission_summary = { en = "Mission summary in console.log", pl = "Podsumowanie misji w console.log" },
+    smart_staff_debug119 = { en = "Staff debug: charge, release, cancel, blast marker (default ON)", pl = "Debug staffow: ladowanie, wystrzal, anulowanie, punkt wybuchu (domyslnie ON)" },
+    debug = { en = "Debug target decisions", pl = "Debug decyzji celu" },
+}

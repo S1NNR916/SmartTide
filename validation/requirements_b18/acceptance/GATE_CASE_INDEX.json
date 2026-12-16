@@ -1,0 +1,444 @@
+{
+  "gates": [
+    {
+      "gate_id": "integrity_and_lua54",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "integrity_and_lua54",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "Exact final archive; 1150 manifest entries; LUA_SYNTAX\t942",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "Current complete archive/manifest/identity and exact full Lua 5.4 syntax inventory with exit receipt; LuaJIT remains separate.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "actual_production_diff",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "actual_production_diff",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "3 functional files; exact final diff",
+        "remaining_blocker": ""
+      },
+      "status": "RETIRED_HISTORICAL_COMPARISON"
+    },
+    {
+      "gate_id": "all_executed_candidate_cases",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "all_executed_candidate_cases",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "Raw {'PASS': 3406, 'NOT_VERIFIED': 88, 'NOT_APPLICABLE': 6}; canonical {'PASS': 3406, 'NOT_APPLICABLE': 278, 'NOT_VERIFIED': 32}; remaining actual native route scope incomplete",
+        "remaining_blocker": "Raw {'PASS': 3406, 'NOT_VERIFIED': 88, 'NOT_APPLICABLE': 6}; canonical {'PASS': 3406, 'NOT_APPLICABLE': 278, 'NOT_VERIFIED': 32}; remaining actual native route scope incomplete"
+      },
+      "required_evidence": "Exact required direct registry and all required additional cases, distinct authenticated results; no missing/error/unknown/unauthenticated absence.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "no_new_regression",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "no_new_regression",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "3379/3379 prior PASS re-executed",
+        "remaining_blocker": ""
+      },
+      "status": "RETIRED_HISTORICAL_COMPARISON"
+    },
+    {
+      "gate_id": "determinism",
+      "original_definition": "Seven independent current-candidate isolation/order variants. Paired comparison retired.",
+      "required_evidence": "Independent current seven exact complete variants; paired historical component NOT_EVALUATED_NO_BASELINE.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "melee_local_360",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "melee_local_360",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "18/18 independently identified prior scope cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "All original melee_azimuth_* cases with actual controlled orientation and native legal input.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "ranged_local_360",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "ranged_local_360",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "18/18 independently identified prior scope cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "All original ranged_sensor_azimuth_* cases with exact current orientation and mode.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "complete_360_camera_native_handoff",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "complete_360_camera_native_handoff",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "Six named missing full native camera handoff cases remain",
+        "remaining_blocker": "Six named missing full native camera handoff cases remain"
+      },
+      "required_evidence": "All required camera/azimuth/owner generation cases, including exact camera native generation, weapon switch and defense owner, actual handoff.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "common_target_owner",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "common_target_owner",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "9/9 exact required native cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "All original common-owner cases; current target identity and no competing owner.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "melee_competing_primary_admission",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "melee_competing_primary_admission",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "71/71 offensive-wait regression; updated full input matrix incomplete",
+        "remaining_blocker": "71/71 offensive-wait regression; updated full input matrix incomplete"
+      },
+      "required_evidence": "All original and required current melee physical-primary admission paths, native fallback and owned WAIT.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "ranged_confirmed_auto_primary_conflict",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "ranged_confirmed_auto_primary_conflict",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "1/1 exact required native cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "Exact test_production143.lua case with actual native auto continuation and physical priority.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "ranged_initial_primary_and_all_other_modes",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "ranged_initial_primary_and_all_other_modes",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "Generic input arbitration and fallback not implemented; Staff partial scope executed",
+        "remaining_blocker": "Generic input arbitration and fallback not implemented; Staff partial scope executed"
+      },
+      "required_evidence": "All original and current native fire-mode, initial/ongoing manual conflicts and Staff cases with field-specific proof.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "native_melee_matrix",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "native_melee_matrix",
+        "B16_status": "PARTIAL",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "{'PASS_CONTROLLED_FIXTURE': 1800, 'NOT_APPLICABLE': 38, 'PASS_CONTROLLED_NATIVE_LUA': 8}",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "1846 exact matrix obligations; PASS or independently authenticated applicable absence only; live quality separate.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "native_ranged_matrix",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "native_ranged_matrix",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "{'PASS_CONTROLLED_NATIVE_LUA': 1076, 'NOT_APPLICABLE': 240, 'PASS_FULL_CORE_INTEGRATION': 102, 'NOT_VERIFIED': 142}",
+        "remaining_blocker": "{'PASS_CONTROLLED_NATIVE_LUA': 1076, 'NOT_APPLICABLE': 240, 'PASS_FULL_CORE_INTEGRATION': 102, 'NOT_VERIFIED': 142}"
+      },
+      "required_evidence": "1560 exact matrix obligations including delegated/absence boundaries; no unverified mapping.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "continuous_melee_terminal",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "continuous_melee_terminal",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "147/147 exact required native cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "All original continuous/natural completion and rejection/interruption cases, exact native terminal.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "guard_and_special_full_lifecycle",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "guard_and_special_full_lifecycle",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "Automatic high-value special remains unresolved",
+        "remaining_blocker": "Automatic high-value special remains unresolved"
+      },
+      "required_evidence": "All original guard/special and pending finish/dodge owner cases; exact native start/terminal, negative paths.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "cache_and_budget_full_scope",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "cache_and_budget_full_scope",
+        "B16_status": "PASS",
+        "status": "PASS",
+        "required_offline": "True",
+        "evidence": "22/22 exact required native cases freshly executed",
+        "remaining_blocker": ""
+      },
+      "required_evidence": "All original cache/epoch/owner invalidation and budget cases; actual cooperative 3 ms scope remains separate measurement.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "paired_existing_benchmarks",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "paired_existing_benchmarks",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "340/340 direct measurements; 31/34 comparable; 40 controlled equal-work measurements; full branch profiling incomplete",
+        "remaining_blocker": "340/340 direct measurements; 31/34 comparable; 40 controlled equal-work measurements; full branch profiling incomplete"
+      },
+      "status": "RETIRED_HISTORICAL_COMPARISON"
+    },
+    {
+      "gate_id": "all_requested_benchmarks",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "all_requested_benchmarks",
+        "B16_status": "PARTIAL",
+        "status": "PARTIAL",
+        "required_offline": "True",
+        "evidence": "340/340 direct measurements; 31/34 comparable; 40 controlled equal-work measurements; full branch profiling incomplete",
+        "remaining_blocker": "340/340 direct measurements; 31/34 comparable; 40 controlled equal-work measurements; full branch profiling incomplete"
+      },
+      "required_evidence": "Current 170 direct, 20 equal-work, 12 exact profile obligations, actual valid work and 3 ms evidence; paired component unevaluated.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "legacy_exact_R4",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "legacy_exact_R4",
+        "B16_status": "NOT RUN",
+        "status": "NOT RUN",
+        "required_offline": "False",
+        "evidence": "No complete fresh qualifying evidence",
+        "remaining_blocker": "No complete fresh qualifying evidence"
+      },
+      "status": "RETIRED_HISTORICAL_COMPARISON"
+    },
+    {
+      "gate_id": "luajit_2_1",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "luajit_2_1",
+        "B16_status": "NOT RUN",
+        "status": "NOT RUN",
+        "required_offline": "False",
+        "evidence": "No complete fresh qualifying evidence",
+        "remaining_blocker": "No complete fresh qualifying evidence"
+      },
+      "required_evidence": "Actual LuaJIT 2.1 compile-only every installed Lua source and max upvalues <=55; unavailable in current environment, deferred external.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    },
+    {
+      "gate_id": "LIVE",
+      "original_definition": {
+        "role": "CANDIDATE_143_B17",
+        "build": "R9_SMM_143_FIX_B17",
+        "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+        "harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+        "run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+        "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+        "native_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+        "requirement": "LIVE",
+        "B16_status": "NOT RUN",
+        "status": "NOT RUN",
+        "required_offline": "False",
+        "evidence": "No complete fresh qualifying evidence",
+        "remaining_blocker": "No complete fresh qualifying evidence"
+      },
+      "required_evidence": "Independent current native/live witness requirements and memory/startup/IO acceptance; no simulated LIVE.",
+      "additional_current_obligations": "All corresponding canonical unit and coverage requirements remain additive; static keys are not evidence of executed proof.",
+      "status": "NOT_ATTEMPTED"
+    }
+  ]
+}

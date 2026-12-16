@@ -1,0 +1,105 @@
+{
+  "unit_id": "S02-CATALOG-IMPORT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_16",
+  "original_requirement_ids": [
+    44,
+    45,
+    46,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Move request-owned mutable payload into the existing request table; nested callbacks capture only request and scalar job identity, not old job list or callback independently. Check exact active request object, not just recycled serial.",
+    "Pass the existing discover_weapon_catalog(offer,on_stage,admit) admission callback from games_lantern_fetch_catalogs; enforce active exact generation and existing optional memory admission at every native read stage, including initial and final summarization. Do not launch raw next stage after cancel.",
+    "On finish, cancel, replacement and shutdown invalidate request first, detach jobs/catalogs/complete (retain result only while invoking current completion); old callbacks observe invalid request and return without starting further reads. Pending native shared reads may settle without mutating active state.",
+    "Handle optional_read_deferred57 with existing import failure/defer route; no automatic retry storm, forced collection or heap limit change.",
+    "Use existing import controller fetch_catalogs/cancel_catalogs callbacks, current backend admit parameter, existing Memory57 guard and existing shutdown; no competing scheduler."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "S02-CATALOG-IMPORT",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        44,
+        45,
+        46,
+        47
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Games Lantern async catalog producer keeps identity/jobs, catalogs and completion callback in nested closures; cancellation only nulls host generation. discover_weapon_catalog already accepts admit, but import omits it, so cancelled old generation can launch mastery/sticker reads and retain old request payload until chain settles.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_auto_crafter.lua",
+          "functions_and_lines": "games_lantern_fetch_catalogs:979-1039; cancel_catalogs:1041-1047; shutdown:1665-1710; existing memory module:654+"
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/backend.lua",
+          "functions_and_lines": "discover_weapon_catalog:2467-2548; _catalog_read53:1537-1572"
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/controller.lua",
+          "functions_and_lines": "cancel_catalog:1532-1546; _schedule_catalog:1623-1633"
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_store.lua",
+          "functions_and_lines": "sample/admit:1-47; catalog lease:48-61"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/utilities/promise.lua",
+          "functions_and_lines": "native Promise ownership and completion; never cancel shared reads blindly"
+        }
+      ],
+      "existing_state": "games_lantern_catalog_generation, request.generation, identity.jobs, local catalogs, index, complete, settled; backend read chain; existing memory guard.",
+      "required_changes": [
+        "Move request-owned mutable payload into the existing request table; nested callbacks capture only request and scalar job identity, not old job list or callback independently. Check exact active request object, not just recycled serial.",
+        "Pass the existing discover_weapon_catalog(offer,on_stage,admit) admission callback from games_lantern_fetch_catalogs; enforce active exact generation and existing optional memory admission at every native read stage, including initial and final summarization. Do not launch raw next stage after cancel.",
+        "On finish, cancel, replacement and shutdown invalidate request first, detach jobs/catalogs/complete (retain result only while invoking current completion); old callbacks observe invalid request and return without starting further reads. Pending native shared reads may settle without mutating active state.",
+        "Handle optional_read_deferred57 with existing import failure/defer route; no automatic retry storm, forced collection or heap limit change."
+      ],
+      "caller_changes": "Use existing import controller fetch_catalogs/cancel_catalogs callbacks, current backend admit parameter, existing Memory57 guard and existing shutdown; no competing scheduler.",
+      "state_transition_invariants": [
+        "Cancelled generation cannot issue next optional backend call.",
+        "Old callbacks cannot invoke new completion or mutate new catalogs.",
+        "No cancellation of shared native promise without ownership."
+      ],
+      "expected_behavior": "Only one current import generation owns its payload; cancellation/replacement/disable promptly detaches references and prevents additional optional catalog reads.",
+      "existing_behavior_to_preserve": "Existing UI catalog controller already uses per-stage admit; preserve native mutations, economy fences, current import callback and bounds.",
+      "regression_risks": "Promise rejection propagation, old request retaining backend through outstanding native request, cancelling shared work, changed import UX.",
+      "development_completion_criteria": "Only one current import generation owns its payload; cancellation/replacement/disable promptly detaches references and prevents additional optional catalog reads.",
+      "future_independent_acceptance": "Cancel at each stage, replace/recreate same serial, disable/unload, memory gate pause, one pending native read allowed to settle, no later stale request; measure equivalent workload long session.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 19
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
+      "disposition": "PENDING_RECONCILIATION",
+      "contract": "Preserve previous exhaustion and separate 737.9 and 713.2 MiB global sampled maxima; no forced GC or threshold increase.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
+}

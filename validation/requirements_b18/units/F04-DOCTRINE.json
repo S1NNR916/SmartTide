@@ -1,0 +1,139 @@
+{
+  "unit_id": "F04-DOCTRINE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P0",
+  "batch_id": "DEV_04",
+  "original_requirement_ids": [
+    14,
+    16,
+    20,
+    24,
+    27,
+    29,
+    45
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Request is not ownership. Arm pending exact receipt only after an actually synthetic nonphysical F write in current parser/fallback. Read fresh current native action generation, slot/pool and exact stance toggle; buff activation must belong to it.",
+    "Core doctrine start/stop branches must observe physical F and not label it synthetic. Clear pending on manual takeover, rejected/expired request, context/equipment/ability replacement, disabled/unload. Keep current active manual stance strictly unowned.",
+    "Require native current owned active generation before automated stop, and observe actual stop/terminal/active buff disappearance. Do not manufacture release or stop when ownership lost. Use existing smartdefense gates and fallback path.",
+    "Notify SmartPet from existing Core actual emission branch; fallback sets same ticket only after _read_real_input false. Existing requests still flow through Core when active."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F04-DOCTRINE",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        16,
+        20,
+        24,
+        27,
+        29,
+        45
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Request acceptance sets _auto_doctrine_pending_owned_until before emission. Any active stance within that wall-clock window is treated as auto-owned. Core also writes true even if physical F already present. A rejected request followed by physical F can therefore be auto-stopped.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDoctrineAndCommands.lua",
+          "functions_and_lines": "_auto_doctrine_request_stop:305-337; _auto_doctrine_tick:456-612"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+          "functions_and_lines": "fallback combat_ability_pressed:88-112"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCompanionPriority.lua",
+          "functions_and_lines": "request_external_doctrine:98-124; stop:126-144"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatManualOverrides.lua",
+          "functions_and_lines": "parse_input140:1557-1582"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+          "functions_and_lines": "reset fields:477,626-638"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+          "functions_and_lines": "cleanup:377,517"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_precision_stance.lua",
+          "functions_and_lines": "action_stance_change:22-37"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_cryptic_precision_stance_toggle.lua",
+          "functions_and_lines": "start, native toggle and cancellation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+          "functions_and_lines": "precision stance definition and native resource drain/regen"
+        }
+      ],
+      "existing_state": "_auto_doctrine_owned, pending_owned_until, owned_since, _auto_f_request, Core _doctrine_request and _doctrine_stop_request; native active buff/stance.",
+      "required_changes": [
+        "Request is not ownership. Arm pending exact receipt only after an actually synthetic nonphysical F write in current parser/fallback. Read fresh current native action generation, slot/pool and exact stance toggle; buff activation must belong to it.",
+        "Core doctrine start/stop branches must observe physical F and not label it synthetic. Clear pending on manual takeover, rejected/expired request, context/equipment/ability replacement, disabled/unload. Keep current active manual stance strictly unowned.",
+        "Require native current owned active generation before automated stop, and observe actual stop/terminal/active buff disappearance. Do not manufacture release or stop when ownership lost. Use existing smartdefense gates and fallback path."
+      ],
+      "caller_changes": "Notify SmartPet from existing Core actual emission branch; fallback sets same ticket only after _read_real_input false. Existing requests still flow through Core when active.",
+      "state_transition_invariants": [
+        "Auto ownership derives from native correlated emitted edge, not request time.",
+        "Manual F is never auto-stopped.",
+        "Actual native resource drain/regen and manual toggle remain authoritative."
+      ],
+      "expected_behavior": "No pending time-window-only adoption, exactly one owned native stance may be stopped by current owner; stale pending and stop cleared.",
+      "existing_behavior_to_preserve": "Current ranged-only start, ammo and threat safety, minimum value hold, actual active buff and reload tail.",
+      "regression_risks": "Stale owned buff, repeated stop, misclassification of native manually initiated stance, generation change.",
+      "development_completion_criteria": "No pending time-window-only adoption, exactly one owned native stance may be stopped by current owner; stale pending and stop cleared.",
+      "future_independent_acceptance": "Manual F same frame/rejected request, active manual stance, genuine synthetic start, buff disappearance/exhaustion, manual stop, disable/world replacement and current native resource.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 4
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/H",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json"
+    },
+    {
+      "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
+    }
+  ]
+}

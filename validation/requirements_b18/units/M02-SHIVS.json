@@ -1,0 +1,112 @@
+{
+  "unit_id": "M02-SHIVS",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_13",
+  "original_requirement_ids": [
+    2,
+    9,
+    13
+  ],
+  "dependencies_original_union": [
+    "M01-POWER"
+  ],
+  "depends_on_batches": [
+    "DEV_07"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Expose an existing-plan scalar for fresh native first contact timing, expected damage/control/cleave and next legal continuation; preserve exact lethal helper for existing users.",
+    "Compare the same target snapshot and time window against the native throw startup/flight and real cost. Nonlethal does not mean automatically better; prefer the native legal alternative only where its supported comparison wins.",
+    "Keep LOS, current charge, manual primary, action generation and post-commit recheck; no credit for unmatched client reports.",
+    "yield_to_melee consumes new scalar result from PlanLifecycle, not a new planner or input writer; retain other callers of reachable_melee_finish."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "M02-SHIVS",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        2,
+        9,
+        13
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Dual Shivs yield_to_melee only recognizes reachable one-hit lethal Light/Heavy during physical primary. A timely high-value nonlethal sweep or legal continuation is not compared with throw cost.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDualShivsThrow.lua",
+          "functions_and_lines": "clear_los/yield_to_melee:173-204,286-302,369-390"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "reachable_melee_finish:288-305"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartDamageEvidence.lua",
+          "functions_and_lines": "install_hooks: native local/RPC observations"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_shivs/dual_shivs_p1_m1.lua",
+          "functions_and_lines": "1483+: KillCountCharges, projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_shivs/dual_shivs_p1_m2.lua",
+          "functions_and_lines": "1562+: KillCountCharges, projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "functions_and_lines": "native projectile dispatch"
+        }
+      ],
+      "existing_state": "Current melee plan, exact unit/health/pose/generation, native slot action, throw charge, first contact, timed lease, known damage/control/flight.",
+      "required_changes": [
+        "Expose an existing-plan scalar for fresh native first contact timing, expected damage/control/cleave and next legal continuation; preserve exact lethal helper for existing users.",
+        "Compare the same target snapshot and time window against the native throw startup/flight and real cost. Nonlethal does not mean automatically better; prefer the native legal alternative only where its supported comparison wins.",
+        "Keep LOS, current charge, manual primary, action generation and post-commit recheck; no credit for unmatched client reports."
+      ],
+      "caller_changes": "yield_to_melee consumes new scalar result from PlanLifecycle, not a new planner or input writer; retain other callers of reachable_melee_finish.",
+      "state_transition_invariants": [
+        "Both marks use same native-based comparison.",
+        "Projected contact is not observed damage.",
+        "Fresh target and native action identity at commitment."
+      ],
+      "expected_behavior": "Both marks compare a supported nonlethal/continuation alternative with exact current throw before commitment.",
+      "existing_behavior_to_preserve": "Lethal one-hit alternative, scarce throw charge, priority ranged threat, manual and actual first contact.",
+      "regression_risks": "Speculative nonlethal estimate suppresses legitimate throw or grants fabricated RPC hit.",
+      "development_completion_criteria": "Both marks compare a supported nonlethal/continuation alternative with exact current throw before commitment.",
+      "future_independent_acceptance": "Native exact lethal/nonlethal/persistent charge/blocked path and manual handoff; no fabricated hit.",
+      "depends_on": [
+        "M01-POWER"
+      ],
+      "executable_validation_authorized": false,
+      "order": 11,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP"
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/D",
+      "disposition": "PENDING_SOURCE",
+      "contract": "Both dual_shivs_p1_m1/m2 actual native ordered action graphs, first legal conditional branch, left/right and offhand sweep, native timing, multi-contact, armor/hit-zone, current resource, legal throw/special/push continuation and interruption. Compare complete useful bounded sequences, preserve useful existing legal chain, no fixed universal combo or unbounded search. Preserve DEV_13 throw-versus-melee. Exact native action/generation/contact learning attribution only; unmatched client reports remain unmatched. Shared 3 ms.",
+      "implemented": "Persisted scope and observed source/report boundary; no Dual Shivs planner production change in this increment.",
+      "remaining": "Native graph/contact/snapshot/ordered-branch and complete sequence comparison plus exact learning attribution; do not treat low utility or aborted/censored scope as proof of failure.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
+}

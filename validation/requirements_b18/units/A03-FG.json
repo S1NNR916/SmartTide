@@ -1,0 +1,1716 @@
+{
+  "unit_id": "A03-FG",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P4",
+  "batch_id": "DEV_50",
+  "original_requirement_ids": [
+    14,
+    19,
+    20,
+    29,
+    30,
+    50
+  ],
+  "dependencies_original_union": [
+    "A02-FIRE",
+    "A04-JIT",
+    "A06-RECEIPTS",
+    "F03-SETTLE",
+    "F04-BASE-SKULL",
+    "F04-DISCHARGE",
+    "F04-DOCTRINE",
+    "F04-WHISTLE",
+    "FG01-SKULL-ORDER",
+    "N01-PENANCE"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_46",
+    "DEV_47",
+    "DEV_48"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "PENANCES_01 narrow supersession: psyker_damage_blocked_with_shield counts base wall and dome only; do not add improved wall to this objective. Preserve all independent improved-wall activation/effect fixes."
+  ],
+  "implementation_checklist_deduplicated": [
+    "For each of 54 missing exact full-route IDs, register existing genuinely equivalent full route via exact receipt or extend current fixture family adapter. No renamed partial fixture can fill missing route.",
+    "Require native admission/start/continuation, exact own release/terminal/cancellation and real resource/effect boundary per F03 and native definition. Preserve both currently registered full-route fixtures.",
+    "Add six delegated routes with actual existing owner; keep inactive placeholder and four contract rows separately; preserve original denominator 56.",
+    "Implement the exact route_registration_map in the current direct inventory and existing test_fg16.lua/native fixture helpers. Each adapter is a proposed extension, not a pre-existing full-route implementation. Keep two existing exact registered cases and four separate legacy contract rows.",
+    "Additional delegated routes use actual SmartPet/Core owner with their own case IDs; include exact owner, current native mode/ability, actual input generation, debit or free-cost native contract, effect/terminal and manual cancellation. Never use SmartAbilities surrogate for delegated routes.",
+    "direct.inventory and existing test_fg16/related fixture families, current report and native witness intake.",
+    "Register exact fg18_full_broker_grenade_ability_broker_missile_launcher in existing F/G harness and direct.inventory. Use current coordinator/policy fixture with actual native stage and resource semantics.",
+    "Assert direct and brace charge admission, pre-commit abort, committed blast, matching actual projectile, same grenade ability pool spend, native terminal and return; reject wrong phase/pool, manual takeover and fabricated launch from blast.",
+    "Keep 24 ordinary missile matrix rows under separate authenticated non-secondary proof. F/G case does not silently replace ordinary matrix field.",
+    "Existing current_acceptance18 report full-route registry and direct.inventory pick exact named case, same raw receipt model as existing F/G.",
+    "In direct.py:42-73 add each exact historical scenario from delta to current direct inventory using test_fg16.lua. Extend existing Adamant ordinary stance adapter for action/selected buff/payment/terminal and native fixture state; existing knife/item aim/cancel helpers for Psyker native placement; no renamed partial case. Each identity gets own input/talent/resource/effect/terminal assertions in delta, not generic PASS.",
+    "Add separate exact delegated case under existing direct/controller fixture family invoking actual SmartPet owner. Exercise G modes and tag modes independently, native result/readback, failure/refund, manual replacement, exact native context. Preserve other five delegated and inactive placeholder accounting and four historical input-contract rows.",
+    "Report exact keys in current_acceptance18.py:492-498,552,596; accept only authenticated candidate case receipts with exact field assertions. No server outcome manufactured in fixture; record controlled proof vs native/live required.",
+    "Current direct inventory/test_fg16/current report, no new framework.",
+    "Register each exact scenario ID in existing direct inventory and actual test_fg16.lua dispatcher; reuse shared native throw adapter and existing admitted-location/cancel scenarios but extend with exact per-record assertions and fresh raw evidence. Use actual selected native identity even when item/template shared.",
+    "Each exact case must exercise preflight, actual native admission, retained location/target, actual one release, exact pool payment/free, native local dispatch, effect-specific evidence/unknown, camera settlement, physical previous-weapon cancel and terminal. Include distinct negative assertions (wrong generation, predispatch cancel, wrong pool, no false progress, duplicate release, late receipt).",
+    "Update current report to consume exact current authenticated phase evidence and case result, never generic partial fixture PASS. Keep native/server-only evidence separate with NOT_VERIFIED if unavailable. Preserve existing 56 denominator, 4 separate input contracts, 6 delegated and inactive separately. No historical PASS reuse.",
+    "Existing harness and current report only; no new suite/framework. A05 exact-field intake consumes raw route receipts.",
+    "Extend existing harness registration (proposed exact delegated scenario IDs: fg18_delegated_cryptic_skull_replacement_late, fg18_delegated_cryptic_skull_manual_cancel, fg18_delegated_cryptic_skull_native_hack_terminal, fg18_delegated_cryptic_skull_medicae_flame_progress). Use existing native owner/fixture adapters and exact state assertions from FG01-SKULL-ORDER. Do not count as extra historical full route; retain all 56 + four contract rows + six delegated + inactive.",
+    "Register exact missing 54 historical routes (2 already registered); preserve all 56, six active delegated, one inactive, four separate input contracts. Use route-specific admission/effect/payment/terminal/cancel and ownership receipts from batch units, controlled vs actual server effect evidence separate. Correct base/dome-only shield penance eligibility without changing improved-wall activation."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "A03-FG",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "All 56 expected route IDs constructed, exact cases registered only for Adamant Stance and Zealot Knives. Six delegated active and inactive placeholder must be separate, four legacy input-contract rows not full-route.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "report:492-498,552,596"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "functions_and_lines": "inventory:41-72"
+        },
+        {
+          "path": "validation/harness/test_fg16.lua",
+          "functions_and_lines": "16,119,237+: route adapters/fixtures"
+        },
+        {
+          "path": "validation/CURRENT_CASE_GROUPS.json",
+          "functions_and_lines": "56 exact historical rows"
+        },
+        {
+          "path": "validation/CURRENT_CASE_GROUPS.json",
+          "functions_and_lines": "historical full route and contract positions"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Existing direct inventory, case IDs, shared native route adapters, historical lifecycle rows and current registered cases.",
+      "required_changes": [
+        "For each of 54 missing exact full-route IDs, register existing genuinely equivalent full route via exact receipt or extend current fixture family adapter. No renamed partial fixture can fill missing route.",
+        "Require native admission/start/continuation, exact own release/terminal/cancellation and real resource/effect boundary per F03 and native definition. Preserve both currently registered full-route fixtures.",
+        "Add six delegated routes with actual existing owner; keep inactive placeholder and four contract rows separately; preserve original denominator 56.",
+        "Implement the exact route_registration_map in the current direct inventory and existing test_fg16.lua/native fixture helpers. Each adapter is a proposed extension, not a pre-existing full-route implementation. Keep two existing exact registered cases and four separate legacy contract rows.",
+        "Additional delegated routes use actual SmartPet/Core owner with their own case IDs; include exact owner, current native mode/ability, actual input generation, debit or free-cost native contract, effect/terminal and manual cancellation. Never use SmartAbilities surrogate for delegated routes."
+      ],
+      "caller_changes": "direct.inventory and existing test_fg16/related fixture families, current report and native witness intake.",
+      "state_transition_invariants": [
+        "Actual reachable full-route fixture or explicit exact proof.",
+        "No missing route labeled PASS.",
+        "Historical 56 unchanged; six additional separate."
+      ],
+      "expected_behavior": "Every required position has exact reachable case or explicit current native proof/evidence boundary; report preserves each status.",
+      "existing_behavior_to_preserve": "Existing native fixture assertions, all 56 IDs and four contract rows; no second harness.",
+      "regression_risks": "Coverage by action name only, duplicate registration, treating delegated path as SmartAbilities.",
+      "development_completion_criteria": "Every required position has exact reachable case or explicit current native proof/evidence boundary; report preserves each status.",
+      "future_independent_acceptance": "Authorized current exact candidate full-route run, actual native/live event where controlled fixture cannot prove effect.",
+      "depends_on": [
+        "F03-SETTLE",
+        "N01-PENANCE",
+        "A02-FIRE",
+        "A04-JIT",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "F04-BASE-SKULL"
+      ],
+      "executable_validation_authorized": false,
+      "order": 25,
+      "previous_disposition": "CONFIRMED_ACCEPTANCE_DEFECT",
+      "route_registration_map": [
+        {
+          "identity": "cryptic_chordclaw",
+          "native_kind": "claw",
+          "native_template": "cryptic_chordclaw",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_chordclaw.lua",
+          "case_id": "fg18_full_cryptic_combat_ability_cryptic_chordclaw",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua existing native activation and equipment adapters; actual Claw weapon-action stamp (not ordinary ability handler), native weakspot geometry, release, payment and actual terminal; native action cancellation and manual priority.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"cryptic_chordclaw\"; inventory_item_name=\"content/items/weapons/player/melee/transonic_claw_p1_m1\"; max_charges_usage_cost=1; min_charges_usage_cost=1; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; ability_template_tweak_data={}; cooldown=chordclaw_ability_talent_settings.cooldown; max_charges=chordclaw_ability_talent_settings.max_charges; resource_cost_per_charge=chordclaw_ability_talent_settings.cooldown",
+          "actual_native_actions": "action_charge@54-84:cryptic_chordclaw_charge/aim_pressed; action_activate@85-95:cryptic_chordclaw"
+        },
+        {
+          "identity": "cryptic_force_field",
+          "native_kind": "field",
+          "native_template": "cryptic_force_field",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_force_field.lua",
+          "case_id": "fg18_full_cryptic_grenade_ability_cryptic_force_field",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"cryptic_force_field\"; inventory_item_reference=\"content/items/generic/cryptic_force_field\"; max_charges_usage_cost=1; min_charges_usage_cost=1; resource_regen_per_second=1; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"cryptic_grenade_ability_force_field_active\"; cooldown=force_field_talent_settings.cooldown; max_charges=force_field_talent_settings.max_charges; resource_cost_per_charge=force_field_talent_settings.cooldown",
+          "actual_native_actions": "action_activate@26-40:activate_force_shield/aim_pressed; action_activate_increased_duration@41-55:activate_force_shield/aim_pressed"
+        },
+        {
+          "identity": "arc_grenade",
+          "native_kind": "arc",
+          "native_template": "arc_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_cryptic_grenade_ability_arc_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_arc\"; max_charges_usage_cost=1; min_charges_usage_cost=1; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=arc_grenade_talent_settings.charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "adamant_shout",
+          "native_kind": "shout",
+          "native_template": "adamant_shout",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/adamant_shout.lua",
+          "case_id": "fg18_full_adamant_combat_ability_adamant_shout",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"adamant_shout\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; cooldown=adamant_talent_settings.combat_ability.shout.cooldown; max_charges=adamant_talent_settings.combat_ability.shout.max_charges; resource_cost_per_charge=adamant_talent_settings.combat_ability.shout.cooldown",
+          "actual_native_actions": "action_aim@56-72:shout_aim/shout_pressed; action_shout@73-94:adamant_shout"
+        },
+        {
+          "identity": "adamant_shout_improved",
+          "native_kind": "shout",
+          "native_template": "adamant_shout",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/adamant_shout.lua",
+          "case_id": "fg18_full_adamant_combat_ability_adamant_shout_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"adamant_shout\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; cooldown=adamant_talent_settings.combat_ability.shout_improved.cooldown; max_charges=adamant_talent_settings.combat_ability.shout_improved.max_charges; resource_cost_per_charge=adamant_talent_settings.combat_ability.shout_improved.cooldown",
+          "actual_native_actions": "action_aim@56-72:shout_aim/shout_pressed; action_shout@73-94:adamant_shout"
+        },
+        {
+          "identity": "adamant_charge",
+          "native_kind": "charge",
+          "native_template": "adamant_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/adamant_charge.lua",
+          "case_id": "fg18_full_adamant_combat_ability_adamant_charge",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"adamant_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.adamant_charge.name; cooldown=adamant_talent_settings.combat_ability.charge.cooldown; max_charges=adamant_talent_settings.combat_ability.charge.max_charges; resource_cost_per_charge=adamant_talent_settings.combat_ability.charge.cooldown",
+          "actual_native_actions": "action_aim@54-69:directional_dash_aim/aim_pressed; action_state_change@70-83:character_state_change"
+        },
+        {
+          "identity": "adamant_stance",
+          "native_kind": "stance",
+          "native_template": "adamant_stance",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/adamant_stance.lua",
+          "case_id": "fg18_full_adamant_combat_ability_adamant_stance",
+          "registered_at_checkpoint": true,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+          "native_fields": "ability_template=\"adamant_stance\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; cooldown=adamant_talent_settings.combat_ability.stance.cooldown; max_charges=adamant_talent_settings.combat_ability.stance.max_charges; resource_cost_per_charge=adamant_talent_settings.combat_ability.stance.cooldown; ability_template_tweak_data={; buff_to_add=\"adamant_hunt_stance\"",
+          "actual_native_actions": "action_stance_change@23-39:stance_change/stance_pressed"
+        },
+        {
+          "identity": "adamant_area_buff_drone",
+          "native_kind": "drone",
+          "native_template": "adamant_area_buff_drone",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/adamant_area_buff_drone.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/drone_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_adamant_combat_ability_adamant_area_buff_drone",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Immediate and held release, spawn fire time, shot stamp and same pool.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/drone_area_buff\"; max_charges=1; resource_regen_per_second=1; usage_cost_type=\"charges\"; cooldown=adamant_talent_settings.blitz_ability.drone.cooldown; resource_cost_per_charge=adamant_talent_settings.blitz_ability.drone.cooldown",
+          "actual_native_actions": "action_unwield_to_previous@123-129:unwield_to_previous; action_wield@130-151:wield; action_aim_drone@152-174:position_finder; action_instant_aim_drone@175-204:position_finder; action_release_drone@205-240:spawn_projectile; action_instant_release_drone@241-275:spawn_projectile; action_cancel@276-307:dummy/cancel"
+        },
+        {
+          "identity": "adamant_grenade",
+          "native_kind": "frag",
+          "native_template": "adamant_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_adamant_grenade_ability_adamant_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_adamant\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=adamant_talent_settings.blitz_ability.grenade.base_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "adamant_grenade_improved",
+          "native_kind": "frag",
+          "native_template": "adamant_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_adamant_grenade_ability_adamant_grenade_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_adamant\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=adamant_talent_settings.blitz_ability.grenade.improved_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "adamant_shock_mine",
+          "native_kind": "mine",
+          "native_template": "shock_mine",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_adamant_grenade_ability_adamant_shock_mine",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/mine_shock\"; max_charges=2; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_unwield_to_previous@268-274:unwield_to_previous; action_wield@275-294:wield; action_aim@295-327:aim_projectile/aim_hold; action_throw_grenade@328-358:throw_grenade; action_aim_underhand@359-391:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@392-422:throw_grenade"
+        },
+        {
+          "identity": "veteran_combat_ability_stance",
+          "native_kind": "ranged_stance",
+          "native_template": "veteran_combat_ability",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_combat_ability.lua",
+          "case_id": "fg18_full_veteran_combat_ability_veteran_combat_ability_stance",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"veteran_combat_ability\"; required_weapon_type=\"ranged\"; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; cooldown=ranger_talent_settings.combat_ability.cooldown; max_charges=ranger_talent_settings.combat_ability.max_charges; resource_cost_per_charge=ranger_talent_settings.combat_ability.cooldown; ability_template_tweak_data={; class_tag=\"base\"; ability_template_tweak_data.class_tag=\"ranger\"; ability_template_tweak_data.wield_secondary_slot=true",
+          "actual_native_actions": "action_aim@55-71:veteran_shout_aim/combat_ability_pressed; action_immediate_use@72-89:veteran_immediate_use/combat_ability_pressed; action_veteran_combat_ability@90-107:veteran_combat_ability"
+        },
+        {
+          "identity": "veteran_combat_ability_stance_improved",
+          "native_kind": "ranged_stance",
+          "native_template": "veteran_combat_ability",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_combat_ability.lua",
+          "case_id": "fg18_full_veteran_combat_ability_veteran_combat_ability_stance_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"veteran_combat_ability\"; required_weapon_type=\"ranged\"; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; cooldown=ranger_talent_settings.combat_ability.cooldown; max_charges=ranger_talent_settings.combat_ability.max_charges; resource_cost_per_charge=ranger_talent_settings.combat_ability.cooldown; ability_template_tweak_data={; class_tag=\"base\"; ability_template_tweak_data.class_tag=\"ranger\"; ability_template_tweak_data.wield_secondary_slot=true",
+          "actual_native_actions": "action_aim@55-71:veteran_shout_aim/combat_ability_pressed; action_immediate_use@72-89:veteran_immediate_use/combat_ability_pressed; action_veteran_combat_ability@90-107:veteran_combat_ability"
+        },
+        {
+          "identity": "veteran_combat_ability_shout",
+          "native_kind": "team_shout",
+          "native_template": "veteran_combat_ability",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_combat_ability.lua",
+          "case_id": "fg18_full_veteran_combat_ability_veteran_combat_ability_shout",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"veteran_combat_ability\"; required_weapon_type=nil; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; cooldown=squad_leader_talent_settings.combat_ability.cooldown; max_charges=ranger_talent_settings.combat_ability.max_charges; resource_cost_per_charge=squad_leader_talent_settings.combat_ability.cooldown; ability_template_tweak_data={; class_tag=\"base\"; ability_template_tweak_data.class_tag=\"squad_leader\"",
+          "actual_native_actions": "action_aim@55-71:veteran_shout_aim/combat_ability_pressed; action_immediate_use@72-89:veteran_immediate_use/combat_ability_pressed; action_veteran_combat_ability@90-107:veteran_combat_ability"
+        },
+        {
+          "identity": "veteran_combat_ability_stealth",
+          "native_kind": "stealth",
+          "native_template": "veteran_stealth_combat_ability",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_stealth_combat_ability.lua",
+          "case_id": "fg18_full_veteran_combat_ability_veteran_combat_ability_stealth",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"veteran_stealth_combat_ability\"; required_weapon_type=nil; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; cooldown=shock_trooper_talent_settings.combat_ability.cooldown; max_charges=ranger_talent_settings.combat_ability.max_charges; resource_cost_per_charge=shock_trooper_talent_settings.combat_ability.cooldown; ability_template_tweak_data={; class_tag=\"base\"; ability_template_tweak_data.class_tag=\"shock_trooper\"",
+          "actual_native_actions": "action_aim@55-71:veteran_shout_aim/combat_ability_pressed; action_immediate_use@72-89:veteran_immediate_use/combat_ability_pressed; action_veteran_combat_ability@90-109:veteran_combat_ability"
+        },
+        {
+          "identity": "zealot_targeted_dash",
+          "native_kind": "target_dash",
+          "native_template": "zealot_dash",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_dash.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_targeted_dash",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"zealot_dash\"; max_charges=1; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.zealot_dash.name; cooldown=maniac_talent_settings.combat_ability.cooldown; resource_cost_per_charge=maniac_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@54-71:targeted_dash_aim/aim_pressed; action_state_change@72-85:character_state_change"
+        },
+        {
+          "identity": "zealot_targeted_dash_improved",
+          "native_kind": "target_dash",
+          "native_template": "zealot_dash",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_dash.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_targeted_dash_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"zealot_dash\"; max_charges=1; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.zealot_dash.name; cooldown=maniac_talent_settings.combat_ability.cooldown; resource_cost_per_charge=maniac_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@54-71:targeted_dash_aim/aim_pressed; action_state_change@72-85:character_state_change"
+        },
+        {
+          "identity": "zealot_targeted_dash_improved_double",
+          "native_kind": "target_dash",
+          "native_template": "zealot_dash",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_dash.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_targeted_dash_improved_double",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"zealot_dash\"; max_charges=2; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.zealot_dash.name; cooldown=maniac_talent_settings.combat_ability.cooldown; resource_cost_per_charge=maniac_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@54-71:targeted_dash_aim/aim_pressed; action_state_change@72-85:character_state_change"
+        },
+        {
+          "identity": "zealot_invisibility",
+          "native_kind": "stealth",
+          "native_template": "zealot_invisibility",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_invisibility.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_invisibility",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"zealot_invisibility\"; cooldown=30; max_charges=1; resource_cost_per_charge=30; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"zealot_invisibility\"",
+          "actual_native_actions": "action_stance_change@23-34:stance_change/stance_pressed"
+        },
+        {
+          "identity": "zealot_invisibility_improved",
+          "native_kind": "stealth",
+          "native_template": "zealot_invisibility",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_invisibility.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_invisibility_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"zealot_invisibility\"; cooldown=30; max_charges=1; resource_cost_per_charge=30; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"zealot_invisibility_increased_duration\"",
+          "actual_native_actions": "action_stance_change@23-34:stance_change/stance_pressed"
+        },
+        {
+          "identity": "zealot_relic",
+          "native_kind": "item_relic",
+          "native_template": "zealot_relic",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/zealot_relic.lua",
+          "case_id": "fg18_full_zealot_combat_ability_zealot_relic",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Start channel, effect, interruption vs natural native end; debit, native return.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "cooldown=60; inventory_item_name=\"content/items/weapons/player/preacher_relic\"; max_charges=1; resource_cost_per_charge=60; resource_regen_per_second=1; usage_cost_type=\"charges\"; pause_cooldown_settings={; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_wield@93-111:wield; action_zealot_channel@112-150:zealot_channel/channel; action_unwield_to_previous@151-158:unwield_to_previous/wield_previous"
+        },
+        {
+          "identity": "psyker_discharge_shout",
+          "native_kind": "peril_shout",
+          "native_template": "psyker_shout",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/psyker_shout.lua",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_discharge_shout",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"psyker_shout\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; cooldown=biomancer_talent_settings.combat_ability.cooldown; max_charges=biomancer_talent_settings.combat_ability.max_charges; resource_cost_per_charge=biomancer_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@59-75:shout_aim/shout_pressed; action_shout@76-104:psyker_shout/attack_types.shout"
+        },
+        {
+          "identity": "psyker_discharge_shout_improved",
+          "native_kind": "peril_shout",
+          "native_template": "psyker_shout",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/psyker_shout.lua",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_discharge_shout_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"psyker_shout\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; cooldown=biomancer_talent_settings.combat_ability.cooldown; max_charges=biomancer_talent_settings.combat_ability.max_charges; resource_cost_per_charge=biomancer_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@59-75:shout_aim/shout_pressed; action_shout@76-104:psyker_shout/attack_types.shout"
+        },
+        {
+          "identity": "psyker_overcharge_stance",
+          "native_kind": "peril_stance",
+          "native_template": "psyker_overcharge_stance",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/psyker_overcharge_stance.lua",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_overcharge_stance",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"psyker_overcharge_stance\"; cooldown=25; max_charges=1; resource_cost_per_charge=25; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"psyker_overcharge_stance\"; pause_cooldown_settings={; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_stance_change@25-42:stance_change/stance_pressed"
+        },
+        {
+          "identity": "psyker_force_field",
+          "native_kind": "item_shield",
+          "native_template": "psyker_force_field",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_force_field",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Wall vs dome geometry, place time, same pool and actual placement; cancel before release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/psyker_shield\"; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; max_charges=protectorate_talent_settings.combat_ability.max_charges; cooldown=protectorate_talent_settings.combat_ability.cooldown; resource_cost_per_charge=protectorate_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_unwield_to_previous@123-129:unwield_to_previous; action_wield@130-150:wield; action_aim_force_field@151-178:aim_force_field; action_instant_aim_force_field@179-206:aim_force_field; action_place_force_field@207-251:place_force_field; action_cancel@252-285:dummy/cancel"
+        },
+        {
+          "identity": "psyker_force_field_improved",
+          "native_kind": "item_shield",
+          "native_template": "psyker_force_field",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_force_field_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Wall vs dome geometry, place time, same pool and actual placement; cancel before release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/psyker_shield\"; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; max_charges=protectorate_talent_settings.combat_ability.max_charges; cooldown=protectorate_talent_settings.combat_ability.cooldown_reduced; resource_cost_per_charge=protectorate_talent_settings.combat_ability.cooldown_reduced",
+          "actual_native_actions": "action_unwield_to_previous@123-129:unwield_to_previous; action_wield@130-150:wield; action_aim_force_field@151-178:aim_force_field; action_instant_aim_force_field@179-206:aim_force_field; action_place_force_field@207-251:place_force_field; action_cancel@252-285:dummy/cancel"
+        },
+        {
+          "identity": "psyker_force_field_dome",
+          "native_kind": "item_shield",
+          "native_template": "psyker_force_field_dome",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field_dome.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_psyker_combat_ability_psyker_force_field_dome",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Wall vs dome geometry, place time, same pool and actual placement; cancel before release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/psyker_shield_dome\"; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; max_charges=protectorate_talent_settings.combat_ability.max_charges; cooldown=protectorate_talent_settings.combat_ability.cooldown_sphere; resource_cost_per_charge=protectorate_talent_settings.combat_ability.cooldown_sphere",
+          "actual_native_actions": "action_unwield_to_previous@123-129:unwield_to_previous; action_wield@130-150:wield; action_aim_force_field@151-178:aim_force_field; action_instant_aim_force_field@179-206:aim_force_field; action_place_force_field@207-251:place_force_field; action_cancel@252-285:dummy/cancel"
+        },
+        {
+          "identity": "ogryn_charge",
+          "native_kind": "ogryn_charge",
+          "native_template": "ogryn_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_charge.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_charge",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.ogryn_charge.name; cooldown=bonebreaker_talent_settings.combat_ability.cooldown; max_charges=bonebreaker_talent_settings.combat_ability.max_charges; resource_cost_per_charge=bonebreaker_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_aim@53-67:directional_dash_aim/aim_pressed; action_state_change@68-86:character_state_change"
+        },
+        {
+          "identity": "ogryn_charge_increased_distance",
+          "native_kind": "ogryn_charge",
+          "native_template": "ogryn_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_charge.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_charge_increased_distance",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.ogryn_charge_increased_distance.name; cooldown=bonebreaker_talent_settings.combat_ability_2.cooldown; max_charges=bonebreaker_talent_settings.combat_ability_2.max_charges; resource_cost_per_charge=bonebreaker_talent_settings.combat_ability_2.cooldown",
+          "actual_native_actions": "action_aim@53-67:directional_dash_aim/aim_pressed; action_state_change@68-86:character_state_change"
+        },
+        {
+          "identity": "ogryn_charge_cooldown_reduction",
+          "native_kind": "ogryn_charge",
+          "native_template": "ogryn_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_charge.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_charge_cooldown_reduction",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.ogryn_charge.name; cooldown=bonebreaker_talent_settings.combat_ability_3.cooldown; max_charges=bonebreaker_talent_settings.combat_ability_3.max_charges; resource_cost_per_charge=bonebreaker_talent_settings.combat_ability_3.cooldown",
+          "actual_native_actions": "action_aim@53-67:directional_dash_aim/aim_pressed; action_state_change@68-86:character_state_change"
+        },
+        {
+          "identity": "ogryn_charge_damage",
+          "native_kind": "ogryn_charge",
+          "native_template": "ogryn_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_charge.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_charge_damage",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.ogryn_charge_damage.name; cooldown=bonebreaker_talent_settings.combat_ability_1.cooldown; max_charges=bonebreaker_talent_settings.combat_ability_1.max_charges; resource_cost_per_charge=bonebreaker_talent_settings.combat_ability_1.cooldown",
+          "actual_native_actions": "action_aim@53-67:directional_dash_aim/aim_pressed; action_state_change@68-86:character_state_change"
+        },
+        {
+          "identity": "ogryn_charge_bleed",
+          "native_kind": "ogryn_charge",
+          "native_template": "ogryn_charge",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_charge.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_charge_bleed",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_charge\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; lunge_template_name=LungeTemplates.ogryn_charge_bleed.name; cooldown=bonebreaker_talent_settings.combat_ability_3.cooldown; max_charges=bonebreaker_talent_settings.combat_ability_3.max_charges; resource_cost_per_charge=bonebreaker_talent_settings.combat_ability_3.cooldown",
+          "actual_native_actions": "action_aim@53-67:directional_dash_aim/aim_pressed; action_state_change@68-86:character_state_change"
+        },
+        {
+          "identity": "ogryn_taunt_shout",
+          "native_kind": "taunt",
+          "native_template": "ogryn_taunt_shout",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_taunt_shout.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_taunt_shout",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; native destination/target or affected cohort, no geometry-as-effect receipt.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "ability_template=\"ogryn_taunt_shout\"; cooldown=50; max_charges=1; resource_cost_per_charge=50; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"ogryn_repeat_taunt\"",
+          "actual_native_actions": "action_aim@53-69:shout_aim/shout_pressed; action_shout@70-86:ogryn_shout"
+        },
+        {
+          "identity": "ogryn_ranged_stance",
+          "native_kind": "ranged_stance",
+          "native_template": "ogryn_gunlugger_stance",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_gunlugger_stance.lua",
+          "case_id": "fg18_full_ogryn_combat_ability_ogryn_ranged_stance",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"ogryn_gunlugger_stance\"; required_weapon_type=\"ranged\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"ogryn_ranged_stance\"; cooldown=gunlugger_talent_settings.combat_ability.cooldown; max_charges=gunlugger_talent_settings.combat_ability.max_charges; resource_cost_per_charge=gunlugger_talent_settings.combat_ability.cooldown",
+          "actual_native_actions": "action_stance_change@23-39:stance_change/stance_pressed"
+        },
+        {
+          "identity": "broker_ability_focus",
+          "native_kind": "ranged_stance",
+          "native_template": "broker_focus",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/broker_focus.lua",
+          "case_id": "fg18_full_broker_combat_ability_broker_ability_focus",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"broker_focus\"; required_weapon_type=\"ranged\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"broker_focus_stance\"; cooldown=talent_settings.combat_ability.focus.cooldown; max_charges=talent_settings.combat_ability.focus.max_charges; resource_cost_per_charge=talent_settings.combat_ability.focus.cooldown; pause_cooldown_settings={; duration_tracking_buff=\"broker_focus_stance\"; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_stance_change@26-50:stance_change/stance_pressed"
+        },
+        {
+          "identity": "broker_ability_focus_improved",
+          "native_kind": "ranged_stance",
+          "native_template": "broker_focus",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/broker_focus.lua",
+          "case_id": "fg18_full_broker_combat_ability_broker_ability_focus_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"broker_focus\"; required_weapon_type=\"ranged\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"broker_focus_stance_improved\"; cooldown=talent_settings.combat_ability.focus.cooldown; max_charges=talent_settings.combat_ability.focus.max_charges; resource_cost_per_charge=talent_settings.combat_ability.focus.cooldown; pause_cooldown_settings={; duration_tracking_buff=\"broker_focus_stance_improved\"; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_stance_change@26-50:stance_change/stance_pressed"
+        },
+        {
+          "identity": "broker_ability_punk_rage",
+          "native_kind": "rage",
+          "native_template": "broker_punk_rage",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/broker_punk_rage.lua",
+          "case_id": "fg18_full_broker_combat_ability_broker_ability_punk_rage",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 existing native Adamant Stance full-route adapter; use exact native ability definition/template/action and current pool; actual native condition and effect, one admitted edge (hold/release if required), same-generation terminal/debit, manual and defense interruption; fresh qualifying buff start and native duration/talent-specific effect, expiry not inferred from timer.",
+          "production_disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+          "native_fields": "ability_template=\"broker_punk_rage\"; required_weapon_type=\"melee\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; ability_template_tweak_data={; buff_to_add=\"broker_punk_rage_stance\"; cooldown=talent_settings.combat_ability.punk_rage.cooldown; max_charges=talent_settings.combat_ability.punk_rage.max_charges; resource_cost_per_charge=talent_settings.combat_ability.punk_rage.cooldown; pause_cooldown_settings={; duration_tracking_buff=\"broker_punk_rage_stance\"; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_stance_change@26-43:stance_change/stance_pressed"
+        },
+        {
+          "identity": "broker_ability_syringe",
+          "native_kind": "item_inject",
+          "native_template": "syringe_broker_pocketable",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/pocketables/syringe_broker_pocketable.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/syringe_pocketable_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_broker_pocketable_ability_broker_ability_syringe",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. ActionUseSyringe._did_use, current pocketable pool and talent effect.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/pocketable/syringe_broker_pocketable\"; max_charges=1; resource_regen_per_second=1; stat_buff=\"ability_extra_charges\"; usage_cost_type=\"charges\"; cooldown={; cooldown_lerp_func=function (profile, min, max, override_viscosity); resource_cost_per_charge={; resource_cost_per_charge_lerp_func=function (profile, min, max, override_viscosity); pause_cooldown_settings={; manual_pause=true; pause_fulfilled_func=function (context)",
+          "actual_native_actions": "action_wield@145-152:wield; action_use_self@153-198:use_syringe/use_self; action_flair@199-217:dummy/use_self; action_aim@218-260:target_ally/aim; action_use_ally@261-320:use_syringe/use_ally"
+        },
+        {
+          "identity": "broker_ability_stimm_field",
+          "native_kind": "item_stimm",
+          "native_template": "broker_stimm_field",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/broker_stimm_field.lua",
+          "case_id": "fg18_full_broker_combat_ability_broker_ability_stimm_field",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Actual place_deployable/can_place_time and same pool.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/broker_stimm_field_crate\"; resource_regen_per_second=1; usage_cost_type=\"charges\"; cooldown=talent_settings.combat_ability.stimm_field.cooldown; max_charges=talent_settings.combat_ability.stimm_field.max_charges; resource_cost_per_charge=talent_settings.combat_ability.stimm_field.cooldown; pause_cooldown_settings={; manual_pause=true; pause_fulfilled_func=function (context, component)",
+          "actual_native_actions": "action_wield@81-101:wield/ability_pressed; action_release@102-136:place_deployable/nil; action_unwield_to_previous@137-142:unwield_to_previous"
+        },
+        {
+          "identity": "veteran_frag_grenade",
+          "native_kind": "frag",
+          "native_template": "frag_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_veteran_grenade_ability_veteran_frag_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_frag\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=ranger_talent_settings.grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "veteran_smoke_grenade",
+          "native_kind": "smoke",
+          "native_template": "smoke_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_veteran_grenade_ability_veteran_smoke_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_smoke\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=shock_trooper_talent_settings.grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "veteran_krak_grenade",
+          "native_kind": "krak",
+          "native_template": "krak_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_veteran_grenade_ability_veteran_krak_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_krak\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=squad_leader_talent_settings.grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@268-274:unwield_to_previous; action_wield@275-294:wield; action_aim@295-327:aim_projectile/aim_hold; action_throw_grenade@328-358:throw_grenade; action_aim_underhand@359-391:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@392-422:throw_grenade"
+        },
+        {
+          "identity": "zealot_shock_grenade",
+          "native_kind": "stun",
+          "native_template": "shock_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_zealot_grenade_ability_zealot_shock_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_shock\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=maniac_talent_settings.grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@268-274:unwield_to_previous; action_wield@275-294:wield; action_aim@295-327:aim_projectile/aim_hold; action_throw_grenade@328-358:throw_grenade; action_aim_underhand@359-391:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@392-422:throw_grenade"
+        },
+        {
+          "identity": "zealot_fire_grenade",
+          "native_kind": "fire",
+          "native_template": "fire_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_zealot_grenade_ability_zealot_fire_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_fire\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=preacher_talent_settings.grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "zealot_throwing_knives",
+          "native_kind": "item_quick",
+          "native_template": "Current weapon + BaseTemplateSettings.actions.grenade_ability_zealot_throwing_knives",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua:163+; native chain registration:356,360",
+          "case_id": "fg18_full_zealot_grenade_ability_zealot_throwing_knives",
+          "registered_at_checkpoint": true,
+          "adapter": "test_fg16.lua:16-118 existing knife full-route -> test_native_ranged143.lua knife fixture; inject actual base-template quick action on current weapon, exact input, release/shot timestamp, charge, cancel before/after commit, return without forced equip.",
+          "production_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+          "native_fields": "inventory_item_reference=\"content/items/weapons/player/zealot_throwing_knives\"; max_charges=12; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; actual wielded weapon context and native ability slot, cost on projectile dispatch; not an independently wielded grenade template",
+          "actual_native_actions": "grenade_ability_zealot_throwing_knives@163:spawn_projectile/wield; native uninterruptible; total_time=0.55; fire_time=0.25; consume_ability_usage_cost=true"
+        },
+        {
+          "identity": "psyker_smite",
+          "native_kind": "item_brain",
+          "native_template": "psyker_smite",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_smite.lua",
+          "case_id": "fg18_full_psyker_grenade_ability_psyker_smite",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Lock target, legal charge, release/action_use_power and Peril, cancellation.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/psyker_smite\"; max_charges=0; only_uses_charges=true; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_wield@255-267:wield; action_vent@268-313:vent_warp_charge/vent; action_charge_target_sticky@314-390:smite_targeting/charge_power_sticky; action_charge_target@391-458:smite_targeting/charge_power; action_charge_target_lock_on@459-534:smite_targeting/charge_power_lock_on; action_use_power@535-577:damage_target"
+        },
+        {
+          "identity": "psyker_throwing_knives",
+          "native_kind": "item_assail",
+          "native_template": "psyker_throwing_knives",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_throwing_knives.lua",
+          "case_id": "fg18_full_psyker_grenade_ability_psyker_throwing_knives",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Rapid and aimed native shot context, reserve, actual same-pool payment, followup aim; estimated retarget not server hit.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "cooldown=3; inventory_item_name=\"content/items/weapons/player/psyker_throwing_knives\"; max_charges=10; resource_cost_per_charge=3; resource_regen_per_second=1; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_rewield@262-293:wield/rewield; action_wield@294-328:wield; action_rapid_right@329-393:spawn_projectile/shoot; action_rapid_left@394-457:spawn_projectile; action_rapid_zoomed@458-516:spawn_projectile; action_zoom@517-551:target_finder/zoom; action_unzoom@552-562:unaim/nil; action_force_vent@563-606:vent_warp_charge/nil; action_vent@607-647:vent_warp_charge/vent"
+        },
+        {
+          "identity": "psyker_chain_lightning",
+          "native_kind": "item_chain",
+          "native_template": "psyker_chain_lightning",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_chain_lightning.lua",
+          "case_id": "fg18_full_psyker_grenade_ability_psyker_chain_lightning",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Light vs charged stream, real continuation, Peril and actual stop/end, reject start-only.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/psyker_chain_lightning\"; max_charges=0; only_uses_charges=true; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_wield@426-446:wield; action_spread@447-513:chain_lightning/shoot_light_pressed; action_charge@514-586:overload_charge_target_finder/charge_heavy; action_spread_charged@587-654:chain_lightning/nil; action_force_vent@655-699:vent_warp_charge/nil; action_vent@700-742:vent_warp_charge/vent"
+        },
+        {
+          "identity": "ogryn_grenade_box",
+          "native_kind": "rock",
+          "native_template": "ogryn_grenade_box",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_ogryn_grenade_ability_ogryn_grenade_box",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_box_ogryn\"; max_charges=3; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "ogryn_grenade_box_cluster",
+          "native_kind": "rock",
+          "native_template": "ogryn_grenade_box_cluster",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_ogryn_grenade_ability_ogryn_grenade_box_cluster",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_box_ogryn_cluster\"; max_charges=3; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "ogryn_grenade_frag",
+          "native_kind": "big_frag",
+          "native_template": "ogryn_grenade_frag",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_ogryn_grenade_ability_ogryn_grenade_frag",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_ogryn_frag\"; max_charges=1; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "ogryn_grenade_friend_rock",
+          "native_kind": "rock",
+          "native_template": "ogryn_grenade_friend_rock",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_ogryn_grenade_ability_ogryn_grenade_friend_rock",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "cooldown=45; inventory_item_name=\"content/items/weapons/player/grenade_ogryn_friend_rock\"; max_charges=4; resource_cost_per_charge=45; resource_regen_per_second=1; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "broker_flash_grenade",
+          "native_kind": "quick_flash",
+          "native_template": "Current weapon + BaseTemplateSettings.actions.grenade_ability_quick_flash_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua:223+; native chain registration:356,360",
+          "case_id": "fg18_full_broker_grenade_ability_broker_flash_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:16-118 existing knife full-route -> test_native_ranged143.lua knife fixture; inject actual base-template quick action on current weapon, exact input, release/shot timestamp, charge, cancel before/after commit, return without forced equip.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_reference=\"content/items/weapons/player/grenade_quick_flash\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=talent_settings.blitz.flash_grenade.max_charges_default; actual wielded weapon context and native ability slot, cost on projectile dispatch; not an independently wielded grenade template",
+          "actual_native_actions": "grenade_ability_quick_flash_grenade@223:spawn_projectile/wield; native uninterruptible; total_time=0.55; fire_time=0.25; consume_ability_usage_cost=true"
+        },
+        {
+          "identity": "broker_flash_grenade_improved",
+          "native_kind": "quick_flash",
+          "native_template": "Current weapon + BaseTemplateSettings.actions.grenade_ability_quick_flash_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua:223+; native chain registration:356,360",
+          "case_id": "fg18_full_broker_grenade_ability_broker_flash_grenade_improved",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:16-118 existing knife full-route -> test_native_ranged143.lua knife fixture; inject actual base-template quick action on current weapon, exact input, release/shot timestamp, charge, cancel before/after commit, return without forced equip.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_reference=\"content/items/weapons/player/grenade_quick_flash\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=talent_settings.blitz.flash_grenade.max_charges_improved; actual wielded weapon context and native ability slot, cost on projectile dispatch; not an independently wielded grenade template",
+          "actual_native_actions": "grenade_ability_quick_flash_grenade@223:spawn_projectile/wield; native uninterruptible; total_time=0.55; fire_time=0.25; consume_ability_usage_cost=true"
+        },
+        {
+          "identity": "broker_tox_grenade",
+          "native_kind": "tox",
+          "native_template": "tox_grenade",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed)",
+          "case_id": "fg18_full_broker_grenade_ability_broker_tox_grenade",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:237-276,379+ existing grenade aim/cancel contract; extend same harness with actual native item template and admitted anchor, equip and both legal release chains, native dispatch, matching pool debit, terminal/return; reject wrong anchor or consumed manual release.",
+          "production_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/grenade_tox\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=talent_settings.blitz.tox_grenade.max_charges",
+          "actual_native_actions": "action_unwield_to_previous@272-278:unwield_to_previous; action_wield@279-297:wield; action_aim@298-329:aim_projectile/aim_hold; action_throw_grenade@330-364:throw_grenade; action_aim_underhand@365-396:aim_projectile/short_hand_aim_hold; action_underhand_throw_grenade@397-431:throw_grenade"
+        },
+        {
+          "identity": "broker_missile_launcher",
+          "native_kind": "item_missile",
+          "native_template": "missile_launcher",
+          "native_definition": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+          "case_id": "fg18_full_broker_grenade_ability_broker_missile_launcher",
+          "registered_at_checkpoint": false,
+          "adapter": "test_fg16.lua:119-236 native action/ownership adapter and :237-276,379+ equipment/aim/cancel adapter; add native item action from the exact template, no name-only completion. Native backblast, release, actual shoot_projectile action/fire time, same pool, interrupted charge.",
+          "production_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "native_fields": "inventory_item_name=\"content/items/weapons/player/ranged/missile_launcher\"; only_uses_charges=true; stat_buff=\"extra_max_amount_of_grenades\"; usage_cost_type=\"charges\"; max_charges=talent_settings.blitz.missile_launcher.max_charges",
+          "actual_native_actions": "action_wield@180-210:wield; action_unwield_to_previous@211-217:unwield_to_previous; action_charge_direct@218-281:charge_ammo/shoot_charge; action_charge_brace@282-343:charge_ammo/brace_charge; action_shoot_hip_blast@344-372:weapon_shout/nil; action_shoot_hip@373-435:shoot_projectile/nil"
+        }
+      ]
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A03-FG",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P4",
+        "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+        "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29,
+          50
+        ],
+        "assigned_identities": [
+          "missile_launcher"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "Missile full-route is absent from direct.inventory registrations; ordinary matrix non-secondary exclusion is correct but not native F/G coverage.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/current_acceptance18.py",
+            "functions_and_lines": "main 265-337; report 456-498,552,573-612"
+          },
+          {
+            "path": "validation/harness/ranged_scope18.py",
+            "functions_and_lines": "execution_case 19-73; run 75-103,117-138"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "functions_and_lines": "inventory 41-72"
+          },
+          {
+            "path": "validation/harness/test_native_ranged143.lua",
+            "functions_and_lines": "push_scope 354; native Gauntlet special_lifecycle 1394-1474; existing responsive, charge and special adapters"
+          },
+          {
+            "path": "validation/harness/native_projection/specialized/test_native_ranged143.lua",
+            "functions_and_lines": "existing specialized Staff adapter and native observation cases"
+          },
+          {
+            "path": "validation/harness/staff_override18.lua",
+            "functions_and_lines": "existing manual/native equipment guard adapter"
+          },
+          {
+            "path": "validation/harness/test_fg16.lua",
+            "functions_and_lines": "existing F/G native item adapters and full-route registry; extend exact missile case"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+            "lines": "255+",
+            "contract": "broker_missile_launcher grenade ability definition and charge ownership."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+            "lines": "28-75",
+            "contract": "Projectile dispatch, not hit result."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "lines": "46-97,121+",
+            "contract": "Native backblast effect is its own action, not launch."
+          }
+        ],
+        "existing_state": [
+          "Original 56 F/G historical identities and existing exact case registry; native missile stage/payment and return."
+        ],
+        "required_changes": [
+          "Register exact fg18_full_broker_grenade_ability_broker_missile_launcher in existing F/G harness and direct.inventory. Use current coordinator/policy fixture with actual native stage and resource semantics.",
+          "Assert direct and brace charge admission, pre-commit abort, committed blast, matching actual projectile, same grenade ability pool spend, native terminal and return; reject wrong phase/pool, manual takeover and fabricated launch from blast.",
+          "Keep 24 ordinary missile matrix rows under separate authenticated non-secondary proof. F/G case does not silently replace ordinary matrix field."
+        ],
+        "caller_changes": [
+          "Existing current_acceptance18 report full-route registry and direct.inventory pick exact named case, same raw receipt model as existing F/G."
+        ],
+        "state_transition_invariants": [
+          "56 historic full routes and extra delegated/inactive scope unchanged; no second framework or input owner."
+        ],
+        "expected_behavior": [
+          "Exact registered native missile full route with typed assertions and no synthetic PASS."
+        ],
+        "existing_behavior_to_preserve": [
+          "Current F/G cases, existing private packaging and current-only raw evidence."
+        ],
+        "regression_risks": [
+          "Generic action-only case promoted to full route; confusing grenade pool and magazine; dropping 24 historical positions."
+        ],
+        "development_completion_criteria": [
+          "Exact registered native missile full route with typed assertions and no synthetic PASS."
+        ],
+        "future_independent_acceptance": [
+          "Later authorized exact current case, raw native effect/payment and live evidence as required."
+        ],
+        "depends_on": [
+          "F03-SETTLE",
+          "N01-PENANCE",
+          "A02-FIRE",
+          "A04-JIT",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "A03-FG",
+        "additional_identities": [
+          "missile_launcher"
+        ],
+        "precise_delta": [
+          "Register exact fg18_full_broker_grenade_ability_broker_missile_launcher in existing F/G harness and direct.inventory. Use current coordinator/policy fixture with actual native stage and resource semantics.",
+          "Assert direct and brace charge admission, pre-commit abort, committed blast, matching actual projectile, same grenade ability pool spend, native terminal and return; reject wrong phase/pool, manual takeover and fabricated launch from blast.",
+          "Keep 24 ordinary missile matrix rows under separate authenticated non-secondary proof. F/G case does not silently replace ordinary matrix field."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+            "lines": "255+",
+            "contract": "broker_missile_launcher grenade ability definition and charge ownership."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+            "lines": "28-75",
+            "contract": "Projectile dispatch, not hit result."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "lines": "46-97,121+",
+            "contract": "Native backblast effect is its own action, not launch."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "F03-SETTLE",
+          "N01-PENANCE",
+          "A02-FIRE",
+          "A04-JIT",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL"
+        ],
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          14,
+          19,
+          20,
+          29,
+          50
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A03-FG",
+        "title": "Register 14 historical full routes and separate delegated case",
+        "operation": "EXTEND",
+        "priority": "P4",
+        "priority_note": "Retain original parent priority and existing dependencies. No silent override of earlier extensions.",
+        "change_class": "validation",
+        "parent_change_class": "validation",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29,
+          50
+        ],
+        "assigned_identities": [
+          "cryptic_force_field",
+          "veteran_combat_ability_stance",
+          "veteran_combat_ability_stance_improved",
+          "veteran_combat_ability_stealth",
+          "zealot_invisibility",
+          "zealot_invisibility_improved",
+          "psyker_overcharge_stance",
+          "psyker_force_field",
+          "psyker_force_field_improved",
+          "psyker_force_field_dome",
+          "ogryn_ranged_stance",
+          "broker_ability_focus",
+          "broker_ability_focus_improved",
+          "broker_ability_punk_rage",
+          "cryptic_servo_skull_order"
+        ],
+        "prior_ranged_extensions": [
+          {
+            "batch": "RANGED_02",
+            "priority": "P4",
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
+          }
+        ],
+        "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
+        "defect": "No exact assigned historical scenario appears in current direct inventory or test_fg16 full branches. Generic cancel tests cannot fill these rows; delegated upgraded skull is outside historical denominator.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/CURRENT_CASE_GROUPS.json",
+            "lines": "1-61",
+            "function_or_definition": "56 historical route inventory plus four legacy contracts"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "lines": "42-73",
+            "function_or_definition": "inventory"
+          },
+          {
+            "path": "validation/harness/test_fg16.lua",
+            "lines": "16-118,119-236,237-379",
+            "function_or_definition": "existing knife, Adamant stance and cancellation fixture families"
+          },
+          {
+            "path": "validation/current_acceptance18.py",
+            "lines": "492-498,552,596",
+            "function_or_definition": "exact historical full-route keys; four contract rows separate"
+          },
+          {
+            "path": "validation/CURRENT_CASE_GROUPS.json",
+            "lines": "1",
+            "function_or_definition": "historical full-route inventory"
+          },
+          {
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
+            "lines": "1",
+            "function_or_definition": "registered direct cases"
+          },
+          {
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
+            "lines": "1",
+            "function_or_definition": "extra registrations"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+            "lines": "169-194",
+            "function_or_definition": "cryptic_force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+            "lines": "780-805",
+            "function_or_definition": "cryptic_grenade_ability_force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_force_field.lua",
+            "lines": "8-55",
+            "function_or_definition": "aim_pressed / action_activate / action_activate_increased_duration"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+            "lines": "164-184",
+            "function_or_definition": "force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_activate_force_shield.lua",
+            "lines": "25-141",
+            "function_or_definition": "_consume_ability_usage_cost, start, fixed_update, finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+            "lines": "1251-1301",
+            "function_or_definition": "cryptic_grenade_ability_force_field_active and extra charges"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/cryptic_personal_force_field_unit_health_extension.lua",
+            "lines": "60-162",
+            "function_or_definition": "damage, send_stat_data, kill and conditional arc generation"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "7734-7752",
+            "function_or_definition": "cryptic_force_field_ranged_attacks_blocked"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field.lua",
+            "lines": "3-9",
+            "function_or_definition": "generator wall, rotation allowed"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua",
+            "lines": "9-121,122-206,207-301",
+            "function_or_definition": "ordered aim, rotation, cancel, place, cloned instant place, unwield"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_place_force_field.lua",
+            "lines": "10-88",
+            "function_or_definition": "_calculate_placement_data, _place_unit, finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/force_field_system.lua",
+            "lines": "88-143",
+            "function_or_definition": "on_remove_extension, get_extensions_by_owner_unit"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/psyker_force_field_unit_extension.lua",
+            "lines": "29-143,187-209,318-334,362-450",
+            "function_or_definition": "init shape/duration/owner, lifetime, remaining_life, enter/exit/death"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua",
+            "lines": "90-110",
+            "function_or_definition": "send_stat_data"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_psyker.lua",
+            "lines": "267-281",
+            "function_or_definition": "protectorate wall/sphere duration/cost/health"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "5900-5930",
+            "function_or_definition": "Psyker shield damage statistic"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+            "lines": "15-69",
+            "function_or_definition": "finite assigned order vs regenerating base route"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+            "lines": "650-779",
+            "function_or_definition": "inactive improved base, flame/inject selected ability modifiers"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_servo_skull_order.lua",
+            "lines": "11-95",
+            "function_or_definition": "G aim, release action, RMB cancel, LMB aim mode"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+            "lines": "39-93,144-173,198-227,229-303,305-421,423-490,492-581",
+            "function_or_definition": "start_order_ability, validators, mode toggle, start/finish flame, inject, hack, shooting"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua",
+            "lines": "30-55,102-129",
+            "function_or_definition": "native tag callback dispatch"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/breed/breed_actions/companion/companion_servo_skull_actions.lua",
+            "lines": "65-115",
+            "function_or_definition": "flame, inject_ally, hack_decode native BT action callbacks"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+            "lines": "150-225",
+            "function_or_definition": "leave(success), _apply_syringe, _revive_ally_if_needed"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+            "lines": "105-175",
+            "function_or_definition": "native minigame completion and leave"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+            "lines": "79-94,200-218",
+            "function_or_definition": "native action-enter and unique-minion-hit stat"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "7489-7582",
+            "function_or_definition": "exact Medicae states, mission flags, expedition and unique-hit counter"
+          }
+        ],
+        "existing_state": "Use exact existing state and fields described in required_changes and record native contracts; proposed scalar receipt fields are additions to the current transaction owner, not native APIs.",
+        "required_changes": [
+          "In direct.py:42-73 add each exact historical scenario from delta to current direct inventory using test_fg16.lua. Extend existing Adamant ordinary stance adapter for action/selected buff/payment/terminal and native fixture state; existing knife/item aim/cancel helpers for Psyker native placement; no renamed partial case. Each identity gets own input/talent/resource/effect/terminal assertions in delta, not generic PASS.",
+          "Add separate exact delegated case under existing direct/controller fixture family invoking actual SmartPet owner. Exercise G modes and tag modes independently, native result/readback, failure/refund, manual replacement, exact native context. Preserve other five delegated and inactive placeholder accounting and four historical input-contract rows.",
+          "Report exact keys in current_acceptance18.py:492-498,552,596; accept only authenticated candidate case receipts with exact field assertions. No server outcome manufactured in fixture; record controlled proof vs native/live required."
+        ],
+        "caller_changes": [
+          "Current direct inventory/test_fg16/current report, no new framework."
+        ],
+        "state_transition_invariants": [
+          "56 historical full-route denominator unchanged; 6 active delegated separate; 1 inactive; 4 contract rows separate."
+        ],
+        "expected_behavior": "Each assigned identity has exact current route evidence contract.",
+        "existing_behavior_to_preserve": [
+          "Two existing full-route registrations and all prior A03 extensions."
+        ],
+        "regression_risks": [
+          "Generic PASS reused, delegated counted as historical, weak false success."
+        ],
+        "development_completion_criteria": [
+          "All 14 exact historical keys plus 1 delegated mapping; each requires its exact route receipt."
+        ],
+        "future_independent_acceptance": [
+          "All delta assertions and real same-build native/live effect evidence."
+        ],
+        "depends_on": [
+          "F03-SETTLE",
+          "N01-PENANCE",
+          "A02-FIRE",
+          "A04-JIT",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "FG01-SKULL-ORDER"
+        ],
+        "merge_rule": "Add only scoped deltas. Preserve prior implementations and acceptance inventory; no executable validation."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "A03-FG",
+        "title": "FG_02 fourteen exact missing historical full-route registrations",
+        "operation": "EXTEND",
+        "priority": "P4",
+        "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+        "change_class": "validation",
+        "parent_change_class": "validation",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29,
+          50
+        ],
+        "assigned_identities": [
+          "arc_grenade",
+          "adamant_grenade",
+          "adamant_grenade_improved",
+          "adamant_shock_mine",
+          "veteran_frag_grenade",
+          "veteran_smoke_grenade",
+          "veteran_krak_grenade",
+          "zealot_shock_grenade",
+          "zealot_fire_grenade",
+          "ogryn_grenade_box",
+          "ogryn_grenade_box_cluster",
+          "ogryn_grenade_frag",
+          "ogryn_grenade_friend_rock",
+          "broker_tox_grenade"
+        ],
+        "prior_extensions": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "A03-FG",
+            "operation": "EXTEND_EXISTING",
+            "priority": "P4",
+            "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "A03-FG",
+            "operation": "EXTEND",
+            "priority": "P4",
+            "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+          }
+        ],
+        "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+        "defect": "All 14 exact historical fg18_full_* keys absent in current direct inventory; generic cancel/admitted-location cases are not full routes.",
+        "production_or_acceptance_files": [
+          {
+            "path": "validation/CURRENT_CASE_GROUPS.json",
+            "lines": "1-61",
+            "function_or_definition": "56 historical route records plus 4 separate input contracts"
+          },
+          {
+            "path": "validation/CURRENT_CASE_GROUPS.json",
+            "lines": "all",
+            "function_or_definition": "fg original 56"
+          },
+          {
+            "path": "validation/harness/direct.py",
+            "lines": "41-73",
+            "function_or_definition": "inventory"
+          },
+          {
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
+            "lines": "all",
+            "function_or_definition": "core/controllers/added registration"
+          },
+          {
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
+            "lines": "all",
+            "function_or_definition": "extra registration"
+          },
+          {
+            "path": "validation/harness/test_fg16.lua",
+            "lines": "237-261,335-451",
+            "function_or_definition": "fg18_grenade_admitted_location; exact production cancel adapter; fg18_native_overhand_camera_cancel; fg16 cancel scenarios"
+          },
+          {
+            "path": "validation/current_acceptance18.py",
+            "lines": "492-498,552,596",
+            "function_or_definition": "report exact fg18_full key; historical separate contract inventory"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+            "lines": "1-34",
+            "function_or_definition": "ability registration / resource normalization"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+            "lines": "377-395",
+            "function_or_definition": "native grenade template registry"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+            "lines": "11-20,110-135,323-377",
+            "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+            "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+            "lines": "30-71,73-164,166-182",
+            "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+            "lines": "81-85",
+            "function_or_definition": "ActionWeaponBase.start consumption condition"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+            "lines": "20-94",
+            "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+            "lines": "912-1084",
+            "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+            "lines": "149-432,433-733,736-806,879-945",
+            "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "52-88",
+            "function_or_definition": "ActionUtility.projectile_template; ability_item"
+          }
+        ],
+        "existing_state": [
+          "Existing direct.py inventory, B16/extra registration lists, test_fg16 native fixture adapters, current_acceptance18 report keys."
+        ],
+        "required_changes": [
+          "Register each exact scenario ID in existing direct inventory and actual test_fg16.lua dispatcher; reuse shared native throw adapter and existing admitted-location/cancel scenarios but extend with exact per-record assertions and fresh raw evidence. Use actual selected native identity even when item/template shared.",
+          "Each exact case must exercise preflight, actual native admission, retained location/target, actual one release, exact pool payment/free, native local dispatch, effect-specific evidence/unknown, camera settlement, physical previous-weapon cancel and terminal. Include distinct negative assertions (wrong generation, predispatch cancel, wrong pool, no false progress, duplicate release, late receipt).",
+          "Update current report to consume exact current authenticated phase evidence and case result, never generic partial fixture PASS. Keep native/server-only evidence separate with NOT_VERIFIED if unavailable. Preserve existing 56 denominator, 4 separate input contracts, 6 delegated and inactive separately. No historical PASS reuse."
+        ],
+        "caller_changes": [
+          "Existing harness and current report only; no new suite/framework. A05 exact-field intake consumes raw route receipts."
+        ],
+        "state_transition_invariants": [
+          "Each unique route ID and phase evidence; no fixture duplication as proof; no denominator expansion; no runtime validation executed."
+        ],
+        "expected_behavior": "14 additional exact historical route registrations and field assertions, independently verifiable later.",
+        "existing_behavior_to_preserve": [
+          "All prior A03 FG01 and delegated cases, historical definitions."
+        ],
+        "regression_risks": [
+          "Generic fixture renamed full route, incorrectly passing missing server effect, losing original rows."
+        ],
+        "development_completion_criteria": [
+          "All 14 exact keys reachable with complete native route assertions and exact evidence schema; no false PASS."
+        ],
+        "future_independent_acceptance": [
+          "Future authorized exact-candidate native/live witness per phase, negative cases; exact selected talent and actual native outcome for each variant."
+        ],
+        "depends_on": [
+          "F03-SETTLE",
+          "N01-PENANCE",
+          "A02-FIRE",
+          "A04-JIT",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "FG01-SKULL-ORDER"
+        ],
+        "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "extends_unit_id": "A03-FG",
+        "unit_id": "A03-FG",
+        "priority": "P4",
+        "change_type": "ACCEPTANCE_INFRASTRUCTURE",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          29,
+          30,
+          50
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "work_units",
+            "priority": "P4"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P4"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P4"
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "existing_unit_extensions",
+            "priority": "P4"
+          }
+        ],
+        "production_functions": [
+          "validation/harness/direct.py:41-72",
+          "validation/harness/test_fg16.lua:66,163-185,237-276",
+          "validation/CURRENT_CASE_GROUPS.json"
+        ],
+        "native_contract": [],
+        "root_cause": "Delegated skull is not historical full-route; exact command/replacement/effect/terminal cases missing from current inventory.",
+        "required_changes": [
+          "Extend existing harness registration (proposed exact delegated scenario IDs: fg18_delegated_cryptic_skull_replacement_late, fg18_delegated_cryptic_skull_manual_cancel, fg18_delegated_cryptic_skull_native_hack_terminal, fg18_delegated_cryptic_skull_medicae_flame_progress). Use existing native owner/fixture adapters and exact state assertions from FG01-SKULL-ORDER. Do not count as extra historical full route; retain all 56 + four contract rows + six delegated + inactive."
+        ],
+        "state_transition_invariants": [
+          "Separate command reservation, native admission, effect, stat and terminal."
+        ],
+        "additional_dependencies": [
+          "FG01-SKULL-ORDER",
+          "N01-PENANCE"
+        ],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "Historical denominators and existing registered fixtures."
+        ],
+        "regression_risks": [
+          "Counting generic F/G PASS as delegated proof."
+        ],
+        "development_completion_criteria": [
+          "Exact new delegated scenarios registered in existing runner, assertions fail closed."
+        ],
+        "future_external_acceptance": [
+          "Independent raw current-candidate native/live witness for ambiguous client attribution."
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
+      "contract": {
+        "extends_unit_id": "A03-FG",
+        "change_class": "validation",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29,
+          30,
+          50
+        ],
+        "additional_dependencies": [
+          "A06-RECEIPTS"
+        ],
+        "production_or_acceptance_files": [
+          "validation/current_acceptance18.py:493-506",
+          "validation/harness/direct.py:41-72",
+          "validation/harness/test_fg16.lua",
+          "validation/CURRENT_CASE_GROUPS.json"
+        ],
+        "required_changes": [
+          "Register exact missing 54 historical routes (2 already registered); preserve all 56, six active delegated, one inactive, four separate input contracts. Use route-specific admission/effect/payment/terminal/cancel and ownership receipts from batch units, controlled vs actual server effect evidence separate. Correct base/dome-only shield penance eligibility without changing improved-wall activation."
+        ],
+        "development_completion_criteria": [
+          "Every original identity has exact case/phase proof obligations and registration or explicit external/absence boundary; no collapse of delegated/contract rows into 56."
+        ],
+        "future_independent_acceptance": [
+          "Exact current F/G controlled paths, live native/server effect and stat proof separately."
+        ],
+        "executable_validation_authorized": false
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/H",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "future_acceptance": [
+        {
+          "case": "H01",
+          "description": "Punk Rage auto with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H02",
+          "description": "Punk Rage auto rejected with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H03",
+          "description": "Punk Rage physical F with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H04",
+          "description": "Punk Rage selected in melee then ranged before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H05",
+          "description": "Base Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H06",
+          "description": "Improved Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H07",
+          "description": "Desperado auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H08",
+          "description": "Desperado physical F from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H09",
+          "description": "Desperado reload deferral retired by melee switch",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H10",
+          "description": "Gunlugger auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H11",
+          "description": "Gunlugger auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H12",
+          "description": "Gunlugger physical F",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H13",
+          "description": "Precision Stance inactive auto start with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H14",
+          "description": "Precision Stance auto start rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H15",
+          "description": "Active Precision Stance valid stop without start affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H16",
+          "description": "Selected tweak-data auto_wield_slot override",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H17",
+          "description": "Concrete native action class transition not in generic metadata",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H18",
+          "description": "Native no-ordinary-switch ability",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H19",
+          "description": "Dedicated grenade from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H20",
+          "description": "Dedicated grenade from ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H21",
+          "description": "Personal Stimm dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H22",
+          "description": "Psyker Blitz dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H23",
+          "description": "Native dedicated item terminal and return",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H24",
+          "description": "Penance cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H25",
+          "description": "Proactive capped resource cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H26",
+          "description": "Stale candidate rejected before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H27",
+          "description": "Unknown native transition fails closed for auto start",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H28",
+          "description": "Context retirement during pending activation",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H29",
+          "description": "No automatic weapon switch to satisfy policy",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H30",
+          "description": "No physical input suppression",
+          "acceptance": "NOT_ATTEMPTED"
+        }
+      ]
+    }
+  ]
+}

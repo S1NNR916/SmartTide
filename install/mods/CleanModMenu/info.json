@@ -1,0 +1,6 @@
+{
+  "name": "Porządek menu modów",
+  "description": "Usuwa kolory, znaczniki formatowania i ozdobne glify z nazw modów oraz sortuje menu modów alfabetycznie od A do Z. Sam mod pozostaje ukryty na liście Opcji modów.",
+  "version": "1.0.1",
+  "author": "Custom modpack"
+}

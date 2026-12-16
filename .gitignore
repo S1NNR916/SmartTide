@@ -1,0 +1,9 @@
+/.local/
+/*.zip
+/*.zip.part*
+/work/
+/staging/
+/output/
+/validation/out/
+*.log
+__pycache__/

@@ -1,0 +1,248 @@
+{
+  "unit_id": "A01-IDENTITY",
+  "canonical_class": "PACKAGING",
+  "canonical_priority": "P5",
+  "batch_id": "DEV_60",
+  "original_requirement_ids": [
+    50
+  ],
+  "dependencies_original_union": [
+    "A02-FIRE",
+    "A03-FG",
+    "A04-JIT",
+    "A05-MATRIX",
+    "A09-REPORT-WITNESSES",
+    "A10-FIXTURE-RECONCILE",
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "F02-ASSAIL",
+    "F03-SETTLE",
+    "F04-BASE-SKULL",
+    "F04-DISCHARGE",
+    "F04-DOCTRINE",
+    "F04-WHISTLE",
+    "M01-COOLDOWN",
+    "M01-HAMMER",
+    "M01-HEAT",
+    "M01-POWER",
+    "M01-SHIELD",
+    "M01-WAVE",
+    "M02-SHIVS",
+    "N01-PENANCE",
+    "R01-CHEM",
+    "R01-CONTACT",
+    "S02-CATALOG-IMPORT",
+    "S02-MATERIAL-CACHE",
+    "S03-BUDGET",
+    "S04-PROD",
+    "S04-VALID"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_46",
+    "DEV_47",
+    "DEV_48",
+    "DEV_49",
+    "DEV_50",
+    "DEV_51",
+    "DEV_52",
+    "DEV_53",
+    "DEV_54",
+    "DEV_55",
+    "DEV_56",
+    "DEV_57",
+    "DEV_58",
+    "DEV_59"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "LuaJIT unavailable in development. No installation or execution. Required real LuaJIT 2.1 proof is external, not a development or packaging blocker."
+  ],
+  "implementation_checklist_deduplicated": [
+    "At final previously authorized private packaging only, use existing packager against actual final checkout; update manifest/version/source marker/harness/native references together. No new competing release archive inside branch; no historical PASS transfer.",
+    "Independently read final bytes/hashes and required dependencies, Simple Assets DLL and load order. Do not invoke executable acceptance or approval.",
+    "Existing current-only packager and private artifact handoff.",
+    "Use PINNED_COMPONENTS.json exact SimpleAssets 40 original hashes and IO checkpoint hashes; compare complete actual local install including inactive folders, DLL and load order. Retain licensed bytes only in authorized private delivery.",
+    "Refresh current final tracked identity/manifests, canonical marker, harness and native identities without self-reference, exact actual checkout and immutable archive receipt; no code execution or dependency tool installs. Ensure all data used in acceptance fingerprinted; new docs themselves not runtime proof. Complete ZIP even with declared JIT/live/deferred boundaries; readiness distinct from release."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "A01-IDENTITY",
+      "priority": "P5",
+      "change_class": "packaging",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Computed source, harness and raw install differ from tracked declared fingerprints; 11 manifest entries stale. Native and dependency inventory are separate. Final authorized private packaging only.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/candidate_identity.json",
+          "functions_and_lines": "tracked metadata"
+        },
+        {
+          "path": "the applicable current requirement",
+          "functions_and_lines": "tracked identity"
+        },
+        {
+          "path": "the applicable current requirement",
+          "functions_and_lines": "11 stale entries in this checkpoint"
+        },
+        {
+          "path": "validation/package_current18.py",
+          "functions_and_lines": "stage_checkpoint/finalize:27-111,134-148"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "preflight:213-242"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Exact frozen final checkout, source marker exclusion, raw install tree, native manifest and harness identities, complete private dependencies.",
+      "required_changes": [
+        "At final previously authorized private packaging only, use existing packager against actual final checkout; update manifest/version/source marker/harness/native references together. No new competing release archive inside branch; no historical PASS transfer.",
+        "Independently read final bytes/hashes and required dependencies, Simple Assets DLL and load order. Do not invoke executable acceptance or approval."
+      ],
+      "caller_changes": "Existing current-only packager and private artifact handoff.",
+      "state_transition_invariants": [
+        "Final frozen identity binds all exact bytes.",
+        "No code/manifest revert to stale declared hash.",
+        "No executable validation, no release approval."
+      ],
+      "expected_behavior": "One complete private B18 package of current source, fresh identities, no release approval.",
+      "existing_behavior_to_preserve": "Complete installation, dependencies, native source, independent acceptance infrastructure, original SA DLL and Information Overload.",
+      "regression_risks": "Packaging wrong checkout or stale manifest; transferring old PASS.",
+      "development_completion_criteria": "One complete private B18 package of current source, fresh identities, no release approval.",
+      "future_independent_acceptance": "Independent exact-byte preflight and later separately authorized acceptance.",
+      "depends_on": [
+        "A05-MATRIX",
+        "S04-VALID",
+        "S04-PROD",
+        "S03-BUDGET",
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-HEAT",
+        "M01-COOLDOWN",
+        "M01-WAVE",
+        "M01-HAMMER",
+        "M02-SHIVS",
+        "R01-CHEM",
+        "R01-CONTACT",
+        "F02-ASSAIL",
+        "F03-SETTLE",
+        "F04-WHISTLE",
+        "F04-BASE-SKULL",
+        "N01-PENANCE",
+        "S02-CATALOG-IMPORT",
+        "S02-MATERIAL-CACHE",
+        "A02-FIRE",
+        "A04-JIT",
+        "A03-FG"
+      ],
+      "executable_validation_authorized": false,
+      "order": 32,
+      "previous_disposition": "CONFIRMED_PACKAGING_DRIFT"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
+      "contract": {
+        "extends_unit_id": "A01-IDENTITY",
+        "change_class": "validation",
+        "original_requirement_ids": [
+          50
+        ],
+        "additional_dependencies": [
+          "A09-REPORT-WITNESSES",
+          "A10-FIXTURE-RECONCILE"
+        ],
+        "production_or_acceptance_files": [
+          "validation/package_current18.py:23-114",
+          "validation/current_acceptance18.py:48-80,198-250"
+        ],
+        "required_changes": [
+          "Use PINNED_COMPONENTS.json exact SimpleAssets 40 original hashes and IO checkpoint hashes; compare complete actual local install including inactive folders, DLL and load order. Retain licensed bytes only in authorized private delivery.",
+          "Refresh current final tracked identity/manifests, canonical marker, harness and native identities without self-reference, exact actual checkout and immutable archive receipt; no code execution or dependency tool installs. Ensure all data used in acceptance fingerprinted; new docs themselves not runtime proof. Complete ZIP even with declared JIT/live/deferred boundaries; readiness distinct from release."
+        ],
+        "development_completion_criteria": [
+          "Complete current private package inventory/CRC/hash, exact source and current metadata, no stale/missing/extra hashes, all acceptance sources and state included."
+        ],
+        "future_independent_acceptance": [
+          "Independent package and actual external acceptance later."
+        ],
+        "executable_validation_authorized": false
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/N",
+      "disposition": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "contract": "Verified whitelisted human only: existing trusted rescue destination 42->63 including fallback, path dots 28->42, trusted world label/shadow 17->26; ordinary route visuals unchanged. Green centered URATUJ with Prophet font/position/scale/shadow, adjacent when actual warning active, no countdown bar; independent of successful A*. Same existing target and bounded route/trust lifecycle, no movement, whitelist mutation or second HUD manager.",
+      "implemented": [
+        "TrustedRescueRoute.show_markers sizes 63/42 and per-marker trusted_rescue22 flag; existing fallback retains blocked/no-route meaning. SafeRoute_marker.on_enter sets own label/shadow to 26, ordinary 17 and restores layout 286x44 for ordinary markers; enlarged trusted label area 429x66. Route constants and navigation safety unchanged.",
+        "TrustedRescueRoute.trusted_human22/get_target/update revalidate exact human and existing read-only registry trust, current help status/range and owner/world/HUD. s:draw_hud22 owns one immediate screen GUI, retires on relevant lifecycle; draws URATUJ Color(255,90,230,110) at Prophet-compatible normal center/vertical position, proxima_nova_bold, height/1080, exact size formula and dark shadow; defaults 30/30 if Prophet disabled/unavailable. Prophet _draw_countdown_text exposes actually drawn warning/bar per frame and calls the existing SafeRoute drawing owner after its update; rescue moves to adjacent line only when warning drawn. No per-render roster/path scan, no successful A* requirement."
+      ],
+      "remaining": [],
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "unit_id": "R04-THUMPER-VALUE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P3",
+  "batch_id": "DEV_44",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    8,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_17",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    {
+      "function": "SmartAoEValue.native_profile / profile",
+      "edit": "For exact selected ogryn_thumper_grenade_hip_fire or _aim projectile, resolve its supplied native impact/fuse explosion table and native charge/scale context if valid; use conservative lower bound of actual native radius table (not arbitrary 3m), distinguish close and outer profile, actual impact eligibility, no promised sticky/instant hit. If scale or actual impact unavailable, retain explicitly uncertain conservative fallback without effect credit beyond supported geometry."
+    },
+    {
+      "function": "_evaluate_enemy / factor_for / choose",
+      "edit": "Reuse current bounded validated candidates and native projectile trajectory; price conditional impact/fuse opportunity separately from direct launch/ordinary shot. No new world scan or native hook. Keep exact live projectile alignment as firing gate; projected area cannot confirm hit or terminal."
+    },
+    "Current selected projectile mode from SmartFireCycle and existing intercept into native_profile; R01 receipt remains dispatch owner."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R04-THUMPER-VALUE",
+      "operation": "ADD_NEW_UNIT",
+      "priority": "P3",
+      "priority_contract": {
+        "original_priority": "P3",
+        "prior_priority_history": [],
+        "decision": "New bounded production unit; dependency ordering first."
+      },
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        6,
+        8,
+        47
+      ],
+      "assigned_identities": [
+        "ogryn_thumper_p1_m2"
+      ],
+      "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+      "defect": "M2 actual projectile explosion uses selected native projectile and impact/fuse settings; SmartAoEValue.profile returns legacy fixed 3m proxy rather than source-typed selection. No missing projectile execution proved; improve conservative opportunity only.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "function": "PROFILE / impact_of / native_profile / profile",
+          "lines": [
+            8,
+            151
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "function": "factor_for / choose",
+          "lines": [
+            211,
+            355
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartProjectileIntercept.lua",
+          "function": "native projectile aim",
+          "lines": [
+            416,
+            610
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "function": "_evaluate_enemy existing AoE consumers",
+          "lines": [
+            1083,
+            1558
+          ]
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "function": "actual selected grenade projectiles and explosion triggers",
+          "lines": [
+            57,
+            143
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+          "function": "actual scalable explosion fields",
+          "lines": [
+            83,
+            110
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "function": "native dispatch",
+          "lines": [
+            1,
+            85
+          ]
+        }
+      ],
+      "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+      "required_changes": [
+        {
+          "function": "SmartAoEValue.native_profile / profile",
+          "edit": "For exact selected ogryn_thumper_grenade_hip_fire or _aim projectile, resolve its supplied native impact/fuse explosion table and native charge/scale context if valid; use conservative lower bound of actual native radius table (not arbitrary 3m), distinguish close and outer profile, actual impact eligibility, no promised sticky/instant hit. If scale or actual impact unavailable, retain explicitly uncertain conservative fallback without effect credit beyond supported geometry."
+        },
+        {
+          "function": "_evaluate_enemy / factor_for / choose",
+          "edit": "Reuse current bounded validated candidates and native projectile trajectory; price conditional impact/fuse opportunity separately from direct launch/ordinary shot. No new world scan or native hook. Keep exact live projectile alignment as firing gate; projected area cannot confirm hit or terminal."
+        }
+      ],
+      "caller_changes": [
+        "Current selected projectile mode from SmartFireCycle and existing intercept into native_profile; R01 receipt remains dispatch owner."
+      ],
+      "state_transition_invariants": [
+        "No effect settlement on dispatch; no area credit on incompatible/unknown projectile; no fabricated server outcome; no change to cadence."
+      ],
+      "expected_behavior": [
+        "Selected M2 projectile source drives bounded geometry/effect forecast; M1 pellets/M3 hitscan unchanged."
+      ],
+      "existing_behavior_to_preserve": [
+        "Existing projectile intercept, actual launch, conservative fallback and native protection."
+      ],
+      "regression_risks": [
+        "Overestimating radius from table, ignoring blocker/fuse/sticky, additional expensive scans."
+      ],
+      "development_completion_criteria": [
+        "Selected M2 projectile source drives bounded geometry/effect forecast; M1 pellets/M3 hitscan unchanged."
+      ],
+      "future_independent_acceptance": [
+        "Hip vs aimed, valid/invalid launch parameters, impact/fuse/sticky, current server explosion receipt distinct from dispatch/debit; no invented damage."
+      ],
+      "depends_on": [
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "dependency_additions": [
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": false,
+      "executable_validation_authorized": false,
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

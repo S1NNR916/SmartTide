@@ -1,0 +1,3 @@
+/install/** -text -crlf -filter -ident -working-tree-encoding
+/validation/** -text -crlf -filter -ident -working-tree-encoding
+/native_source/** -text -crlf -filter -ident -working-tree-encoding

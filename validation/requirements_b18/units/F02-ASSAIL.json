@@ -1,0 +1,119 @@
+{
+  "unit_id": "F02-ASSAIL",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_18",
+  "original_requirement_ids": [
+    15,
+    17,
+    18,
+    19,
+    20,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Add a proposed optional final parameter max_available to M.assail (existing callers remain compatible). After assail_capacity and before any possible/completion/score calculation, clamp by finite nonnegative integer cap. Pass reserve-adjusted available from M.assail_followup into M.assail; propagate actual feasible detail.available into followup result where consumers use a firing budget.",
+    "Build bounded secondary shortlist from same live snapshot, same native eligibility, controlled exclusion, finite coordinates, radius, hit-mass/armor constraints. Try next eligible visible candidate after occluded nearest within existing cooperative cap; source-backed angle/distance only when available. Credit at most conservative one secondary, never claim actual server retarget.",
+    "Share neighbor enumeration for rapid and aimed only within same snapshot; retain distinct native damage, Peril, range, speed, cadence and LOS validity. S03 integrates the common budget.",
+    "Initial assail_live_target and rapid/aimed calls keep optional parameter absent. Followup passes its reduced capacity; coordinator revalidates exact camera, native paid shard and resource before release. Inspect every detail.available/needed consumer before edit."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F02-ASSAIL",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        15,
+        17,
+        18,
+        19,
+        20,
+        47
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "assail_secondary chooses nearest legal unit then tests only its LOS; blocked nearest hides visible alternatives. assail_followup computes reserve-adjusted available but calls M.assail without it, so completion and score can credit unaffordable shards.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartPsykerPlanner.lua",
+          "functions_and_lines": "assail_capacity:162-170; assail_secondary:171-189; M.assail:190-259; M.assail_followup:260-271; native_snapshot:487+,537-582"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "assail_live_target:555-600; candidate:1099-1153; followup/step:1830-1843,2072-2149"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "chain LOS:820-851,1544-1563; followup:4593-4629,4679-4682"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_throwing_knives.lua",
+          "functions_and_lines": "rapid/aimed native projectile, charge and targeting"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/locomotion/utilities/true_flight_functions/true_flight_throwing_knives.lua",
+          "functions_and_lines": "79-131,173-205: native radius/angle/distance/already hit/owner and server retarget"
+        }
+      ],
+      "existing_state": "M.assail_capacity(s,mode,pool), current pool and native Peril, s.enemies, mode.search_radius, model.assail_cleave, model.chain_los, available/possible/needed, score/detail, existing 8 first-target cap.",
+      "required_changes": [
+        "Add a proposed optional final parameter max_available to M.assail (existing callers remain compatible). After assail_capacity and before any possible/completion/score calculation, clamp by finite nonnegative integer cap. Pass reserve-adjusted available from M.assail_followup into M.assail; propagate actual feasible detail.available into followup result where consumers use a firing budget.",
+        "Build bounded secondary shortlist from same live snapshot, same native eligibility, controlled exclusion, finite coordinates, radius, hit-mass/armor constraints. Try next eligible visible candidate after occluded nearest within existing cooperative cap; source-backed angle/distance only when available. Credit at most conservative one secondary, never claim actual server retarget.",
+        "Share neighbor enumeration for rapid and aimed only within same snapshot; retain distinct native damage, Peril, range, speed, cadence and LOS validity. S03 integrates the common budget."
+      ],
+      "caller_changes": "Initial assail_live_target and rapid/aimed calls keep optional parameter absent. Followup passes its reduced capacity; coordinator revalidates exact camera, native paid shard and resource before release. Inspect every detail.available/needed consumer before edit.",
+      "state_transition_invariants": [
+        "Reserve-adjusted capacity bounds every follow-up scoring path.",
+        "No overcap Peril or speculative shard release.",
+        "Secondary estimate is not confirmed hit; exact native shard payment required."
+      ],
+      "expected_behavior": "Blocked-nearest path can reach another bounded visible candidate; no follow-up score uses more available shards than reserve and time permit.",
+      "existing_behavior_to_preserve": "Current last-shard policy, native hit mass/armor, ranged/melee alternatives, rapid vs aimed, actual native release ownership.",
+      "regression_risks": "Extra LOS cost/starvation, overstated server contact, stale snapshot, changing native Peril veto.",
+      "development_completion_criteria": "Blocked-nearest path can reach another bounded visible candidate; no follow-up score uses more available shards than reserve and time permit.",
+      "future_independent_acceptance": "Blocked nearest and visible alternate, no visible candidate, hit-mass and armor, talents rapid/aimed, reserve 1 and insufficient budget, exact native release/debit and actual server hit as separate evidence.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 14,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP"
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/F",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Compare selected native melee, Staff primary/secondary, Blitz (Assail, Brain Burst, Smite), legal combat ability/Shield, current effects, Peril, time-to-useful-effect, native continuation, recovery and mandatory defense. Do not assume one build. Preserve DEV_18 and HOTFIX3 all Staff and movement-compatible Voidblast, useful adaptive partial charge. Avoid redundant control, wasted capped resource and unnecessary interruption of useful near-complete charge, safe quelling windows without universal Peril threshold or overload. Preserve manual input. Native identities: psyker_smite is Brain Burst; psyker_chain_lightning is Smite, so historical no-request for psyker_smite is not evidence that native Smite was selected.",
+      "implemented": "Exact scoped native WarpChargeActionModule over-time payment for channel, including selected zero-cost qualification, instead of unrelated whole-action resource delta. Corrected runtime route classification. Preserved Staff and Assail production bytes.",
+      "remaining": "Actual shared selected-build opportunity comparison, control overlap, adaptive Staff/quell/charge protection and economy; alternate native Peril branches and effects/terminals as applicable.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/H",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json"
+    }
+  ]
+}

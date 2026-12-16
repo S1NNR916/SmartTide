@@ -1,0 +1,115 @@
+{
+  "release_id": "SMARTFAMILY_NEXT68.1",
+  "release": "Smart Family 1.4.3 B18 - private offline development checkpoint",
+  "build": "R9_SMM_143_FIX_B18",
+  "release_date": "2026-12-16",
+  "parent_release_id": "SMARTFAMILY_NEXT68.1",
+  "hotfix": 146,
+  "hotfix_package": 27,
+  "this_installer_name": null,
+  "this_validation_name": null,
+  "install_root_preserved": "MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B18_FULL_INSTALL",
+  "component_versions": {
+    "SmartCombatCore": "4.7.10.53-next39-next57-next61-next62-next63-next64-next65.2-r3-r4-next67.2-next68.1-r7-next68.1-r8-next68.1-r9-133-fix-134-fix-135-fix-136-fix-137-fix-138-fix-139-fix-140-fix-141-fix-143-b2-143-b4-143-b8-143-b10-143-b16",
+    "SmartMelee": "4.7.10.91-next38-next38-next38-next40-next64-next65-next65.2-r2-r3-r4-r3-r5-combo-r6-runtime-next68.1-r7-next68.1-r8-next68.1-r9-135-fix-136-fix-137-fix-138-fix-139-fix-140-fix-141-fix-142-fix-143-fix-143-b2-143-b3-143-b4-143-b7-143-b8-143-b9-143-b16",
+    "SmartAiming": "4.7.10.113-next35-next39-next66-next66.1-next67-next67.1-next67.2-r3-r4-135-fix-137-fix-138-fix-143-fix-143-b2-143-b3-143-b4-143-b5-143-b6-143-b7-143-b8-143-b9-143-b11-143-b14-143-b15-143-b17",
+    "SmartDefense": "4.7.10.56-next35-next37-next62-next65.1-next68.1-r7-next68.1-r8-next68.1-r9-133-fix-134-fix-135-fix-137-fix-139-fix-140-fix-141-fix",
+    "SmartAbilities": "4.7.10.55-next35-next38-next38-next38-next62-next65.2-r2-next68-next68.1-143-b16",
+    "SmartPetCommander": "4.7.10.52-next35-next40-next42-next43-next68",
+    "BetterInventory": "3.9.5",
+    "PenanceAdvisor": "1.3.4-jpl-4.7.30.19-next36-next38-next38-next38-next42",
+    "AuspexHelper": "1.0.668-next32-next35-next39",
+    "InformationOverload": "1.1.2 CUSTOM_LOCAL_MORTIS REV2 (backup wording correction)",
+    "SmartMortis": "0.3.2-next40-next41-next42-next43",
+    "SmartSupport": "4.7.10.48-next61-next62-next65.1-next65.2-r3-r4",
+    "SmartGore": "2.1.6",
+    "SmartGraphics": "4.7.10.58-next35-next37",
+    "SmartWeaponReports": "4.7.10.62-next62",
+    "SmartPuzzleSolver": "native-owner-next41-next42-next43-next62-next63-next65.2-next65.2-r2-r4-next68.1-r7-next68.1-r8-next68.1-r9-136-fix",
+    "AutoLoot": "existing-next62-next63-next65.2-r3-r4",
+    "SmartRecoil": "4.7.29-next68.1-r4",
+    "SmartOverloads": "existing-next67",
+    "DT13Compat": "next68.1-r3-next68.1-r8",
+    "SmartMatchmaking": "1.3.6"
+  },
+  "information_overload_input": {
+    "archive_sha256": "2a1224c2ed14411767b185666980a0a3712b14c2d9d40edca4c47bc325fe5364",
+    "files": 331,
+    "lua_files": 159,
+    "gallery_jpegs": 168
+  },
+  "local_components": {
+    "SimpleAssets": {
+      "version": "2.0.1",
+      "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
+      "files": 40,
+      "lua_files": 19,
+      "installed": true,
+      "files_sha256": "74fd8635f4ace822782bdbdc4fc17420d0c986b46a4942065eb24573258681af"
+    }
+  },
+  "modified_modules": [
+    "BetterInventory",
+    "dmf"
+  ],
+  "validation_execution_owner": "EXTERNAL",
+  "validation_status": "NOT_ATTEMPTED",
+  "active_mods": 53,
+  "mod_entries": 55,
+  "physical_mod_folders": 56,
+  "lua_source_files": 967,
+  "live_verified": false,
+  "verification_scope": "Implementation and packaging only. External validation required.",
+  "release_gate": "OFFLINE_DEVELOPMENT",
+  "release_pass": false,
+  "source_sha256": "a8d6cc391347b42fb425d9ced40dab85a38bcb35bcff52592935019cd5a11a03",
+  "source_identity_scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
+  "metadata_only_modules": [],
+  "component_version_scope": "Historical component versions. Current offline changes are identified by source SHA-256.",
+  "revision": 18,
+  "parent_revision": 17,
+  "parent_build": "R9_SMM_143_FIX_B17",
+  "parent_source_sha256": "fd364e3f99f9ea2dabb3bca70c15507a7336b52f322bc7ff04d21b9d59ff9754",
+  "comparison_scope": "CURRENT_CANDIDATE_ONLY",
+  "harness_sha256": "42729b54187ef788769c9583e220c2d5f3736486fdf9c0846c1e0a452b9ca730",
+  "native_tree_manifest_sha256": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
+  "target_native_version": "1.14.2",
+  "active_native_reference": "native_source/Darktide-Source-Code-1.14.2",
+  "migration_stage": "M1141_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
+  "migration_status": "INCOMPLETE",
+  "migration_functional_lua_files_changed": 126,
+  "migration_frozen_source_exceptions": [
+    {
+      "path": "install/mods/InformationOverload/scripts/mods/InformationOverload/collector_attacks.lua",
+      "before_sha256": "fb8b1d8159f7517de1d28b02f5a0f33fd745a5f7d3aaebb00304a2ea5bbf3d7c",
+      "after_sha256": "6c3ca17fe204b875336c59028d1922755a2f7a4e51daafa2664ca5959008beb6",
+      "changes": [
+        "InformationOverload frozen exception: exact new projectile _shoot layout via existing adapter; complete return arity and scope retirement on native error."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/InformationOverload/scripts/mods/InformationOverload/measurement_collector.lua",
+      "before_sha256": "baaa2640a49d384ca43ec306812545f4d719fc62eb8e37946278a9b3cc53d38e",
+      "after_sha256": "f8198eb5c38104a884f8827c861319cd81a637c1137dbbbcbb9c97968625af63",
+      "changes": [
+        "Native Flamer class names: ActionShootFlamerGas and ActionShootFlamerGasBurst; action kind unchanged. Deeper gas/beam profile reconciliation pending.",
+        "InformationOverload frozen exception: preserve trailing args of native spend observer."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    }
+  ],
+  "canonical_source_files": 1243,
+  "sync_status": "OFFLINE_SNAPSHOT",
+  "baseline_checkpoint": "OFFLINE-79",
+  "baseline_archive": "SmartTide-smartfamily-143-b18-OFFLINE-79.zip",
+  "baseline_archive_sha256": "c58f633d6fa11d6fad9eda6d5f93bf21cd5f18f781f7a7bc7580f6f42b315adf",
+  "checkpoint_date": "2026-12-16",
+  "offline_checkpoint": "OFFLINE-138",
+  "offline_checkpoint_archive": "SmartTide-smartfamily-143-b18-OFFLINE-138.zip",
+  "offline_predecessor_archive": "SmartTide-smartfamily-143-b18-OFFLINE-137.zip",
+  "offline_predecessor_sha256": "81f2378226512b3ef8748a5ac89b50e566040decafd09bb5acc2766a185b0d7f",
+  "external_validation_required": true
+}
