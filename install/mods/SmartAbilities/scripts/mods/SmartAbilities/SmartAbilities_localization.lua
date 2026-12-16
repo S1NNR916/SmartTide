@@ -60,6 +60,8 @@ return {
     group_sa_hive_scum = { en = "Hive Scum - Smart F/G", pl = "Hive Scum - Smart F/G" },
     group_sa_dauntless = { en = "Sister Novitiate", pl = "Siostra Nowicjuszka" },
     smart_dauntless_prayer = { en = "Automatic Prayer (equipped slot)", pl = "Automatyczna modlitwa (wybrany slot)" },
+    smart_dauntless_banner = { en = "Automatic Banner (equipped slot)", pl = "Automatyczny sztandar (wybrany slot)" },
+    smart_dauntless_buff_drone = { en = "Automatic Buff Drone (equipped slot)", pl = "Automatyczny dron wsparcia (wybrany slot)" },
     smart_dauntless_holy_grenade = { en = "Automatic Holy Grenade (equipped slot)", pl = "Automatyczny swiety granat (wybrany slot)" },
     smart_broker_f = { en = "Automatic combat ability (F): safe opportunities", pl = "Automatyczna zdolność (F): bezpieczne okazje" },
     smart_broker_g = { en = "Automatic Blitz (G): valuable targets, save resources", pl = "Automatyczny Blitz (G): opłacalne cele, oszczędzanie zasobów" },

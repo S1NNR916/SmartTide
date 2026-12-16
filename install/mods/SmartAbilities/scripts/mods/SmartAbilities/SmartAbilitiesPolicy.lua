@@ -144,8 +144,8 @@ M.registry = {
     dauntless_prayer = {class="dauntless",dynamic_slot=true,kind="dauntless_prayer",setting="smart_dauntless_prayer",gap=2,budget=1.0,weapon="dauntless_prayer",native_item="content/items/weapons/player/dauntless_beads"},
     dauntless_holy_grenade = {class="dauntless",dynamic_slot=true,kind="holy",setting="smart_dauntless_holy_grenade",gap=2,budget=2.0,throwable=true,weapon="holy_grenade",native_item="content/items/weapons/player/grenade_holy"},
     dauntless_whip = {class="dauntless",dynamic_slot=true,kind="dauntless_whip",setting="smart_dauntless_whip",pending_route=true,weapon="dauntless_whip",native_item="content/items/weapons/player/dauntless_whip"},
-    dauntless_banner = {class="dauntless",dynamic_slot=true,kind="dauntless_banner",setting="smart_dauntless_banner",pending_route=true,weapon="dauntless_banner",native_item="content/items/weapons/player/dauntless_banner"},
-    dauntless_buff_drone = {class="dauntless",dynamic_slot=true,kind="dauntless_buff_drone",setting="smart_dauntless_buff_drone",pending_route=true,weapon="dauntless_area_buff_drone",native_item="content/items/weapons/player/dauntless_drone_area_buff"},
+    dauntless_banner = {class="dauntless",dynamic_slot=true,kind="dauntless_banner",setting="smart_dauntless_banner",gap=2,budget=1.4,faith_action="place_predicted_unit",weapon="dauntless_banner",native_item="content/items/weapons/player/dauntless_banner"},
+    dauntless_buff_drone = {class="dauntless",dynamic_slot=true,kind="dauntless_buff_drone",setting="smart_dauntless_buff_drone",gap=2,budget=.9,faith_action="place_predicted_unit",weapon="dauntless_area_buff_drone",native_item="content/items/weapons/player/dauntless_drone_area_buff"},
     dauntless_syringe = {class="dauntless",dynamic_slot=true,kind="dauntless_syringe",setting="smart_dauntless_syringe",pending_route=true,weapon="dauntless_syringe",native_item="content/items/weapons/player/dauntless_syringe_p1_m1"},
     cryptic_chordclaw = { class = "cryptic", slot = "combat_ability", kind = "claw", setting = "smart_chordclaw", gap = 2.0, budget = 0.65 },
     cryptic_force_field = { class = "cryptic", slot = "grenade_ability", kind = "field", setting = "smart_force_field", gap = 6.0, budget = 0.38 },
@@ -853,6 +853,49 @@ function M.slot_affinity12(s,id,def)
     if not r then return false,"native-slot-transition-unknown12" end
     return r.allowed==true,r.reason or "native-slot-transition-unknown12",r.stamp
 end
+-- Both deployables start through the equipped slot and follow the
+-- native action_end -> place_aim_start -> released slot hold route.
+function M.faith_graph143(def,w)
+    local a=w and w.actions
+    local i=w and w.action_inputs
+    local wield=a and a.action_wield
+    local ending=wield and wield.conditional_state_to_action_input
+    local start=ending and ending.action_end and ending.action_end.input_name
+    local link=start and wield.allowed_chain_actions and wield.allowed_chain_actions[start]
+    if not link or not i or not a[link.action_name] then return false end
+    if def.faith_action=="place_predicted_unit" then
+        local aim=a.action_place_aim
+        local release=aim and aim.allowed_chain_actions and aim.allowed_chain_actions.place_aim_end
+        local seq=i.place_aim_end and i.place_aim_end.input_sequence
+        local place=a.action_place
+        return start=="place_aim_start" and link.action_name=="action_place_aim"
+            and release and release.action_name=="action_place" and seq and seq[1]
+            and seq[1].input_alias=="wielded_input_hold" and seq[1].value==false
+            and place and place.kind==def.faith_action and place.unit_template_name==def.kind
+            and place.consume_ability_usage_cost==true and finite(place.spawn_at_time)
+            and finite(place.total_time) and place.spawn_at_time<=place.total_time or false
+    end
+    return false
+end
+
+function M.faith_opportunity143(s,def,a,near,mid)
+    if not a or not finite(a.resource_payment) or not finite(a.resource)
+        or a.resource<a.resource_payment then return end
+    local allies=s.allies_near or 0
+    if def.kind=="dauntless_banner" then
+        if a.banner_active143~=false then return end
+        if allies>0 and (near.unstaggered>=4 or mid.boss>0 or mid.high>=2
+            or s.ally_danger and near.unstaggered>=2) then
+            return "banner-team-pressure",82+near.high+allies
+        end
+    elseif def.kind=="dauntless_buff_drone" then
+        local group=count(s,a.drone_radius143 or 0,-1)
+        if group.boss>0 or group.unstaggered>=3 or group.high>0 and allies>0 then
+            return "drone-pulse-group",71+group.high+allies
+        end
+    end
+end
+
 local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     local memo21={}
     if def.pending_route then return nil,"UNKNOWN_NATIVE_EVIDENCE:pending-route33" end
@@ -957,7 +1000,9 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     local hp, tough = num(s.health, 1), num(s.toughness, 1)
     local rules = s.rules or {}
     local reason, score, target
-    if def.kind=="dauntless_prayer" then
+    if def.faith_action then
+        reason,score,target=M.faith_opportunity143(s,def,a,near,mid)
+    elseif def.kind=="dauntless_prayer" then
         -- Protection is a native self buff plus a forward ally cone. The
         -- existing sensor provides live pressure, not simulated damage.
         if a.prayer_active_known33~=true or not finite(a.range) then return nil,"UNKNOWN_NATIVE_EVIDENCE:prayer33" end
@@ -1690,7 +1735,7 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     if rescue_target then
         target=rescue_target;reason="beast-rescue";score=2000+rescue_target.value
     end
-    if not reason and not urgent_only21 and Resource142 and opts.smart_ability_proactive142~=false
+    if not reason and not def.faith_action and not urgent_only21 and Resource142 and opts.smart_ability_proactive142~=false
         and def.kind~="ranged_stance" and def.weapon~="psyker_force_field" then
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)
     end
@@ -2000,7 +2045,7 @@ function M.begin(plan, s)
             (plan.def.throwable and ((s.weapon_action_name or ""):find("aim",1,true)
                 and "aim" or "wield") or "item-wield") or "press",
         started = s.now, phase_t = s.now,
-        deadline = s.now + (plan.def.kind == "item_brain" and 10.0 or plan.def.kind == "item_chain" and 10.0 or
+        deadline = s.now + (plan.def.kind=="dauntless_banner" and 8 or plan.def.kind == "item_brain" and 10.0 or plan.def.kind == "item_chain" and 10.0 or
             plan.def.kind == "item_missile" and 9.0 or plan.def.kind == "item_relic" and 9.0 or
             plan.def.kind == "item_shield" and 5.5 or
             (plan.def.throwable or plan.def.quick or plan.def.kind == "item_assail" or plan.def.kind == "item_brain"
@@ -2090,7 +2135,7 @@ end
 
 local function exact_item_receipt19(tx)
     local kind=tx.def.kind
-    return tx.def.throwable or kind=="item_shield" or kind=="item_chain" or kind=="item_brain"
+    return tx.def.faith_action~=nil or tx.def.throwable or kind=="item_shield" or kind=="item_chain" or kind=="item_brain"
         or kind=="item_relic" or kind=="claw" or kind=="item_quick" or kind=="quick_flash"
         or kind=="drone" or kind=="item_stimm" or kind=="item_inject" or kind=="dauntless_prayer"
         or not tx.def.weapon
@@ -2226,6 +2271,11 @@ local function step(tx, o)
         local activation24 = tx.native_input_key24 or M.activation_input24(tx.def)
         if not activation24 then return done(tx, "native-input-unresolved24", false) end
         out.inputs[activation24] = true
+        -- A native tap leaves the alias released while the wield animation
+        -- chains into aim. No second F/G, simulated placement or LMB.
+        if tx.def.faith_action=="place_predicted_unit" then
+            out.inputs[tx.def.slot.."_hold"]=false
+        end
         if tx.def.hold_release or tx.def.kind == "item_shield" then
             out.inputs[tx.def.slot .. "_hold"] = true
         end

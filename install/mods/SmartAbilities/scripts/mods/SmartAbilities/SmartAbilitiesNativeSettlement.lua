@@ -477,6 +477,7 @@ function M.holy_aim_stop_after71(mod,proof)
 end
 local function activation_kind(tx)
     local k=tx.def.kind
+    if tx.def.faith_action then return tx.def.faith_action end
     if k=="item_relic" then return "zealot_channel" end
     if k=="dauntless_prayer" then return "dauntless_prayer" end
     if k=="claw" then return "cryptic_chordclaw_activation" end
@@ -707,7 +708,12 @@ local function activation_select(mod,handler,id,objects,name,settings,raw,t,tran
         local previous=o.template.actions[r.last_name]
         local chains=previous and previous.allowed_chain_actions
         local allowed=false
-        if r.kind=="use_syringe" and r.last_name=="action_wield" and r.wield_finished
+        if tx.def.faith_action and r.wield_finished and r.last_name=="action_wield"
+            and transition=="start" and c.current_action_name=="none" and c.previous_action_name==r.last_name
+            and not raw and type(automatic)=="string" then
+            local end_input=previous.conditional_state_to_action_input and previous.conditional_state_to_action_input.action_end
+            allowed=end_input and automatic==end_input.input_name and chains and chain_name(chains[automatic],name)
+        elseif r.kind=="use_syringe" and r.last_name=="action_wield" and r.wield_finished
             and transition=="start" and c.current_action_name=="none"
             and c.previous_action_name==r.last_name and name=="action_use_self" then
             local cfg=o.template.action_inputs.use_self
@@ -753,6 +759,9 @@ local function activation_select(mod,handler,id,objects,name,settings,raw,t,tran
         or r.kind~="ordinary" and settings.kind==r.kind)
     if r.kind=="spawn_projectile" and not r.quick and final then
         final=name=="action_release_drone" or name=="action_instant_release_drone"
+    end
+    if r.kind=="place_predicted_unit" and final then
+        final=name=="action_place" and settings.unit_template_name==tx.id and r.release_owned and consume==true
     end
     if r.kind=="place_deployable" and final then final=name=="action_release" end
     if r.kind=="use_syringe" and final then final=name=="action_use_self" and settings.self_use==true end
@@ -1431,7 +1440,7 @@ local function activation_finish_before(mod,handler,lane,reason,t,next_params)
     if not r or not r.activation19 or r.terminal or handler~=r.refs.handler or lane~=r.refs.lane then return end
     if not activation_action(mod,r,tx,lane.running_action,false) then return end
     if not r.last_final then
-        if (r.kind=="use_syringe" or r.kind=="dauntless_prayer") and r.last_name=="action_wield" and reason=="action_complete" then
+        if (tx.def.faith_action or r.kind=="use_syringe" or r.kind=="dauntless_prayer") and r.last_name=="action_wield" and reason=="action_complete" then
             r.finishing_wield=true;return r,tx
         end
         if r.kind=="cryptic_chordclaw_activation" and r.activation_chain_terminal then
@@ -1583,6 +1592,9 @@ local function completed(r)
         elseif r.kind=="use_syringe" then
             return r.syringe_used==true and (r.terminal_reason=="action_complete" or r.terminal_reason=="unwield"
                 or r.terminal_reason=="new_interrupting_action")
+        elseif r.kind=="place_predicted_unit" then
+            return r.local_placement143==true and (r.terminal_reason=="action_complete"
+                or r.terminal_reason=="unwield" or r.terminal_reason=="new_interrupting_action" and r.return_started)
         elseif r.kind=="place_deployable" then
             return r.deployment_host==true and (r.terminal_reason=="action_complete"
                 or r.terminal_reason=="new_interrupting_action" and r.return_started==true)
@@ -4682,6 +4694,19 @@ function M.install(mod)
         local rec=guarded(children12.before_return,action,time_in_action)
         local result=func(action,dt,t,time_in_action,...)
         if rec then guarded(children12.after_return,action,rec,t) end
+        return result
+    end)
+    mod:hook("ActionPlacePredictedUnit","fixed_update",function(func,action,dt,t,elapsed,frame,...)
+        local r,tx=guarded(special_action,action,"place_predicted_unit")
+        if not r then return func(action,dt,t,elapsed,frame,...) end
+        local placed=action._unit_placed_frame
+        r.cost_scope=true
+        local result=func(action,dt,t,elapsed,frame,...)
+        r.cost_scope=nil
+        if current(mod,r,tx) and not placed and finite(frame) and action._unit_placed_frame==frame then
+            r.local_placement143=true
+            r.placement_fixed143=t
+        end
         return result
     end)
     mod:hook("ActionUseSyringe","fixed_update",function(func,action,dt,t,time_in_action,...)

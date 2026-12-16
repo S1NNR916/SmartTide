@@ -676,6 +676,10 @@ function M.install(mod, h)
                     periodic_seconds=periodic_seconds,
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     resolved_definition33=d.dynamic_slot and d or nil,
+                    banner_active143=id=="dauntless_banner" and call(ext(ctx.unit,"buff_system"),
+                        "has_buff_using_buff_template","dauntless_banner_buff"),
+                    drone_radius143=id=="dauntless_buff_drone" and TalentSettings26 and TalentSettings26.dauntless
+                        and TalentSettings26.dauntless.abilities.buff_drone.proximity_check_params.proximity_radius,
                     resource_kind33=d.dynamic_slot and resource_kind38 or nil,
                     resource_kind38=resource_kind38,
                     prayer_active_known33=prayer_known33,
@@ -2317,6 +2321,7 @@ function M.install(mod, h)
             local w=WT and WT[def.weapon]
             local actions=w and w.actions
             if not a or a.native_item_ok~=true or not actions then return false end
+            if def.faith_action then return P.faith_graph143(def,w) end
             if def.kind=="dauntless_prayer" then
                 local wield,pray=actions.action_wield,actions.action_pray
                 local chain=wield and wield.allowed_chain_actions and wield.allowed_chain_actions.channel
@@ -2411,7 +2416,7 @@ function M.install(mod, h)
                 end
             end
         end
-        if def.hold_release or def.kind == "item_shield" then keys[#keys + 1] = def.slot .. "_hold" end
+        if def.hold_release or def.faith_action=="place_predicted_unit" or def.kind == "item_shield" then keys[#keys + 1] = def.slot .. "_hold" end
         if def.kind == "item_assail" or (def.quick and def.kind ~= "quick_flash") then
             keys[#keys + 1] = "action_one_pressed"
             if def.kind == "item_assail" and strategy == "assail_aimed" then
@@ -5451,7 +5456,7 @@ function M.install(mod, h)
                     or tx.phase == "item-charge" or tx.phase == "item-channel-release"
                     or tx.phase == "item-channel-terminal19"
                     or tx.phase == "assail-aim" or tx.phase == "assail-rapid-verify") and
-                    (tx.def.kind == "item_shield" or tx.def.kind == "item_relic" or tx.def.kind == "drone"
+                    (tx.def.faith_action or tx.def.kind == "item_shield" or tx.def.kind == "item_relic" or tx.def.kind == "drone"
                     or tx.def.kind == "item_stimm" or tx.def.kind == "item_assail"
                     or tx.def.kind == "item_brain" or tx.def.kind == "item_chain"
                     or tx.def.kind == "item_missile" or tx.def.quick or tx.def.kind == "item_inject")
@@ -5525,6 +5530,10 @@ function M.install(mod, h)
             end
             o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil
                 or tx.def.throwable and parse_helpers18.grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
+            if tx.def.faith_action and tx.phase=="press" then
+                local reason,_,target=P.faith_opportunity143(s,tx.def,a,P.count(s,8,-1),P.count(s,22,-1))
+                o.opportunity=reason~=nil and (not tx.target or target and target.unit==tx.target)
+            end
             if tx.def.kind=="holy" and tx.strategy=="holy_area_fire49" then
                 o.opportunity=s.valid and mod._sa_holy_area_anchor52(tx,nil,true)~=nil
             end

@@ -1,0 +1,61 @@
+-- Load native declarations with isolated placeholders for unrelated game services.
+local function ability_module(name)
+    return assert(loadfile(arg[1].."/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilities"..name..".lua"))()
+end
+local P=ability_module("Policy")
+P.set_resource142(ability_module("Resource"))
+local dummy={}
+setmetatable(dummy,{__index=function()return dummy end,__call=function()return {}end})
+local env={table={add_missing=function()end},require=function()return dummy end,math=math,
+    Vector3Box=function()return {}end,Vector3=function()return {}end}
+local function weapon(name)
+    local f=assert(loadfile(arg[2].."/scripts/settings/equipment/weapon_templates/combat_abilities/"..name..".lua","t",env))
+    return f()
+end
+local function sample(id,slot,cost)
+    local d=P.resolve_definition33(id,"dauntless",slot)
+    local a={ready=true,active=false,slot=slot,pool="combat_ability",resource_kind33="resource",
+        resource_kind38="resource",resource=cost,resource_payment=cost,max_resource=100,
+        resolved_definition33=d,native_item_ok=true,native_slot24="slot_"..slot,native_pool_enabled103=true,
+        banner_active143=false,drone_radius143=5}
+    local s={valid=true,unit={},signature="equipped",class="dauntless",now=2,sample_t=2,quiet=1,normal_state=true,
+        weapon_slot="slot_primary",abilities={[id]=a},automation_slot12={[id]={allowed=true}},
+        native_start_allowed={[id]=true},enemies={},tti=4,allies_near=2}
+    for i=1,4 do s.enemies[i]={unit={},alive=true,visible=true,engaged=true,x=0,y=3,z=0,dot=.98,distance=3} end
+    return s,a,d
+end
+local function start(s,a,d)
+    local id=d.resolved_id33
+    local plans,reject=P.candidates(s,{})
+    assert(#plans==1,reject[id] or reject.global or id)
+    local tx=assert(P.begin(plans[1],s))
+    local o={unit=s.unit,signature=s.signature,now=s.now,valid=true,schema_ok=true,ready=true,
+        native_start_allowed=true,opportunity=true,geometry_ok=true}
+    local result=P.step(tx,o)
+    assert(result.inputs[d.slot.."_pressed"]==true)
+    tx._sa_input_issued=true
+    return tx,o,result.inputs
+end
+for _,slot in ipairs({"grenade_ability","combat_ability"}) do
+    for id,cost in pairs({dauntless_banner=100,dauntless_buff_drone=50}) do
+        local s,a,d=sample(id,slot,cost)
+        local w=weapon(d.weapon)
+        assert(P.faith_graph143(d,w))
+        w.actions.action_place.unit_template_name="different"
+        assert(not P.faith_graph143(d,w))
+        a.resource=cost-1;assert(#P.candidates(s,{})==0);a.resource=cost
+        if id=="dauntless_banner" then
+            a.banner_active143=true;assert(#P.candidates(s,{})==0);a.banner_active143=false
+        else
+            a.drone_radius143=1;assert(#P.candidates(s,{})==0);a.drone_radius143=5
+        end
+        local tx,o,keys=start(s,a,d)
+        assert(keys[slot.."_hold"]==false and not keys.action_one_pressed)
+        o.now=2.2;o.resource_spent=true;o.action_observed=true
+        assert(not P.step(tx,o).done)
+        o.now=2.4;o.native_receipt19={completed=true,ability_paid=true}
+        assert(P.step(tx,o).completed)
+        s.manual=true;assert(#P.candidates(s,{})==0)
+    end
+end
+print("PASS Banner and Buff Drone graphs, both slot taps, shared Faith and receipt-only settlement")
