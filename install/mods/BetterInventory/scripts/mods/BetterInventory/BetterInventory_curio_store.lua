@@ -248,7 +248,7 @@ local function owned_curio_policy(mod,s,tick)
         local bucket={owned_total=0,godroll_variants={}}
         s.buckets[owner]=bucket
         for _,e in ipairs(g.all) do
-            if not s.pending[e.gear_id] and e.is_godroll~=nil then
+            if e.is_godroll~=nil then
                 bucket.owned_total=bucket.owned_total+1
                 if e.is_godroll and e.variant_id and e.variant_id~="?" then
                     local v=bucket.godroll_variants
@@ -621,7 +621,7 @@ local function normalized_offer(mod,p,offer,diagnostics,route,s)
         local need=s.frontier.needs[c.pattern]
         if not need or need.entry.owner~=owner or need.entry.migration_pending then return end
         local keeper=need.entry.group.best[c.template]
-        if not keeper or not keeper.strict or not c.rarity or s.pending[need.entry.gear_id] then return end
+        if not keeper or not keeper.strict or not c.rarity then return end
         local cap=Craft.validate_costs(Craft.empowerment_costs(need.entry.item,need.entry.power,need.target,need.next_cap,need.maximum))
         local prep=c.rarity<s.rules.min_rarity and Craft.validate_costs(Craft.rarity_costs(item)) or nil
         if not XP.paid_offer(c,need,s.rules,s.wallets[owner],Reserve,cap,prep) then return end
@@ -728,7 +728,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
         if not result or type(result.profiles)~="table" or type(result.gear)~="table" then
             if type(rows[2])~="table" then return rejected("inventory") end
             return sliced(state,token,function(tick)
-                local s={account=state.account_key,storage=state.storage,claims_only=true,tracks=rows[2],hold_claim={},
+                local s={account=state.account_key,claims_only=true,tracks=rows[2],
                     eligible={},candidates={},revision=revision}
                 s.actions=Inventory.actions(mod,s,tick)
                 return s

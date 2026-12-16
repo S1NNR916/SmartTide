@@ -36,7 +36,7 @@ local MAX_ERROR_TEXT_LENGTH = 1000
 local ROTATION_HISTORY_SETTING_ID = "_automatic_curio_rotation_history"
 
 local state = {
-    earned={}, lane=0, cursors={}, retry={}, purchases={},
+    builds={}, lane=0, cursors={}, retry={}, purchases={},
 	active_context = nil,
 	account_key = nil,
 	rotation_history = nil,
@@ -541,7 +541,7 @@ CurioLedger.configure({
 	log_info = log_info,
 	on_account_changed = function()
 		CurioProfiles.reset_context()
-        state.earned={} state.purchases={} state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
+        state.builds={} state.purchases={} state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
         state.catalogue_rest={} state.catalogue_until=nil approval={}
 		processed_offer_keys = {}
 	end,
@@ -1247,8 +1247,7 @@ local function choose(s)
         if (a.kind=="discard" or a.kind=="sacrifice") and not a.entry.protected and not a.entry.is_godroll then
             approval[a.id]={raw=a.entry.raw,kind=a.kind,revision=s.revision}
         end
-        local permitted=state.storage and not state.storage_error or a.kind=="claim" or a.kind=="points"
-        if permitted and not state.retry[a.key] and not (state.earned[a.key] or state.storage and state.storage.root.accounts[s.account].pending_operations[a.key]) then
+        if not state.retry[a.key] then
             local list=bins[a.kind] or {}
             list[#list+1]=a
             bins[a.kind]=list
@@ -1321,14 +1320,7 @@ local function start_scan(mod)
 
         local s=scan_result.owned_policy
         s.token=token
-        if not runtime.current(s) or s.storage~=state.storage then finish_pass(1) return end
-        if s.recovered and state.storage then
-            local pending=state.storage.root.accounts[s.account].pending_operations
-            for key,op in pairs(s.recovered) do
-                if pending[key]==op then pending[key]=nil end
-            end
-            CurioLedger.save(mod,state)
-        end
+        if not runtime.current(s) then finish_pass(1) return end
         state.last_tracks=s.tracks
         state.coverage={}
         for _,e in ipairs(s.entries or {}) do
@@ -1474,7 +1466,7 @@ CurioAcquisition.on_backend_logout = function()
 	state.purchase_requests_inflight = 0
     if state.policy_lease then runtime.release("inventory_policy",state.policy_lease) end
     state.optional={} state.work=nil state.coverage=nil
-    state.policy_lease=nil state.storage=nil state.reader=nil state.storage_error=nil state.rotation_history=nil state.earned={} state.purchases={} state.last_tracks=nil approval={}
+    state.policy_lease=nil state.storage=nil state.reader=nil state.storage_error=nil state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
 	pcall(Consecration.on_backend_logout)
 	CurioAcquisition.cancel()
 end
@@ -1522,10 +1514,10 @@ end
 CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release)
     ports.revision=guard.revision
     runtime.changed=guard.changed
-    local operations=Operations.configure(mod,state,CurioStore,CurioLedger,guard,acquire,release,context_is_current)
+    local operations=Operations.configure(mod,state,CurioStore,guard,acquire,release,context_is_current)
     for k,v in pairs(operations) do runtime[k]=v end
     mod.approve_crafter_retirement=function(raw,ids,kind,confirmed)
-        if not state.storage or state.storage_error then return false end
+        if current_account_key()~=state.account_key or guard.has_pending() then return false end
         for _,id in ipairs(ids) do
             local a=approval[id]
             if not raw or not raw[id] then return false end
@@ -1554,7 +1546,8 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         local row=item and rawget(item,"__gear")
         local a=id and approval[id]
         return a and a.kind=="discard" and a.revision==guard.revision() and row
-            and state.storage and not state.storage_error and table.equals(row.masterDataInstance,a.raw.masterDataInstance)
+            and current_account_key()==state.account_key and not guard.has_pending()
+            and table.equals(row.masterDataInstance,a.raw.masterDataInstance)
     end
     mod.penance_mastery_invalidate67=function() state.last_tracks=nil guard.changed() end
 	Consecration.configure({
@@ -1562,7 +1555,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
             local retained=state.curio_keepers and state.curio_keepers[id]
             return retained and state.curio_revision==guard.revision() and CurioStore.confirmed_curio(item)
                 and item.name==retained.item.name and item.rarity==retained.rarity and not item.no_crafting
-                and state.storage and not state.storage_error and not state.storage.pending[id]
+                and current_account_key()==state.account_key and not guard.has_pending()
         end,
         available=function(owner,k,amount,price)
             return CurioStore.inventory.reserve.can_spend_single(k,amount,price)

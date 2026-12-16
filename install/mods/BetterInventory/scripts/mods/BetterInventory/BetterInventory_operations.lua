@@ -279,7 +279,7 @@ local function same_gear(before,after)
         and before.locked==after.locked and before.is_locked==after.is_locked
         and table.equals(before.masterDataInstance,after.masterDataInstance)
 end
-function Operations.configure(mod,state,store,ledger,guard,acquire,release,current)
+function Operations.configure(mod,state,store,guard,acquire,release,current)
     local inv=store.inventory
     local runtime={release=release,acquire=acquire}
     function runtime.current(s)
@@ -323,12 +323,6 @@ function Operations.configure(mod,state,store,ledger,guard,acquire,release,curre
     end
     local function run(a,s,b)
         if not runtime.current(s) then return false end
-        local memory=state.storage
-        local earned=a.kind=="claim" or a.kind=="points"
-        local history=not earned and not state.storage_error and memory and memory.root.accounts[s.account]
-        if not earned and not history then return false end
-        local records=history and history.pending_operations or state.earned
-        if records[a.key] then return false end
         if a.kind=="empower" and (not inv.craft.eligible(a.entry) or a.entry.migration_pending or a.entry.move) then return false end
         if a.kind=="claim" then
             local mastery=Managers.data_service.mastery
@@ -366,13 +360,8 @@ function Operations.configure(mod,state,store,ledger,guard,acquire,release,curre
         state.policy_lease=lease
         local function finish(success)
             if state.policy_lease==lease then
-                if success==true and (not history or memory==state.storage) then
-                    if history and a.kind=="build" then
-                        history.build_records=history.build_records or {}
-                        history.build_records[a.id]=a.record
-                    end
-                    records[a.key]=nil
-                    if history and a.kind~="favorite" then ledger.save(mod,state) end
+                if success==true and a.kind=="build" and state.account_key==s.account then
+                    state.builds[a.id]=a.record
                 end
                 release("inventory_policy",lease)
                 state.policy_lease=nil
@@ -386,10 +375,6 @@ function Operations.configure(mod,state,store,ledger,guard,acquire,release,curre
                 if n>0 then guard.changed() end
                 return Promise.resolved(n>0)
             end
-            records[a.key]={kind=a.kind,gear_id=a.id,owner=a.owner,track=a.track,target=a.target,
-                slot=a.slot,mark=a.mark,cost=a.cost,trait=a.trait_id,tier=a.tier,claim=a.claim,pre_power=a.entry and a.entry.power,
-                pre_rarity=a.entry and a.entry.rarity,xp_before=a.track and s.tracks and s.tracks[a.track] and s.tracks[a.track].current_xp}
-            if history and not ledger.save(mod,state) then return false end
             local dispatched,promise=Controller.dispatch_selected(b,a,{preset=preset,protection=function()
                 local ids=inv.references(s)
                 return {equipped=ids,favorites=ids}
@@ -397,7 +382,7 @@ function Operations.configure(mod,state,store,ledger,guard,acquire,release,curre
             if not dispatched then return false end
             guard.changed()
             return promise:next(function(result)
-                if state.account_key~=s.account or history and memory~=state.storage then return false end
+                if state.account_key~=s.account then return false end
                 if Managers.data_service.gear and Managers.data_service.gear.invalidate_gear_cache then
                     Managers.data_service.gear:invalidate_gear_cache()
                 end
