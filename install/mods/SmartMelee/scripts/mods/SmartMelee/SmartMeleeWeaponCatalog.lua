@@ -326,8 +326,11 @@ return function(shared)
         return {
             attack = mod._sms.mean(pd.attack),
             impact = mod._sms.mean(pd.impact),
-            cleave_attack = mod._sms.mean(cd.attack),
-            cleave_impact = mod._sms.mean(cd.impact),
+            -- This is only the relative cleave prior. The contact model
+            -- saturates at 10. Native math.huge means unlimited victims,
+            -- never infinite utility or zero secondary contact probability.
+            cleave_attack = math.min(mod._sms.mean(cd.attack), 10),
+            cleave_impact = math.min(mod._sms.mean(cd.impact), 10),
             armor = armor_score,
             stagger = stagger,
         }

@@ -176,7 +176,8 @@ return function(shared)
             local wins=(special.projected_lethal and (not normal.projected_lethal
                 or special.projected_lethal<normal.projected_lethal))
                 or (not normal.projected_lethal and special.value>normal.value)
-            if edge and evidence.useful and wins and edge.action_name==special.action_name
+            if edge and evidence.useful and wins and type(special.value)=="number"
+                and math.abs(special.value)<math.huge and edge.action_name==special.action_name
                 and (not budget or not budget.stop()) then
                 return special.value,{edge},edge.action_name
             end
@@ -426,7 +427,7 @@ return function(shared)
                         or CFG.SMART_MELEE_SOLVER_DISCOUNT
                     local score = immediate * math.min(2.2, 0.55 + speed_weight * 0.28)
                         + future_discount * future
-                    if score > best_score then
+                    if score > best_score and score < math.huge then
                         best_score = score
                         best_seq = { edge }
                         for j = 1, #tail do best_seq[#best_seq + 1] = tail[j] end

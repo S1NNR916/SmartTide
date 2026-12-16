@@ -346,3 +346,41 @@ do
     math.index_wrapper=prev
     print('PASS shell loader admission, context wrap, item replacement, refill and unresolved outcome')
 end
+
+do
+    local mod={io_dofile=function(_,path)
+        return {VERSION="NEXT16",new=function()return {} end}
+    end}
+    local env=setmetatable({mod=mod},{__index=_G})
+    module("SmartMelee","SmartMeleeWeaponCatalog")(env)
+    module("SmartMelee","SmartMeleeThreatContext")(env)
+    local sms=mod._sms
+    local engine=module("SmartMelee","SmartMeleeDecisionEngine")
+    local native=assert(io.open(arg[2].."/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/settings_templates/ogryn_power_maul_damage_profile_templates.lua"))
+    local src=native:read("*a")
+    native:close()
+    for _,kind in ipairs({"light_tank","heavy_tank","light_smiter","heavy_smiter"}) do
+        local changes=assert(src:match("overrides.powermaul_2h_"..kind.."_active_m2 = (%b{})"))
+        for _,k in ipairs({"attack","impact"}) do
+            assert(changes:match('"cleave_distribution",%s*"'..k..'",%s*math.huge'))
+        end
+    end
+    local p={cleave_distribution={attack=math.huge,impact=math.huge},power_distribution={attack=5,impact=2}}
+    local f=sms.profile_features(p,"armored")
+    f.direct=true; f.reach=3; f.aoe=0
+    sms.action_features=function()return f end
+    sms.phase_comparison_unknown22=function()return false end
+    local action={kind="sweep",damage_window_start=.3}
+    local ctx={cluster=2,targets={{unit={},distance=1,hp=100},{unit={},distance=1.5,hp=30,bearing=.95}}}
+    local score=sms.attack_utility(action,true,ctx)
+    assert(score>0 and score<math.huge and p.cleave_distribution.attack==math.huge)
+    local function project()
+        return engine.project(action,"action_heavy_1",true,ctx,{features=sms.action_features,
+            damage=function(_,_,_,_,opts)return 80/opts.target_index end})
+    end
+    assert(project().evaluated_targets==2 and project().target_damage[2]<=30)
+    ctx.targets[2].visible=false;assert(project().evaluated_targets==1)
+    ctx.targets[2].visible=true;ctx.targets[2].shield=true;assert(project().evaluated_targets==1)
+    ctx.targets[2].shield=false;ctx.targets[2].unit=ctx.targets[1].unit;assert(project().evaluated_targets==1)
+    print("PASS unlimited native cleave, finite group utility and distinct visible victims")
+end

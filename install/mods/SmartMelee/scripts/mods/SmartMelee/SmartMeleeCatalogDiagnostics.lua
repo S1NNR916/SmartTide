@@ -121,7 +121,7 @@ return function(shared)
         end
         mod._smart_melee_catalog_totals={templates=templates,damage_actions=attack_actions,
             shape_hints=known_shapes,without_shape=without_shape,graphs=with_chains}
-        mod:info("SMARTMELEE COVERAGE source=live-1.13.x templates=%d melee_damage_actions=%d shape_hints=%d unknown_shapes=%d graph_templates=%d examples=%s",
+        mod:info("SMARTMELEE COVERAGE source=runtime-templates templates=%d melee_damage_actions=%d shape_hints=%d unknown_shapes=%d graph_templates=%d examples=%s",
             templates,attack_actions,known_shapes,without_shape,with_chains,table.concat(examples,","))
     end
 
