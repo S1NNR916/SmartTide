@@ -149,6 +149,17 @@ do
     slot.special_active=true
     assert(not activate() and mod._smart_melee_special_admission146=="already-active" and suppressed==0)
     slot.special_active=false
+    ws.action_name="manual"
+    for _,kind in ipairs({"activate_special","toggle_special","toggle_special_with_block"}) do
+        template.actions.manual={kind=kind}
+        mod._smart_melee_special_admission146=nil
+        assert(not activate() and mod._smart_melee_special_admission146=="native-special-running")
+    end
+    ws.action_name="none";template.actions.manual=nil
+    activation._sms_special_behavior="mode_toggle"
+    ctx.runtime_special_active=true
+    assert(not activate() and mod._smart_melee_special_admission146=="native-mode-changed" and suppressed==0)
+    ctx.runtime_special_active=nil
     assert(send() and calls==1 and not mod._smart_melee_special_hold_action)
     assert(not send() and calls==1 and suppressed==1)
     print("PASS native maul definition, charge recheck, one hold and no extra press")

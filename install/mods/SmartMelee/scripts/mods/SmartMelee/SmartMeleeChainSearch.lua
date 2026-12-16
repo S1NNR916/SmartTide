@@ -34,8 +34,8 @@ return function(shared)
                         or ((tonumber(scene.electrocuted) or 0) >= 2 and (tonumber(scene.tight_count) or 0) >= 2))
                     -- Non-finite marginal scores are always fail-closed,
                     -- even when tonumber(value) returns NaN instead of nil.
-                    local useful = (m.useful==true and type(m.score)=='number'
-                        and m.score==m.score and math.abs(m.score)<math.huge) or arc_override
+                    local useful = (m.useful==true or arc_override) and type(m.score)=='number'
+                        and m.score==m.score and math.abs(m.score)<math.huge
                     if arc then
                         local arc_key = table.concat({ tostring(ctx.template_name), tostring(ctx.special_charges or "-"),
                             tostring(ctx.special_charge_required or "-"), tostring(arc_units), tostring(arc_target_units),

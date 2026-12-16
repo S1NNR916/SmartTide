@@ -347,6 +347,25 @@ return function(shared)
         local same_owned_hold=edge and edge.kind=='special_hold'
             and mod._smart_melee_special_hold_action==edge.action_name
             and mod._sms.owns_special_hold146(ws)
+        -- A manual or late native start may outlive the input transaction.
+        -- Its slot can still read inactive until the actual activation frame.
+        -- Leave the native action alone. Owned release/hold is handled above.
+        if not same_owned_hold and ws and ws.template and ws.template.actions
+            and (behavior=='activation' or behavior=='mode_toggle' or behavior=='deactivation') then
+            local running=ws.template.actions[ws.action_name]
+            local kind=running and running.kind
+            if kind=='activate_special' or kind=='toggle_special' or kind=='toggle_special_with_block' then
+                mod._smart_melee_special_admission146='native-special-running'
+                mod._smart_melee_plan_cache_key=nil
+                return false
+            end
+            if behavior=='mode_toggle' and plan_context and plan_context.runtime_special_active~=nil
+                and (not ws.slot_component or ws.slot_component.special_active~=plan_context.runtime_special_active) then
+                mod._smart_melee_special_admission146='native-mode-changed'
+                mod._smart_melee_plan_cache_key=nil
+                return false
+            end
+        end
         -- Re-read the slot at emission. A toggle selected before a manual
         -- activation can otherwise turn the player's power OFF.
         if not same_owned_hold and behavior=='activation' then
