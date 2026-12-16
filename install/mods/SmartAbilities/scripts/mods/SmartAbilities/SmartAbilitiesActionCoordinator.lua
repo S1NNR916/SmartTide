@@ -3623,10 +3623,11 @@ function M.install(mod, h)
         end
         local reach143=tx and ability_reach143(tx.id)
         if tx and tx._sa144_txid then
-            mod:info("SMARTTX144 tx=%d event=finish id=%s reason=%s native_action=%s resource=%s elapsed=%.3f",
+            mod:info("SMARTTX144 tx=%d event=finish id=%s reason=%s native_action=%s resource=%s elapsed=%.3f input_issued=%s charges_observed=%s balance_observed=%s effect=SEPARATE_OBSERVATION",
                 tx._sa144_txid,tostring(tx.id),tostring(out and out.why or 'unknown'),
                 tostring(tx.action_observed==true),tostring(tx.resource_observed==true),
-                math.max(0,now-(tx.started or now)))
+                math.max(0,now-(tx.started or now)),tostring(tx._sa_input_issued==true),
+                tostring(tx.charges_seen142 or 'UNKNOWN'),tostring(tx.balance_seen142 or 'UNKNOWN'))
             mod:info("SMARTTX145 tx=%d event=outcome id=%s completed=%s reason=%s",
                 tx._sa144_txid,tostring(tx.id),tostring(out.completed==true),tostring(out.why))
         end
@@ -5081,9 +5082,11 @@ function M.install(mod, h)
                         tx._sa_resource24=planned_ability24 and planned_ability24.resource
                     end
                     bridge_emit146('ABILITY_SELECTED',tx,now)
-                    mod:info("SMARTTX144 tx=%d event=request id=%s kind=%s target=%s t=%.3f",
+                    mod:info("SMARTTX144 tx=%d event=request id=%s kind=%s target=%s t=%.3f class=%s template=%s strategy=%s pool=%s charges_before=%s balance_before=%s",
                         tx._sa144_txid,tostring(tx.id),tostring(tx.def.kind),
-                        tostring(tx.target or 'none'),now)
+                        tostring(tx.target or 'none'),now,tostring(plan_snapshot.class or tx.def.class),
+                        tostring(plan_snapshot.weapon_template_name or 'UNKNOWN'),tostring(tx.strategy),
+                        tostring(tx.pool),tostring(tx.charges_before or 'UNKNOWN'),tostring(tx.resource_before or 'UNKNOWN'))
                     ability_61(tx.id,'started')
                     if plan.id == "cryptic_chordclaw" then bump("claw_started") end
                     if use_view then
@@ -5387,6 +5390,12 @@ function M.install(mod, h)
         local fire_ready = action and native_elapsed~=nil and native_elapsed >= n(action.fire_time,
             n(action.place_time,n(action.use_time,n(action.spawn_at_time,0))))
         local resource_spent=parse_helpers18.resource_spent18(tx,a)
+        -- Same-pool samples only. A changed balance is not evidence that
+        -- this transaction caused the debit or hit the selected target.
+        if a and a.pool==tx.pool and tx.pool and ctx.unit==tx.unit then
+            if finite(a.charges) then tx.charges_seen142=a.charges end
+            if finite(a.resource) then tx.balance_seen142=a.resource end
+        end
         if tx.def.throwable and resource_spent and bridge_detail24 then
             bridge_emit146("G_RESOURCE_SPENT",tx,now)
         end
