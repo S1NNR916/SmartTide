@@ -875,15 +875,15 @@ return function(shared)
             stats.companion_pauses = stats.companion_pauses + 1
             _suspend_aim(o); return
         end
-        -- 146_10: physical LMB/RMB immediately revokes an existing rear
-        -- steering lease even if the normal aim scanner does not run in this
-        -- frame. Do not alter the physical action or the ordinary front aim.
+        -- Revoke on manual fire or new secondary input. Sustained native
+        -- ADS still has to revalidate the rear threat and ray on every use.
         if mod._target and mod._target.rear360==true
             and shared._input_service and shared._input_bool then
             local service=shared._input_service()
+            local alt=_read_component(unit,'alternate_fire')
             if service and (shared._input_bool(service,'action_one_hold')
                 or shared._input_bool(service,'action_one_pressed')
-                or shared._input_bool(service,'action_two_hold')
+                or shared._input_bool(service,'action_two_hold') and not (alt and alt.is_active==true)
                 or shared._input_bool(service,'action_two_pressed')) then
                 mod._target=nil
                 mod._rear360_resume_identity146=nil

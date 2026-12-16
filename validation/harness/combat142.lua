@@ -153,3 +153,49 @@ do
     assert(not send() and calls==1 and suppressed==1)
     print("PASS native maul definition, charge recheck, one hold and no extra press")
 end
+do
+    local player,enemy={},{}
+    local input={action_two_hold=true}
+    local alt={is_active=true}
+    local profile={known=true,attack_type='ranged',mode={family='hitscan'}}
+    local rec={unit=enemy,alive=true,committed=true,target_me=true,intersects=true,tti=.22,last_seen_t=10}
+    local core={_active=true,_threat_cache={[enemy]=rec},trusted_players91={is_trusted_readonly=function()return true end}}
+    local mod={_cached_player={player_unit=player},_team_death_fov={rear_clearance=function()return 'ALLOW' end},
+        _live_event146=function()end,_aim_priority102={compare_threat=function()end}}
+    local pos=setmetatable({x=2,y=0,z=0},{__sub=function(a)return a end})
+    local hit=true
+    local env=setmetatable({mod=mod,get_mod=function()return core end,_safe_setting=function(_,d)return d end,
+        _gameplay_not_hub=function()return true end,_activation_ok=function()return true end,
+        _input_service=function()return input end,_input_bool=function(i,k)return i[k]end,
+        _read_component=function()return alt end,_weapon_aim_profile=function()return profile end,
+        _target_alive=function()return true end,_breed=function()return {},'horde',{} end,
+        _unit_pos=function()return pos end,_center_mass_point=function()return pos end,
+        Vector3={length=function()return 2 end},Vector3Box=function(v)return v end,_angle=function()return math.pi end,
+        _ray_first_hit=function()return hit,nil,nil,'torso' end,_is_center_zone=function()return true end},{__index=_G})
+    module('SmartAiming','SmartAimingTargetSelection')(env)
+    local function rear() return mod._rear360_revalidate146(pos,pos,10,enemy) end
+    assert(rear().rear_risk_tier146==5)
+    hit=false;assert(not rear());hit=true
+    input.action_one_hold=true;assert(not rear());input.action_one_hold=false
+    profile.mode.charged=true;assert(not rear());profile.mode.charged=false
+    alt.is_active=false;assert(not rear());alt.is_active=true
+    input.action_two_hold=false -- toggle ADS
+    rec.intersects=nil;assert(not rear());rec.intersects=true
+    rec.tti=2;assert(not rear());rec.tti=.22
+    rec.last_seen_t=9;assert(not rear());rec.last_seen_t=10
+    assert(rear())
+    print('PASS held and toggled ADS, live deadline, visibility, stale threat and manual fire')
+    env.mod=core
+    env.CFG={DODGE_REQUEST_TTL=.1}
+    env._now=function()return 10 end
+    env.HEALTH_ALIVE={[enemy]=true}
+    module('SmartDefense','SmartDefenseCombatDecisions')[6](env)
+    core._sd_dodge_receipt18={unit=player,at=10,epoch=0,threat={unit=enemy}}
+    core._dodge_request=true
+    core._dodge_request_t=10
+    assert(core._sd_automatic_dodge_view57(player) and not core._sd_automatic_dodge_view57({}))
+    rec.intersects=false;assert(not core._sd_automatic_dodge_view57(player));rec.intersects=true
+    core._dodge_impact_deadline14615=10
+    assert(not core._sd_automatic_dodge_view57(player) and not core._sd_dodge_receipt18.edge_fixed)
+    print('PASS pre-input dodge ownership, identity and deadline without false acknowledgement')
+end

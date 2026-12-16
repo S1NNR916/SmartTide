@@ -211,14 +211,19 @@ return function(shared)
             return false,'not-gameplay'
         end
         if mod._release_until and t<(mod._release_until or 0) then return false,'manual-release' end
+        local player=mod._cached_player and mod._cached_player.player_unit
+        local alt=player and shared._read_component and shared._read_component(player,'alternate_fire')
+        local ads=alt and alt.is_active==true
+        local wp=wp22
         if shared._input_service and shared._input_bool then
             local service=shared._input_service()
-            if service and (shared._input_bool(service,'action_two_hold') or shared._input_bool(service,'action_two_pressed')) then
+            if service and (shared._input_bool(service,'action_two_pressed')
+                or shared._input_bool(service,'action_two_hold') and not ads) then
                 return false,'manual-secondary-commitment'
             end
             if service and (shared._input_bool(service,'action_one_hold') or shared._input_bool(service,'action_one_pressed')) then
-                local player=mod._cached_player and mod._cached_player.player_unit
-                local wp=wp22 or (player and _weapon_aim_profile(player))
+                if ads then return false,'manual-attack-input' end
+                wp=wp or (player and _weapon_aim_profile(player))
                 local mode=wp and wp.mode
                 -- Only ordinary native ranged fire under already active aim
                 -- permission. Keep charge/unknown modes and explicit manual release fenced.
@@ -228,6 +233,14 @@ return function(shared)
                         or mode.family=='single-shell' or mode.family=='projectile')) then
                     return false,'manual-attack-input'
                 end
+            end
+        end
+        if ads then
+            wp=wp or _weapon_aim_profile(player)
+            local mode=wp and wp.mode
+            if not (mode and mode.family and wp.known and wp.attack_type=='ranged' and _activation_ok(false))
+                or mode.charged or mode.configuration_unobserved146 or mode.family=='unknown' then
+                return false,'ads-mode-unverified'
             end
         end
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
@@ -243,7 +256,7 @@ return function(shared)
         end
         local ok,verdict,why=pcall(detector.rear_clearance,detector,t,own,trust,mod._spectators80)
         if not ok or verdict~='ALLOW' then return false,ok and (why or verdict) or 'gate-error' end
-        return true,'allow'
+        return true,ads and 'ads-threat-only' or 'allow'
     end
     function mod._rear360_permission146(t)
         return rear360_permission(t)
@@ -473,7 +486,10 @@ return function(shared)
                                 or name=='chaos_poxwalker_bomber')
                             local safe_burster=not burster or (mod._boss_burster97
                                 and mod._boss_burster97.burster_safe(unit,player_unit)==true)
-                            if not boss_forbidden and safe_burster and distance>0.1 then
+                            -- Tier 5 requires a live, intersecting attack aimed at us
+                            -- with a deadline inside this turn's acceleration envelope.
+                            if (why~='ads-threat-only' or rtier==5 and rtti and rtti>0)
+                                and not boss_forbidden and safe_burster and distance>0.1 then
                                 local visible,zone,los_reason,structural_clear
                                 if within_reach(distance) then
                                     local hit, surface
@@ -488,7 +504,7 @@ return function(shared)
                                     or los_reason=='dynamic-solid-unverified146' then
                                     actor_unverified146=true
                                 end
-                                if not visible and not force_head and within_reach(distance)
+                                if why~='ads-threat-only' and not visible and not force_head and within_reach(distance)
                                     and shared._target_los_status146 then
                                     local terrain,validity,fire=shared._target_los_status146(
                                         cam_pos,point,unit,los_reason,structural_clear)

@@ -3369,7 +3369,9 @@ parts[6] = function(shared)
         local receipt=mod._sd_dodge_receipt18
         local now=_now()
         local ttl=mod._dodge_request_hard and CFG.DODGE_HARD_REQUEST_TTL or CFG.DODGE_REQUEST_TTL
-        if mod._dodge_request and receipt and receipt.edge_fixed and receipt.unit==unit and now>=receipt.at and now-receipt.at<=ttl
+        -- Preserve the direction between approval and the first native input
+        -- sample as well. This does not acknowledge the edge or movement.
+        if mod._dodge_request and receipt and receipt.unit==unit and now>=receipt.at and now-receipt.at<=ttl
             and (not mod._dodge_impact_deadline14615 or now<mod._dodge_impact_deadline14615)
             and mod._sd_dodge_request_current18({unit=unit}) then return true end
         local last=mod._sd_last_dodge18
