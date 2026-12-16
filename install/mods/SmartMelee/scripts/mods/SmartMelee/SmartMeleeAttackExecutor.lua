@@ -1022,7 +1022,9 @@ return function(shared)
         -- because the Arc solver happened to plan a non-executable energise action.
         if special_behavior == "activation" and not aim_ready
             and mod._sms.is_arc_maul_template(plan.context) then return false end
-        if edge._sms_special_lane or edge.kind == "special" or edge.kind == "special_hold"
+        -- Special transactions suppress competing primary input only once
+        -- their own native key batch has succeeded.
+        if (edge._sms_special_lane and edge.kind~="special" and edge.kind~="special_hold")
             or edge.kind == "reset" or edge.kind == "push" then
             _smart_melee_suppress_lmb(input_cache, lookup, index)
         end

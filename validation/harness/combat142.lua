@@ -132,14 +132,24 @@ do
             calls=calls+1
             return true
         end},{__index=_G})
+    local suppressed=0
+    env._smart_melee_suppress_lmb=function()suppressed=suppressed+1 end
+    env.require=function()return {}end
+    module("SmartMelee","SmartMeleeSpecialSemantics")(env)
     module("SmartMelee","SmartMeleeSpecialInputTransactions")(env)
     local edge={kind="special",action_name="action_special_activation_1",chain_key="special_action",source_action="action_wield",
                 _sms_special_behavior="direct",sphere142=true}
     local function send() return sms.special_input({},{weapon_extra_hold=1},1,4,edge,ws,ctx) end
     slot.num_special_charges=tweak.num_charges_to_consume_on_activation-1
-    assert(not send() and calls==0)
+    assert(not send() and calls==0 and suppressed==0)
+    local activation={kind="special",_sms_special_behavior="activation"}
+    local function activate()return sms.special_input({},{},1,4,activation,ws,ctx)end
+    assert(not activate() and mod._smart_melee_special_admission146=="activation-slot-or-balance-unverified")
     slot.num_special_charges=tweak.max_charges
+    slot.special_active=true
+    assert(not activate() and mod._smart_melee_special_admission146=="already-active" and suppressed==0)
+    slot.special_active=false
     assert(send() and calls==1 and not mod._smart_melee_special_hold_action)
-    assert(not send() and calls==1)
+    assert(not send() and calls==1 and suppressed==1)
     print("PASS native maul definition, charge recheck, one hold and no extra press")
 end

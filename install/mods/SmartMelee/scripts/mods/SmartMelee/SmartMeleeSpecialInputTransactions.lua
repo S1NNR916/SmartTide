@@ -347,6 +347,19 @@ return function(shared)
         local same_owned_hold=edge and edge.kind=='special_hold'
             and mod._smart_melee_special_hold_action==edge.action_name
             and mod._sms.owns_special_hold146(ws)
+        -- Re-read the slot at emission. A toggle selected before a manual
+        -- activation can otherwise turn the player's power OFF.
+        if not same_owned_hold and behavior=='activation' then
+            local slot=ws and ws.slot_component
+            local state=slot and ws.template and mod._sms.runtime_special_state(ws)
+            if not state or slot.special_active~=false or not state.ready
+                or state.charge_gated and state.max_charges and state.charges>state.max_charges then
+                mod._smart_melee_special_admission146=slot and slot.special_active==true
+                    and 'already-active' or 'activation-slot-or-balance-unverified'
+                mod._smart_melee_plan_cache_key=nil
+                return false
+            end
+        end
         if not same_owned_hold and mod._sms.special_pending136 and mod._sms.special_pending136() then return false end
         local actions=ws and ws.template and ws.template.actions
         local action=edge and actions and actions[edge.action_name]
@@ -446,6 +459,7 @@ return function(shared)
             local injected = _sms_batch_write_next6(input_cache,lookup,index,now,ws,
                 {{key='weapon_extra_hold',value=true}})
             if not injected then return false end
+            _smart_melee_suppress_lmb(input_cache,lookup,index)
             if not same_hold then
                 mod._smart_melee_special_hold_action = edge.action_name
                 mod._smart_melee_special_hold_template146 = ws and ws.template_name or nil
@@ -542,6 +556,7 @@ return function(shared)
             end
         end
         if injected then
+            _smart_melee_suppress_lmb(input_cache,lookup,index)
             if second_stage then
                 -- Own the pending native hold, but do not ACK its effect.
                 -- The observed start in _02 validates its identity before release.
