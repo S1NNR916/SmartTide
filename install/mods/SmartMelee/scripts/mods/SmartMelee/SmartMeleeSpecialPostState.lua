@@ -246,11 +246,14 @@ return function(shared)
         local watchdog_elapsed=math.max(0,now-tx.native_start_t146)
         local native_window=lifecycle_finite146(action and action.damage_window_end)
             or lifecycle_finite146(action and action.damage_window_start)
+        local shout=action and action.kind=="weapon_shout" and lifecycle_finite146(action.shout_at_time)
+        if shout then native_window=shout end
         local window_known=native_window and native_window>=0
         -- A duration without an actual damage window cannot confirm that
         -- the attack reached a contact-capable part of its native animation.
         local damage_end=window_known and native_window or 0.24
-        local hold=math.max(0.12,math.min(2.0,damage_end))/scale
+        -- ActionWeaponShout compares unscaled time_in_action directly.
+        local hold=shout or math.max(0.12,math.min(2.0,damage_end))/scale
         if same and (observed_elapsed==nil or observed_elapsed<hold) and watchdog_elapsed<2.2 then
             return true -- do not interrupt before the native damage window
         end

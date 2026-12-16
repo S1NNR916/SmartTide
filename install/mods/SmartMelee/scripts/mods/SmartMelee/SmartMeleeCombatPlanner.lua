@@ -956,6 +956,22 @@ return function(shared)
             return nil,budget45.reason42 or 'OPTIONAL_EVALUATION_DEFERRED'
         end
         local kind=root_settings and root_settings.kind
+        if decided and decided.aim_action and decided.aim_action.kind=="sweep" and not budget45.stop()
+            and contact_class=="WeaponSpecialHitChargesDecreaseWithTime" and ctx.special_ready
+            and kind=="wield" and now>=(mod._smart_melee_special_next_t or 0) then
+            local link=root_settings.allowed_chain_actions and root_settings.allowed_chain_actions.special_action
+            local name=link and link.action_name
+            local rules=mod._sms.weapon_exceptions
+            if name and rules and rules.sphere_shout142(ws,ctx,actions[name],HEALTH_ALIVE) then
+                -- Keep the normal sweep as the reach/aim witness only. A
+                -- fresh attack plan is required after native shout dispatch.
+                local edge={kind="special",action_name=name,chain_key="special_action",
+                    source_action=action_name,_sms_special_behavior="direct",sphere142=true}
+                return {first=edge,sequence={edge},context=ctx,score=decided.score,
+                    aim_action=decided.aim_action,aim_action_name=decided.aim_action_name,
+                    special_active=false,scoring_special_active=false}
+            end
+        end
         local preferred,gain,aim,evidence
         local fallback_score,fallback_sequence,fallback_aim
         if kind~='windup' and kind~='block_windup' and kind~='sweep' then

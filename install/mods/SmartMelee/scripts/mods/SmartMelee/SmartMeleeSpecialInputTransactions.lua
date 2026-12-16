@@ -192,13 +192,13 @@ return function(shared)
         local first=type(sequence)=='table' and sequence[1] or nil
         local second=type(sequence)=='table' and sequence[2] or nil
         local wanted=edge.kind=='special_hold' and 'weapon_extra_hold' or 'weapon_extra_pressed'
-        if observed_settings21 and edge.kind~='special_hold' and first
+        if (observed_settings21 or edge.sphere142) and edge.kind~='special_hold' and first
             and (first.input=='weapon_extra_pressed' or first.input=='weapon_extra_hold') then
             wanted=first.input
         end
         if type(first)~='table' or first.input~=wanted or first.value~=true
             or first.inputs or first.input_setting or first.hold_input_alias or first.condition_func
-            or (observed_settings21 and edge.kind~='special_hold'
+            or ((observed_settings21 or edge.sphere142) and edge.kind~='special_hold'
                 and first.duration~=nil and first.duration~=0)
             or (first.hold_input and first.hold_input~=wanted)
             or second~=nil or not (lookup and lookup[wanted]) then
@@ -350,6 +350,14 @@ return function(shared)
         if not same_owned_hold and mod._sms.special_pending136 and mod._sms.special_pending136() then return false end
         local actions=ws and ws.template and ws.template.actions
         local action=edge and actions and actions[edge.action_name]
+        local sphere=action and action.kind=="weapon_shout" and ws.template.weapon_special_class=="WeaponSpecialHitChargesDecreaseWithTime"
+        if sphere or edge and edge.sphere142 then
+            if not sphere or not edge.sphere142 or behavior~="direct" or not mod._sms.weapon_exceptions
+                or not mod._sms.weapon_exceptions.sphere_shout142(ws,plan_context,action,HEALTH_ALIVE) then
+                mod._smart_melee_special_admission146="shout-target-cost-or-owner-changed"
+                return false
+            end
+        end
         if action and action.kind=="activate_special"
             and ws.template.weapon_special_class=="WeaponSpecialKillCountCharges" then
             local slot=ws.slot_component
@@ -481,7 +489,11 @@ return function(shared)
         -- unfinishable native action). Never own a pending hold on partial
         -- cache writes; a failed pressed edge attempts to clear our hold.
         local injected=false
-        if second_stage then
+        if sphere then
+            if not second_stage or selected_raw21~="weapon_extra_hold" then return false end
+            injected=_sms_batch_write_next6(input_cache,lookup,index,now,ws,{{key=selected_raw21,value=true}})
+            second_stage=nil -- native action_end owns release, never request the next paid stage
+        elseif second_stage then
             if selected_raw21 and selected_raw21~='weapon_extra_pressed' then
                 mod._smart_melee_special_admission146='conditional-two-stage-start-unsupported'
                 return false

@@ -79,3 +79,67 @@ do
     assert(tempo.guard_due(rec,"windup",plan,.45,.18))
     print("PASS finish, native guard budget and emergency priority")
 end
+do
+    local f=assert(io.open(arg[2].."/scripts/settings/equipment/weapon_templates/mauls_2h/maul_2h_p1_m1.lua"))
+    local src=f:read("*a")
+    f:close()
+    local function literal(label,env)
+        local data=assert(src:match(label.." = (%b{})"))
+        return assert(load("return "..data,nil,"t",env or {}))()
+    end
+    local native={DamageProfileTemplates={maul_2h_p1_m1_special_shout={}},damage_types={},
+        BaseTemplateSettings={generate_wield_chain_actions=function()return {}end},buff_stat_buffs={}}
+    local shout=literal("action_special_activation_1",native)
+    local rule=module("SmartMelee","SmartMeleeWeaponExceptions")
+    local tweak=literal("weapon_template%.weapon_special_tweak_data")
+    tweak.num_charges_to_consume_on_activation=tweak.max_charges/tweak.activation_cost_divisor
+    local template={weapon_special_class=src:match('weapon_special_class = "(%w+)"'),weapon_special_tweak_data=tweak,
+        action_inputs={special_action=literal("action_inputs%.special_action"),
+            special_action_release=literal("action_inputs%.special_action_release")},
+        actions={action_special_activation_1=shout,action_special_activation_end=literal("action_special_activation_end")},
+        action_input_hierarchy={{input="special_action"}}}
+    local ext={_weapon_tweak_template=function(_,kind,name)
+        assert(kind=="weapon_shout" and name==shout.weapon_shout_template)
+        return {shape="sphere",close_radius=3}
+    end}
+    local slot={num_special_charges=tweak.max_charges,max_num_special_charges=tweak.max_charges,special_active=false}
+    local ws={template=template,slot_component=slot,melee=true,action_name="none",weapon_extension19=ext}
+    local ctx={status={unit={},distance=2,reachable=true},high=true,weapon_template=template}
+    local alive={[ctx.status.unit]=true}
+    local function useful()return rule.sphere_shout142(ws,ctx,shout,alive)end
+    assert(useful())
+    slot.special_active=true
+    assert(not useful())
+    slot.special_active=false
+    ctx.status.distance=4
+    assert(not useful())
+    ctx.status.distance=2
+    ctx.imminent_tti=.1
+    assert(not useful())
+    ctx.imminent_tti=nil
+    local calls=0
+    local sms={weapon_exceptions=rule,note_special_injected=function()end,special_input_buffer=function()return .5 end,
+        action_timing={fixed_time=function()return 4 end,
+            native_admission146=function(_,_,k,name,_,raw)
+                return k=="special_action" and name=="action_special_activation_1" and raw=="weapon_extra_hold"
+            end,
+            native_input_duration146=function()return template.action_inputs.special_action_release.input_sequence[1].duration end}}
+    local mod={_sms=sms,info=function()end}
+    local env=setmetatable({mod=mod,HEALTH_ALIVE=alive,_now=function()return 4 end,_local_player_ctx_raw=function()return {} end,
+        CFG={SMART_MELEE_SOLVER_SPECIAL_REARM=.2},_mark_injection=function()end,
+        _sms_batch_write_next6=function(_,_,_,_,_,ops)
+            assert(#ops==1 and ops[1].key=="weapon_extra_hold" and ops[1].value==true)
+            calls=calls+1
+            return true
+        end},{__index=_G})
+    module("SmartMelee","SmartMeleeSpecialInputTransactions")(env)
+    local edge={kind="special",action_name="action_special_activation_1",chain_key="special_action",source_action="action_wield",
+                _sms_special_behavior="direct",sphere142=true}
+    local function send() return sms.special_input({},{weapon_extra_hold=1},1,4,edge,ws,ctx) end
+    slot.num_special_charges=tweak.num_charges_to_consume_on_activation-1
+    assert(not send() and calls==0)
+    slot.num_special_charges=tweak.max_charges
+    assert(send() and calls==1 and not mod._smart_melee_special_hold_action)
+    assert(not send() and calls==1)
+    print("PASS native maul definition, charge recheck, one hold and no extra press")
+end

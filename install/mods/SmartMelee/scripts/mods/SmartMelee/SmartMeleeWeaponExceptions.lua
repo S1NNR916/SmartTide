@@ -64,6 +64,49 @@ function M.native_special_class146(action)
     if action.activation_time~=nil then return 'activation' end
     return 'unknown'
 end
+-- ActionWeaponShout dispatches a sphere on the server. With a native
+-- action_end release, one hold sample starts it. Sustaining that sample can
+-- chain a second paid shout instead of returning to the normal attack.
+function M.sphere_shout142(ws,ctx,action,alive)
+    local template=ws.template
+    local slot=ws.slot_component
+    if not ctx or ctx.weapon_template~=template or not template
+        or template.weapon_special_class~="WeaponSpecialHitChargesDecreaseWithTime"
+        or not slot or slot.special_active~=false or not ws.melee
+        or (ws.action_name~="none" and ws.action_name~="action_wield")
+        or not action or action.kind~="weapon_shout" or action.start_input~="special_action"
+        or not action.damage_profile or action.ignore_activation_charges
+        or ctx.suppress_special or ctx.force_normal_attack or ctx.defense_admitted
+        or ctx.other_urgent141 or ctx.imminent_tti or not ctx.status or not ctx.status.reachable
+        or not alive or not alive[ctx.status.unit] then return false end
+    local auto=action.conditional_state_to_action_input
+    local release=action.allowed_chain_actions and action.allowed_chain_actions.special_action_release
+    local terminal=release and template.actions[release.action_name]
+    if not auto or not auto.action_end or auto.action_end.input_name~="special_action_release"
+        or not terminal or terminal.kind~="dummy" then return false end
+    local cost=template.weapon_special_tweak_data and template.weapon_special_tweak_data.num_charges_to_consume_on_activation
+    local count=slot.num_special_charges
+    local maximum=slot.max_num_special_charges
+    if not (type(cost)=="number" and cost>0 and type(count)=="number" and count>=cost
+        and type(maximum)=="number" and maximum>=count and maximum<math.huge
+        and type(action.shout_at_time)=="number" and action.shout_at_time>=0
+        and type(action.total_time)=="number" and action.total_time>action.shout_at_time
+        and action.total_time<math.huge) then return false end
+    local ext=ws.weapon_extension19
+    if not ext or not ext._weapon_tweak_template or not action.weapon_shout_template then return false end
+    local ok,shape=pcall(ext._weapon_tweak_template,ext,"weapon_shout",action.weapon_shout_template)
+    local radius=ok and shape and shape.shape=="sphere" and shape.close_radius
+    local distance=ctx.status.distance
+    if not (type(radius)=="number" and radius>0 and radius<math.huge
+        and type(distance)=="number" and distance>0 and distance<=radius) then return false end
+    if ctx.high and (count==maximum or ctx.hard_armor or ctx.status.elite or ctx.disabler) then return true end
+    for i=2,math.min(4,#(ctx.targets or {})) do
+        local row=ctx.targets[i]
+        if row.unit~=ctx.status.unit and alive[row.unit] and row.visible==true and type(row.distance)=="number"
+            and row.distance>0 and row.distance<=radius then return true end
+    end
+    return false
+end
 function M.native_profile146(template)
     local result={maturity='ALPHA',actions={},specials={},counts={},source='native-action-graph'}
     if type(template)~='table' then return result end
