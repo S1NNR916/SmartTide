@@ -1934,6 +1934,7 @@ parts[4] = function(shared)
         if hold~=nil then
             local first=p.sequence[1]
             if #p.sequence~=2 or not first or first.input~=route.follow_raw_input or first.value~=true
+                or (last.auto_complete==true)~=route.parser_auto143
                 or first.duration~=hold or p.running~=true then return nil end
             if p.element==1 then
                 -- The parser can advance only on a fixed tick. An elapsed
@@ -2081,6 +2082,9 @@ parts[4] = function(shared)
                     and request.route.follow_raw_input == route.follow_raw_input
                     and request.route.start_settings == route.start_settings
                     and request.route.contact_settings == route.contact_settings
+                    and request.route.native_parser_duration_s==route.native_parser_duration_s
+                    and request.route.parser_auto143==route.parser_auto143
+                    and request.route.forced_end143==route.forced_end143
                     and request.route.follow_entry == route.follow_entry
                     and request.route.source_action56==route.source_action56
                     and request.route.source_settings56==route.source_settings56
@@ -2167,6 +2171,13 @@ parts[4] = function(shared)
                             if parser_hold~=nil and ranged_finite54(window) then window=window+parser_hold end
                             if route.follow_window_mode=="unbounded" or window==math.huge then
                                 window=math.max(chain/windup_scale,parser_hold or 0)+CFG.RANGED_PUSH_REQUEST_TTL
+                            end
+                            -- A finite native action_end can force the heavy branch
+                            -- before a late light release or a slowed parser is ready.
+                            local forced=start.conditional_state_to_action_input
+                            forced=forced and forced.action_end and forced.action_end.input_name
+                            if forced and ranged_finite54(start.total_time) and ranged_finite54(window) then
+                                window=math.min(window,start.total_time/windup_scale)
                             end
                             local parser_ready=parser_hold~=nil and parser_hold+p.dt or 0
                             -- Forecast includes discrete input delivery; actual

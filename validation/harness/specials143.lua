@@ -28,6 +28,7 @@ local function projection(wt,row)
     end
     local graph=E.native_profile146(wt)
     local roots,links=0,0
+    local held={}
     local function count(name,key,root)
         if not special[key] then return end
         local a=assert(wt.actions[name],wt.name.." "..tostring(name))
@@ -40,6 +41,15 @@ local function projection(wt,row)
         local routes=A.native_special_routes25(wt,source)
         for _,r in ipairs(routes) do
             assert(r.start_settings==wt.actions[r.start_action] and r.contact_settings==wt.actions[r.contact_action])
+            if r.follow_input_key=="special_action_heavy" then
+                local seq=wt.action_inputs.special_action_heavy.input_sequence
+                local chain=r.start_settings.allowed_chain_actions.special_action_heavy
+                assert(r.native_parser_duration_s==seq[1].duration and r.follow_time_window==seq[2].time_window)
+                assert(r.follow_raw_value==false and r.parser_auto143==seq[2].auto_complete)
+                assert(r.follow_entry==chain and r.native_chain_time_s==chain.chain_time)
+                assert(r.source_action56==source and r.contact_action==chain.action_name)
+                held[r.start_action]=source
+            end
             contacts[r.start_action..">"..r.contact_action]=true
         end
     end
@@ -52,6 +62,21 @@ local function projection(wt,row)
             else for _,edge in ipairs(link) do count(edge.action_name,key) end end
         end
         if not melee then ranged(name) end
+    end
+    if not melee then
+        for name,a in pairs(wt.actions) do
+            local link=a.allowed_chain_actions and a.allowed_chain_actions.special_action_heavy
+            if link then
+                local source=assert(held[name],wt.name.." missing release: "..name)
+                local step=wt.action_inputs.special_action_heavy.input_sequence[2]
+                local saved=step.auto_complete
+                step.auto_complete=not saved
+                for _,r in ipairs(A.native_special_routes25(wt,source)) do
+                    assert(r.follow_input_key~="special_action_heavy","mismatched auto-completion admitted")
+                end
+                step.auto_complete=saved
+            end
+        end
     end
     local limit=""
     if melee then

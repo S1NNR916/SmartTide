@@ -97,7 +97,9 @@ return function(shared)
     end
     local function settle_forced_ranged_push25(now, ctx, ws, input_handler)
         local gauntlet=ws.template_name=="ogryn_gauntlet_p1_m1" and ws.action_name=="action_execute_special"
-        if not (gauntlet or ws.template_name=="lasgun_p2_m3" and ws.action_name=="action_slash")
+        local pending=mod._ranged_push_context25
+        local route=pending and pending.route
+        if not (gauntlet or route and route.forced_end143 and ws.action_name==route.contact_action)
             or ws.action_used_input146 ~= "NO_RAW_INPUT" then return end
         local request, ext, _, world = ranged_push_scope25(now, ctx, ws, input_handler)
         if not request or not finite_ranged_time25(request.native_context25)
@@ -114,7 +116,7 @@ return function(shared)
         local component, unit = ranged_push_running25(ext, ws, world, contact)
         if not component or unit ~= ctx.unit or component.transition_type ~= "chain"
             or component.previous_action_name ~= request.route.start_action then return end
-        -- Native action_end can start the slash with no release input. Record the
+        -- Native action_end can start a slash or staff contact with no release input. Record the
         -- action start only, before any manual or defensive branch retires the hold.
         local threat = mod._threat_cache[mod._ranged_push_unit]
         if gauntlet and request.scope49=="OFFENSIVE_CONTACT" then mod._sd_bump("gauntlet_contact_forced_start49")

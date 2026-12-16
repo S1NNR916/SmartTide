@@ -276,21 +276,47 @@ function M.native_special_routes25(wt,current_action)
             or (value==false and step.hold_input) then return nil end
         return raw,step
     end
-    local p3=wt.name=='autogun_p3_m1' or wt.name=='autogun_p3_m2' or wt.name=='autogun_p3_m3'
+    -- All of these windups share a two-element release parser. Their legal
+    -- contact, animation gate and end-of-windup behavior differ per action.
+    local bash=wt.name=='autogun_p3_m1' or wt.name=='autogun_p3_m2' or wt.name=='autogun_p3_m3'
+        or wt.name=='shotgun_p2_m1' or wt.name=='shotgun_p2_m3'
+    local staff=wt.name=='forcestaff_p1_m1' or wt.name=='forcestaff_p2_m1'
+        or wt.name=='forcestaff_p3_m1' or wt.name=='forcestaff_p4_m1'
+    local shield=wt.name=='shotpistol_shield_p1_m1'
+    local function heavy_endpoint(start,entry,contact)
+        local on_end=start.conditional_state_to_action_input
+        local forced=on_end and on_end.action_end and on_end.action_end.input_name=='special_action_heavy'
+        local profile=contact and contact.damage_profile and contact.damage_profile.name
+        if not contact or contact.kind~='sweep' or start.kind~='windup' then return false end
+        if staff and start.total_time==1.1 and forced then
+            return start==actions.action_stab_start and start.start_input=='special_action_hold'
+                    and entry.action_name=='action_stab_heavy' and entry.chain_time==.4 and profile=='force_staff_bash_stab_heavy'
+                or start==actions.action_swipe_start and start.start_input==nil
+                    and entry.action_name=='action_swipe_heavy' and entry.chain_time==.6 and profile=='heavy_force_staff_bash'
+        end
+        if start.start_input~='special_action_hold' then return false end
+        if wt.name=='lasgun_p2_m3' then
+            return start==actions.action_slash_start and start.total_time==.75 and forced
+                and entry.action_name=='action_slash' and entry.chain_time==.25 and profile=='bayonette_weapon_special_slash'
+        end
+        if forced then return false end
+        if wt.name=='lasgun_p2_m1' or wt.name=='lasgun_p2_m2' then
+            return start==actions.action_stab_start and start.total_time==math.huge
+                and entry.action_name=='action_stab_heavy' and entry.chain_time==.65 and profile=='bayonette_weapon_special_stab_heavy'
+        end
+        if start~=actions.action_bash_start or entry.action_name~='action_bash_heavy' then return false end
+        return bash and start.total_time==math.huge and entry.chain_time==.35 and profile=='autogun_weapon_special_bash_heavy'
+            or shield and start.total_time==2 and entry.chain_time==.525 and profile=='shotpistol_weapon_special_heavy'
+    end
     local function heavy_release30(key,start,entry,contact)
-        if key~='special_action_heavy' or not p3 then return nil end
+        if key~='special_action_heavy' or not heavy_endpoint(start,entry,contact) then return nil end
         local def=wt.action_inputs[key]
         local seq=def and def.input_sequence
         if type(seq)~='table' or #seq~=2 then return nil end
         local a,b=seq[1],seq[2]
         if type(a)~='table' or type(b)~='table' or a.input~='weapon_extra_hold' or a.value~=true or a.duration~=.25
-            or b.input~='weapon_extra_hold' or b.value~=false or b.auto_complete~=false
-            or b.time_window~=1.5 or start~=actions.action_bash_start or start.kind~='windup'
-            or start.start_input~='special_action_hold' or start.total_time~=math.huge
-            or entry.action_name~='action_bash_heavy' or entry.chain_time~=.35
-            or not contact or contact~=actions.action_bash_heavy or contact.kind~='sweep'
-            or type(contact.damage_profile)~='table'
-            or contact.damage_profile.name~='autogun_weapon_special_bash_heavy' then return nil end
+            or b.input~='weapon_extra_hold' or b.value~=false
+            or b.auto_complete~=shield or b.time_window~=1.5 then return nil end
         -- Only this exact native two-step contract is recognized. Extra parser
         -- keys (mixed inputs, aliases, auto-completion, another duration/window)
         -- would require a distinct contract, not the generic raw-step fallback.
@@ -320,6 +346,10 @@ function M.native_special_routes25(wt,current_action)
             follow_window_mode=follow_step and (follow_step.time_window~=nil and 'bounded' or 'unbounded') or nil,
             native_chain_time_s=valid_resource(delay) and delay or nil,
             native_parser_duration_s=parser_hold,
+            forced_end143=parser_hold~=nil and action.conditional_state_to_action_input
+                and action.conditional_state_to_action_input.action_end
+                and action.conditional_state_to_action_input.action_end.input_name==follow_key or false,
+            parser_auto143=parser_hold~=nil and follow_step.auto_complete==true or false,
             native_minimum_hold_s=valid_resource(hold) and hold or nil,
             first_contact_s=contact_time(contact)}
         -- Lua's and/or expression cannot retain a false value.
@@ -347,7 +377,7 @@ function M.native_special_routes25(wt,current_action)
                 for _,follow_entry in ipairs(links(follow_link)) do
                     local contact=type(follow_entry)=='table' and actions[follow_entry.action_name]
                     local raw_release,release_step,parser_hold=follow_raw,step,nil
-                    if p3 and follow_key=='special_action_heavy' and type(follow_entry)=='table' then
+                    if follow_key=='special_action_heavy' and type(follow_entry)=='table' then
                         raw_release,release_step,parser_hold=heavy_release30(follow_key,action,follow_entry,contact)
                     end
                     if raw_release=='weapon_extra_hold' and type(contact)=='table'
