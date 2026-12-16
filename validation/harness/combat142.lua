@@ -302,3 +302,47 @@ do
     ctx.defense_requested146=false;ctx.timing_handler18=nil;assert(not sms.chain_tactical_candidate146(ws,ctx))
     print('PASS scaled multi-action routes, release time, prior sweep, cooldown state and defense deadline')
 end
+do
+    local prev=math.index_wrapper
+    local src=assert(io.open(arg[2]..'/scripts/foundation/utilities/math.lua'))
+    assert(load(assert(src:read('*a'):match('(math%.index_wrapper = function.-\nend)'))))()
+    src:close()
+    local ctx={unit={},player={}}
+    local item={item={}}
+    local ext={_action_handler={},_weapons={slot_secondary=item}}
+    local action={current_action_name='aim',start_t=1,action_context_id=8}
+    local data={weapon_action=action,slot_secondary={special_active=false},
+        inventory={wielded_slot='slot_secondary'},action_reload={has_refilled_ammunition=false}}
+    function data:read_component(k)return self[k]end
+    local ws={ranged=true,slot='slot_secondary',slot_component=data.slot_secondary,action=action,
+        weapon_extension19=ext,template={action_inputs={special_action={buffer_time=.2}}},clock_generation=1,
+        action_simulation_generation=1,action_start_t=1,action_context_id146=8,action_name='aim'}
+    local mod={smart_time={generation=function()return 1 end,simulation_generation=function()return 1 end},
+        _native_action_context_max39=function()return 8 end,_sd_bump=function()end,_smart_feature_enabled=function()return true end}
+    local env=setmetatable({mod=mod,_unit_data=function()return data end,_fixed_step=function()return .05 end,
+        _opt=function(_,d)return d end,ScriptUnit={has_extension=function()return ext end}},{__index=_G})
+    module('SmartMelee','SmartMeleeRangedUtility')(env)
+    local function blocked(t)return mod._sd_ranged_special_blocks_primary30(ctx.unit,t)end
+    mod._sd_shotgun_injected135(ctx,ws,2,{},'load')
+    assert(blocked(2.1))
+    action.current_action_name='load';action.start_t=2;action.action_context_id=1;action.used_input='weapon_extra_pressed'
+    ws.action_name='load';ws.action_start_t=2;ws.action_context_id146=1;ws.action_used_input146=action.used_input
+    mod._sd_shotgun_observe135(ctx,ws,2.1,false,false)
+    assert(blocked(3) and mod._shotgun_special_tx135.state=='loading')
+    ext._weapons.slot_secondary={item={}};assert(not blocked(3));ext._weapons.slot_secondary=item
+    data.action_reload.has_refilled_ammunition=true
+    data.slot_secondary.special_active=true
+    mod._sd_shotgun_observe135(ctx,ws,3,false,false)
+    assert(not blocked(3) and mod._shotgun_special_tx135.state=='loaded')
+    data.slot_secondary.special_active=false
+    mod._sd_shotgun_observe135(ctx,ws,4,false,false)
+    assert(not mod._shotgun_special_tx135)
+    mod._sd_shotgun_injected135(ctx,ws,5,{},'load')
+    mod._sd_shotgun_observe135(ctx,ws,6,false,false)
+    assert(not blocked(6) and mod._shotgun_special_tx135.state=='unknown')
+    ws.action_name='aim';ws.action_start_t=6;ws.action_context_id146=2
+    mod._sd_shotgun_observe135(ctx,ws,6.1,false,false)
+    assert(not mod._shotgun_special_tx135)
+    math.index_wrapper=prev
+    print('PASS shell loader admission, context wrap, item replacement, refill and unresolved outcome')
+end

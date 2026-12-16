@@ -44,7 +44,14 @@ return function(shared)
             and ws.slot_component==tx.slot_component and ext._weapons
             and ext._weapons[ws.slot]==tx.equipped and tx.equipped.item==tx.item
     end
+    local function special_log142(tx,event)
+        if not mod.info then return end
+        mod:info("RANGED_SPECIAL142 template=%s mode=%s action=%s context=%s event=%s effect=UNVERIFIED",
+            tostring(tx.template and tx.template.name),tostring(tx.kind),tostring(tx.action),
+            tostring(tx.context or tx.pre_context),event)
+    end
     local function retire_chemical30(tx,status)
+        special_log142(tx,status)
         -- Keep a scalar terminal observation, not retained native object references.
         mod._shotgun_transition30={state=status,kind=tx.kind,action=tx.action,issued=tx.issued,
             before=tx.before,desired=tx.desired,started=tx.started,context=tx.context}
@@ -94,22 +101,27 @@ return function(shared)
         local tx=mod._shotgun_special_tx135
         if not tx then return end
         if tx.kind=='persistent_chemical' or tx.kind=='twirl_setup' then return observe_chemical30(tx,ctx,ws,now,manual_special or manual_other) end
-        if not scope135(tx,ctx,ws) or now<tx.issued then
+        if not scope135(tx,ctx,ws) or now<tx.issued
+            or tx.kind=='special_shell' and not chemical_scope30(tx,ctx,ws) then
             mod._shotgun_special_tx135=nil
             mod._sd_bump('shotgun135_context_end_unknown');return
         end
-        if manual_special then
+        if manual_special or manual_other and (tx.state=='pending' or tx.state=='loading') then
             -- Manual input wins. Keep an unresolved latch until native state
             -- changes; never relabel a manual load as automatic ACK.
-            tx.state='manual';return
+            if tx.state~='loaded' then tx.state='manual' end
+            return
         end
         local active=ws.slot_component and ws.slot_component.special_active
         local same=ws.action_name==tx.action and ws.action_start_t==tx.started
             and ws.action_context_id146==tx.context
-        if tx.state=='pending' and ws.action_name==tx.action and type(ws.action_start_t)=='number'
+        if tx.state=='pending' and now<=tx.deadline and ws.action_name==tx.action and type(ws.action_start_t)=='number'
             and ws.action_start_t>tx.pre_start and ws.action_context_id146~=nil
+            and (not tx.next_context or ws.action_context_id146==tx.next_context)
             and ws.action_context_id146~=tx.pre_context and ws.action_used_input146=='weapon_extra_pressed' then
             tx.state='loading';tx.started=ws.action_start_t;tx.context=ws.action_context_id146
+            mod._sd_bump('shotgun142_native_loader_started')
+            special_log142(tx,'NATIVE_ACTION_STARTED')
             same=true
         end
         if tx.state=='loading' and same then
@@ -117,15 +129,26 @@ return function(shared)
             local reload=ude and ude:read_component('action_reload')
             if reload and reload.has_refilled_ammunition==true and active==true then
                 tx.state='loaded';mod._sd_bump('shotgun135_native_refill')
+                special_log142(tx,'REFILL_AND_ACTIVE_SLOT_OBSERVED')
             end
         elseif tx.state=='loaded' and active==false then
             -- Native state changed; do not assert hit or consumption cause.
             mod._shotgun_special_tx135=nil;mod._sd_bump('shotgun135_loaded_state_ended');return
-        elseif tx.state=='manual' and active==true then
+        elseif (tx.state=='manual' or tx.state=='unknown') and active==true then
             tx.state='loaded';return
         end
         if (tx.state=='pending' and now>=tx.deadline) or (tx.state=='loading' and not same) then
             tx.state='unknown';mod._sd_bump('shotgun135_unresolved')
+            special_log142(tx,'UNKNOWN')
+        end
+        -- A timeout alone cannot rearm a failed load. Retire only on a
+        -- different observed action generation with the slot inactive.
+        if (tx.state=='unknown' or tx.state=='manual') and active==false
+            and ws.action_name~=tx.action and type(ws.action_start_t)=='number'
+            and ws.action_start_t>(tx.started or tx.pre_start) and ws.action_context_id146~=nil
+            and ws.action_context_id146~=(tx.context or tx.pre_context) then
+            mod._shotgun_special_tx135=nil
+            mod._sd_bump('shotgun142_unconfirmed_context_ended')
         end
     end
     function mod._sd_shotgun_injected135(ctx,ws,now,settings,action,route)
@@ -153,14 +176,23 @@ return function(shared)
                 before=before,desired=desired,
                 issued=now,deadline=now+buffer+2*_fixed_step(),
                 transition_deadline=now+buffer+route.transition_time+4*_fixed_step(),state='REQUESTED'}
+            special_log142(mod._shotgun_special_tx135,'INPUT_WRITTEN')
             return
         end
         local def=ws.template.action_inputs and ws.template.action_inputs.special_action
         local buffer=def and tonumber(def.buffer_time) or 0
-        mod._shotgun_special_tx135={unit=ctx.unit,template=ws.template,slot=ws.slot,
+        local ext=ws.weapon_extension19
+        local equipped=ext and ext._weapons and ext._weapons[ws.slot]
+        local max=mod._native_action_context_max39()
+        if not equipped or not equipped.item or not max then return end
+        mod._shotgun_special_tx135={kind='special_shell',unit=ctx.unit,template=ws.template,slot=ws.slot,
+            player=ctx.player,handler=ext._action_handler,extension=ext,equipped=equipped,item=equipped.item,
+            component=ws.action,slot_component=ws.slot_component,
+            next_context=math.index_wrapper(ws.action_context_id146+1,max),
             clock=ws.clock_generation,sim=ws.action_simulation_generation,epoch=mod._intent_epoch or 0,
             pre_start=ws.action_start_t,pre_context=ws.action_context_id146,action=action,
             issued=now,deadline=now+buffer+2*_fixed_step(),state='pending'}
+        special_log142(mod._shotgun_special_tx135,'INPUT_WRITTEN')
     end
     function mod._sd_ranged_special_blocks_primary30(unit,now)
         local r=mod._shotgun_special_request and mod._shotgun_special_request135
@@ -180,6 +212,16 @@ return function(shared)
                 or ext._action_handler~=x.handler or not ext._weapons or ext._weapons[slot]~=x.equipped
                 or not x.equipped or x.equipped.item~=x.item or ude:read_component(slot)~=x.slot_component then return false end
             local id=action.action_context_id
+            if x.kind=='special_shell' then
+                if x.slot_component.special_active~=false then return false end
+                if id==x.pre_context and action.start_t==x.pre_start then
+                    return x.state=='pending' and now<=x.deadline
+                end
+                return id==x.next_context and action.current_action_name==x.action
+                    and action.used_input=='weapon_extra_pressed' and action.start_t>x.pre_start
+                    and (x.state=='pending' and now<=x.deadline
+                        or x.state=='loading' and x.started==action.start_t)
+            end
             if x.state then
                 return (id==x.pre_context and action.start_t==x.pre_start)
                     or (id==x.next_context and action.current_action_name==x.action)
@@ -188,6 +230,7 @@ return function(shared)
         end
         if current(r) and now>=mod._shotgun_special_request_t
             and now-mod._shotgun_special_request_t<=CFG.SHOTGUN_SPECIAL_REQUEST_TTL then return true end
+        if tx and tx.kind=='special_shell' then return now>=tx.issued and current(tx) end
         return current(tx) and now>=tx.issued and now<=tx.transition_deadline
             and (tx.state=='REQUESTED' or tx.state=='NATIVE_ACTION_STARTED') or false
     end
@@ -342,6 +385,13 @@ return function(shared)
                 route=route,mode=v.selected_special,configuration=v.configuration,normal_hits=v.normal_hits,
                 reason=route.kind=='twirl_setup' and 'native-twirl-value-gain' or 'native-chemical-value-gain',gain137=v.gain137}
         end
+        local ext=ws.weapon_extension19
+        local equipped=ext and ext._weapons and ext._weapons[ws.slot]
+        local max=mod._native_action_context_max39()
+        if not ctx.player or not ext or not ext._action_handler or not equipped or not equipped.item
+            or not ws.action or not max or type(math.index_wrapper)~='function'
+            or type(ws.action_context_id146)~='number' or ws.action_context_id146%1~=0
+            or ws.action_context_id146<0 or ws.action_context_id146>max then return nil end
         if hint.normal_template135~=ws.template_name or hint.normal_unit135~=ctx.unit
             or type(hint.normal_at135)~='number' or t<hint.normal_at135
             or t-hint.normal_at135>CFG.MOVE_CAPTURE_TTL then return nil end
