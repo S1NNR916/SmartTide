@@ -1980,9 +1980,14 @@ local function load_template(name,entry,scope)
   if tweak then suffix=suffix..'\n'..tweak end
   source_dependencies[entry.source]=true
  end
- if arg[5]=='responsive_special_lifecycle' then
+ if arg[5]=='responsive_special_lifecycle' or library=='specials143' then
   for _,key in ipairs({'ammo_template','weapon_special_class','special_action_name'})do local a=full:match('\n(weapon_template%.'..key..' = [^\n]+)');if a then suffix=suffix..'\n'..a end end
   local tweak=full:match('\n(weapon_template%.weapon_special_tweak_data = %b{})');if tweak then suffix=suffix..'\n'..tweak end
+ end
+ if library=='specials143' then
+  for line in full:gmatch('\n(weapon_template%.weapon_special_tweak_data%.num_charges_%w[%w_]* = [^\r\n]+)') do
+   suffix=suffix..'\n'..line
+  end
  end
  if arg[5]=='responsive_special_hold_sweep' and name=='shotpistol_shield_p1_m1' then
   local stamina=assert(full:match('\n(weapon_template%.stamina_template = [^\r\n]+)'))
@@ -1998,6 +2003,10 @@ local function load_template(name,entry,scope)
  template.name=name
  if name=='ogryn_gauntlet_p1_m1' and (scope=='special_lifecycle' or arg[5]=='responsive_special_lifecycle') then
   local explosions=nreq('scripts/settings/equipment/weapon_templates/grenadier_gauntlets/settings_templates/grenadier_gauntlet_explosion_templates')
+  if library=='specials143' then
+   -- Register the actual keys just like scripts/settings/damage/explosion_templates.lua.
+   for id,t in pairs(explosions.base_templates.__data) do t.name=id end
+  end
   template.actions.action_execute_special.explosion_template=assert(explosions.base_templates.special_gauntlet_grenade)
  end
  local ads_settings=full:match('weapon_template%.alternate_fire_settings = (%b{})')
@@ -2066,6 +2075,15 @@ if graph_mode then
  assert(type(g.inputs)=='table' and type(g.hierarchy)=='table' and next(g.actions) and next(g.inputs) and next(g.hierarchy),'incomplete native graph')
  print('BRANCH_GRAPH|'..name..'|'..json(g))
  return
+end
+if library=='specials143' then
+ -- Separate declaration-only reader. Do not execute action conditions or
+ -- infer damage from the symbolic identifiers on this boundary.
+ deps['scripts/utilities/attack/hit_zone']={hit_zone_names=enum()}
+ deps['scripts/settings/damage/damage_profile_templates']=setmetatable({},{__index=function(t,k)
+  local v={name=k};t[k]=v;return v
+ end})
+ return load_template
 end
 if library=='library' or knife_scope or stance_scope then
  return {fixture=function(name,scope)return controller_fixture(load_template(name,assert(catalog[name]),scope),name,scope)end}

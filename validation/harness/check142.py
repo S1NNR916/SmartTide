@@ -36,6 +36,20 @@ with TemporaryDirectory() as tmp:
             body = ','.join(f'{key}={json.dumps(value)}' for key, value in fields.items())
             stream.write(f'[{json.dumps(row["template"])}]={{{body}}},\n')
         stream.write('}\n')
+    output = run('specials143.lua', tmp, native)
+    specials = {row['template']:row for row in csv.DictReader(output.splitlines())}
+    with (repo/'docs/specials142.csv').open() as source:
+        catalog = {row['template']: row for row in csv.DictReader(source)}
+    assert specials.keys() == catalog.keys()
+    for name,row in specials.items():
+        assert row['special_class']==catalog[name]['special_class'], name
+        ref = catalog[name]
+        if ref['classification']=='PLAYER_MELEE':
+            assert row['activation_threshold']==(ref['num_charges_to_activate'] or ref['num_charges_to_consume_on_activation']),name
+        assert row['extra_steps'] and row['endpoints'] and 'unknown' not in row['melee_classes'], name
+    assert 'action_execute_special' in specials['ogryn_gauntlet_p1_m1']['ranged_contacts']
+    print('SPECIALS',len(specials),'CONTACT DESCRIPTORS',sum(bool(r['ranged_contacts']) for r in specials.values()))
+    inventory_check('special_routes143.csv', output)
     output = run('sweeps142.lua', native, registry)
     sweeps = list(csv.DictReader(output.splitlines()))
     print('MELEE', len(set(r['template'] for r in sweeps)), Counter(r['status'] for r in sweeps))
