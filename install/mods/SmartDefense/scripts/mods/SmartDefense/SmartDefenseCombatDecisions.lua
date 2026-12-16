@@ -1833,10 +1833,10 @@ parts[4] = function(shared)
     function _push_timing(ws)
         local s, _, plan = _push_action_settings(ws)
         if not s or not plan then return nil end
-        local scale = tonumber(ws.time_scale) or 1
-        if scale <= 0 then scale = 1 end
-        local block_duration = (tonumber(s.block_duration) or CFG.PUSH_DEFAULT_BLOCK_DURATION) / scale
-        local damage_time = (tonumber(s.damage_time) or CFG.PUSH_DEFAULT_DAMAGE_TIME) / scale
+        -- ActionPush compares both thresholds directly to time_in_action.
+        -- The previous swing's time scale only belongs to its own chain.
+        local block_duration = tonumber(s.block_duration) or 0
+        local damage_time = tonumber(s.damage_time) or 0
         local radius = tonumber(s.push_radius) or tonumber(s.range) or CFG.PUSH_DEFAULT_RADIUS
         local angle = tonumber(s.outer_push_rad) or tonumber(s.push_angle) or CFG.PUSH_DEFAULT_ANGLE
         if angle > TWO_PI then angle = math.rad(angle) end
@@ -2094,7 +2094,7 @@ parts[4] = function(shared)
                 local scale = ranged_special_scale25(ctx, contact)
                 -- ActionPush.fixed_update explicitly defines damage_time or 0.
                 -- Sweep has no such default; its missing contact stays unknown.
-                local first = contact.kind == "push" and (contact.damage_time or 0) or contact.damage_window_start
+                local first = scale and mod._sms.event_delay142(contact,scale,false)
                 local resource_ready = true
                 if route.kind == "windup" and contact.kind == "push" then
                     -- Winding up alone does not check the eventual push's stamina.
@@ -2113,7 +2113,7 @@ parts[4] = function(shared)
                 if resource_ready and scale and type(first) == "number" and first == first and first >= 0 and first < math.huge then
                     local result = { settings = contact, action_name = route.contact_action, route = route,
                         input_key = route.input_key, raw_input = route.raw_input, raw_value = route.raw_value,
-                        block_duration = 0, damage_time = first / scale, start_wait = 0, fixed_t = fixed,
+                        block_duration = 0, damage_time = first, start_wait = 0, fixed_t = fixed,
                         recovery49=contact.total_time and contact.total_time/scale,
                         native_profile56=contact.damage_profile, native_scale56=scale }
                     local allowed = false
@@ -2382,8 +2382,8 @@ parts[4] = function(shared)
         if not parser or request and request.action~=action_name then return nil end
         local timing = {
             fixed_t=fixed,start_wait=parser.dt,
-            block_duration = (tonumber(settings.block_duration) or 0) / scale,
-            damage_time = (settings.damage_time or 0) / scale,
+            block_duration = tonumber(settings.block_duration) or 0,
+            damage_time = settings.damage_time or 0,
             radius = radius,
             angle = angle,
             settings = settings,

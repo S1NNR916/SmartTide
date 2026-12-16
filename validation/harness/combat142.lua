@@ -495,3 +495,16 @@ do
     end
     print("PASS both Melta charge roots, automatic beams, 20m limit and no repeat injection")
 end
+do
+    local env=setmetatable({mod={_sms={}},require=function()return {}end,CFG={},TWO_PI=2*math.pi},{__index=_G})
+    module("SmartDefense","SmartDefenseCombatDecisions")[4](env)
+    local push={kind="push",block_duration=.35,damage_time=.2,push_radius=2,outer_push_rad=1}
+    env._push_action_settings=function() return push,"action_push",{wait=.15,action_name="action_push"} end
+    for _,scale in ipairs({.5,1,2}) do
+        local timing=env._push_timing({time_scale=scale})
+        assert(timing.start_wait==.15 and timing.damage_time==.2 and timing.block_duration==.35)
+    end
+    push.damage_time=nil
+    assert(env._push_timing({time_scale=2}).damage_time==0)
+    print("PASS Defense push damage and guard clocks independent of prior swing speed")
+end
