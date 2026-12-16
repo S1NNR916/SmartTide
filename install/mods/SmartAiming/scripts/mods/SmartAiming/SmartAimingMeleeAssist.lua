@@ -202,7 +202,10 @@ return function(shared)
         -- the warning shell. An unaligned candidate is still preview-only.
         if error>55*RAD and not (candidate.turn360_authorized143 and candidate.in_range) then return nil end
         if not candidate.in_range and error>25*RAD then return nil end
-        local tier=candidate.in_range and 1 or 2
+        -- A small distance difference must not make us turn our back on
+        -- a visible, in-reach opponent. Rear threats with verified TTI
+        -- have already taken priority. Keep ordinary 360 reacquisition.
+        local tier=candidate.in_range and (error<=math.pi*.5 and 1 or 2) or 3
         -- Angle and readiness stabilize near ties, never dominate a material
         -- root-distance advantage. Existing committed actions are gated below.
         local score=distance+math.min(.03,error*.01)

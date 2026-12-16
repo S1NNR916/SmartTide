@@ -246,6 +246,12 @@ return function(shared)
         if not finite(radius) or radius<=0 then return end
         if dh.sleeping_near and dh.sleeping_near(unit,radius)~=false then return end
         local fp=shared._read_component(unit,'first_person')
+        -- Keep a viable point on the same victim throughout a single
+        -- native sweep. Never retain coordinates, visibility or permission.
+        local focus=self.contact_focus143
+        local prior=focus and focus.player==unit and focus.template==template
+            and focus.id==owner.id and focus.start==owner.started and focus.action==action
+            and focus.auto==owner.automatic and focus.target or nil
         local points,selected,proposal,probes={},nil,nil,0
         local function inspect(target)
             if not target or not shared._is_enemy_unit146(unit,target) then return end
@@ -263,7 +269,7 @@ return function(shared)
             local e={unit=target,x=v.x,y=v.y,z=v.z,error=err,
                 weight=(tags.elite or tags.disabler or tags.special or tags.monster) and 1.5 or 1}
             points[#points+1]=e
-            if selected and (selected.unit==owner.target or err>=selected.error) then return end
+            if selected and (selected.unit==owner.target or selected.unit==prior or err>=selected.error) then return end
             local function covers(a)
                 local c,s=cos(a),sin(a)
                 return reach:contains24(action,template,e.x*c+e.y*s,-e.x*s+e.y*c,e.z,elapsed)
@@ -277,14 +283,17 @@ return function(shared)
             end
         end
         inspect(owner.target)
+        if not selected and prior and prior~=owner.target then inspect(prior) end
         if not selected or config.group_mode then
             local units=shared._nearby_enemy_units146(unit,radius,nil,true)
             for i=1,math.min(24,units and #units or 0) do
                 if probes>=4 then break end
-                if units[i]~=owner.target then inspect(units[i]) end
+                if units[i]~=owner.target and units[i]~=prior then inspect(units[i]) end
             end
         end
-        if not selected then return end
+        if not selected then self.contact_focus143=nil;return end
+        self.contact_focus143={player=unit,template=template,id=owner.id,start=owner.started,
+            auto=owner.automatic,action=action,target=selected.unit}
         if config.group_mode and #points>=3 and config.fov>=1 then
             local gain=G.choose(points,action,template,reach,math.min(5,config.fov),elapsed,selected)
             if gain then proposal=gain*RAD end

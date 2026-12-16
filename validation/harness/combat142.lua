@@ -247,6 +247,11 @@ do
         _angle_delta=function(a,b)return b-a end}
     module('SmartAiming','SmartAimingMeleeAssist')(env)
     module('SmartAiming','SmartAimingMeleeSweep')(env)
+    local function tier(angle,urgent)
+        return env._melee_rank_value14627({error=angle,distance=1.5,in_range=true,
+            turn360_authorized143=true,imminent=urgent})
+    end
+    assert(tier(.05,false)<tier(math.pi,false) and tier(math.pi,true)<tier(.05,false))
     local owner={primary=true,template=template,slot='slot_primary',name='cut',started=10,id=7}
     local function turn()
         local o={_orientation={yaw=1,pitch=0}}
@@ -259,6 +264,11 @@ do
     wa.action_context_id=8;assert(turn()==0);wa.action_context_id=7
     fixed=10.2;swing.sweep_state='during_damage_window'
     owner.automatic=true;owner.target=dead;assert(turn()>0)
+    local other={}
+    env._nearby_enemy_units146=function()return {other,enemy}end
+    assert(turn()>0 and mod._melee_sweep43.contact_focus143.target==enemy)
+    env._health_alive=function(v)return v==other end
+    assert(turn()>0 and mod._melee_sweep43.contact_focus143.target==other)
     point.x=0;assert(turn()==0);point.x=.18
     swing.sweep_aborted_t=10.1;assert(turn()==0);swing.sweep_aborted_t=0
     fixed=10.31;assert(turn()==0) -- offset has already closed the window
