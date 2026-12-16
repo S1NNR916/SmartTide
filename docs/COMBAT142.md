@@ -1,6 +1,6 @@
 # SmartTide OFFLINE-142 - system walki
 
-Punkt odniesienia to commit `aeffb684` i dołączone skrypty Darktide 1.14.2. Katalog dotyczy tych źródeł. Dostępność przedmiotów na koncie, mapowanie po stronie serwera i powodzenie akcji w grze pozostają do sprawdzenia.
+Bazę OFF142 (`aeffb684`) zaktualizowano do [Darktide 1.14.3](https://github.com/Aussiemon/Darktide-Source-Code/commit/185d23f0469d9e90bf3db0f91dae99052ff35935). Katalog dotyczy tych źródeł. Dostępność przedmiotów na koncie, mapowanie po stronie serwera i powodzenie akcji w grze pozostają do sprawdzenia.
 
 ## Zakres danych
 
@@ -12,7 +12,7 @@ Odtworzenie katalogów z katalogu głównego repozytorium wymaga Pythona i bibli
 
 ```sh
 python3 -B validation/harness/combat_catalog142.py
-python3 validation/harness/lua54.py run validation/harness/ability_catalog142.lua native_source/Darktide-Source-Code-1.14.2 > docs/abilities142.csv
+python3 validation/harness/lua54.py run validation/harness/ability_catalog142.lua native_source/Darktide-Source-Code-1.14.3 > docs/abilities142.csv
 ```
 
 ## Właściciele decyzji

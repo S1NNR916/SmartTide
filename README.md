@@ -1,6 +1,6 @@
 # SmartTide Smart Family 1.4.3 B18 · OFFLINE-142
 
-Aktywna gałąź rozwojowa to [offline-142](https://github.com/S1NNR916/SmartTide/tree/offline-142). [Commit aeffb684](https://github.com/S1NNR916/SmartTide/commit/aeffb684e336d0c7777d545b4bdcb7ae6a31c064) zawiera dokładny import OFF142. Późniejsze zmiany rozwijają współpracę modułów walki na podstawie skryptów Darktide 1.14.2. Instalacja zachowuje dotychczasowe ścieżki pod `install/`.
+Aktywna gałąź rozwojowa to [offline-142](https://github.com/S1NNR916/SmartTide/tree/offline-142). [Commit aeffb684](https://github.com/S1NNR916/SmartTide/commit/aeffb684e336d0c7777d545b4bdcb7ae6a31c064) zawiera dokładny import OFF142. Późniejsze zmiany rozwijają współpracę modułów walki na podstawie skryptów Darktide 1.14.3. Instalacja zachowuje dotychczasowe ścieżki pod `install/`.
 
 - [Stan prac, scenariusze i wyniki testów](docs/COMBAT142.md)
 - [Instalacja i weryfikacja](docs/START_HERE.md)

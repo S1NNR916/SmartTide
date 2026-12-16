@@ -1,8 +1,8 @@
 {
-  "target_native_version": "1.14.2",
-  "active_native_path": "native_source/Darktide-Source-Code-1.14.2",
-  "native_manifest_sha256": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
-  "current_stage": "M1142_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
+  "target_native_version": "1.14.3",
+  "active_native_path": "native_source/Darktide-Source-Code-1.14.3",
+  "native_manifest_sha256": "5ea03276753fb06cbbb93ddd760f889e4ebf18ddb4d848781fa1c36e0b800b80",
+  "current_stage": "M1143_REFERENCE_UPDATED_DEVELOPMENT_CONTINUES",
   "stage_dispositions": {
     "M114-01": "IN_PROGRESS",
     "M114-02": "PARTIAL_SOURCE_AUDIT",
@@ -64,7 +64,7 @@
       "external_acceptance": "NOT_ATTEMPTED"
     }
   },
-  "native_delta": "1.14.1 prior scoped delta preserved. Exact 1.14.2 reference replacement (17 modified, zero added/removed) and targeted changed-interface reconciliation; whole-project source compatibility and runtime qualification remain incomplete.",
+  "native_delta": "1.14.2 to 1.14.3, seven modified files, no additions or removals. The Git tree matches upstream. Runtime compatibility remains under review.",
   "native_1_14_2_delta": [
     {
       "path": "README.md",
@@ -290,5 +290,6 @@
     "executable_acceptance": "NOT_ATTEMPTED",
     "release_approved": false,
     "acceptance_definitions": 755
-  }
+  },
+  "native_git_commit": "185d23f0469d9e90bf3db0f91dae99052ff35935"
 }

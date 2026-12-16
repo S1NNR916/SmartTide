@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from native_inventory import inventory, read
 
 root = Path(__file__).resolve().parents[2]
-native = root / 'native_source/Darktide-Source-Code-1.14.2'
+native = root / 'native_source/Darktide-Source-Code-1.14.3'
 settings = native / 'scripts/settings'
 with TemporaryDirectory() as out:
     templates, summary = inventory(native, Path(out))

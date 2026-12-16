@@ -15,7 +15,7 @@ Z katalogu repozytorium w środowisku Bash z Pythonem 3, biblioteką Lua 5.4 i G
 ```sh
 git status -sb
 (cd install && sha256sum --strict --quiet -c ../OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt)
-(cd native_source/Darktide-Source-Code-1.14.2 && sha256sum --strict --quiet -c ../../validation/manifests/CURRENT_NATIVE_FILES_SHA256.txt)
+(cd native_source/Darktide-Source-Code-1.14.3 && sha256sum --strict --quiet -c ../../validation/manifests/CURRENT_NATIVE_FILES_SHA256.txt)
 python3 validation/harness/lua54.py compile install
 python3 -B validation/harness/check142.py
 ```

@@ -1,4 +1,4 @@
-"""Run offline combat fixtures, using a fresh registry for the pinned 1.14.2 source."""
+"""Run offline combat fixtures, using a fresh registry for the pinned 1.14.3 source."""
 import csv
 import io
 import json
@@ -11,7 +11,7 @@ from native_inventory import inventory
 
 harness = Path(__file__).resolve().parent
 repo = harness.parents[1]
-native = repo / 'native_source/Darktide-Source-Code-1.14.2'
+native = repo / 'native_source/Darktide-Source-Code-1.14.3'
 def run(script, *args):
     command = [sys.executable, harness / 'lua54.py', 'run', harness / script, repo / 'install', *args]
     return subprocess.check_output(command, text=True, cwd=repo)
