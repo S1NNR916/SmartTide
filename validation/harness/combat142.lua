@@ -384,3 +384,28 @@ do
     ctx.targets[2].shield=false;ctx.targets[2].unit=ctx.targets[1].unit;assert(project().evaluated_targets==1)
     print("PASS unlimited native cleave, finite group utility and distinct visible victims")
 end
+
+do
+    local mod={io_dofile=function()return {VERSION="NEXT16",new=function()return {} end}end}
+    module("SmartMelee","SmartMeleeWeaponCatalog")(setmetatable({mod=mod},{__index=_G}))
+    local features=mod._sms.profile_features
+    local file=assert(io.open(arg[2].."/scripts/settings/damage/damage_profile_settings.lua"))
+    local src=file:read("*a")
+    file:close()
+    local function lerp(key)
+        local range=assert(src:match("\n%s*"..key.." = (%b{})"))
+        return assert(load("return "..range,"damage range","t",{}))()
+    end
+    local first={power_distribution={attack=12,impact=3},armor_damage_modifier={attack={
+        armored=lerp("lerp_0_75"),super_armor=0}}}
+    local p={power_distribution={attack=4,impact=1},armor_damage_modifier={attack={armored=.2,unarmored=1}},
+        targets={first,default_target={armor_damage_modifier={attack={armored=.15}}}}}
+    local f=features(p,"armored")
+    assert(f.attack==12 and f.impact==3 and f.armor==.75)
+    first.armor_damage_modifier.attack.armored=lerp("lerp_0_6")
+    assert(math.abs(features(p,"armored").armor-.6)<1e-8)
+    assert(features(p,"super_armor").armor==0 and features(p,"unarmored").armor==1)
+    p.targets[1]=nil
+    assert(features(p,"armored").armor==.15 and features(p,"armored").attack==4)
+    print("PASS first victim power, Mk armor override, zero, profile and default target fallback")
+end

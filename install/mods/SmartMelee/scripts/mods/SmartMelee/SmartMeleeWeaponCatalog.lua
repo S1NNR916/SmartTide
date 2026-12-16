@@ -308,12 +308,21 @@ return function(shared)
         if type(profile) ~= "table" then
             return { attack = 0, impact = 0, cleave_attack = 0, cleave_impact = 0, armor = 0, stagger = 0 }
         end
-        local pd = profile.power_distribution or {}
+        -- Primary victim only. DamageProfile.target_settings picks the
+        -- default when index 1 is absent. Armor falls back per armor key.
+        local targets = profile.targets
+        local first = targets and (targets[1] or targets.default_target) or {}
+        local pd = first.power_distribution or profile.power_distribution or {}
         local cd = profile.cleave_distribution or {}
         local adm = profile.armor_damage_modifier or profile.armor_damage_modifier_melee or {}
         local attack_armor = adm.attack
-        local armor_value = nil
-        if armor_type ~= nil and type(attack_armor) == "table" then armor_value = attack_armor[armor_type] end
+        local override = first.armor_damage_modifier and first.armor_damage_modifier.attack
+        local armor_value = armor_type and override and override[armor_type]
+        if armor_value == nil and armor_type ~= nil and type(attack_armor) == "table" then
+            armor_value = attack_armor[armor_type]
+        elseif armor_type == nil and override then
+            attack_armor = override
+        end
         local armor_score = armor_value ~= nil and mod._sms.mean(armor_value) or mod._sms.mean(attack_armor)
         -- DamageProfile treats an absent armor modifier as neutral rather than zero damage.
         if armor_score <= 0 and attack_armor == nil then armor_score = 1 end
