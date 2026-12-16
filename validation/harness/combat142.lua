@@ -420,3 +420,34 @@ do
     assert(features(p,"armored").armor==.15 and features(p,"armored").attack==4)
     print("PASS first victim power, Mk armor override, zero, profile and default target fallback")
 end
+
+do
+    local prev=HEALTH_ALIVE
+    local unit,first,other,weapon={},{},{},{}
+    HEALTH_ALIVE={[first]=true}
+    local mod={_sms={same_owned_windup138=function()return true end}}
+    local env=setmetatable({mod=mod},{__index=_G})
+    module('SmartMelee','SmartMeleeTargetGeometry')(env)
+    module('SmartMelee','SmartMeleeTrigger')(env)
+    local trig=mod._melee_trigger23
+    local ctx={unit=unit}
+    local ws={template=weapon,action_name='windup',action_start_t=2,action_context_id146=4,clock_generation=2,slot='slot_primary'}
+    local old={source_action22='windup',source_context_id22=4,source_start_t22=2,clock_generation22=2,
+        source_at22=2.5,source_generation22=14,source_player22=unit,template22=weapon,source_slot22=ws.slot,
+        unit=first,source_unit22=first,source_domain22='main',epoch22=0}
+    trig.previous={owned=true,at=2.6,status=old,template=weapon,owner=unit,request_id22=1}
+    local lock={target19=first,kind='heavy',edge={},request21={request_id21=1,input_source23='melee_trigger'}}
+    local rival={unit=other}
+    local function pick(t)return trig:windup_target143(ctx,ws,t,rival,lock)end
+    assert(pick(2.61)==old and pick(2.69)==rival)
+    lock.request21.request_id21=2;assert(pick(2.61)==rival);lock.request21.request_id21=1
+    ws.action_context_id146=5;assert(pick(2.61)==rival);ws.action_context_id146=4
+    HEALTH_ALIVE[first]=false;assert(pick(2.61)==rival)
+    trig.reason='committed-target-changed'
+    trig.enabled=function()return true end;trig.busy=function()return false end
+    mod._smart_melee_charge_lock=lock
+    assert(not trig:cancel_if_owned(ctx,ws,2.61,{known137=true,lmb=false,lmb_hold=false,lmb_release=false,
+        rmb=false,rmb_pressed=false,special=false,special_hold=false,special_release=false,hard=false},{},{},1))
+    HEALTH_ALIVE=prev
+    print('PASS windup target proposal, sensor age, request and context loss, no block on target change')
+end

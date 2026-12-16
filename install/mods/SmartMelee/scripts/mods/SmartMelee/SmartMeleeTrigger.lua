@@ -377,6 +377,24 @@ return function(shared)
         rebound.transition_request_id22=previous.request_id22
         return rebound,action
     end
+    -- Retain the victim of the accepted request across a rival sensor
+    -- nomination. This is only a proposal. validate and commit both require
+    -- fresh contact with the actual sweep, including LOS, range and hostiles.
+    function T:windup_target143(ctx,ws,now,status,lock)
+        local prev=self.previous
+        local old=prev and prev.status
+        local request=lock and lock.request21
+        if not old or not old.unit or not old.source_generation22 or not request
+            or not prev.owned or prev.owner~=ctx.unit or prev.template~=ws.template
+            or not finite26(prev.at) or now<prev.at or now-prev.at>.12
+            or not prev.request_id22 or request.request_id21~=prev.request_id22
+            or request.input_source23~='melee_trigger' or lock.target19~=old.unit
+            or not HEALTH_ALIVE[old.unit] or not lock.edge or lock.edge._sms_special_lane
+            or lock.charge26 or (lock.kind~='light' and lock.kind~='heavy')
+            or not mod._sms.same_owned_windup138(lock,ctx,ws)
+            or not mod._sms.primary_context_valid_next22(old,ws,ctx,now) then return status end
+        return old
+    end
     function T:_request(ctx,ws,now,physical,service,training)
         self.plan_reason142=nil
         self.offensive_scope16=nil
@@ -447,6 +465,10 @@ return function(shared)
         local transition_action22
         local prior=self.previous
         local bridged=prior and prior.status
+        if status and existing and status.unit~=existing.target19 and not primary and not route
+            and phase=='EXISTING_COMMITMENT' then
+            status=self:windup_target143(ctx,ws,now,status,existing)
+        end
         if not status and prior and prior.owned==true and prior.owner==ctx.unit and prior.template==ws.template
             and prior.request_id22 and bridged and bridged.source_kind22=='OWNED_TRANSITION_FRESH_FIRST_SURFACE'
             and bridged.transition_request_id22==prior.request_id22 and now>=prior.at and now-prior.at<=.12
@@ -755,7 +777,9 @@ return function(shared)
             and physical.lmb==false and physical.lmb_hold==false and physical.lmb_release==false
             and physical.rmb==false and physical.rmb_pressed==false and physical.special==false
             and physical.special_hold==false and physical.special_release==false and physical.hard==false
-        local safety=self.reason=='attack-would-break-defense' or self.reason=='committed-target-changed'
+        -- Loss of a target ends input ownership. It is not a request for
+        -- a synthetic block which would cancel the native attack.
+        local safety=self.reason=='attack-would-break-defense'
         local can_observe=neutral and self:enabled() and not self:busy(now) and not safety
         if tx then
             local observing=can_observe and mod._sms.observe_denied_route139
