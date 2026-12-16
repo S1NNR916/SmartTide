@@ -4,6 +4,9 @@
 local M={}
 function M.route(auto_fire, profile, objective, supports)
     if auto_fire~=true then return "off" end
+    -- Each beam pulse belongs to a single native press. Neither legacy
+    -- charge-release nor the repeat controller owns that input sequence.
+    if profile and profile.mode and profile.mode.family=="beam" then return "off" end
     if objective==true then return "legacy" end
     local mode=profile and profile.mode
     -- Never route an unverified action through the generic legacy injector.

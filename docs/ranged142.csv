@@ -79,8 +79,8 @@ laspistol_p1_m1,action_shoot_hip,1,1,shoot_hit_scan,shoot_pressed,action_one_pre
 laspistol_p1_m1,action_shoot_zoomed,1,1,shoot_hit_scan,zoom_shoot,action_one_pressed:true,UNKNOWN,immediate_single_shot_pistol,SOURCE_LITERAL,hitscan,single,UNKNOWN,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION
 laspistol_p1_m3,action_shoot_hip,1,1,shoot_hit_scan,shoot_pressed,action_one_pressed:true,UNKNOWN,immediate_single_shot_pistol,SOURCE_LITERAL,hitscan,single,UNKNOWN,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION
 laspistol_p1_m3,action_shoot_zoomed,1,1,shoot_hit_scan,zoom_shoot,action_one_pressed:true,UNKNOWN,immediate_single_shot_pistol,SOURCE_LITERAL,hitscan,single,UNKNOWN,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION
-meltagun_p1_m1,action_shoot_long_beam,1,1,shoot_beam,UNKNOWN,,UNKNOWN,melta_gun,SOURCE_LITERAL,unknown,unknown,UNKNOWN,0.025,0,UNKNOWN,NOT_VERIFIED
-meltagun_p1_m1,action_shoot_short_beam,1,1,shoot_beam,UNKNOWN,,UNKNOWN,melta_gun,SOURCE_LITERAL,unknown,unknown,UNKNOWN,0.025,0,UNKNOWN,NOT_VERIFIED
+meltagun_p1_m1,action_shoot_long_beam,1,1,shoot_beam,UNKNOWN,,UNKNOWN,melta_gun,SOURCE_LITERAL,beam,pulse,UNKNOWN,0.025,0,off,SOURCE_ACTION_PROJECTION
+meltagun_p1_m1,action_shoot_short_beam,1,1,shoot_beam,UNKNOWN,,UNKNOWN,melta_gun,SOURCE_LITERAL,beam,pulse,UNKNOWN,0.025,0,off,SOURCE_ACTION_PROJECTION
 missile_launcher,action_shoot_hip,1,1,shoot_projectile,UNKNOWN,,UNKNOWN,immediate_single_shot,SOURCE_LITERAL,projectile,single,UNKNOWN,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION
 needlepistol_p1_m1,action_shoot_hip,1,1,shoot_hit_scan,shoot_pressed,action_one_pressed:true,UNKNOWN,needlepistol_burst,SOURCE_LITERAL,hitscan,single,1,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION
 needlepistol_p1_m1,action_shoot_zoomed,1,1,shoot_hit_scan,zoom_shoot,action_one_pressed:true,UNKNOWN,needlepistol_burst,SOURCE_LITERAL,hitscan,single,1,UNKNOWN,0,responsive,SOURCE_ACTION_PROJECTION

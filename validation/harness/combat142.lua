@@ -461,3 +461,37 @@ do
     HEALTH_ALIVE=prev
     print('PASS windup target proposal, sensor age, request and context loss, no block on target change')
 end
+do
+    local cycle=module("SmartAiming","SmartFireCycle")
+    local ranges=module("SmartAiming","SmartNativeRange")
+    local router=module("SmartAiming","SmartTriggerRouter")
+    local placeholder={}
+    setmetatable(placeholder,{__index=function()return placeholder end,__call=function()return {}end})
+    local env={settings=function(_,t)return t end,math=math,table={add_missing=function()end},require=function()return placeholder end}
+    local beams=assert(loadfile(arg[2].."/scripts/settings/projectile/beam_templates.lua","t",env))()
+    env.require=function(path)return path=="scripts/settings/projectile/beam_templates" and beams or placeholder end
+    local f=assert(io.open(arg[2].."/scripts/settings/equipment/weapon_templates/melta_guns/meltagun_p1_m1.lua"))
+    local src=f:read("*a"):gsub("^\239\187\191","")
+    f:close()
+    local wt=assert(load(assert(src:match("^(.-)weapon_template.anim_state_machine_3p")).." return weapon_template","@melta","t",env))()
+    wt.name="meltagun_p1_m1"
+    for _,length in ipairs({"short","long"}) do
+        local charge="action_charge_"..length
+        local name="action_shoot_"..length.."_beam"
+        local key=wt.actions[charge].start_input
+        local function validate(input,root)return input==key,root end
+        local a,n=cycle.resolve(wt,"none",validate,{alternate_active=length=="long"})
+        assert(n==name and a==wt.actions[name])
+        assert(cycle.resolve(wt,charge)==a and cycle.resolve(wt,name)==a)
+        assert(not cycle.resolve(wt,"action_shoot_braced_winddown",validate))
+        assert(not cycle.resolve(wt,"none",function()return true,"wrong" end))
+        local rate={auto_fire_time=.025}
+        local wp={mode=cycle.describe(a,rate),damage_action_name=name}
+        assert(wp.mode.family=="beam" and wp.mode.cadence=="pulse" and not cycle.continuous(a,rate))
+        assert(ranges.plan(wp,55,true).search==20 and ranges.plan(wp,10,false).search==10)
+        assert(router.route(true,wp,false)=="off" and router.route(true,wp,true)=="off")
+        local edge=wt.actions[charge].allowed_chain_actions.charged_enough
+        edge.action_name="wrong";assert(not cycle.resolve(wt,charge));edge.action_name=name
+    end
+    print("PASS both Melta charge roots, automatic beams, 20m limit and no repeat injection")
+end

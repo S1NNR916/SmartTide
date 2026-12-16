@@ -75,6 +75,8 @@ function M.active_native_range(wp)
         native=valid(mode.shotshell and mode.shotshell.range)
     elseif mode.family=='hitscan' or mode.family=='chain' then
         native=valid(fc.hit_scan_template and fc.hit_scan_template.range)
+    elseif mode.family=='beam' then
+        native=valid(fc.beam_template and fc.beam_template.range)
     elseif mode.family=='chain-lightning' then
         native=valid(wp.native_target_range146)
     elseif mode.family=='stream' then

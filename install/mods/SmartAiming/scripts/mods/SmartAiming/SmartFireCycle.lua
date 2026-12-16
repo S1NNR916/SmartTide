@@ -93,7 +93,7 @@ local function native_stream146(action)
 end
 function M.continuous(action,rate)
     if type(action)~='table' then return false end
-    if action.kind=='flamer_gas_burst' then return false end
+    if action.kind=='flamer_gas_burst' or action.kind=='shoot_beam' then return false end
     if native_stream146(action) then
         return action.total_time==math.huge and type(action.stop_input)=='string'
             and #action.stop_input>0
@@ -166,9 +166,47 @@ function M.native_state(wt,wa,c)
     return {name=mode,ads=not secondary and alternate,secondary_attack=secondary,
         transition=transition,action_name=name,action=action,native_charge_role=charge_role,source='native-components-and-action'}
 end
+-- Melta uses a positive edge followed by an automatic, uninterruptible beam.
+-- The primary and braced paths never wait for the player to release LMB.
+local function beam_config(action)
+    local fc=action and action.fire_configuration
+    local beam=fc and fc.beam_template
+    local damage=type(beam)=='table' and beam.damage
+    return action and action.kind=='shoot_beam' and action.only_consume_ammo_on_first_shot==true
+        and action.uninterruptible==true and damage and damage.impact and finite(damage.impact.radius)
+        and damage.impact.radius>0 and finite(beam.range) and beam.range>0 and beam
+end
+local function melta_mode(wt,current,validate,context)
+    local a=wt.actions
+    local long=current=='action_charge_long' or current=='action_shoot_long_beam'
+        or current=='none' and context and context.alternate_active==true
+    local name=long and 'action_shoot_long_beam' or 'action_shoot_short_beam'
+    local charge=long and 'action_charge_long' or 'action_charge_short'
+    local key=long and 'shoot_brace_pressed' or 'shoot_pressed'
+    local root,shot=a[charge],a[name]
+    local trigger=root and root.conditional_state_to_action_input
+    local chain=root and root.allowed_chain_actions
+    local edge=chain and chain.charged_enough
+    local winddown=shot and shot.allowed_chain_actions and shot.allowed_chain_actions.shoot_brace_winddown
+    if not beam_config(shot) or not root or root.kind~='charge' or root.start_input~=key
+        or not root.uninterruptible or not primary(wt.action_inputs,key)
+        or not trigger or not trigger.action_end or trigger.action_end.input_name~='charged_enough'
+        or not edge or edge.action_name~=name or not winddown
+        or winddown.action_name~='action_shoot_braced_winddown' or not a[winddown.action_name] then
+        return nil,nil,'beam-graph-unverified'
+    end
+    if current==name then return shot,name,'active' end
+    if current==charge then return shot,name,'native-beam-charging' end
+    if current=='none' and type(validate)=='function' then
+        local ok,legal,resolved=pcall(validate,key,charge)
+        if ok and legal==true and resolved==charge then return shot,name,'native-beam-ready' end
+    end
+    return nil,nil,'beam-unavailable'
+end
 function M.resolve(wt,current_name,validate,context)
     local actions=type(wt)=='table' and wt.actions
     if type(actions)~='table' then return nil,nil,'missing-template' end
+    if wt.name=='meltagun_p1_m1' then return melta_mode(wt,current_name,validate,context) end
     local current=actions[current_name]
     if ranged(current) then return current,current_name,'active' end
     local selected,selected_name,count=nil,nil,0
@@ -466,7 +504,8 @@ function M.describe(action,rate)
     local family='unknown'
     -- Projectile actions may carry shotshell metadata for presentation. Their
     -- native _shoot spawns ONE projectile, never a hitscan pellet salvo.
-    if kind=='shoot_projectile' or kind=='spawn_projectile' then family='projectile'
+    if beam_config(action) then family='beam'
+    elseif kind=='shoot_projectile' or kind=='spawn_projectile' then family='projectile'
     elseif shell then family=(tonumber(shell.num_pellets) or 2)>1 and 'pellets' or 'single-shell'
     elseif kind=='flamer_gas_burst' or fc.flamer_gas_template or kind:find('flame',1,true) then family='stream'
     elseif kind=='chain_lightning' then family='chain-lightning'
@@ -480,6 +519,7 @@ function M.describe(action,rate)
     local cadence=M.continuous(action,rate) and 'auto' or 'single'
     if type(rate)=='table' and finite(rate.max_shots) and rate.max_shots>1 then cadence='burst' end
     if charged then cadence='charged' end
+    if family=='beam' then cadence='pulse';charged=false end
     if kind=='spawn_projectile' and not action.use_charge or kind=='flamer_gas_burst' then cadence='single' end
     -- No validated native fire family means UNKNOWN, not an implicit semi-auto
     -- permit. In the client this occurs during wield, reload and ADS edges.
@@ -732,6 +772,16 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
         and valid_clock(clock) then
         local source=current._action_settings
         local earliest=M.self_chain_time146(source,selected_name,false)
+        if mode.family=='beam' and source and source.kind=='charge' then
+            earliest=nil
+            local next_action=source.allowed_chain_actions and source.allowed_chain_actions.charged_enough
+            local ends=native_field146(wa,'end_t')
+            if next_action and next_action.action_name==selected_name and valid_clock(ends) and ends>native_start then
+                mode.transition_wait=math.max(0,ends-clock)
+                mode.first_shot_delay=(mode.first_shot_delay or 0)+mode.transition_wait
+                mode.transition_confidence='native-charge-end'
+            end
+        end
         local scale=tonumber(wa.time_scale)
         if earliest and finite(scale) and clock>=wa.start_t then
             local handler=weapon._action_handler
