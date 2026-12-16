@@ -760,6 +760,10 @@ local function activation_select(mod,handler,id,objects,name,settings,raw,t,tran
     if r.kind=="spawn_projectile" and not r.quick and final then
         final=name=="action_release_drone" or name=="action_instant_release_drone"
     end
+    if r.kind=="dauntless_whip" and final then
+        final=name=="action_whip_left" and r.last_name=="action_aim_left"
+            and automatic=="ability_pressed" and consume==true
+    end
     if r.kind=="place_predicted_unit" and final then
         final=name=="action_place" and settings.unit_template_name==tx.id and r.release_owned and consume==true
     end
@@ -786,7 +790,8 @@ local function activation_action(mod,r,tx,action,pending)
     if r.quick and action._ability_type~=tx.def.slot then return end
     -- ActionZealotChannel inherits ActionAbilityBase, not ActionWeaponBase.
     if r.kind=="ordinary" and (action._ability~=o.selected or action._weapon_extension~=o.weapon) then return end
-    if r.kind=="dauntless_prayer" and name=="action_pray" then
+    if r.kind=="dauntless_prayer" and name=="action_pray"
+        or r.kind=="dauntless_whip" and name=="action_whip_left" then
         if action._weapon_extension~=o.weapon or action._weapon_action_component~=o.read
             or action._ability_type~=tx.def.slot then return end
     elseif r.kind~="ordinary" and r.kind~="zealot_channel" and (action._weapon~=o.equipped
@@ -1466,6 +1471,10 @@ local function activation_finish_before(mod,handler,lane,reason,t,next_params)
     end
     r.finishing=true
     local action=lane.running_action
+    if r.kind=="dauntless_whip" and action._is_server==true then
+        r.whip_shout143=action._shout_performed==true
+        r.whip_hits143=action._num_hits
+    end
     if r.kind=="zealot_channel" then
         r.channel_ticks=finite(action._num_ticks) and action._num_ticks or 0
         r.host_channel=action._is_server==true and r.host_tick==true
@@ -1592,6 +1601,10 @@ local function completed(r)
         elseif r.kind=="use_syringe" then
             return r.syringe_used==true and (r.terminal_reason=="action_complete" or r.terminal_reason=="unwield"
                 or r.terminal_reason=="new_interrupting_action")
+        elseif r.kind=="dauntless_whip" then
+            -- A paid local swing does not imply server damage, stun or a refund.
+            return (r.terminal_reason=="action_complete" or r.terminal_reason=="new_interrupting_action"
+                and r.return_started==true) and r.whip_shout143~=false
         elseif r.kind=="place_predicted_unit" then
             return r.local_placement143==true and (r.terminal_reason=="action_complete"
                 or r.terminal_reason=="unwield" or r.terminal_reason=="new_interrupting_action" and r.return_started)

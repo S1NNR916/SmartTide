@@ -97,6 +97,7 @@ return {
                 sub_widgets = {
                     { setting_id = "smart_dauntless_prayer", type = "checkbox", default_value = true },
                     { setting_id = "smart_dauntless_holy_grenade", type = "checkbox", default_value = true },
+                    { setting_id = "smart_dauntless_whip", type = "checkbox", default_value = true },
                     { setting_id = "smart_dauntless_buff_drone", type = "checkbox", default_value = true },
                     { setting_id = "smart_dauntless_banner", type = "checkbox", default_value = true },
                 },

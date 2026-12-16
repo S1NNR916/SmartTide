@@ -143,7 +143,7 @@ end
 M.registry = {
     dauntless_prayer = {class="dauntless",dynamic_slot=true,kind="dauntless_prayer",setting="smart_dauntless_prayer",gap=2,budget=1.0,weapon="dauntless_prayer",native_item="content/items/weapons/player/dauntless_beads"},
     dauntless_holy_grenade = {class="dauntless",dynamic_slot=true,kind="holy",setting="smart_dauntless_holy_grenade",gap=2,budget=2.0,throwable=true,weapon="holy_grenade",native_item="content/items/weapons/player/grenade_holy"},
-    dauntless_whip = {class="dauntless",dynamic_slot=true,kind="dauntless_whip",setting="smart_dauntless_whip",pending_route=true,weapon="dauntless_whip",native_item="content/items/weapons/player/dauntless_whip"},
+    dauntless_whip = {class="dauntless",dynamic_slot=true,kind="dauntless_whip",setting="smart_dauntless_whip",gap=.75,budget=.55,faith_action="dauntless_whip",weapon="dauntless_whip",native_item="content/items/weapons/player/dauntless_whip"},
     dauntless_banner = {class="dauntless",dynamic_slot=true,kind="dauntless_banner",setting="smart_dauntless_banner",gap=2,budget=1.4,faith_action="place_predicted_unit",weapon="dauntless_banner",native_item="content/items/weapons/player/dauntless_banner"},
     dauntless_buff_drone = {class="dauntless",dynamic_slot=true,kind="dauntless_buff_drone",setting="smart_dauntless_buff_drone",gap=2,budget=.9,faith_action="place_predicted_unit",weapon="dauntless_area_buff_drone",native_item="content/items/weapons/player/dauntless_drone_area_buff"},
     dauntless_syringe = {class="dauntless",dynamic_slot=true,kind="dauntless_syringe",setting="smart_dauntless_syringe",pending_route=true,weapon="dauntless_syringe",native_item="content/items/weapons/player/dauntless_syringe_p1_m1"},
@@ -863,6 +863,17 @@ function M.faith_graph143(def,w)
     local start=ending and ending.action_end and ending.action_end.input_name
     local link=start and wield.allowed_chain_actions and wield.allowed_chain_actions[start]
     if not link or not i or not a[link.action_name] then return false end
+    if def.faith_action=="dauntless_whip" then
+        local aim=a.action_aim_left
+        local auto=aim and aim.conditional_state_to_action_input and aim.conditional_state_to_action_input.auto_chain
+        local chain=aim and aim.allowed_chain_actions and aim.allowed_chain_actions.ability_pressed
+        local hit=a.action_whip_left
+        return start=="ability_pressed" and link.action_name=="action_aim_left"
+            and auto and auto.input_name==start and chain and chain[1] and chain[1].action_name=="action_whip_left"
+            and finite(chain[1].chain_time) and hit and hit.kind==def.kind and hit.target_enemies==true
+            and hit.consume_ability_usage_cost==true and hit.consume_usage_cost_at_start==true
+            and hit.conditional_state_to_action_input.action_end.input_name=="unwield_to_previous" or false
+    end
     if def.faith_action=="place_predicted_unit" then
         local aim=a.action_place_aim
         local release=aim and aim.allowed_chain_actions and aim.allowed_chain_actions.place_aim_end
@@ -882,7 +893,13 @@ function M.faith_opportunity143(s,def,a,near,mid)
     if not a or not finite(a.resource_payment) or not finite(a.resource)
         or a.resource<a.resource_payment then return end
     local allies=s.allies_near or 0
-    if def.kind=="dauntless_banner" then
+    if def.kind=="dauntless_whip" then
+        if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
+        local arc=count(s,a.whip_range143,a.whip_dot143)
+        if arc.high>0 or arc.unstaggered>=2 then
+            return "whip-forward-contact",66+arc.unstaggered+arc.high*3
+        end
+    elseif def.kind=="dauntless_banner" then
         if a.banner_active143~=false then return end
         if allies>0 and (near.unstaggered>=4 or mid.boss>0 or mid.high>=2
             or s.ally_danger and near.unstaggered>=2) then

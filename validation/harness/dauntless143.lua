@@ -59,3 +59,19 @@ for _,slot in ipairs({"grenade_ability","combat_ability"}) do
     end
 end
 print("PASS Banner and Buff Drone graphs, both slot taps, shared Faith and receipt-only settlement")
+for _,slot in ipairs({"grenade_ability","combat_ability"}) do
+    local s,a,d=sample("dauntless_whip",slot,20)
+    local w=weapon(d.weapon)
+    assert(P.faith_graph143(d,w))
+    a.whip_range143=5;a.whip_dot143=.55
+    for _,e in ipairs(s.enemies) do e.dot=.8 end
+    local tx,o,keys=start(s,a,d)
+    assert(not keys[slot.."_hold"] and not keys.action_one_pressed)
+    o.now=2.2;assert(not next(P.step(tx,o).inputs))
+    a.whip_dot143=.95;assert(#P.candidates(s,{})==0)
+    s.enemies[1].dot=.99;s.enemies[1].elite=true
+    assert(#P.candidates(s,{})==1)
+    s.enemies[1].visible=false;assert(#P.candidates(s,{})==0)
+    s.enemies[1].visible=true;s.enemies[1].distance=6;assert(#P.candidates(s,{})==0)
+end
+print("PASS native Whip automatic left chain, focused cone, distance and no repeated hold")

@@ -608,6 +608,14 @@ function M.install(mod, h)
                     local native_prayer=TalentSettings26 and TalentSettings26.dauntless and TalentSettings26.dauntless.abilities.prayer
                     prayer_range33=native_prayer and native_prayer.radius
                 end
+                local whip143
+                if id=="dauntless_whip" then
+                    local tpl=WT and WT[d.weapon]
+                    local swing=tpl and tpl.actions and tpl.actions.action_whip_left
+                    local focused=call(ext(ctx.unit,"talent_system"),"has_special_rule","dauntless_ability_whip_focused_attacks")
+                    if swing and focused==true then whip143=swing.focused_attack
+                    elseif focused==false then whip143=swing end
+                end
                 if d.dynamic_slot then
                     -- Preserve the shared active guard for Prayer and unknown
                     -- routes. The exact Holy G item has a separate native slot
@@ -676,6 +684,8 @@ function M.install(mod, h)
                     periodic_seconds=periodic_seconds,
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     resolved_definition33=d.dynamic_slot and d or nil,
+                    whip_range143=whip143 and whip143.shout_range,
+                    whip_dot143=whip143 and whip143.shout_dot,
                     banner_active143=id=="dauntless_banner" and call(ext(ctx.unit,"buff_system"),
                         "has_buff_using_buff_template","dauntless_banner_buff"),
                     drone_radius143=id=="dauntless_buff_drone" and TalentSettings26 and TalentSettings26.dauntless
