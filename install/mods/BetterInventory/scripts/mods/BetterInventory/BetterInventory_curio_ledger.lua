@@ -696,28 +696,6 @@ function CurioLedger.conflict(state,c)
     return false
 end
 
-function CurioLedger.exposed(state,owner,currency,scope)
-    local amount=0
-    local function add(r)
-        local w=type(r.wallet112)=="table" and r.wallet112 or r
-        local k=w.currency or r.currency or (r.store=="mark" and "marks" or (r.store=="credit" or r.store=="credit_goods") and "credits")
-        if k and k~=currency or not k and currency~="credits" and currency~="marks" then return end
-        local person=w.owner or r.character_id
-        if scope and scope~="account" and person and person~=owner and person~=state.account_key
-            and w.scope~="account" and r.character_id~=owner then return end
-        local n=tonumber(w.price or w.quote or w.amount or r.price)
-        amount=amount+(n and n>=0 and n or math.huge)
-    end
-    if not state.storage or state.storage.opaque and (currency=="credits" or currency=="marks") then return math.huge end
-    for _,row in pairs(state.storage.open) do add(row) end
-    local a=state.rotation_history.accounts[state.account_key]
-    for _,row in pairs(a.pending_operations) do
-        local value=type(row)=="table" and type(row.cost)=="table" and tonumber(row.cost[currency])
-        if value and value>0 and (scope=="account" or not scope or row.owner==owner) then amount=amount+value end
-    end
-    return amount
-end
-
 -- The original buyer owns dispatch and settlement. Extend its rotation
 -- write only with the fields needed for crash-safe no-replay and follow-up.
 function CurioLedger.remember(mod,state,c,wallet)

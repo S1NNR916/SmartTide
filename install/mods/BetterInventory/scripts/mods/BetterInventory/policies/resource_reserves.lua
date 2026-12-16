@@ -14,34 +14,30 @@ local function amount(value)
         and value >= 0 and value == math.floor(value) and value or nil
 end
 -- StoreService.combined_wallets uses account rows before character rows.
--- Preserve that native resolution, but never guess between duplicate rows
--- within one scope or accept a sparse/malformed native wallet snapshot.
+-- A missing or ambiguous balance affects only recipes spending that currency.
 function Policy.owner_wallet_rows71(account,character,owner)
-    if type(owner)~='string' or owner=='' then return nil end
-    local out,combined={scope62={},sequence109={} },{}
-    for scope_index,rows in ipairs({account or false,character or false}) do
-        if type(rows)~='table' then return nil end
-        local seen,count={},0
-        for k,row in pairs(rows) do
-            if type(k)~='number' or k<1 or k~=math.floor(k) or k>#rows
-                or type(row)~='table' or type(row.balance)~='table'
-                or type(row.balance.type)~='string' then return nil end
-            local kind=row.balance.type
-            if kind=='credits' or kind=='plasteel' or kind=='diamantine' or kind=='marks' then
-                local v=amount(row.balance.amount)
-                if seen[kind] or v==nil then return nil end
-                seen[kind]=true
-                if out[kind]==nil then
-                    out[kind]=v;out.scope62[kind]=scope_index==1 and 'account' or owner
-                    out.sequence109[kind]=tonumber(row.lastTransactionId)
+    local result={scope62={}}
+    for index,rows in ipairs({account or false,character or false}) do
+        local seen={}
+        if type(rows)=="table" then
+            for _,row in ipairs(rows) do
+                local balance=type(row)=="table" and row.balance
+                local kind=type(balance)=="table" and balance.type
+                if kind and (kind=="marks" or FLOORS.RESERVE_STANDARD[kind]~=nil) then
+                    if seen[kind] then
+                        result[kind]=nil
+                    elseif not result.scope62[kind] then
+                        seen[kind]=true
+                        result.scope62[kind]=index==1 and "account" or owner
+                        if index==1 or not row.owner or tostring(row.owner)==tostring(owner) then
+                            result[kind]=amount(balance.amount)
+                        end
+                    end
                 end
             end
-            count=count+1
         end
-        if count~=#rows then return nil end
-        for _,row in ipairs(rows) do combined[#combined+1]=row end
     end
-    return out,combined
+    return result
 end
 local function verified_godroll(purchase)
     if type(purchase) ~= 'table' then return false end

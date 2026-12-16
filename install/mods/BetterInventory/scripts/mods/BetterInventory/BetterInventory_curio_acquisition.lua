@@ -1584,8 +1584,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
                 and state.storage and not state.storage_error and not state.storage.pending[id]
         end,
         available=function(owner,k,amount,price)
-            local balance=amount-CurioLedger.exposed(state,owner,k,"account")
-            return CurioStore.inventory.reserve.can_spend_single(k,balance,price)
+            return CurioStore.inventory.reserve.can_spend_single(k,amount,price)
         end,
 		guard = guard, acquire = acquire, release = release,
 		context = function()

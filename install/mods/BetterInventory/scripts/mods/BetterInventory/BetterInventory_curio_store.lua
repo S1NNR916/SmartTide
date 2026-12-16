@@ -677,21 +677,11 @@ local function optional_call(obj,method,...)
     if not obj or type(obj[method])~="function" then return Promise.resolved(false) end
     return read_optional(track_read_promise(call_promise(obj,obj[method],...)))
 end
-local function wallet_for(s,owner,account,personal)
-    local wallet=Reserve.owner_wallet_rows71(account or {},personal or {},owner)
-    if not wallet then return end
-    for _,k in ipairs({"credits","marks","plasteel","diamantine"}) do
-        if wallet[k] then
-            wallet[k]=wallet[k]-dependencies.ledger.exposed(dependencies.state,owner,k,wallet.scope62[k])
-        end
-    end
-    return wallet
-end
 function CurioStore.wallet(s,owner)
     local w=Managers.backend.interfaces.wallet
     return Promise.all(optional_call(w,"account_wallets"),optional_call(w,"character_wallets",owner)):next(function(rows)
         if not rows[1] and not rows[2] then return false end
-        return wallet_for(s,owner,rows[1],rows[2]) or false
+        return Reserve.owner_wallet_rows71(rows[1] or {},rows[2] or {},owner) or false
     end)
 end
 

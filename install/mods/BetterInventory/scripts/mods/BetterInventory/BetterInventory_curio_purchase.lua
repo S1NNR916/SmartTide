@@ -227,15 +227,10 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				return rejected("matching target wallet was unavailable")
 		end
 
-			local state=dependencies.state
             local ledger=dependencies.ledger
             local reserve=dependencies.store.inventory.reserve
-            for _,currency in ipairs({"marks","credits","plasteel","diamantine"}) do
-                local balance=current.balances[currency]
-                if balance then current.balances[currency]=balance-ledger.exposed(state,current.character_id,currency,current.balances.scope62[currency]) end
-            end
             local policy=reserve.policy_for_purchase(current)
-            local admitted=reserve.can_spend_single_for(current.currency,current.balances[current.currency],current.price,policy,current)
+            local admitted=reserve.can_spend_single_for(current.currency,available,current.price,policy,current)
             if current.kind=="fodder" then
                 admitted=admitted and reserve.can_spend_for(current.balances,current.cost,"RESERVE_MASTERY_POWER_CAP")
             end
