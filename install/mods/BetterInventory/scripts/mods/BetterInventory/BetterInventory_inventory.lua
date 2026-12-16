@@ -193,7 +193,7 @@ local function known_slots(item)
 end
 
 function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
-    local s={account=state.account_key,storage=state.storage,profiles=result.profiles,gear=result.gear,tracks=tracks,
+    local s={account=state.account_key,storage=state.storage,purchases=state.purchases,profiles=result.profiles,gear=result.gear,tracks=tracks,
         profiles_by_id={},saves={},pending={},hold_claim={},entries={},by_id={},groups={},gadgets={},marks={},enabled={},wallets={},
         priority=mod:get("bi_material_priority46"),floor=Reserve.floor(),candidates={},unknown={},eligible={}}
     local save=Managers.save
@@ -244,7 +244,7 @@ function Inventory.snapshot(mod,result,tracks,state,enabled,curio_info,tick)
                 g={items={},marks=marks,marks_known=known,owner=owner,pattern=pattern}
                 s.groups[key]=g
             end
-            e.purchase=s.storage and s.storage.targets and s.storage.targets[id]
+            e.purchase=s.purchases[id]
             if e.purchase and e.purchase.character_id~=owner then e.purchase=nil end
             Weapon.grade(e,g.marks,true)
             if not e.verdict then s.unknown[key]=true g.unknown=true end
@@ -449,7 +449,7 @@ function Inventory.actions(mod,s,tick)
             elseif e.ordinary and e.replacement and not e.unavailable and not e.shared and e.active then
                 if e.surplus and not e.locked and e.power and e.rarity>0 and s.rules and s.tracks and not s.pending[e.replacement.gear_id] then
                     local donor,done=XP.track_for(e,s.tracks,s.rules,s.frontier.needs)
-                    local ready=s.storage and s.storage.prepared[e.gear_id]
+                    local ready=e.purchase and e.purchase.track and e.purchase
                     local can_native=not item.no_crafting and e.power>=s.rules.min_expertise and e.rarity>=s.rules.min_rarity
                     local decision=Disposition.decide({verified_surplus=e.surplus,protection_known=true,strict_godroll=e.strict,
                         alt_godroll=e.alternative,projected_godroll=e.projected,mastery_known=next(s.tracks)~=nil,mastery_maxed=done==true,
@@ -480,13 +480,11 @@ function Inventory.actions(mod,s,tick)
     end
     -- Do not order another grey while one already bought for this cap
     -- is still waiting for a green upgrade or a native eligibility read.
-    if s.storage then
-        for id,receipt in pairs(s.storage.prepared) do
+    for id,receipt in pairs(s.purchases) do
             local owned=s.by_id[id]
             if owned and owned.owner==receipt.character_id and receipt.track then
                 s.frontier.needs[receipt.track]=nil
             end
-        end
     end
     if has_donor or #prepare>0 or not next(s.frontier.needs) then s.frontier.paid=false end
     local dispose=mod:get("automatic_curio_godroll_cleanup_weaker_copies")~=false

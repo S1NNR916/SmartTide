@@ -533,11 +533,12 @@ end
 
 
 local function price_valid(offer,now)
-    if not now or type(offer)~="table" or not offer_is_active(offer) then return false end
+    if type(offer)~="table" or not offer_is_active(offer) or not offer.price then return false end
     local price=offer.price
     local front=offer._store_front
     local data=front and front.data
     local expiry=data and (data.currentRotationEnd or data.catalog and data.catalog.validTo)
+    if not now and (expiry or price.validFrom or price.validTo) then return false end
     if expiry and (not tonumber(expiry) or tonumber(expiry)<=now) then return false end
     return price and price.amount and (not price.validFrom or tonumber(price.validFrom) and now>tonumber(price.validFrom))
         and (not price.validTo or tonumber(price.validTo) and now<tonumber(price.validTo))
@@ -706,7 +707,6 @@ end
 local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_offer_keys)
     local ds=Managers.data_service
     local state=dependencies.state
-    local ledger=dependencies.ledger
     local revision=dependencies.guard.revision()
     local profiles_service=ds.profiles
     if not profiles_service or type(profiles_service.fetch_all_profiles)~="function" then
@@ -789,7 +789,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
                                 if ok and c then
                                     local k=candidate_key(c)
                                     local reserve=Reserve.policy_for_purchase(c)
-                                    local blocked=processed_offer_keys[k] or ledger.conflict(state,c)
+                                    local blocked=processed_offer_keys[k]
                                     if not seen[k] and not blocked and (not wallet or wallet[c.currency]==nil
                                         or Reserve.can_spend_single_for(c.currency,wallet[c.currency],c.price,reserve,c)) then
                                         seen[k]=true
@@ -803,7 +803,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
                         end
                     end
                 end
-                if now and complete and state.storage and not state.storage_error and #s.candidates==0 and s.rotation_boundary_ms then
+                if now and complete and #s.candidates==0 and s.rotation_boundary_ms then
                     if state.catalogue_revision~=revision then state.catalogue_rest={} end
                     state.catalogue_revision=revision
                     state.catalogue_rest[p.character_id]=s.rotation_boundary_ms

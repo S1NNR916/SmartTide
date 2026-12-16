@@ -36,7 +36,7 @@ local MAX_ERROR_TEXT_LENGTH = 1000
 local ROTATION_HISTORY_SETTING_ID = "_automatic_curio_rotation_history"
 
 local state = {
-    earned={}, lane=0, cursors={}, retry={},
+    earned={}, lane=0, cursors={}, retry={}, purchases={},
 	active_context = nil,
 	account_key = nil,
 	rotation_history = nil,
@@ -75,7 +75,6 @@ local processed_offer_keys = {}
 -- outlive context changes or a re-entered context could buy the same offer
 -- twice. "unknown" (ambiguous timeout) is kept too unless the store rotated.
 local function clear_processed_offer_keys(keep_unknown)
-    keep_unknown=true
 	-- Mutate in place: a pass already running holds this table.
 	for key, value in pairs(processed_offer_keys) do
 		if not (value == "in_flight" or keep_unknown and value == "unknown") then
@@ -542,7 +541,7 @@ CurioLedger.configure({
 	log_info = log_info,
 	on_account_changed = function()
 		CurioProfiles.reset_context()
-        state.earned={} state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
+        state.earned={} state.purchases={} state.retry={} state.coverage=nil state.last_tracks=nil state.curio_keepers=nil
         state.catalogue_rest={} state.catalogue_until=nil approval={}
 		processed_offer_keys = {}
 	end,
@@ -570,7 +569,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 end
 
 CurioStore.configure({
-    state=state,ledger=CurioLedger,guard=ports,
+    state=state,guard=ports,
 	application_time = application_time,
 	archetype_name = archetype_name,
 	cache_profiles = cache_profiles,
@@ -594,7 +593,7 @@ CurioStore.configure({
 })
 
 CurioPurchase.configure({
-    state=state,ledger=CurioLedger,store=CurioStore,now=server_time,
+    store=CurioStore,now=server_time,
 	call_promise = call_promise,
 	candidate_key = candidate_key,
 	context_is_current = context_is_current,
@@ -1008,7 +1007,6 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 	local insufficient = {}
 	local report_account_key = state.account_key
 	local report_context = state.active_context
-	local boundary_committed = false
 	local chain = Promise.resolved()
 	local pass = {}
 	local reported = false
@@ -1057,7 +1055,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 	end
 
 	-- Backend logout cancelled a POST that may have reached the server; it never
-	-- settles. Report once as uncertain; its offer key and boundary stay committed.
+	-- settles. Report once as uncertain; its offer key stays protected.
 	function pass.abandon()
         if purchase_lease then runtime.release("automatic_purchase",purchase_lease) purchase_lease=nil end
 		local uncertain = posts_inflight > 0
@@ -1074,37 +1072,18 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 
 	state.purchase_pass = pass
 
-	local function commit_before_purchase()
-		if boundary_committed then
-			return
-		end
-
-		boundary_committed = commit_rotation_boundary(mod, boundary_ms, state.active_context)
-	end
-
-    local function purchase_dispatched(current,wallet)
-        if not runtime.current(owned_policy) then return end
-        commit_before_purchase()
-
-		if not boundary_committed then
-			-- Raised before the POST: the pass stops safely and nothing is spent.
-			error("rotation boundary could not be committed before purchase")
-		end
-
-		purchase_lease=runtime.acquire("automatic_purchase")
-        if not purchase_lease then return end
-        local ok,receipt=pcall(CurioLedger.remember,mod,state,current,wallet)
-        if not ok or not receipt then
-            runtime.release("automatic_purchase",purchase_lease)
-            purchase_lease=nil
-            log_info(mod,"Could not persist the selected offer before purchase.")
-            return
+    local function purchase_dispatched()
+        if not runtime.current(owned_policy) then return false end
+        purchase_lease=runtime.acquire("automatic_purchase")
+        if not purchase_lease then
+            log_diagnostic(mod,"Purchase deferred: current account operation.")
+            return false
         end
-        state.pass_dispatched = true
-        state.purchase_requests_inflight = state.purchase_requests_inflight + 1
-		posts_inflight = posts_inflight + 1
-        return receipt
-	end
+        state.pass_dispatched=true
+        state.purchase_requests_inflight=state.purchase_requests_inflight+1
+        posts_inflight=posts_inflight+1
+        return true
+    end
 
 	local function purchase_settled()
         if purchase_lease then runtime.release("automatic_purchase",purchase_lease) purchase_lease=nil end
@@ -1132,6 +1111,14 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 
 			return revalidate_and_purchase(mod, token, candidate, purchase_dispatched, purchase_settled):next(function(result)
 				if result and result.status == "purchased" and result.candidate then
+                    local c=result.candidate
+                    -- Hints for a confirmed physical purchase in this session only.
+                    -- The next profile read still has to find and grade the actual item.
+                    if report_account_key==state.account_key and result.gear_id and
+                        (c.kind=="fodder" or c.projected_target37) then
+                        state.purchases[result.gear_id]={character_id=c.character_id,track=c.track,
+                            source=c.weapon_template,target=c.replacement_target_template,replaces=c.replaces}
+                    end
 					if consecrate_purchases and result.candidate.curio_is_godroll==true then
 						local saved, save_error = pcall(Consecration.enqueue, mod, report_account_key, result.candidate.character_id, result.purchased_items)
 						if not saved then log_info(mod, "Could not persist Curio consecration receipt: " .. tostring(save_error)) end
@@ -1160,13 +1147,8 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 			return
 		end
 
-		-- No purchase was dispatched, but the current pass completed its full
-		-- candidate queue. Consume this rotation after final evaluation so empty
-		-- and insufficient-funds passes do not repeat on every context entry.
-		if not boundary_committed then
-			commit_rotation_boundary(mod, boundary_ms, state.active_context)
-		end
-
+        -- One pass selects one offer. The refreshed catalogue, not this
+        -- purchase, decides when a rotation has no candidates left.
 		finish_pass()
 
 		if not claim_report() then
@@ -1370,7 +1352,6 @@ local function start_scan(mod)
             local c=selected.candidate
             c.snapshot=s
             local boundary=s.rotation_boundary_ms or fallback_rotation_boundary(server_time())
-            if not boundary then finish_pass() return end
             state.rotation_boundary_ms=boundary
             purchase_candidates(mod,token,{c},boundary,scan_result.owned_policy)
         elseif selected.kind=="curio" then
@@ -1493,7 +1474,7 @@ CurioAcquisition.on_backend_logout = function()
 	state.purchase_requests_inflight = 0
     if state.policy_lease then runtime.release("inventory_policy",state.policy_lease) end
     state.optional={} state.work=nil state.coverage=nil
-    state.policy_lease=nil state.storage=nil state.reader=nil state.storage_error=nil state.rotation_history=nil state.earned={} state.last_tracks=nil approval={}
+    state.policy_lease=nil state.storage=nil state.reader=nil state.storage_error=nil state.rotation_history=nil state.earned={} state.purchases={} state.last_tracks=nil approval={}
 	pcall(Consecration.on_backend_logout)
 	CurioAcquisition.cancel()
 end

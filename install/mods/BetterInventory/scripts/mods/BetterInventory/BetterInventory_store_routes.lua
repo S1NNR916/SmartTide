@@ -46,20 +46,14 @@ function M.apply(candidate,route,enabled)
     candidate.store_label='Sire Melk'
     return candidate
 end
--- The durable ledger deliberately folds Melk's two native catalogues into
--- one receipt namespace. Actual selected offers retain the exact dispatch
--- catalogue; only an already settled receipt uses this alias comparison.
-function M.receipt_matches75(receipt,store,catalogue)
-    if type(receipt)~='table' then return false end
-    if store==nil or store=='credit' then
-        return (catalogue==nil or catalogue=='personal') and receipt.store=='credit' and receipt.store_catalogue=='personal'
-    end
-    return store=='mark' and (catalogue=='personal' or catalogue=='public_filtered')
-        and receipt.store=='mark' and receipt.store_catalogue=='mark_aliases'
-end
 function M.key(candidate)
     -- Same offer in Melk's two catalogues is one purchase; Armoury cannot collide.
     local store=candidate.store_kind=='mark' and 'mark:' or candidate.store_kind=='credit_goods' and 'goods:' or ''
-    return tostring(candidate.character_id or '?')..':'..store..tostring(candidate.offer_id or '?')
+    local id=tostring(candidate.character_id or '?')..':'..store..tostring(candidate.offer_id or '?')
+    -- Brunt public prices are reusable only after confirmed XP progression.
+    if candidate.store_kind=='credit_goods' and candidate.kind=='fodder' then
+        return id..':'..tostring(candidate.track)..':'..tostring(candidate.xp_before)
+    end
+    return id
 end
 return M

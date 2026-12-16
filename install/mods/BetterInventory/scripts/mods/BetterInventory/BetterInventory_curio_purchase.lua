@@ -114,7 +114,7 @@ local function find_wallet(wallets, currency)
 
 	for index = 1, #wallets do
 		local wallet = wallets[index]
-		local balance = wallet and wallet.balance
+		local balance = type(wallet)=="table" and wallet.balance
 
 		if balance and balance.type == currency then
 			return wallet
@@ -141,8 +141,6 @@ local function fetch_target_wallet(candidate)
 
 	local read=dependencies.store.read_optional
     return Promise.all(read(account_promise),read(character_promise)):next(function(results)
-		local amounts=dependencies.store.inventory.reserve.owner_wallet_rows71(results[1] or {},results[2] or {},candidate.character_id)
-        if not amounts then return rejected("wallet owner unavailable") end
         local account_wallet = find_wallet(results and results[1], candidate.currency)
 		local character_wallet = find_wallet(results and results[2], candidate.currency)
 		local wallet = account_wallet or character_wallet
@@ -154,7 +152,9 @@ local function fetch_target_wallet(candidate)
         local front=candidate.offer._store_front
         if account_wallet and account_wallet.owner and tostring(account_wallet.owner)~=tostring(front.account_id) then return rejected("wallet owner mismatch") end
         if not account_wallet and wallet and tostring(wallet.owner or front.wallet_owner)~=tostring(candidate.character_id) then return rejected("wallet owner mismatch") end
-        candidate.balances=amounts
+        if candidate.kind=="fodder" then
+            candidate.balances=dependencies.store.inventory.reserve.owner_wallet_rows71(results[1],results[2],candidate.character_id)
+        end
         return wallet
 	end)
 end
@@ -220,14 +220,13 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				return
 			end
 
-			local balance = wallet and wallet.balance
+			local balance = type(wallet)=="table" and wallet.balance
 			local available = balance and tonumber(balance.amount)
 
 			if not wallet or not balance or balance.type ~= current.currency or not available then
 				return rejected("matching target wallet was unavailable")
 		end
 
-            local ledger=dependencies.ledger
             local reserve=dependencies.store.inventory.reserve
             local policy=reserve.policy_for_purchase(current)
             local admitted=reserve.can_spend_single_for(current.currency,available,current.price,policy,current)
@@ -250,10 +249,8 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				return rejected("StoreService.purchase_item_with_wallet is unavailable")
 			end
 
-			-- The dispatch callback may refuse (fail closed) before any POST is sent.
-			if not dependencies.store.price_valid(offer,dependencies.now()) or ledger.conflict(state,current) then return end
-            local receipt=on_purchase_dispatch(current,wallet)
-            if not receipt then return end
+            if not dependencies.store.price_valid(offer,dependencies.now()) or processed_offer_keys[key] then return end
+            if on_purchase_dispatch and not on_purchase_dispatch() then return end
 
 			processed_offer_keys[key] = "in_flight"
 
@@ -267,6 +264,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				end
 			end
 			local purchase_promise = call_promise(store_service, store_service.purchase_item_with_wallet, current.offer, wallet)
+            log_diagnostic(mod, "Native purchase dispatched: "..current.store_kind.." / "..current.kind)
 
 			if not purchase_promise or type(purchase_promise.next) ~= "function" or type(purchase_promise.catch) ~= "function" then
 				settle_purchase()
@@ -276,19 +274,19 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 			end
 
 			return purchase_promise:next(function(purchase_result)
+                settle_purchase()
                 local items=type(purchase_result)=="table" and purchase_result.items
-                local id=ledger.purchased(mod,state,receipt,items)
-                if not id then return rejected("ambiguous purchase") end
-                -- Native StoreService has already applied the purchase. Require
-                -- matching gear before spending again or changing equipment.
-                local gear=Managers.backend.interfaces.gear
-                return dependencies.store.read_optional(call_promise(gear,gear.fetch)):next(function(rows)
-                    if not ledger.received(mod,state,receipt,id,rows,current) then return rejected("unconfirmed inventory") end
-                    settle_purchase()
-                    if current.kind=="fodder" then processed_offer_keys[key]=nil
-                    else processed_offer_keys[key]="complete" end
-                    return {candidate=current,purchased_items=items,status="purchased"}
-                end)
+                local item=type(items)=="table" and items[1]
+                local id=type(item)=="table" and (item.uuid or item.gear_id or item.gearId)
+                local owner=type(item)=="table" and (item.characterId or item.character_id)
+                local master=type(item)=="table" and item.masterDataInstance
+                if type(id)~="string" or id=="" or owner and owner~=current.character_id
+                    or master and master.id and master.id~=current.master_id then
+                    return rejected("native purchase did not confirm the requested item")
+                end
+                processed_offer_keys[key]="complete"
+                log_diagnostic(mod, "Native purchase settled: "..current.store_kind.." / "..current.kind)
+                return {candidate=current,purchased_items=items,status="purchased",gear_id=id}
 			end):catch(function(error_value)
 				settle_purchase()
 				-- A timeout can be ambiguous after the POST reaches the backend. Keep the

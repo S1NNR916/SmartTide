@@ -288,8 +288,8 @@ function GodrollStore.assign(group)
     -- Use that physical copy for its intended mark only if the source stays covered.
     for _,e in ipairs(group.items) do
         local receipt=e.purchase
-        local dest=receipt and receipt.target_template68
-        if dest and dest~=e.template and receipt.source_template68==e.template and e.targets[dest] and not pinned[e] and not e.shared then
+        local dest=receipt and receipt.target
+        if dest and dest~=e.template and receipt.source==e.template and e.targets[dest] and not pinned[e] and not e.shared then
             local prior
             for _,other in ipairs(group.items) do
                 if other~=e and other.template==e.template and other.strict and not other.pending and not other.intended
