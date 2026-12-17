@@ -73,12 +73,6 @@ function M.defer_maintenance(core,now,emergency)
     return false
 end
 
-function M.age_phase(r,now)
-    if not r or not finite(now) or not finite(r.last_seen_t) or now<r.last_seen_t
-        or now-r.last_seen_t>0.25 or r.alive==false then return 'EXPIRED' end
-    return r.phase14609 or 'OBSERVED'
-end
-
 local function eligible(r, now)
     if type(r)~='table' or not r.unit or r.alive==false or r.recovering
         or r.phase14609=='RECOVERING' or r.committed~=true or r.intersects~=true

@@ -459,51 +459,6 @@ return function(shared)
         return ok and ext and unit or nil
     end
 
-    function _spawn_manager_local_player()
-        local state = Managers.state
-        local spawn = state and state.player_unit_spawn
-        if not spawn or type(spawn.alive_players) ~= "function" then return nil, nil end
-
-        local ok, alive_players = pcall(spawn.alive_players, spawn)
-        if not ok or type(alive_players) ~= "table" then return nil, nil end
-
-        local single, single_count = nil, 0
-        for _, player in pairs(alive_players) do
-            if _player_unit(player) then
-                single = player
-                single_count = single_count + 1
-
-                if type(player.local_player_id) == "function" then
-                    local ok_id, id = pcall(player.local_player_id, player)
-                    if ok_id and id == 1 then
-                        return player, "spawn-local-id"
-                    end
-                end
-
-                if player.remote == false then
-                    return player, "spawn-nonremote"
-                end
-            end
-        end
-
-        if single_count == 1 then return single, "spawn-single" end
-        return nil, nil
-    end
-
-    function _orientation_unit(self)
-        if not self then return nil, nil end
-        local candidates = {
-            { self._unit, "orientation-unit" },
-            { self._player_unit, "orientation-player-unit" },
-            { self._owner_unit, "orientation-owner-unit" },
-        }
-        for i = 1, #candidates do
-            local unit, source = candidates[i][1], candidates[i][2]
-            if _alive(unit) then return unit, source end
-        end
-        return nil, nil
-    end
-
     function _owner_player(unit)
         if not _alive(unit) then return nil end
         local spawn = Managers.state and Managers.state.player_unit_spawn

@@ -36,23 +36,4 @@ function M.threat(s)
         return "beast_vomit",0.25,"beast-visible-vomit-corridor"
     end
 end
-function M.best_rescue(s,id,a)
-    local caps=s.beast_caps and s.beast_caps[id]
-    if not caps then return nil end
-    local best,quality
-    for _,e in ipairs(s.enemies or {}) do
-        local cap=caps[e.unit]
-        if cap and e.beast_rescue and e.alive and e.visible and not e.controlled and not e.forbidden
-            and e.distance<=cap.range and e.distance>=(cap.min_distance or 0)
-            and e.dot>=(cap.dot or -1) then
-            -- Fast native release first, then economical finite ammunition.
-            local q=(cap.forced and 30 or 0)+(cap.throwable and 0 or 40)-e.distance*.5
-            if not quality or q>quality then
-                best={unit=e.unit,enemy=e,value=q,beast_rescue=true,release_type=cap.release_type}
-                quality=q
-            end
-        end
-    end
-    return best
-end
 return M

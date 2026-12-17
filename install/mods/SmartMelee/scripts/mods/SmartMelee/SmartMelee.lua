@@ -176,12 +176,6 @@ local private_chat19
 mod:hook_safe("ConstantElementChat","_handle_input",function(chat)
     if chat and type(chat._add_message)=="function" then private_chat19=chat end
 end)
-function mod.smartmelee_priority_candidate146(player_unit,now)
-    local c=core()
-    if mod:is_enabled() and c and c._sms and c._sms.priority_candidate146 then
-        return c._sms.priority_candidate146(player_unit,now)
-    end
-end
 
 mod:command("smartmelee_plan_status","Selected native combo / damage / charge forecast",function()
     local c=core();local p=c and c._smart_melee_plan or {};local d=p.decision_engine or {};local f=p.first or {}

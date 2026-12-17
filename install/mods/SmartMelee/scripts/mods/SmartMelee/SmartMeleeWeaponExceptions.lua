@@ -38,10 +38,6 @@ function M.classify(template, current_action, edge)
     end
     return rule
 end
-function M.check_action(actions, name)
-    return type(name) == 'string' and type(actions) == 'table'
-        and type(actions[name]) == 'table'
-end
 -- ALPHA: classify actual native action semantics, never infer tactical merit.
 function M.native_special_class146(action)
     if type(action)~='table' then return 'unknown' end

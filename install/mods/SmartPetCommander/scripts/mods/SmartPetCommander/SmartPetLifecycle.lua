@@ -8,7 +8,6 @@ return function(shared)
     local _clear_outlines = shared._clear_outlines
     local _ctx = shared._ctx
     local _dbg = shared._dbg
-    local _env = shared._env
     local _flame_aim_body = shared._flame_aim_body
     local _flame_fail_current = shared._flame_fail_current
     local _heal_aim_body = shared._heal_aim_body

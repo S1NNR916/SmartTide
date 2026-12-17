@@ -95,16 +95,6 @@ function M.offensive_tier(unit, breed)
     if not M.is_daemonhost_breed(b) then return 0 end
     return M.status(unit,b)=="active" and 1 or -1
 end
-function M.offensive_priority(unit,breed,ordinary_score)
-    local tier=M.offensive_tier(unit,breed)
-    if tier<0 then return nil end -- not a valid attack candidate
-    local score=tonumber(ordinary_score) or 0
-    if score<=0 then return 0 end -- preserves native range/geometry/readiness veto
-    return tier==1 and math.max(350,score+250) or score
-end
-function M.prefer_for_offense(candidate_unit, previous_unit, candidate_breed, previous_breed)
-    return M.offensive_tier(candidate_unit,candidate_breed) > M.offensive_tier(previous_unit,previous_breed)
-end
 
 -- Radial/area-of-effect veto. A dormant or not-yet-confirmed Daemonhost is
 -- protected even when absent from the combat threat cache (which happens often).

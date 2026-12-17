@@ -194,41 +194,6 @@ function M.offensive_class14613(c)
     end
     return 0,0,'no-native-offensive-evidence'
 end
--- Read-only response timing, called with evidence from the CURRENT native
--- scanner and executor. No synthetic action is emitted by this policy.
--- Missing timing/reach/owner readiness is UNKNOWN, not a free attack or dodge.
-function M.response_window146(c)
-    if type(c)~='table' or c.committed~=true or c.intersects~=true then
-        return 'NO_CONFIRMED_INCOMING','NO_COMMITTED_INTERSECTION'
-    end
-    if c.fresh==false then return 'UNKNOWN','STALE_NATIVE_THREAT' end
-    local tti=tonumber(c.tti)
-    if not finite(tti) or tti<=0 or tti>10 then
-        return 'UNKNOWN','COMMITTED_TTI_UNKNOWN'
-    end
-    if c.manual_takeover==true then return 'MANUAL_YIELD','PHYSICAL_OWNER' end
-    local offense=tonumber(c.time_to_first_effect)
-    local defense=tonumber(c.defense_response_time)
-    -- First legal effect != proven interrupt. An incoming strike may continue
-    -- after a harmless pellet, Soulblaze stack or a non-staggering projectile.
-    local fire_legal=c.fire_legal==true and c.effect_can_interrupt==true
-        and finite(offense) and offense>=0
-    local defend_legal=c.defense_legal==true and finite(defense) and defense>=0
-    if defend_legal and defense<tti and (not fire_legal or offense>=tti) then
-        return 'DEFEND_CANDIDATE','DEFENSE_PRECEDES_NATIVE_IMPACT'
-    end
-    if fire_legal and offense<tti and (not defend_legal or offense<=defense) then
-        return 'INTERCEPT_CANDIDATE','FIRST_EFFECT_PRECEDES_NATIVE_IMPACT'
-    end
-    if fire_legal and offense<tti then
-        return 'INTERCEPT_CANDIDATE','NATIVE_INTERRUPT_CAPABILITY_VERIFIED'
-    end
-    if defend_legal and defense<tti then
-        return 'DEFEND_CANDIDATE','DEFENSE_ONLY_TIMELY_RESPONSE'
-    end
-    if fire_legal or defend_legal then return 'NO_TIMELY_ACTION','KNOWN_RESPONSE_TOO_LATE' end
-    return 'UNKNOWN','NATIVE_RESPONSE_TIMING_UNAVAILABLE'
-end
 -- Ranged comparison runs after native admission. A nil result allows the
 -- existing geometry, economics and stickiness rules to settle the tie.
 -- Ordered classes are independent of inferred damage or successful defense.
@@ -267,10 +232,6 @@ end
 function M.priority(c)
     local score,reason=M.evaluate(c)
     return score,reason
-end
-function M.threat_tier(c)
-    local _,_,tier=M.evaluate(c)
-    return tier
 end
 function M.describe(c)
     local score,reason,tier,zone,offense_rank=M.evaluate(c)

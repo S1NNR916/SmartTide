@@ -117,19 +117,6 @@ function M.offense(f,s,p)
     if mixed then return true,'offense-mixed-pack',crisis end
     return false,nil,crisis
 end
-function M.helper_within(target_position,helpers,radius)
-    if not target_position then return nil end
-    radius=number(radius,M.config.helper_radius)
-    for _,h in ipairs(helpers or {}) do
-        if h.capable and h.position then
-            local dx=h.position.x-target_position.x
-            local dy=h.position.y-target_position.y
-            local dz=h.position.z-target_position.z
-            if dx*dx+dy*dy+dz*dz<=radius*radius then return true,h.unit end
-        end
-    end
-    return false
-end
 function M.breed_text(f)
     local keys={}
     for name in pairs(f.by_breed or {}) do keys[#keys+1]=name end

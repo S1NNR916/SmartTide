@@ -26,17 +26,6 @@ local function worth(e)
     if finite(e.health_fraction) and e.health_fraction<=.35 then n=n*1.15 end
     return n
 end
-function M.impact_value(group,kind)
-    if type(group)~='table' then return 0 end
-    local utility=kind=='smoke' or kind=='stun' or kind=='flash' or kind=='quick_flash'
-    local value=(group.total or 0)+(group.high or 0)*4+
-        (group.crusher or 0)*2.7+(group.reaper or 0)*1.8+
-        (group.ranged_elites or 0)*(utility and 3.0 or 1.5)+
-        (group.weakened or 0)*1.0+(group.unstaggered or 0)*(utility and 1.5 or .3)
-    if kind=='fire' or kind=='tox' then value=value+(group.soft or 0)*.5 end
-    if kind=='krak' or kind=='rock' then value=value*.70 end
-    return value
-end
 function M.anchors(target, enemies, kind, max_count, admitted_retry, stop18)
     if not valid(target) then return {} end
     local original={x=target.x,y=target.y,z=target.z,kind='target',score=0}

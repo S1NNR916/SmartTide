@@ -525,9 +525,6 @@ return function(shared)
         if goal then return found,info.reason end
         return routes,info.reason
     end
-    function mod._sms.native_chain_routes146(ws,lookup,max_steps,ctx27)
-        return native_route_search146(ws,lookup,max_steps,nil,nil,nil,ctx27)
-    end
     function mod._sms.native_chain_route146(ws,goal,lookup,max_steps,ctx27)
         return native_route_search146(ws,lookup,max_steps,goal,nil,nil,ctx27)
     end

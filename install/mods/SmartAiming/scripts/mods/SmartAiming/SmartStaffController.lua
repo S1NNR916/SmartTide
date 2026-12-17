@@ -9,18 +9,6 @@
 -- HOTFIX113: H40 adaptive native LMB/charged-RMB/quell planner; HOTFIX112 baseline retained.
 -- Local input admission: raw input is preserved unless a verified root wins the existing decision.
 local M = {}
--- Source-backed native action ACK: a *fresh* action start timestamp must fall
--- after our queued synthetic input. An absent preceding start timestamp is
--- normal when a weapon was idle and is not a valid reason to lose the ACK.
--- Do not use mere action-name equality, target alignment or the request itself.
-function M.native_primary_started146(start,previous,pending,now,action,expected)
-    local function clock(v)
-        return type(v)=='number' and v==v and v>=0 and v<math.huge
-    end
-    if action~=expected or not clock(start) or not clock(pending) or not clock(now)
-        or now<pending or start-pending>0.70 or start<pending or start>now+0.00001 then return false end
-    return not clock(previous) or start~=previous
-end
 function M.new(shared, cache_value)
     local mod=shared.mod
     local Policy=mod:io_dofile('SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy')

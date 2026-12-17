@@ -358,11 +358,6 @@ return function(shared)
         local defense_first=confirmed and tti and tti<=time_to_turn+0.10 or false
         return tier,reason,tti,time_to_turn,defense_first,approaching
     end
-    function mod._rear_threat_policy146(unit,d,err,t)
-        if not unit or type(d)~='number' or type(err)~='number'
-            or type(t)~='number' then return nil end
-        return _rear_threat146(unit,d,err,t)
-    end
     -- HF14621: FULL native-local 360-degree lane. Proximity and hostile side
     -- membership are independently validated below; ordinary camera FOV is
     -- not a sensor restriction. This predicate only validates a finite aim

@@ -6,7 +6,6 @@ return function(shared)
     local _action_damage_profiles = shared._action_damage_profiles
     local _angle = shared._angle
     local _breed = shared._breed
-    local _debug = shared._debug
     local _dir_to_yaw_pitch = shared._dir_to_yaw_pitch
     local _forward_from_yaw_pitch = shared._forward_from_yaw_pitch
     local _hit_belongs_to_target = shared._hit_belongs_to_target
@@ -549,74 +548,6 @@ return function(shared)
         local wp={template_name=name,damage_action=action,damage_action_name=action_name,
             attack_type='ranged',charge_level146=fraction}
         return _estimate_noncrit_damage(player_unit,target_unit,breed,candidate,wp),_current_health(target_unit)
-    end
-
-    function _damage_weakspot_worthwhile(center, weak, wp, old)
-        if not center or not weak then return false, "missing" end
-        local center_damage, weak_damage = tonumber(center.damage_estimate), tonumber(weak.damage_estimate)
-        if not center_damage or not weak_damage or center_damage <= 0 or weak_damage <= center_damage then return false, "no_gain" end
-        local ratio = weak_damage / center_damage
-        local hp = tonumber(center.target_health or weak.target_health)
-        local pellet = wp and wp.pellet == true
-        local old_damage_weak = old and old.unit == center.unit and old.choice_reason
-            and string.find(old.choice_reason, "damage_weakspot", 1, true) == 1
-
-        if not hp or hp <= 0 then
-            local threshold = pellet and CFG.DAMAGE_PELLET_NO_HP_MIN_RATIO or CFG.DAMAGE_NO_HP_MIN_RATIO
-            return ratio >= threshold, ratio >= threshold and "ratio_without_hp" or "ratio_too_small"
-        end
-
-        local center_shots = math.max(1, math.ceil(hp / center_damage - 1e-9))
-        local weak_shots = math.max(1, math.ceil(hp / weak_damage - 1e-9))
-        local saved = center_shots - weak_shots
-        center.breakpoint_shots, weak.breakpoint_shots = center_shots, weak_shots
-        center.damage_ratio, weak.damage_ratio = ratio, ratio
-
-        -- If both zones kill in the same number of deterministic non-crit hits,
-        -- center mass wins even when the weakspot has a prettier paper damage number.
-        if saved <= 0 then return false, "same_breakpoint" end
-
-        local multi_threshold = pellet and CFG.DAMAGE_PELLET_MULTI_SAVE_MIN_RATIO or CFG.DAMAGE_MULTI_SAVE_MIN_RATIO
-        local one_threshold = pellet and CFG.DAMAGE_PELLET_ONE_SAVE_MIN_RATIO or CFG.DAMAGE_ONE_SAVE_MIN_RATIO
-        local hold_threshold = pellet and CFG.DAMAGE_PELLET_HOLD_MIN_RATIO or CFG.DAMAGE_HOLD_MIN_RATIO
-        if saved >= 2 and ratio >= multi_threshold then return true, "multi_breakpoint" end
-        if saved == 1 and ratio >= one_threshold then return true, "one_breakpoint_strong" end
-        if old_damage_weak and saved >= 1 and ratio >= hold_threshold then return true, "hold" end
-        return false, saved == 1 and "one_breakpoint_not_reliable" or "gain_not_reliable"
-    end
-
-    function _annotate_damage_pair(player_unit, target_unit, breed, center, weak, wp, old)
-        if not center or not weak or not wp or not wp.known then return false end
-        mod._stats.damage_evals = (mod._stats.damage_evals or 0) + 1
-        local center_damage = _estimate_noncrit_damage(player_unit, target_unit, breed, center, wp)
-        local weak_damage = _estimate_noncrit_damage(player_unit, target_unit, breed, weak, wp)
-        if not center_damage or not weak_damage then
-            mod._stats.damage_eval_fail = (mod._stats.damage_eval_fail or 0) + 1
-            return false
-        end
-        local hp = _current_health(target_unit)
-        center.damage_estimate, weak.damage_estimate = center_damage, weak_damage
-        center.target_health, weak.target_health = hp, hp
-        local worthwhile, why = _damage_weakspot_worthwhile(center, weak, wp, old)
-        weak.damage_preferred = worthwhile == true
-        weak.damage_reason = why
-        mod._stats.damage_eval_ok = (mod._stats.damage_eval_ok or 0) + 1
-        -- Debug only on a material decision-state change. This keeps runtime verification
-        -- useful without writing the same damage line every 30 ms scan.
-        local debug_signature = table.concat({
-            tostring(target_unit), tostring(math.floor((hp or 0) + 0.5)), tostring(center.hit_zone), tostring(center.armor_type),
-            tostring(math.floor(center_damage * 10 + 0.5)), tostring(center.breakpoint_shots or "-"),
-            tostring(weak.hit_zone), tostring(weak.armor_type), tostring(math.floor(weak_damage * 10 + 0.5)),
-            tostring(weak.breakpoint_shots or "-"), tostring(worthwhile == true), tostring(why),
-        }, "|")
-        if mod._damage_debug_signature ~= debug_signature then
-            mod._damage_debug_signature = debug_signature
-            _debug("DAMAGE unit=%s hp=%s center_zone=%s center_armor=%s center=%.2f center_hits=%s weak_zone=%s weak_armor=%s weak=%.2f weak_hits=%s ratio=%.3f preferred=%s reason=%s crit_assumed=false",
-                tostring(target_unit), tostring(hp), tostring(center.hit_zone), tostring(center.armor_type), center_damage,
-                tostring(center.breakpoint_shots or "-"), tostring(weak.hit_zone), tostring(weak.armor_type), weak_damage,
-                tostring(weak.breakpoint_shots or "-"), weak_damage / center_damage, tostring(worthwhile == true), tostring(why))
-        end
-        return true
     end
 
     function _enemy_points(unit, name, weakspot, allow_body, wp, stop21, basic21)

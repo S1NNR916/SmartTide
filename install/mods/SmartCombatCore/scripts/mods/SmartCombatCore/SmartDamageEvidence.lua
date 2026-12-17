@@ -77,10 +77,6 @@ function M.new(core,blitz,opts)
         end
         return a,b,c
     end
-    function api:io_active()
-        local io=get('information_overload')
-        return enabled(io) and io._smart_damage44_adapter~=nil
-    end
     function api:owns_reports()
         return add_registered and enabled(core)
     end

@@ -22,9 +22,6 @@ end
 function M.blocked(state)
     return state == "shielded" or state == "invulnerable" or state == "unknown"
 end
-function M.offensive_target_allowed(e)
-    return e ~= nil and (e.monster ~= true or not M.blocked(e.boss_shield_state))
-end
 function M.emergency_claw(talent, toughness, pressure, charges, boss_engaged, health, tti)
     if talent ~= true or not finite(toughness) or toughness > 0.24
         or not finite(charges) or charges < 1 or boss_engaged == true then return false end

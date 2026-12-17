@@ -73,7 +73,10 @@ parts[9] = function(shared)
     end
     local evidence = mod.smart_damage44
     if evidence and evidence.subscribe then
-        evidence:subscribe("SmartDefense", function(report)
+        -- R9 audit: subscribe under this module's own bus owner. The bus keeps
+        -- one callback per owner and topic, so a SmartDefense subscription
+        -- would otherwise silently replace this defense-learning feed.
+        evidence:subscribe("SmartSupport", function(report)
             if not report.owner or report.victim ~= report.owner or not report.attacker then return end
             local result = tostring(report.result or "")
             learn_attack_result(report.attacker, result)

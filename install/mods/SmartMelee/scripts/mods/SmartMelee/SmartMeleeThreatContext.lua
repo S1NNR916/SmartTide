@@ -236,24 +236,6 @@ return function(shared)
         return scene
     end
 
-    -- A camera owner can read a recent candidate without transferring input authority.
-    function mod._sms.priority_candidate146(player,now)
-        local c=mod._smart_melee_scene_cache
-        if not c or c.player~=player or type(now)~='number' or now~=now
-            or now<c.at or now>=c.expire_t then return nil end
-        -- SmartAiming may read between scene updates. Never hand it a target
-        -- selected for a previous camera pose, even within the cache TTL.
-        local ctx=_local_player_ctx_raw()
-        if not ctx or ctx.unit~=player then return nil end
-        local origin=_unit_position(player)
-        local _,forward=_camera(ctx)
-        if not mod._sms.view_matches146(c.view146,origin,forward) then return nil end
-        local s=c.scene
-        if s.priority_unit and HEALTH_ALIVE[s.priority_unit] then
-            return s.priority_unit,s.priority_score,s.priority_tti,c.at
-        end
-    end
-
     -- One threat-policy owner: preserve the source-specific Berserker
     -- high-pressure exception, but do not ship a second enemy AI module.
     -- Damage and native safety gates remain with the universal planner.

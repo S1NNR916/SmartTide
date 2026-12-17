@@ -7,7 +7,6 @@ local function finite(v)
     if not v or v~=v or v==math.huge or v==-math.huge then return nil end
     return v
 end
-local function bounded(v,a,b) return math.max(a,math.min(b,v)) end
 local function verified(ctx)
     if type(ctx)~='table' or type(ctx.status)~='table' then return false end
     if ctx.incoming_unit==nil or ctx.status.unit~=ctx.incoming_unit then return false end

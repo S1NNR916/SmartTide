@@ -66,44 +66,6 @@ return function(shared)
         return elapsed*scale
     end
 
-    function _can_chain(ws, key, now)
-        if not ws or not ws.template then return false end
-        local settings = _current_action_settings(ws)
-        if not settings then
-            return key == "block" and ws.melee
-        end
-        local entry = _chain_entry(settings, key)
-        if not entry then return false end
-        local timing146=mod._sms and mod._sms.action_timing
-        if timing146 and timing146.native_admission146 then
-            local pc146=type(_local_player_ctx_raw)=='function' and _local_player_ctx_raw() or nil
-            local fixed146
-            if mod.smart_time then fixed146=mod.smart_time:now('fixed')
-            else
-                local ok146,clock146=pcall(require,'scripts/utilities/fixed_frame')
-                if ok146 and type(clock146.get_latest_fixed_time)=='function' then
-                    local ok,t=pcall(clock146.get_latest_fixed_time);if ok then fixed146=t end
-                end
-            end
-            local legal146,why146=timing146.native_admission146(ws,pc146,key,entry.action_name,fixed146)
-            if legal146==false then
-                mod._smart_melee_native_veto146=why146
-                return nil,entry
-            end
-        end
-        local elapsed = _sd_weapon_action_elapsed(ws, now)
-        if timing146 and timing146.native_chain_window146 then
-            local raw=({block='action_two_hold',push='action_one_pressed',
-                light_attack='action_one_release',heavy_attack='action_one_hold',
-                special_action='weapon_extra_pressed',special_action_hold='weapon_extra_hold'})[key]
-            local real=timing146.real_elapsed and timing146.real_elapsed(ws,elapsed) or elapsed
-            local legal=timing146.native_chain_window146(ws,entry,raw,real)
-            return legal==true
-        end
-        local chain_time = tonumber(entry.chain_time)
-        if not chain_time then return type(entry.chain_time)~='table' end
-        return elapsed ~= nil and elapsed + 0.015 >= chain_time
-    end
 
     function _chain_wait(ws, key, now, preferred_action, finish_after137)
         if not ws or not ws.template then return nil, nil end

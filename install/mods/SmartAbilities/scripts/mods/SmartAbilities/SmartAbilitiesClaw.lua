@@ -36,12 +36,6 @@ function M.select_weakspot(breed, point_for_zone, visible)
     return nil
 end
 
-function M.boss_reserved(boss_seen, enabled)
-    return enabled ~= false and boss_seen == true
-end
-function M.allowed_claw_target(enemy, boss_seen, reserve)
-    return enemy ~= nil and (not M.boss_reserved(boss_seen, reserve) or enemy.monster == true)
-end
 function M.turn_limit(enemy)
     return enemy and enemy.monster and 2.90 or 1.20
 end

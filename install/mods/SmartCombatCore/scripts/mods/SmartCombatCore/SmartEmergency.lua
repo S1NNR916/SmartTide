@@ -104,11 +104,4 @@ function M.purgator_last_charge_allowed(emergency,charges,coverage)
         and emergency.close>=5 and emergency.health<=.22
         and emergency.toughness<=.25
 end
-function M.can_emergency_start(s,budget)
-    if not s or s.valid~=true or s.manual or s.ui or s.busy
-        or s.reloading or s.weapon_busy or s.defense or s.block_hold then return false end
-    if not s.emergency58 or s.emergency58.rank<1 then return false end
-    local tti=s.tti
-    return not finite(tti) or tti>max(.85,(tonumber(budget) or .5)+.25)
-end
 return M

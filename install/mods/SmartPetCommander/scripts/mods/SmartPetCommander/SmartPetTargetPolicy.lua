@@ -57,21 +57,6 @@ function M.attack_action(action)
         or string.find(name, "charge", 1, true) ~= nil
 end
 
--- A modest, *bounded* tie-break for actively engaged difficult enemies.
--- Never enables a zero-priority target, bypasses visibility/leash, or wins
--- over hound/downed-teammate rescue; native breed names are not UI labels.
-function M.tactical_breed_bonus(name, engaged, distance)
-    if engaged ~= true or type(name)~="string" or type(distance)~="number"
-        or distance<0 or distance>25 then return 0 end
-    name=string.lower(name)
-    if name=="chaos_ogryn_executor" then return 18 end -- Crusher
-    if name=="chaos_ogryn_gunner" then return 16 end  -- Reaper
-    if name=="chaos_plague_ogryn" or name=="chaos_beast_of_nurgle"
-        or name=="chaos_spawn" then return 14 end -- bosses with valid attack context
-    if string.find(name,"captain",1,true) then return 12 end
-    return 0
-end
-
 function M.normal_score(base, threat_bonus, distance_penalty, learning_factor)
     if type(base) ~= "number" or base <= 0 then return 0 end
     local factor = tonumber(learning_factor) or 1
@@ -79,10 +64,6 @@ function M.normal_score(base, threat_bonus, distance_penalty, learning_factor)
     local value = (base + math.max(0, math.min(90, tonumber(threat_bonus) or 0))
         - math.max(0, math.min(16, tonumber(distance_penalty) or 0))) * factor
     return math.max(0.01, value)
-end
-
-function M.failure_skip_allowed(tier)
-    return M.rescue_tier(tier) == 0
 end
 
 return M

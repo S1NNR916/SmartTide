@@ -19,7 +19,6 @@ return function(shared)
     local _manual_head_limit = shared._manual_head_limit
     local _manual_override = shared._manual_override
     local _natural_weakspot = shared._natural_weakspot
-    local _node_pos = shared._node_pos
     local _ray_first_hit = shared._ray_first_hit
     local _safe_setting = shared._safe_setting
     local _smooth_step = shared._smooth_step

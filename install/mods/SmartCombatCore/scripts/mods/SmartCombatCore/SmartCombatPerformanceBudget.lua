@@ -352,11 +352,6 @@ function M.new(cpu,identity21)
         if state.tier=='busy' then return base*1.12 end
         return base
     end
-    function api:can_flush(in_combat,force)
-        if force then return true end
-        if in_combat then state.flush_skipped=state.flush_skipped+1;return false end
-        return true
-    end
     function api:summary()
         local out={}
         for k,v in pairs(state) do out[k]=v end

@@ -3088,18 +3088,6 @@ parts[6] = function(shared)
         return tonumber(x) or 0, tonumber(y) or 0
     end
 
-    function _move_snapshot(v)
-        local x, y = _move_xy(v)
-        if x == nil then return nil end
-        return { x = x, y = y }
-    end
-
-    function _move_vector(v)
-        local x, y = _move_xy(v)
-        if x == nil then return nil end
-        return Vector3(x, y, 0)
-    end
-
     function _move_world(ctx)
         local v = mod._move_input
         if not v or _now() - (mod._move_input_t or -100) > CFG.MOVE_CAPTURE_TTL then return nil end
@@ -4957,17 +4945,6 @@ parts[14] = function(shared)
         return 'START_CONFIRMED'
     end
 
-    function mod._sd_native_block_started146(ws,watch)
-        return mod._sd_native_block_state146(ws,watch)=='START_CONFIRMED'
-    end
-    function mod._sd_guard_events_snapshot146()
-        local output={}
-        for i,e in ipairs(mod._sd_native_guard_events146 or {}) do
-            output[i]={state=e.state,at=e.at,weapon=e.weapon,action=e.action}
-        end
-        return output
-    end
-
     -- Use the SAME watch, policy and current threat list in fixed input and the arbiter.
     -- Never clear manual guard, a hard owner, or a requested dodge failover.
     function mod._sd_release_protected_watch133(t,ctx,ws)
@@ -5158,15 +5135,6 @@ parts[14] = function(shared)
                 block_state146='START_UNVERIFIED'
                 watch.native_start_unverified146=true
             end
-        end
-        if watch.last_native_state146~=block_state146 then
-            -- Bounded per-transaction progression, never a synthetic hit/avoid.
-            watch.last_native_state146=block_state146
-            local events=mod._sd_native_guard_events146 or {}
-            mod._sd_native_guard_events146=events
-            if #events>=32 then table.remove(events,1) end
-            events[#events+1]={state=block_state146,at=t,
-                weapon=ws.template_name,action=ws.action_name}
         end
         if block_state146=='START_UNVERIFIED' and not watch.unverified_logged146 then
             watch.unverified_logged146=true

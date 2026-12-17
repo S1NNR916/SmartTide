@@ -35,10 +35,6 @@ return function(shared)
     local _wall_blocked = shared._wall_blocked
     local _wielded_slot_body = shared._wielded_slot_body
     local mod = shared.mod
-    function _has_tag_talent_body(unit)
-    	local te = ScriptUnit.has_extension(unit, "talent_system")
-    	return _has_rule(te, special_rules.cryptic_servo_skull_improved_tagging)
-    end
 
     -- V3.9: detect the ACTIVE Skitarii build instead of assuming one static talent tree.
     -- The result is cached for one second and invalidated immediately when the player unit

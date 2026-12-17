@@ -34,7 +34,6 @@ return function(shared)
     local _safe_setting = shared._safe_setting
     local _smartdefense_busy = shared._smartdefense_busy
     local _stop_fire_simulation = shared._stop_fire_simulation
-    local _team_dead_profile_fov_cap = shared._team_dead_profile_fov_cap
     local _weapon_action_aim_profile = shared._weapon_action_aim_profile
     local _weapon_is_ranged = shared._weapon_is_ranged
     local mod = shared.mod

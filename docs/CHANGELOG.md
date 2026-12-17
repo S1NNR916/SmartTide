@@ -1,3 +1,10 @@
+# offline-142 - R9 (audyt całej rodziny Smart), część 2: integracja InformationOverload i martwy kod
+
+- Integracja IO -> Smart sprawdzona od początku do końca. Pomiary IO (zdrowie przed i po trafieniu) trafiają do Core `smart_damage44` (log: io=9713, unknown=0) i realnie zasilają decyzje: obrażenia przychodzące (natychmiastowy skan, Burster), uczenie obrony na wynikach ataków, korelację raportów melee, kalibrację strzałów (balistyka SmartAiming), raporty psa i broni. IO czyta prognozy Core - wszystkie używane metody istnieją.
+- Poprawka: subskrypcja uczenia obrony w SmartSupport była zapisana na właściciela "SmartDefense" na szynie (jedna funkcja na właściciela i temat), więc każda przyszła subskrypcja SmartDefense po cichu by ją zastąpiła. Teraz ma własnego właściciela.
+- Usunięty martwy kod, wyłącznie tam, gdzie nie ma żadnego wywołania w żadnym modzie ani w istniejących harnessach: nieużywany łańcuch automatycznego strojenia w SmartGraphics (290 linii), duplikaty funkcji już wklejonych w miejscach użycia (tarcza bossa, Claw, ratunek z Beast of Nurgle, ranking Daemonhosta, bramka startu awaryjnego), niepodłączone wrappery między modami, 17 nieużywanych funkcji w środowisku shared i 11 nieużywanych importów. Razem ok. 800 linii.
+- Zostały: funkcje statusu (API konsoli), metody mostu Core, punkty powiązane z wymaganiami oraz funkcje wywoływane przez istniejące harnessy. Poza właścicielem subskrypcji zachowanie bez zmian. Nic nie jest potwierdzone w grze.
+
 # offline-142 - R9 (audyt całej rodziny Smart), część 1: definicje F/G i okno dla zdolności w walce wręcz
 
 - Wszystkie 62 identyfikatory zdolności w SmartAbilities istnieją w natywnym `PlayerAbilities` 1.14.3. Pozostałe natywne F/G (Cryptic discharge, precision stance, rozkazy servo-skulla, gwizdek Arbites) obsługują celowo SmartPetCommander i SmartDefense.

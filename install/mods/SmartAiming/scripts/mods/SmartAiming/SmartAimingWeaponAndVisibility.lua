@@ -4,7 +4,6 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     local _action_damage_profiles = shared._action_damage_profiles
-    local _alive = shared._alive
     local _gameplay_not_hub = shared._gameplay_not_hub
     local _is_training_mode = shared._is_training_mode
     local _normalize = shared._normalize
@@ -605,11 +604,6 @@ return function(shared)
         return 'unsupported-surface'
     end
 
-    function _hit_zone_name(target_unit, actor)
-        if not target_unit or not actor then return nil end
-        local ok, name = pcall(HitZone.get_name, target_unit, actor)
-        return ok and name or nil
-    end
 
     function _is_blocking_shield_zone(name, target_unit)
         if name == "shield" then return true end
@@ -1335,20 +1329,6 @@ return function(shared)
         end
         if solid_clear==false then return 'HARD_BLOCKED','VALID','DENIED','hard-wall146' end
         return 'CLEAR','VALID_POSITION_ONLY','UNVERIFIED',reason
-    end
-    function _target_los_admission146(from,to,target,generic,profile)
-        local visible,unit,position,zone,reason,clear=_ray_first_hit(from,to,target,generic,profile)
-        if visible then
-            if type(shared._target_alive)~='function'
-                or not shared._target_alive(target,false) or not _unit_pos(target) then
-                return 'UNKNOWN','INVALID','DENIED','invalid-target146'
-            end
-            return 'CLEAR','VALID',reason=='native-first-contact146'
-                and 'FIRST_CONTACT' or 'DENIED_SOFT_ACTOR',reason,zone,position
-        end
-        if generic then return 'UNKNOWN','UNVERIFIED','DENIED',reason end
-        local structural,target_state,fire,why=_target_los_status146(from,to,target,reason,clear)
-        return structural,target_state,fire,why,nil,nil
     end
 
     function _current_center_first_hits(cam_pos, cam_fwd, target_unit, max_distance, generic, profile)

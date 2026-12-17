@@ -551,11 +551,6 @@ return function(shared)
     	end
     end)
 
-    function _step_angle(cur, want, max_step)
-    	local dlt = (want - cur + PI) % TWO_PI - PI
-    	dlt = math.clamp(dlt, -max_step, max_step)
-    	return math.mod_two_pi(cur + dlt)
-    end
 
     function _heal_lock_body(ude, ally)
     	local tf = ude:read_component("action_module_ability_target_finder")
@@ -875,9 +870,6 @@ return function(shared)
     	end
     end
 
-    function _angle_error(a, b)
-    	return math.abs((b - a + PI) % TWO_PI - PI)
-    end
 
     function _flame_aim_body(self, main_dt)
     	if mod._flame_auto_stage ~= "hold" then

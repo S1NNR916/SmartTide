@@ -755,16 +755,6 @@ return function(shared)
     	servo_skull_enemy_companion_target = true,
     }
 
-    function _is_companion_order_tag(tag)
-    	if not tag then
-    		return false
-    	end
-    	local template = tag.template and tag:template() or tag._template
-    	if not template then
-    		return false
-    	end
-    	return COMPANION_ORDER_TAG_NAMES[template.name] or template.marker_type == "unit_threat_companion" or false
-    end
 
     function _skull_skill_preempt_active()
     	if (mod._skull_skill_preempt_until or 0) <= _main_now() then

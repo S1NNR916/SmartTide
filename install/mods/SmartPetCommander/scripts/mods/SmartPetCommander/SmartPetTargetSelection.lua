@@ -179,48 +179,6 @@ return function(shared)
     	return ok and res or false
     end
 
-    -- Charge-gate override scan. Skull-only by construction: the charge gate exists only
-    -- with the Improved Tagging talent (a Cryptic special rule), so the skull's own threat
-    -- distance sliders are the right ones to read here even after the per-companion split.
-    function _disabler_scan_body(ctx)
-    	local side_sys = Managers.state.extension:system("side_system")
-    	local side = side_sys and side_sys:get_side_from_name(side_sys:get_default_player_side_name())
-    	local enemies = side and side:relation_units("enemy")
-    	local ppos = mod._unit_root_position(ctx.unit)
-    	if not enemies or not ppos then
-    		return false
-    	end
-    	local d_trapper = mod:get("dist_trapper") or 15
-    	local d_hound = mod:get("dist_hound") or 15
-    	local ignore_un = mod:get("ignore_unaggroed")
-    	for i = 1, #enemies do
-    		local e = enemies[i]
-    		if HEALTH_ALIVE[e] then
-    			local name = _breed_name(e)
-    			if name and (TRAPPERS[name] or HOUNDS[name]) then
-    				local epos = mod._unit_root_position(e)
-    				local d = epos and Vector3.distance(ppos, epos)
-    				if d and d <= (TRAPPERS[name] and d_trapper or d_hound) then
-    					if not ignore_un or not _unaggroed(e) then
-    						return true
-    					end
-    				end
-    			end
-    		end
-    	end
-    	return false
-    end
-
-    function _disabler_in_range(t, ctx)
-    	if t - mod._disabler_scan_t < 0.3 then
-    		return mod._disabler_scan_hit
-    	end
-    	mod._disabler_scan_t = t
-    	local ok, hit = pcall(_disabler_scan_body, ctx)
-    	mod._disabler_scan_hit = ok and hit or false
-    	return mod._disabler_scan_hit
-    end
-
     -- The "witch" breed tag is what the game itself checks for daemonhosts (both the regular
     -- and the mutator one), so it stays right if a new variant is ever added.
     function _is_daemonhost_body(unit)
