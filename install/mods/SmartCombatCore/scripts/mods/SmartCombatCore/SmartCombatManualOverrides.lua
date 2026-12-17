@@ -1651,6 +1651,9 @@ return function(shared)
                         (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), offense and request.contact_unit49 or rec.unit
                     request.input_context25,request.input_raw25=ws.action_context_id146,timing.raw_input
                     if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
+                    -- DEV27 funnel: input delivered, not a native start or damage.
+                    if offense then mod._sd_bump(request.normal49 and request.normal49.direct143
+                        and "sweep_contact_input143" or "gauntlet_contact_input49") end
                 end
                 retire_ranged_push25()
                 return

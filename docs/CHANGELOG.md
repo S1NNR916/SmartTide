@@ -1,3 +1,8 @@
+# offline-142 - DEV27 R01-CONTACT pozycja 12: lejek uderzenia kolbą Boltera i Bolt pistola w logu
+
+- Ścieżka bezpośredniego uderzenia (Bolter, Bolt pistol `action_push`) prześledzona w kodzie od oferty do potwierdzenia: oferta, żądanie, zapis wejścia w Core, natywny start `ActionSweep` w nowym kontekście akcji, potwierdzenie (`sweep_receipt143`) z kontaktem, końcem okna obrażeń, zakończeniem akcji i stanem magazynka. Hooki `ActionSweep` pod tożsamością Core nie mają duplikatów, które DMF by po cichu zastąpił.
+- Liczniki tego lejka były zbierane, ale nigdy nie trafiały do logu. Nowa linia `SMARTCONTACT_FUNNEL27`: oferta, przytrzymanie, wysłane wejście, natywny start, start potwierdzenia, start niezaobserwowany oraz oferty według broni. Wysłane wejście niczego nie potwierdza. Nic nie jest potwierdzone w grze.
+
 # offline-142 - R7: Strzykawka obraca kamerę na rannego lub powalonego sojusznika
 
 - Strzykawka w grze trafia tylko sojusznika, w którego celuje kamera (natywny precyzyjny wybór celu: 0,5-3 m bez lunge, 1-21 m z lunge). Teraz, gdy nikt nie jest pod celownikiem, wybierany jest najlepszy widoczny sojusznik w tym zasięgu: powalony pod dowolnym kątem (Strzykawka go podnosi), z mniej niż połową zdrowia do 120 stopni, inaczej do 60 stopni. Po dobyciu strzykawki kamera obraca się na jego tułów i kończy dokładnym wycelowaniem, potem LPM. Ruch myszy gracza, inny właściciel kamery, utrata widoczności albo limit czasu przerywają obrót. Widok nie jest potem przywracany.

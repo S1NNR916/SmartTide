@@ -889,6 +889,23 @@ parts[2] = function(shared)
         if #sweeps>0 then mod:info("SMARTCONTACT143 %s damage_outcome=UNKNOWN",table.concat(sweeps," ")) end
         table.sort(contact50)
         if #contact50>0 then mod:info("SMARTCONTACT50 %s damage_outcome=UNKNOWN",table.concat(contact50," ")) end
+        -- DEV27 R01-CONTACT funnel: offer -> HOLD -> input -> exact native
+        -- start (frame observer, or the sweep receipt that consumed it) ->
+        -- receipt. Input delivery never certifies a start, contact or damage.
+        local tpl27={}
+        for k,v in pairs(st) do
+            if type(k)=="string" and k:sub(1,20)=="contact_offer_tpl27_" then tpl27[#tpl27+1]=k:sub(21).."="..tostring(v) end
+        end
+        table.sort(tpl27)
+        mod:info("SMARTCONTACT_FUNNEL27 [%s] sweep[offer=%d hold=%d input=%d frame_start=%d receipt_start=%d unobserved=%d] gauntlet[offer=%d hold=%d input=%d frame_start=%d receipt_start=%d unobserved=%d] offers[%s] damage_outcome=UNKNOWN",
+            tostring(reason or "mission-exit"),
+            tonumber(st.sweep_contact_offer143) or 0,tonumber(st.bash_hold143) or 0,
+            tonumber(st.sweep_contact_input143) or 0,tonumber(st.sweep_contact_native_start143) or 0,
+            tonumber(st.sweep_receipt143_started) or 0,tonumber(st.sweep_native_start_unobserved143) or 0,
+            tonumber(st.gauntlet_contact_offer49) or 0,tonumber(st.gauntlet_press_hold49) or 0,
+            tonumber(st.gauntlet_contact_input49) or 0,tonumber(st.gauntlet_contact_native_start49) or 0,
+            tonumber(st.gauntlet_receipt50_started) or 0,tonumber(st.gauntlet_native_start_unobserved49) or 0,
+            table.concat(tpl27,","))
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
@@ -4645,6 +4662,7 @@ parts[14] = function(shared)
             handler=ext._action_handler,epoch=mod._intent_epoch or 0,generation=clock:generation(),simulation=clock:simulation_generation()}
         mod._ranged_push_request=true;mod._ranged_push_request_t=now;mod._ranged_push_unit=offer.unit
         mod._sd_bump(offer.normal.direct143 and "sweep_contact_offer143" or "gauntlet_contact_offer49")
+        mod._sd_bump("contact_offer_tpl27_"..tostring(ws.template_name or "unknown"))
         return true
     end
 

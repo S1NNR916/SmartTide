@@ -169,6 +169,14 @@
           "status": "PARTIAL_SOURCE",
           "implemented": "Gauntlet ordinary-vs-contact comparison can use the exact common native idle root when zoom and Extra are independently legal, with a freshly evaluated ordinary ADS profile for the same current target and first-surface geometry. The ordinary estimate is comparison-only; include native zoom setup time, requalify the root, and preserve the existing Defense/Core action and native debit owner. No hip shot or simulated hit/debit.",
           "external_acceptance": "NOT_ATTEMPTED"
+        },
+        "sweep_funnel27": {
+          "status": "PARTIAL_SOURCE",
+          "ordinal": 12,
+          "source": "SmartDefenseCombatDecisions.lua:_sd_request_contact49/_sd_log_defense_summary; SmartCombatManualOverrides.lua:offensive input writer",
+          "implemented": "Direct Bolter / Bolt pistol action_push path traced in source: offer (InputArbitration idle branch) -> request -> Core writer -> observation -> native ActionSweep.start -> _reset_sweep_component hook (Core identity, no same-identity DMF duplicate) -> sweep_receipt143 start on context+1, used_input and start_t >= input fixed time -> contact callback, window exit, terminal, clip check. Funnel counters now logged as SMARTCONTACT_FUNNEL27 with per-template offers; input delivery is counted separately and certifies nothing.",
+          "remaining": "Live log showing offer > 0 and receipt_start > 0 for Bolter / Bolt pistol, ordinal 22 receipt-to-C01 linkage, external acceptance.",
+          "external_acceptance": "NOT_ATTEMPTED"
         }
       },
       "preparatory_source": {
