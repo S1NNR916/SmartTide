@@ -6,6 +6,10 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - regular commit and push
+
+Applies to Claude Code and Codex; full rule in `AGENTS.md` ("Commit and push"). Commit and push to `offline-142` after each larger, logically complete change, with `WORK_STATE.md`, changelog and status updates and a concrete message; no per-edit commits; no tests required before push; no force push or overwriting the other agent's changes; pull before each stage; on interruption leave a consistent state and a continuation point. No user approval needed for ordinary commits of the current task.
+
 ### 2026-12-17 - repository organization for alternating Claude Code / Codex work
 
 - Shared instructions: `AGENTS.md` (`CLAUDE.md` imports it). Native source READ ONLY / ON DEMAND as described there.

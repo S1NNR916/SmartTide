@@ -1,3 +1,7 @@
+# offline-142 - zasada regularnego commit i push
+
+- `AGENTS.md` i `validation/NEXT_ACTION.md`: commit i push na `offline-142` po każdej większej, logicznie zakończonej zmianie, bez czekania na koniec planu i bez każdorazowej zgody użytkownika. Obowiązuje Claude Code i Codex.
+
 # offline-142 - REV2 pomiar InformationOverload, część 1
 
 - Raporty obrażeń melee na kliencie przychodzą z serwera przez RPC, poza synchronicznym zakresem kontaktu, więc wszystkie pozostawały nieprzypisane. Teraz łączą się z ostatnim dokładnym lokalnym kontaktem (ten sam cel, profil i epoka, do 1,5 s) z osobnym oznaczeniem pochodzenia. Niejednoznaczne przypadki pozostają nieznane. Bez zmian w decyzjach walki i w InformationOverload.

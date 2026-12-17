@@ -9,11 +9,15 @@ SmartTide is a set of cooperating Lua mods for Darktide (Smart Family 1.4.3 B18)
 3. Then read only what that item needs: the named production files, the linked unit in `validation/requirements_b18/units/<id>.json`, and targeted native-source fragments.
 4. Do not re-analyze the whole repository, repeat completed work (see `WORK_STATE.md` and `git log`), or revert/overwrite the other agent's changes. Run `git pull` on `offline-142` first; if the tree has unexpected changes, stop and report.
 
-## Session end
+## Commit and push - regularly, without asking
 
-1. Update `validation/WORK_STATE.md` (done, remaining, exact next step) and add a short entry to `docs/CHANGELOG.md`.
-2. Update `validation/NEXT_ACTION.md` only if the user gave a new or amended command; append amendments, never drop original requirements.
-3. Commit with a descriptive message on `offline-142` and push. No merge to `main`, no force push, no branch deletion.
+- After each larger, logically complete change: update `validation/WORK_STATE.md` (done, remaining, exact next step), add a short entry to `docs/CHANGELOG.md`, update affected status fields, then commit and push to `offline-142`. Do not wait for the end of the plan or session; do not commit every small single-file edit.
+- Each commit message states concretely what changed. No user approval is needed for ordinary commits and pushes of the current task.
+- No tests, validation or compilation are required before commit and push. Never mark unverified behavior as confirmed in game.
+- Before starting the next stage, `git pull` and take the current remote state into account.
+- No force push, no merge to `main`, no branch deletion, no conflict resolution that overwrites the other agent's changes; on conflict, stop and report.
+- If work is interrupted, leave the project consistent and record the continuation point in `WORK_STATE.md`.
+- Update `validation/NEXT_ACTION.md` only for a new or amended user command; append amendments, never drop original requirements.
 
 ## Authority and precedence
 
