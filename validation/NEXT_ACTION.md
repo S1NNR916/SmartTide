@@ -6,6 +6,10 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - continue without a live log
+
+User instruction: continue with the next requirements before any live log exists. The live-confirmation gates in REV2 9 and 11.6-11.7 no longer block starting the remaining Sister abilities and talents (3, 11.7), P1 Horde Awareness (9) and then the archived queue (11.8). Order stays 11.7 then 11.8. Everything done this way is source-only: never mark it confirmed in game, keep `LIVE_ACCEPTANCE_PENDING`, and keep the P0 log-driven items (melee deny, special refusals, dodge, rear360, stalls) open until a log exists. All REV2 principles in 9 (`HORDE_CONTEXT_ONLY`, `CURRENT_THREAT_FIRST`, `EMERGENCY_OVERRIDE`, no new veto) still apply.
+
 ### 2026-12-17 - regular commit and push
 
 Applies to Claude Code and Codex; full rule in `AGENTS.md` ("Commit and push"). Commit and push to `offline-142` after each larger, logically complete change, with `WORK_STATE.md`, changelog and status updates and a concrete message; no per-edit commits; no tests required before push; no force push or overwriting the other agent's changes; pull before each stage; on interruption leave a consistent state and a continuation point. No user approval needed for ordinary commits of the current task.

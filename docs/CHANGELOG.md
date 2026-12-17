@@ -1,3 +1,7 @@
+# offline-142 - REV2 Siostra: Banner bez wymogu sojusznika
+
+- Na polecenie użytkownika prace idą dalej bez logu z gry. Banner Siostry może być użyty przy dużej lokalnej presji także bez sojusznika w pobliżu, bo natywny bonus wytrzymałości obejmuje właściciela. Pozostałe zdolności Siostry przejrzane bez zmian. Nic nie jest potwierdzone w grze.
+
 # offline-142 - REV2 scenariusze następnego testu w grze
 
 - Na początku `validation/LIVE_TEST_PLAN.md` dodano listę scenariuszy REV2 10/10.1 z oczekiwanym zachowaniem i liniami logu do odczytu. Nic nie jest potwierdzone w grze. P1 Horde Awareness czeka na potwierdzenie P0 w grze (REV2 9, 11.6).

@@ -35,6 +35,7 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | P0-G / P0-B: ordinary F/G forecast was computed only inside the optional 3 ms allowance and starved under load (REV2 log: 0 F/G proposals with thousands of budget denials); added a 0.5 s starvation guard with its own 1.5 ms cap. Aiming optional paths reviewed (mandatory seeds exist) |
 | (this commit) | P0-G: pet command target shortlist gets the same starvation guard; Gauntlet contact offer kept optional (ordinary shot remains) |
 | (this commit) | 10.1: live scenario list for the next session written at the top of `validation/LIVE_TEST_PLAN.md`; P1 confirmed blocked until live P0 confirmation (REV2 9, 11.6) |
+| (this commit) | User amendment: continue without a live log. P0-B 11.7 Sister: Banner no longer needs an ally near (native buff includes the owner); Prayer, Holy Grenade, Whip, Syringe, Buff Drone reviewed; F/G RMB fallback confirmed physical-only |
 
 ## REV2 - remaining
 
@@ -42,14 +43,14 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 
 1. P0-C 4, 4.1 and P0-A 2: fix the dominant melee deny / no-plan gates once `SMARTMELEE TRIGGER_DENY_REV2` from a live log names them (REV2 log: veto 76 / 43, no turn 78 / 9, camera assist 14 / 0, sensor empty 2040 / 3264, R8 eligibility 0). `204c13c` already covered point-blank acquisition.
 2. P0-F 7: fix dominant special refusals once `SMARTMELEE SPECIAL_REFUSAL_REV2` from a live log names them (source review of deactivation paths done).
-3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
+3. P0-B 3 / 11.7 Sister: source review of all six abilities done, Banner fixed. Talent-specific rules (banner faith return, vs monsters, drone charges) only with live evidence.
 4. P0-G 8, 8.1: budget starvation of basic actions done (F/G, pet command; aiming, Gauntlet and melee planner have non-optional fallbacks). Stalls only where a Smart-mod cause is shown in a live log; SmartRecoil only on a concrete problem.
 5. Documentation (0.2, 10.1, 11.2-11.4): blocker audit and "REV2 changes by area" exist in `docs/COMBAT142.md`; keep both updated with every change. Live scenario list (10.1) is in `validation/LIVE_TEST_PLAN.md`; update it with every change.
 6. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths; rear360 refusal reasons and `SMARTCLOSE146` for aiming) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
-7. Blocked until live confirmation of P0 (REV2 9, 11.6 - do not start from documentation alone): P1 Horde Awareness (section 9), then the archived queue (11.8).
+7. Unblocked by the user amendment (continue without a log): P1 Horde Awareness (section 9), then the archived queue (11.8).
 
 ## Next step
 
-Source-only REV2 work is exhausted. Next: hand-over for a live session (item 6). On explicit user command: regenerate the installation manifest / package (the scenario list is already in `validation/LIVE_TEST_PLAN.md`). Without a package and a new log there is no further REV2 work; P1 stays blocked. With a new log: start from `SMARTMELEE TRIGGER_DENY_REV2`, `SPECIAL_REFUSAL_REV2`, `SMARTDAMAGE44 summary`, SmartAbilities `ordinary_budget_guard_rev2` and the dodge rejection reasons.
+P1 Horde Awareness (REV2 9): find the native client-visible horde announcement (Pre-Stinger / Horde Pacing / Wwise event trigger) in native source, then add a light shared context in SmartCombatCore (announced, approaching, confirmed present, ended/expired) and consume it only as `HORDE_CONTEXT_ONLY` ranking. Then the archived queue (11.8). Live log items stay open.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

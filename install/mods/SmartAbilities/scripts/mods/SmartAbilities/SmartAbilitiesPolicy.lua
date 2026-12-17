@@ -952,6 +952,13 @@ function M.faith_opportunity143(s,def,a,near,mid)
             or s.ally_danger and near.unstaggered>=2) then
             return "banner-team-pressure",82+near.high+allies
         end
+        -- REV2 11.7: native DauntlessBannerSystem buffs every allied player in
+        -- the banner's line of sight, the owner included, so a heavy local
+        -- fight justifies it even with no ally near. Not a reserve rule.
+        if near.unstaggered>=5 or mid.boss>0 or near.high>=2
+            or (s.toughness or 1)<.5 and (near.unstaggered>=3 or near.high>=1) then
+            return "banner-self-pressure-rev2",78+near.high
+        end
     elseif def.kind=="dauntless_buff_drone" then
         local group=count(s,a.drone_radius143 or 0,-1)
         if group.boss>0 or group.unstaggered>=3 or group.high>0 and allies>0 then
