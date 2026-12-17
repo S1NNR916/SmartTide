@@ -127,15 +127,17 @@
       "partial_source": {
         "state": "PARTIAL_SOURCE",
         "completed_ordinals": [
+          2,
           8,
           9,
+          13,
           15,
           16,
           17,
           19,
           23
         ],
-        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_8_9_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
         "partial_ordinals": [
           1,
           3,
@@ -153,7 +155,7 @@
           27
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
-        "remaining": "DEV27 7/29 (8,9,15,16,17,19,23); 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
+        "remaining": "DEV27 9/29 (2,8,9,13,15,16,17,19,23); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a pure native push (Flamer, Meltagun, Laspistol); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
         "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
         "gauntlet_delayed_debit": {
           "status": "PARTIAL_SOURCE",
@@ -4364,7 +4366,7 @@
     "completed_batches": 29,
     "total_units": 63,
     "total_batches": 60,
-    "DEV27": "7/29",
+    "DEV27": "9/29",
     "Novitiate": "0/6",
     "scope": "Original source completion counts retained. Novitiate counts closed contracts, not selectable routes. All acceptance fields remain historical."
   },

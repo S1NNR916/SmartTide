@@ -1,3 +1,7 @@
+# offline-142 - DEV27 R01-CONTACT: przegląd kandydatów kontaktu i profili ciężkich
+
+- Każdy kandydat kontaktu z `docs/special_routes143.csv` ma porównanie bezpośrednie, ofertę Gauntleta, trasę Staffa, powód tylko-obrona (dopisany Shotgun P2: raniące uderzenie, ale śrutowy zwykły strzał) albo jest czystym natywnym pchnięciem (Flamer, Meltagun, Laspistol). Wartość kontaktu czyta własny natywny profil akcji (ciężkie uderzenie i specjal Bolt pistola nie są wyprowadzane z lekkiego). Bez zmian w kodzie, DEV27 9/29.
+
 # offline-142 - R4: poprawki po logu z gry 2026-12-17
 
 - Strzał automatyczny: zwłoki (jednostka w ragdollu) przed żywym celem nie blokują już strzału; natywny HitScan przepuszcza przez nie pocisk bez zużycia masy trafienia (sojusznicy byli już przepuszczani). Nowa linia `SMARTAIM PASS_THROUGH_R4`.
