@@ -305,10 +305,27 @@ return function(shared)
 
     -- Called only by the already-budgeted Defense comparison, for its exact
     -- existing target. Do not select, fire, inject, or modify the aim target.
-    function shared._contact_ordinary72(unit,target,breed,name,pos,fwd,stop,now)
+    function shared._contact_ordinary72(unit,target,breed,name,pos,fwd,stop,now,direct)
         if not target or not target.unit or not pos or not fwd or not stop or stop() then return nil end
-        local wp=_weapon_aim_profile(unit,true)
-        if not wp or not wp.known or not wp.contact_root72 or not wp.contact_normal49 then return nil end
+        if direct and (mod._trigger49 and mod._trigger49.pending or mod._fire_observation
+            or mod._fire_release_pending or mod._fire_ticket) then return nil end
+        local wp=_weapon_aim_profile(unit,not direct)
+        if not wp or not wp.known then return nil end
+        local shot,raw
+        if direct then
+            local mode,resources=wp.mode,wp.resources
+            shot=wp.native_collision_settings28
+            if not shot or shot.kind~="shoot_hit_scan" or not wp.native_collision_config28
+                or wp.native_collision_template28~=direct.template or wp.native_collision_action28~="none"
+                or shot~=direct.template.actions.action_shoot_hip or wp.damage_action~=shot
+                or wp.action_context18~=direct.action_context_id146 or wp.action_start18~=direct.action_start_t
+                or not wp.native_state or wp.native_state.name~="hip" or wp.special_active
+                or not mode or mode.explosive or mode.charged or mode.family~="hitscan"
+                or not resources or resources.no_ammo_cost or resources.configuration_pool_index146
+                or (mode.cadence~="single" and (mode.cadence~="auto" or mode.timing_confidence~="native-scaled-fixed")) then return nil end
+            raw=mod._native_input146.primary_raw(direct.template,shot.start_input)
+            if not raw then return nil end
+        elseif not wp.contact_root72 or not wp.contact_normal49 then return nil end
         local maximum=wp.safe_max_native_range63
         if type(maximum)~='number' or maximum<=0 then return nil end
         local hp=_current_health(target.unit)
@@ -321,6 +338,13 @@ return function(shared)
             if type(dmg)=='number' and dmg>0 and dmg<math.huge and (not best or dmg>best.damage) then
                 best={owner=unit,unit=target.unit,template=wp.contact_template49,context=wp.contact_context49,start=wp.contact_start49,
                     action=wp.contact_action49,at=now,damage=dmg,health=hp,zone=c.hit_zone,armor=c.armor_type,root72=true}
+                if direct then
+                    best.direct143=true;best.action=shot;best.raw=raw
+                    best.template=wp.native_collision_template28;best.context=wp.action_context18;best.start=wp.action_start18
+                    best.cadence=wp.mode.cadence;best.interval=wp.mode.shot_interval
+                    best.startup=wp.mode.first_shot_delay;best.cost=wp.resources.ammo_per_shot
+                    best.admission=wp.resources.nominal_admission_ammo
+                end
             end
         end
         return not stop() and best or nil

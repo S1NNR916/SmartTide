@@ -1739,6 +1739,8 @@ return function(shared)
         local contact=target.contact_normal49
         if contact_probe72 and ws and ws.template_name=='ogryn_gauntlet_p1_m1' and ws.action_name=='none' then
             contact=shared._contact_ordinary72(unit,target,breed,name,contact_probe72.pos,contact_probe72.fwd,contact_probe72.stop,now)
+        elseif contact_probe72 and contact_probe72.direct143 and ws and ws.action_name=='none' then
+            contact=shared._contact_ordinary72(unit,target,breed,name,contact_probe72.pos,contact_probe72.fwd,contact_probe72.stop,now,ws)
         end
         return {
             unit = target.unit,

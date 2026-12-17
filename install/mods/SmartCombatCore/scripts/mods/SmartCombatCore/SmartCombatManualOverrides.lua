@@ -1460,14 +1460,14 @@ return function(shared)
                 and ws.action_context_id146~=observed25.input_context25
                 and ws.action_used_input146==observed25.input_raw25 then
                 if observed25.scope49=="OFFENSIVE_CONTACT" then
-                    mod._sd_bump("gauntlet_contact_native_start49")
+                    mod._sd_bump(observed25.normal49 and observed25.normal49.direct143 and "sweep_contact_native_start143" or "gauntlet_contact_native_start49")
                 else
                     mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat25, "PUSH", "native-ranged-special-action-observed",
                         { core_input = "ACCEPTED" })
                 end
                 mod._ranged_push_observation25 = nil
             elseif not same25 then
-                if observed25.scope49=="OFFENSIVE_CONTACT" then mod._sd_bump("gauntlet_native_start_unobserved49")
+                if observed25.scope49=="OFFENSIVE_CONTACT" then mod._sd_bump(observed25.normal49 and observed25.normal49.direct143 and "sweep_native_start_unobserved143" or "gauntlet_native_start_unobserved49")
                 else mod._sd_trace23("UNKNOWN", mod._threat_cache[observed25.unit], "PUSH", "ranged-special-native-start-unobserved") end
                 mod._ranged_push_observation25 = nil
             end

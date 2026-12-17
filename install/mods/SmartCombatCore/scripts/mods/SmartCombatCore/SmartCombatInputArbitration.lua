@@ -365,8 +365,8 @@ return function(shared)
         if mod._sd_burster_tick27 and mod._sd_burster_tick27(ctx,ws,t) then return end
 
         if not top or not top.committed then
-            -- V4.5.19 offensive utility is limited to loading a PROVEN special shell. It never
-            -- fires, never toggles a flashlight, and never runs while a defense threat is active.
+            -- Contact and shell requests share the existing writer. Neither
+            -- request fires a round or displaces a committed threat.
             if mod._sd_request_contact49 and mod._sd_request_contact49(ctx,ws,t) then return end
             if mod._sd_request_shotgun_special and mod._sd_request_shotgun_special(ctx, ws, t) then return end
             -- A previously armed short block hold is still intentional; otherwise release all

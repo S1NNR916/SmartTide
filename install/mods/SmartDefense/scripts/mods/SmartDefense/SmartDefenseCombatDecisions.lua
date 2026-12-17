@@ -2270,8 +2270,61 @@ parts[4] = function(shared)
         end
         return true
     end
+    -- Only ordinary hip hitscan versus a direct, unmetered sweep. The
+    -- Gauntlet, alternate shells, DoT, explosives and charged shots retain
+    -- their own accounting. No release or future reload is assumed.
+    local function direct_contact143(ws)
+        local id=ws.template_name
+        return ws.action_name=="none" and ws.slot_component and ws.slot_component.special_active==false
+            and (id=="stubrevolver_p1_m1" or id=="stubrevolver_p1_m2" or id=="galvanic_rifle_p1_m1"
+                or id=="dual_autopistols_p1_m1" or id=="autogun_p2_m1" or id=="autogun_p2_m2" or id=="autogun_p2_m3"
+                or id=="ogryn_heavystubber_p1_m1" or id=="ogryn_heavystubber_p1_m2" or id=="ogryn_heavystubber_p1_m3")
+    end
+    function mod._sd_direct_value143(normal,hp,clip,timing,contact,scale)
+        local shot=normal.action
+        local hit=timing.settings
+        if not positive49(hp) or not positive49(contact) or not positive49(normal.damage)
+            or not positive49(clip) or not positive49(normal.cost) or not positive49(normal.admission)
+            or not positive49(scale) or not positive49(timing.recovery49) or not positive49(timing.native_scale56)
+            or not ranged_finite54(normal.startup) or normal.startup<0
+            or hit.kind~="sweep" or (hit.ammunition_usage or 0)~=0 or hit.consume_ability_usage_cost
+            or hit.activate_special_during_sweep or not hit.damage_profile
+            or shot.kind~="shoot_hit_scan" or shot.use_charge or shot.ammunition_usage~=normal.admission then return end
+        local key=shot.start_input
+        local interval=normal.interval
+        if normal.cadence=="single" then
+            local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions[key]
+            if not repeat_edge or repeat_edge.action_name~="action_shoot_hip" or repeat_edge.condition_func
+                or repeat_edge.running_action_state_requirement or not positive49(repeat_edge.chain_time)
+                or not positive49(shot.total_time) then return end
+            interval=math.min(shot.total_time,repeat_edge.chain_time)/scale
+        elseif normal.cadence~="auto" then return end
+        if not positive49(interval) then return end
+        local ordinary=math.ceil(hp/normal.damage)
+        local follow=math.max(0,math.ceil((hp-contact)/normal.damage))
+        if follow>=ordinary or (ordinary-1)*normal.cost+math.max(normal.admission,normal.cost)>clip then return end
+        local back=hit.allowed_chain_actions and hit.allowed_chain_actions[key]
+        local recovery=timing.recovery49
+        if back and back.action_name=="action_shoot_hip" and not back.condition_func
+            and not back.running_action_state_requirement and positive49(back.chain_time) then
+            recovery=math.min(recovery,back.chain_time/timing.native_scale56)
+        end
+        if recovery<timing.damage_time then return end
+        local ordinary_hit=normal.startup+(ordinary-1)*interval
+        local ordinary_ready=ordinary_hit+interval
+        local first=timing.start_wait+timing.damage_time
+        local ready=timing.start_wait+recovery
+        local finish=follow>0 and ready+normal.startup+(follow-1)*interval or first
+        if follow>0 then ready=finish+interval end
+        local gain=math.min(ordinary_hit-finish,ordinary_ready-ready)
+        if not positive49(gain) then return end
+        return {unit=normal.unit,normal=normal,timing=timing,gain=gain,contact=contact,ordinary=normal.damage,
+            ordinary_rounds52=ordinary*normal.cost,contact_rounds_upper52=follow*normal.cost,
+            ordinary_ready52=ordinary_ready,contact_ready52=ready,ordinary_hit52=ordinary_hit,contact_hit52=finish}
+    end
     function mod._sd_contact_offer49(ctx,ws,now,request,timing)
-        if not ctx or not ws or ws.template_name~="ogryn_gauntlet_p1_m1" or ws.slot~="slot_secondary"
+        local direct=ws and direct_contact143(ws)
+        if not ctx or not ws or (not direct and ws.template_name~="ogryn_gauntlet_p1_m1") or ws.slot~="slot_secondary"
             or ws.reload_protected19 or ws.reloading or not mod._sd_contact_safe49(now) then return nil end
         local aim=get_mod("SmartAiming")
         local api=mod.smart_api
@@ -2279,11 +2332,11 @@ parts[4] = function(shared)
         return api:run_family_optional("Core.GauntletContact49",.0015,function(stop)
             if stop() then return nil end
             local pos,fwd=_camera(ctx)
-            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop})
+            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop,direct143=direct})
             if not hint or not hint.unit or not HEALTH_ALIVE[hint.unit] or hint.disabler
                 or request and request.contact_unit49~=hint.unit then return nil end
             local native=mod._sms.action_timing
-            local shot=ws.template.actions.action_shoot_zoomed
+            local shot=direct and ws.template.actions.action_shoot_hip or ws.template.actions.action_shoot_zoomed
             local normal=request and request.stage=="hold" and request.normal49 or hint.contact_normal49
             if not normal or normal.owner~=ctx.unit or normal.unit~=hint.unit or normal.template~=ws.template
                 or normal.action~=shot or not positive49(normal.damage) or not positive49(hint.target_health) then return nil end
@@ -2291,7 +2344,12 @@ parts[4] = function(shared)
                 if normal.context~=ws.action_context_id146 or normal.start~=ws.action_start_t
                     or type(normal.at)~="number" or now<normal.at or now-normal.at>CFG.MOVE_CAPTURE_TTL
                     then return nil end
-                if normal.root72 then
+                if direct then
+                    local fixed=native.fixed_time(ws)
+                    if not normal.direct143 or not shot or not normal.raw
+                        or not ranged_root54(ctx,ws,shot.start_input,fixed,normal.raw)
+                        or native.native_admission146(ws,ctx,shot.start_input,"action_shoot_hip",fixed,normal.raw)~=true then return end
+                elseif normal.root72 then
                     local fixed=native.fixed_time(ws)
                     if ws.action_name~='none' or not ranged_root54(ctx,ws,'zoom',fixed,'action_two_hold')
                         or native.native_admission146(ws,ctx,'zoom','action_zoom',fixed,'action_two_hold')~=true
@@ -2303,11 +2361,16 @@ parts[4] = function(shared)
                 or clip<shot.ammunition_usage then return nil end
             local probe=request or {scope49="OFFENSIVE_CONTACT"}
             timing=timing or _ranged_special_timing25(ctx,ws,probe)
-            if not timing or not timing.route.offense_only49 or not positive49(timing.recovery49) or stop() then return nil end
+            if not timing or not timing.route or not positive49(timing.recovery49) or stop() then return nil end
+            if direct then
+                if timing.route.kind~="sweep" or timing.route.start_action~=timing.route.contact_action
+                    or timing.raw_input~="weapon_extra_pressed" or timing.route.source_action56~="none" then return end
+            elseif not timing.route.offense_only49 then return end
             local reach=mod._sms.reach20:action(timing.settings,ws.template)
             if not positive49(reach) or not pos or not fwd then return nil end
             local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
-            if not status or status.geometry22~="A" or status.first_surface22~=true or not status.hit_zone or stop() then return nil end
+            if not status or status.unit~=hint.unit or status.geometry22~="A" or status.first_surface22~=true
+                or not status.hit_zone or stop() then return nil end
             local ud=ScriptUnit.has_extension(hint.unit,"unit_data_system")
             local breed=ud and ud:breed()
             local armor=breed and Armor49.armor_type(hint.unit,breed,status.hit_zone,"melee")
@@ -2315,7 +2378,14 @@ parts[4] = function(shared)
             local dmgctx={status=status,hit_zone=status.hit_zone,armor_type=armor,_planner_budget45={stop=stop}}
             local contact=mod._sms.estimate_action_damage(timing.settings,false,dmgctx,{gauntlet49=true})
             local scale=ranged_special_scale25(ctx,shot)
-            if not positive49(contact) or not scale or not positive49(shot.total_time) or stop() then return nil end
+            if not positive49(contact) or not scale or stop() then return nil end
+            if direct then
+                if request and request.normal49 and (request.normal49.action~=normal.action
+                    or request.normal49.template~=normal.template or request.normal49.unit~=normal.unit
+                    or request.normal49.context~=normal.context or request.normal49.start~=normal.start) then return end
+                return mod._sd_direct_value143(normal,hint.target_health,clip,timing,contact,scale)
+            end
+            if not positive49(shot.total_time) then return end
             local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions.zoom_shoot
             local repeat_time=repeat_edge and repeat_edge.action_name=="action_shoot_zoomed"
                 and native.chain_time(repeat_edge,"action_one_pressed")
@@ -4416,7 +4486,7 @@ parts[14] = function(shared)
     end
 
     function mod._sd_request_contact49(ctx,ws,now)
-        if not ws or ws.template_name~="ogryn_gauntlet_p1_m1" or mod._ranged_push_request
+        if not ws or not ws.ranged or mod._ranged_push_request or mod._ranged_push_observation25
             or mod._shotgun_special_request or now<(mod._ranged_push_next_t or 0) then return false end
         local offer=mod._sd_contact_offer49(ctx,ws,now)
         if not offer then return false end
@@ -4429,7 +4499,7 @@ parts[14] = function(shared)
             source_action=ws.action_name,source_start_t=ws.action_start_t,source_context=ws.action_context_id146,
             handler=ext._action_handler,epoch=mod._intent_epoch or 0,generation=clock:generation(),simulation=clock:simulation_generation()}
         mod._ranged_push_request=true;mod._ranged_push_request_t=now;mod._ranged_push_unit=offer.unit
-        mod._sd_bump("gauntlet_contact_offer49")
+        mod._sd_bump(offer.normal.direct143 and "sweep_contact_offer143" or "gauntlet_contact_offer49")
         return true
     end
 
