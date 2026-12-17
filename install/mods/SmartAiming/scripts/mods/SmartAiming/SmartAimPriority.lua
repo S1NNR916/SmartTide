@@ -178,7 +178,7 @@ function M.offensive_class14613(c)
     end
     local gunner=(tags and tags.ranged==true) or fam=='ranged'
         or has(name,'gunner') or has(name,'reaper') or has(name,'rifleman')
-        or has(name,'shooter') or has(name,'shotgunner') or has(name,'flamer')
+        or has(name,'shooter') or has(name,'stalker') or has(name,'shotgunner') or has(name,'flamer')
         or has(name,'bomber') or has(name,'grenadier')
     if gunner and c.native_ranged_action14613==true and c.native_ranged_los14613==true then
         if role=='LOCAL_CONFIRMED' then
@@ -186,6 +186,11 @@ function M.offensive_class14613(c)
         elseif role=='ALLY_CONFIRMED' then
             return 2,81,'ranged-ally-native-action14613'
         end
+    end
+    -- Preventive rank is not a claim that the enemy fired, or permission
+    -- to shoot. The point selector must still establish a visible first hit.
+    if gunner and c.preventive17 and not c.safe_burster then
+        return 1,62,"ranged-preventive17"
     end
     return 0,0,'no-native-offensive-evidence'
 end
@@ -257,7 +262,7 @@ function M.compare_threat(a,rank_a,tti_a,b,rank_b,tti_b,deadline_margin)
         and math.abs(tti_a-tti_b)>=(deadline_margin or .12) then return tti_a<tti_b end
     rank_a,rank_b=tonumber(rank_a) or 0,tonumber(rank_b) or 0
     if rank_a~=rank_b and (math.max(rank_a,rank_b)==6
-        or a<4 and math.max(rank_a,rank_b)>=2) then return rank_a>rank_b end
+        or a<4 and math.max(rank_a,rank_b)>=1) then return rank_a>rank_b end
 end
 function M.priority(c)
     local score,reason=M.evaluate(c)

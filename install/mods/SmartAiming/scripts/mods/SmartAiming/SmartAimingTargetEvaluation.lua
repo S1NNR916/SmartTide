@@ -821,6 +821,8 @@ return function(shared)
             end
         end
         local condition={name=name,tags=tags,distance=distance,
+            preventive17=protection_context22 and protection_context22.weapon
+                and protection_context22.weapon.attack_type=="ranged" and not (live and rec.recovering),
             health_ratio=health_ratio,safe_burster=safe_burster,
             committed=live and rec.committed==true or false,
             target_me=live and rec.target_me==true or false,
@@ -1030,6 +1032,22 @@ return function(shared)
             if reticle_unit then consider(reticle_unit, reticle_unit == stock_unit, true) end
             if mod._target and not mod._target.objective then consider(mod._target.unit, mod._target.unit == stock_unit) end
             consider(stock_unit, true)
+            -- Core has already classified the active side. Always re-check
+            -- its current nearest pressure and one shooter before optional
+            -- ranking. Visibility, hostility and user FOV still apply.
+            if use_smart102 and core15 and core15._active and core15._summary then
+                local summary=core15._summary
+                local function current17(rec)
+                    if rec and rec.unit and rec.local_player14609==player_unit and rec.alive~=false
+                        and rec.last_seen_t and frame_t>=rec.last_seen_t and frame_t-rec.last_seen_t<=.25
+                        and shared._is_enemy_unit146 and shared._is_enemy_unit146(player_unit,rec.unit) then
+                        consider(rec.unit,false)
+                    end
+                end
+                current17(summary.melee)
+                current17(summary.hard)
+                current17(summary.ranged or summary.shooter17)
+            end
             local seed_count=n
             local function scan(stop)
                 -- identity-only lookup did not enumerate enemies. Discover
@@ -1069,9 +1087,20 @@ return function(shared)
                 scan(nil)
             else
                 local complete=optional18('SmartAiming.RootChallengers21',scan)
-                if not complete then
-                    for i=#roots,seed_count+1,-1 do roots[i]=nil end
-                    n=seed_count
+                if n>seed_count and seed_count==0 then
+                    -- A completed root is useful even if the remaining page
+                    -- timed out. Its point and current ray are still mandatory.
+                    roots[1].optional21=false
+                elseif n==0 and identity_only21 then
+                    local page=_enemy_units(player_unit,cam_pos,nil)
+                    local count=page and #page or 0
+                    local cursor=mod._root_scan_cursor146 or 1
+                    for offset=0,math.min(8,count)-1 do
+                        local i=(cursor+offset-1)%count+1
+                        consider(page[i],false)
+                        mod._root_scan_cursor146=i%count+1
+                        if n>0 then break end
+                    end
                 end
             end
             mod._retire_enemy_scan21()

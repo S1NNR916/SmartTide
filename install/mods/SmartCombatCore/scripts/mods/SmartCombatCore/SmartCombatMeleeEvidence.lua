@@ -745,6 +745,8 @@ return function(shared)
                         rec.emergency_360 = rec.hard_disabler and relevant and (not target_me) and spatial_confidence ~= "none" or false
                         rec.ranged = family == "ranged" or family == "sniper" or family == "bomber" or family == "trapper"
                         rec.is_horde = tags and not (tags.special or tags.elite or tags.monster or tags.captain or tags.cultist_captain or tags.witch) or false
+                        if candidate_ranged and not BOMBERS[name] and not mod._melee49_controlled(e,action)
+                            and (not summary.shooter17 or distance<summary.shooter17.distance) then summary.shooter17=rec end
                         rec.tti, rec.timing_source = relevant and candidate_tti or nil, relevant and timing_source or nil
                         local native_duration=timing_source=='scratchpad-sweep'
                             or timing_source=='scratchpad-attack' or timing_source=='scratchpad-shield-blast'

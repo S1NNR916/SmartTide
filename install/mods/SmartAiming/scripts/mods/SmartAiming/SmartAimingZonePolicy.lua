@@ -19,6 +19,24 @@ function M.point_key25(p)
     if type(p)~='table' then return nil end
     return tostring(p.hit_zone or '')..'@'..tostring(p.node_name or '')..'@'..tostring(p.actor_name28 or '')
 end
+-- Reuse an already revalidated point for ONE autonomous shot. The
+-- request's native receipt or a real takeover retires it, never a timer.
+function M.single17(lock,old,wp,player,epoch,now,challenger,policy)
+    if not lock or not old or old.objective or old.smart_melee or old.tracking_only146
+        or old.rear360 or lock.unit~=old.unit or lock.key~=M.point_key25(old)
+        or player~=lock.player or lock.epoch~=epoch or now<lock.at
+        or wp.template_name~=lock.template or wp.mode_key~=lock.mode
+        or not wp.mode or wp.mode.cadence~="single" or wp.mode.charged then return false end
+    if not challenger or challenger.unit==old.unit then return true end
+    if challenger.urgent_orb87 or challenger.urgent_projectile or challenger.rescue_focus
+        or challenger.urgent_disabler then return false end
+    if challenger.tracking_only146 then return true end
+    local tier=tonumber(challenger.threat_tier146) or 0
+    local urgent=policy.protection_order22(challenger)>0 or tier>=3
+    return not (urgent and policy.compare_threat(tier,challenger.offense_rank14613,
+        challenger.threat_tti146,old.threat_tier146,old.offense_rank14613,old.threat_tti146)==true)
+end
+
 local function point_equal(a,b)
     return a and b and a.unit==b.unit and a.hit_zone==b.hit_zone
         and a.node_name==b.node_name and a.actor_name28==b.actor_name28

@@ -62,3 +62,29 @@ assert(plan()=='NO_LEGAL_RESPONSE')
 m._physical_lmb_held=true
 assert(not m._sd_burster_commit27(ctx,ws,rec,1,timing))
 print('PASS burster melee/ranged, no dodge, cover, elapsed contact, outgoing, manual')
+local zone=module("SmartAiming","SmartAimingZonePolicy")
+local policy=module("SmartAiming","SmartAimPriority")
+local old={unit=attacker,hit_zone="torso",node_name="j_spine",threat_tier146=0}
+local lock={player=owner,unit=attacker,key=zone.point_key25(old),mode="hip",template="crossbow_p1_m1",at=1,epoch=4}
+local wp={template_name=lock.template,mode_key="hip",mode={cadence="single"}}
+local challenger={unit={},threat_tier146=0,offense_rank14613=1}
+local function same()return zone.single17(lock,old,wp,owner,4,1.8,challenger,policy)end
+assert(same())
+challenger.offense_rank14613=9
+assert(not same())
+challenger.offense_rank14613=0
+wp.mode_key="ads"
+assert(not same())
+lock.mode="ads"
+assert(same())
+old.hit_zone="arm"
+assert(not same())
+old.hit_zone="torso"
+wp.mode.cadence="auto"
+assert(not same())
+wp.mode.cadence="charged"
+assert(not same())
+assert(policy.offensive_class14613{name="renegade_rifleman",preventive17=true}==1)
+assert(policy.offensive_class14613{name="renegade_rifleman",preventive17=true,
+    native_ranged_action14613=true,native_ranged_los14613=true,native_target_role14613='LOCAL_CONFIRMED'}==3)
+print('PASS single aim point, hip/ADS boundary, urgent handoff and prevention')

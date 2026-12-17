@@ -130,6 +130,7 @@ return function(shared)
     end
 
     function _reset_runtime()
+        mod._single17=nil
         if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         if mod._recoil73 then mod._recoil73:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
@@ -251,6 +252,10 @@ return function(shared)
     end)
 
     function _log_runtime_diagnostics(label)
+        local a17=mod._stats or {}
+        mod:info("SMARTSINGLE17 [%s] locks=%d align_wait=%d aligned=%d owned_emissions=%d preempted=%d",
+            tostring(label),a17.single_locks17 or 0,a17.single_wait17 or 0,a17.single_aligned17 or 0,
+            a17.single_emitted17 or 0,a17.pressure17 or 0)
         local stats, reasons = mod._stats, mod._stats.ray_reasons
         local cs, cams = stats.context_sources, stats.camera_sources
         mod:info("SMARTAIM CONTEXT P0 [%s] direct_ok=%d fallback_ok=%d connection_gate=%d no_manager=%d no_player=%d player_mismatch=%d no_unit=%d dead_unit=%d no_health=%d weapon_not_ready=%d no_system=%d no_ext=%d registration_mismatch=%d ext_not_local=%d ext_player_mismatch=%d ext_unit_mismatch=%d no_world=%d world_mismatch=%d no_physics=%d physics_mismatch=%d retired_object=%d retirements=%d orientation_player_mismatch=%d orientation_ext_mismatch=%d legacy_physics=%s",
@@ -415,6 +420,7 @@ return function(shared)
     end
 
     function _suspend_aim(o)
+        mod._single17=nil
         mod._melee_follow98=nil;mod._melee_aim_point19=nil
         if mod._recoil73 then mod._recoil73:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
@@ -460,6 +466,7 @@ return function(shared)
     end
 
     local function _pause_aim_for_defense146(o,t)
+        mod._single17=nil
         local began=mod._defense_pause_started146
         if not began or t<began then
             -- First preempting frame owns FIRE, but does not invalidate the
@@ -882,6 +889,10 @@ return function(shared)
             stats.action_handoff_waits = (stats.action_handoff_waits or 0) + 1
             _suspend_aim(o); return
         end
+        if core and core.physical_sprint17 and core.physical_sprint17(unit,t) then
+            _suspend_aim(o)
+            return
+        end
         if _smartdefense_busy(t) then
             stats.sd_pauses = stats.sd_pauses + 1
             if mod._live_event146 then mod._live_event146('DEFENSE_PREEMPT','native_owner',t) end
@@ -919,6 +930,7 @@ return function(shared)
         local manual_camera_release146=t < (mod._release_until or 0)
         if manual_camera_release146 then
             stats.cooldown_frames = stats.cooldown_frames + 1
+        mod._single17=nil
         elseif mod._manual_fire_release_lane146 then
             mod._manual_fire_release_lane146=nil
             mod._next_scan_t=0
@@ -1123,6 +1135,21 @@ return function(shared)
                 end
             end
         end
+        local lock17=mod._single17
+        if target and enemy_active and trigger_active19 and not target.tracking_only146
+            and not target.objective and not target.smart_melee and not target.rear360
+            and not (core and core._physical_lmb_held) then
+            local wp=shared._weapon_aim_profile(unit)
+            if wp and wp.mode and wp.mode.cadence=="single" and not wp.mode.charged
+                and wp.template_name==target.template_name then
+                local key=mod._zone_policy19.point_key25(target)
+                if not lock17 or lock17.unit~=target.unit or lock17.key~=key or lock17.mode~=wp.mode_key then
+                    mod._single17={unit=target.unit,player=unit,template=wp.template_name,mode=wp.mode_key,
+                        key=key,epoch=mod._targeting_context_epoch18,at=t}
+                    stats.single_locks17=(stats.single_locks17 or 0)+1
+                end
+            else mod._single17=nil end
+        else mod._single17=nil end
         if target then
             -- The orientation object is not a PlayerUnit: pass the native unit
             -- already validated by this action hook to recoil read-only sensors.

@@ -522,11 +522,13 @@ return function(shared)
             local raw_release,kr=shared._physical_hold(service,'action_one_release')
             local primary=press or hold or release or raw_press or raw_hold or raw_release
                 or _input_bool(service,"action_one_hold") or _input_bool(service,"action_one_pressed")
-            local hard_manual=false
+            local hard_manual=_cache_value(self,cache,index,"sprint")==true
+                or _cache_value(self,cache,index,"sprinting")==true
             for _,name in ipairs(FIRE_MANUAL_ACTIONS) do
                 hard_manual=hard_manual or _cache_value(self,cache,index,name) or _input_bool(service,name)
             end
             local manual=hard_manual or primary
+            if manual then mod._single17=nil end
             local t=_now()
             local ready,reason,weapon=_fire_ready(unit)
             local saved=mod._frame_input
@@ -709,11 +711,43 @@ return function(shared)
         end,
         snapshot=_shot_snapshot,
         alive=_health_alive,
-        cancelled=function() mod._shot_auto_authorization13=nil end,
+        cancelled=function()
+            mod._shot_auto_authorization13=nil
+            mod._single17=nil
+        end,
         target=function(c)
             local pos,fwd=_hook_camera(nil,c.handler._player,c.player)
             local unit,reason,zone,range,armor,hit,name = _direct_enemy19(c.player,c.profile,pos,fwd,'responsive')
             if not unit then return nil,reason end
+            local selected=mod._target
+            local lock=mod._single17
+            if selected and not c.primary_conflict143 and not c.penance_offer and not selected.objective
+                and c.now>=(mod._release_until or 0) then
+                if unit~=selected.unit and not selected.tracking_only146 and
+                    ((selected.offense_rank14613 or 0)>=7 or (selected.threat_tier146 or 0)>=4) then
+                    mod._stats.pressure17=(mod._stats.pressure17 or 0)+1
+                    return nil,"urgent-handoff17"
+                end
+                if lock and c.player==lock.player and selected.unit==lock.unit and lock.mode==c.profile.mode_key
+                    and c.profile.mode.cadence=="single" and c.profile.template_name==lock.template then
+                    -- Existing center ray already certified the live actor. For
+                    -- projectiles use the existing intercept, not a second ray.
+                    local aligned=unit==lock.unit and not selected.tracking_only146
+                    if aligned and c.profile.mode.family~="projectile" then
+                        local breed=_breed(unit)
+                        local region=mod._fire_cycle.zone_ok(selected.hit_zone,zone,
+                            _natural_weakspot(breed,selected.hit_zone),_natural_weakspot(breed,zone))
+                        local point=_candidate_point(selected)
+                        aligned=region or point and _angle(fwd,point-pos)<=
+                            (tonumber(_safe_setting("auto_fire_fov",.35)) or .35)*RAD
+                    end
+                    if not aligned then
+                        mod._stats.single_wait17=(mod._stats.single_wait17 or 0)+1
+                        return nil,"single-alignment17"
+                    end
+                    mod._stats.single_aligned17=(mod._stats.single_aligned17 or 0)+1
+                end
+            end
             if c.penance_offer then
                 if not Breed.is_minion(_breed(unit)) or not mod._spread57 then
                     return nil,'veteran_accuracy_unconfirmed_target'
@@ -745,7 +779,13 @@ return function(shared)
             return unit,reason,zone,range,armor,hit,name
         end,
         shot_observed=function(p,receipt)
-            if not p.target or not receipt or receipt.origin~="owned" then return end
+            if type(receipt)~="table" or not p.target then return end
+            if p.mode=="single" and (receipt.origin=="owned" or receipt.origin=="owned_native_drain") then
+                mod._stats.single_emitted17=(mod._stats.single_emitted17 or 0)+1
+                if mod._single17 and mod._single17.unit==p.target then mod._single17=nil end
+                mod._next_scan_t=0
+            end
+            if receipt.origin~="owned" then return end
             local core=get_mod('SmartCombatCore')
             local learning=core and (core.smart_api and core.smart_api:learning())
             if learning and type(learning.aim_shot)=='function' then

@@ -561,7 +561,7 @@ return function(shared)
     end
 
     FIRE_MANUAL_ACTIONS = {
-        "weapon_reload_pressed", "weapon_reload_hold", "interact_pressed", "interact_hold",
+        "sprint","sprinting","weapon_reload_pressed", "weapon_reload_hold", "interact_pressed", "interact_hold",
         "combat_ability_pressed", "combat_ability_hold", "grenade_ability_pressed", "grenade_ability_hold",
         "weapon_extra_pressed", "weapon_extra_hold", "weapon_inspect_hold", "quick_wield",
         "wield_scroll_up", "wield_scroll_down", "wield_1", "wield_2", "wield_3", "wield_3_gamepad", "wield_4", "wield_5",
@@ -662,6 +662,11 @@ return function(shared)
         end
         if last_receipt or not request and (snapshot_advanced or pending.salvo_complete) then
             _fire_note(last_receipt and "shot_observed" or "legacy_snapshot_advanced")
+            if last_receipt and mod._single17 and mod._single17.unit==pending.target_unit then
+                mod._single17=nil
+                mod._next_scan_t=0
+                mod._stats.single_emitted17=(mod._stats.single_emitted17 or 0)+1
+            end
             if last_receipt then _fire_note(pending.objective and "objective_observed" or "enemy_observed") end
             local shared_core=get_mod('SmartCombatCore')
             if shared_core and shared_core.smart_api then

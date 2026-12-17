@@ -244,6 +244,7 @@ return function(shared)
             end
         end
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
+        if core and core.physical_sprint17 and core.physical_sprint17(player,t) then return false,"sprint" end
         local registry=core and core.trusted_players91
         local own=mod._cached_player
         local detector=mod._team_death_fov
@@ -299,7 +300,9 @@ return function(shared)
         -- Only a fresh positively intersecting native swing may obtain the
         -- IMMINENT tier or a defense-first deadline. Keep a cautious shorter
         -- range score for unresolved committed threats instead.
-        local targeting=fresh and rec.committed==true and rec.target_me==true
+        local targeting=fresh and rec.committed==true and (rec.target_me==true
+            or rec.hard_disabler and rec.intersects and (rec.spatial_confidence=="live-disabler-window"
+                or rec.spatial_confidence=="native-net-sweep-envelope" or rec.spatial_confidence=="enemy-motion-intercept"))
         local confirmed=targeting and rec.intersects==true or false
         local preparing=confirmed and (rec.preemptive==true or rec.phase14609=='PREPARING')
         local committed=confirmed and not preparing
@@ -378,7 +381,7 @@ return function(shared)
         return type(dx)=='number' and dx==dx and math.abs(dx)<math.huge
             and type(dy)=='number' and dy==dy and math.abs(dy)<math.huge
             and type(dz)=='number' and dz==dz and math.abs(dz)<math.huge
-            and dx*dx+dy*dy+dz*dz>0.0001
+            and dx*dx+dy*dy+dz*dz>0
     end
     local function rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan,forced_unit,incumbent,stop21,seen21)
         if stop21 and stop21() then return nil end
@@ -469,8 +472,13 @@ return function(shared)
                         local point=_center_mass_point(unit) or root+Vector3(0,0,1.0)
                         local delta=point-cam_pos
                         local distance=Vector3.length(delta)
-                        local err=_angle(cam_fwd,delta)
+                        if not valid_direction(delta) then
+                            point=_node_pos(unit,"j_head") or root
+                            delta=point-cam_pos
+                            distance=Vector3.length(delta)
+                        end
                         if valid_direction(delta) then
+                            local err=_angle(cam_fwd,delta)
                             local rtier,rreason,rtti,rturn,rdefense,rapproach=
                                 _rear_threat146(unit,d,err,t)
                             local breed,name,tags=_breed(unit)
@@ -488,8 +496,8 @@ return function(shared)
                                 and mod._boss_burster97.burster_safe(unit,player_unit)==true)
                             -- Tier 5 requires a live, intersecting attack aimed at us
                             -- with a deadline inside this turn's acceleration envelope.
-                            if (why~='ads-threat-only' or rtier==5 and rtti and rtti>0)
-                                and not boss_forbidden and safe_burster and distance>0.1 then
+                            if (why~='ads-threat-only' or rtier==5 or rtier==4 and (not rtti or rtti<=math.max(1,rturn)) or rtier==3 and rapproach)
+                                and not boss_forbidden and safe_burster and distance>0 then
                                 local visible,zone,los_reason,structural_clear
                                 if within_reach(distance) then
                                     local hit, surface
@@ -836,8 +844,12 @@ return function(shared)
                     if mod._rear360_prefer146(rear,challenger) then rear=challenger end
                 end
             end
+            -- A lone flank can be the ONLY target. Do not spend the
+            -- optional challenger budget to discover the first legal action.
             local api=core and core.smart_api
-            if api and api.run_family_optional then
+            if not rear and not enemy then
+                rear=rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan136,nil,nil,nil,seen21)
+            elseif api and api.run_family_optional then
                 local challenger=api:run_family_optional('aiming-rear-alternatives21',.003,function(stop)
                     return rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan136,nil,rear,stop,seen21)
                 end)
@@ -1060,6 +1072,10 @@ return function(shared)
             end
         end
 
+        local hold17=mod._zone_policy19.single17(mod._single17,old,wp,player_unit,
+            mod._targeting_context_epoch18,t,candidate,mod._aim_priority102)
+        if hold17 then candidate=old
+        else mod._single17=nil end
         if candidate then
             if old and not _same_target(old,candidate)
                 and (tonumber(candidate.threat_tier146) or 0)>
@@ -1110,7 +1126,7 @@ return function(shared)
                 _debug("acquire %s kind=%s err=%.3fdeg dist=%.1f", candidate.name, candidate.kind, candidate.error * DEG, candidate.distance)
             end
             local guided82=false
-            if not candidate.rear360 and mod._path82 and _safe_setting("stable_hit_zone19",true)
+            if not hold17 and not candidate.rear360 and mod._path82 and _safe_setting("stable_hit_zone19",true)
                 and _safe_setting("model_guided_convergence",true) then
                 guided82=mod._path82:guide(candidate,old,t,cam_pos,cam_fwd,{
                     zone_point=_zone_point,
@@ -1126,7 +1142,7 @@ return function(shared)
                     end,
                 })
             end
-            if not guided82 and shared._anchor_surface13 then
+            if not hold17 and not guided82 and shared._anchor_surface13 then
                 shared._anchor_surface13(candidate,old,cam_pos,cam_fwd)
             end
             if candidate.rear360 and (not old or old.unit~=candidate.unit) then
@@ -1339,7 +1355,7 @@ return function(shared)
         end
         -- Current close revalidation already checked player-origin distance,
         -- active reach, the explicit manual limit and native first contact.
-        if dist~=dist or dist<0 or (not target.smart_melee and dist < CFG.MIN_RAY_DISTANCE) or (not rear_verified and dist > max_dist) then return nil end
+        if dist~=dist or dist<0 or (not target.smart_melee and dist == 0) or (not rear_verified and dist > max_dist) then return nil end
         local err = _angle(cam_fwd, diff)
         local fov = (target.objective and (tonumber(_safe_setting("objective_fov", 10.0)) or 10.0)
             or _enemy_fov_deg_for_target(target)) * RAD * CFG.TARGET_FOV_GRACE
