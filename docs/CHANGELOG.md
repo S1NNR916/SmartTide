@@ -1,3 +1,7 @@
+# offline-142 - REV2 pomiar InformationOverload, część 2a
+
+- Raporty trafień ranged na kliencie (wysyłane przez serwer przez RPC) łączą się z ostatnim dokładnym lokalnym trafieniem tego samego celu i profilu (do 1,5 s) i otrzymują identyfikator strzału z osobnym oznaczeniem pochodzenia. Ścieżka hosta bez zmian. Bez zmian w strzelaniu i decyzjach. Liczniki w podsumowaniu `SMARTDAMAGE44`. Bez testów i weryfikacji w grze.
+
 # offline-142 - zasada regularnego commit i push
 
 - `AGENTS.md` i `validation/NEXT_ACTION.md`: commit i push na `offline-142` po każdej większej, logicznie zakończonej zmianie, bez czekania na koniec planu i bez każdorazowej zgody użytkownika. Obowiązuje Claude Code i Codex.

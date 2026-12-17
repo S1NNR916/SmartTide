@@ -19,6 +19,22 @@ function M.install(core,model,aim)
     local generation=0
     local shells=setmetatable({},{__mode='k'})
     local stats={errors=0,resim_skips=0,remote_skips=0}
+    -- REV2 8.1: on a client the server's report arrives later through
+    -- rpc_add_attack_result (native Attack.execute adds reports only on the
+    -- server). Keep a bounded list of exact local hits for that pairing.
+    -- Attribution only; no shot, cadence or decision depends on it.
+    local client_hits,CLIENT_TTL,CLIENT_MAX={},1.5,32
+    local function main_now()
+        local tm=Managers and Managers.time
+        local ok,t=pcall(function() return tm and tm:time('main') end)
+        return ok and finite(t) and t or nil
+    end
+    local function is_client()
+        local session=Managers and Managers.state and Managers.state.game_session
+        if not session or type(session.is_server)~='function' then return false end
+        local ok,server=pcall(session.is_server,session)
+        return ok and server==false
+    end
     local function safe(fn,...)
         local out=pack(pcall(fn,...))
         if not out[1] then
@@ -93,6 +109,11 @@ function M.install(core,model,aim)
                 witness.result=r[3]
             end
             local profile=args[10]
+            local now=type(profile)=='table' and args[3] and is_client() and main_now()
+            if now then
+                if #client_hits>=CLIENT_MAX then table.remove(client_hits,1) end
+                client_hits[#client_hits+1]={id=a.p.id,owner=args[2],target=args[3],name=profile.name,t=now,generation=generation}
+            end
             safe(model.contact,a.p,args[3],args[9],r[3],r[2],r[5],args[17],r[4],
                 type(profile)=='table' and profile.name or nil,args[1],args[13])
         end
@@ -202,6 +223,25 @@ function M.install(core,model,aim)
             scope.witness={id=scope.id}
             return scope.witness
         end
+        if scope or kind~='ranged' or type(profile)~='table' or not target then return nil end
+        -- Client report via RPC: oldest unused exact local hit on the same
+        -- victim with the same damage profile name inside a short window.
+        local now=#client_hits>0 and main_now()
+        if not now then return nil end
+        local keep,found={},nil
+        for i=1,#client_hits do
+            local h=client_hits[i]
+            local age=now-h.t
+            if not h.used and h.generation==generation and age<=CLIENT_TTL then
+                keep[#keep+1]=h
+                if not found and age>=0 and h.owner==attacker and h.target==target and h.name==profile.name then found=h end
+            end
+        end
+        client_hits=keep
+        if not found then stats.client_unpaired143=(stats.client_unpaired143 or 0)+1;return nil end
+        found.used=true
+        stats.client_paired143=(stats.client_paired143 or 0)+1
+        return {id=found.id,confirmed=true,client_rpc143=true}
     end
     local function on_processed(e)
         if not aim:is_enabled() then return end
@@ -215,7 +255,7 @@ function M.install(core,model,aim)
     end
     core.smart_damage44:subscribe_processed('SmartCombatCore',on_processed)
     local function reset()
-        generation=generation+1;active=nil;report_scope=nil;shells=setmetatable({},{__mode='k'})
+        generation=generation+1;active=nil;report_scope=nil;shells=setmetatable({},{__mode='k'});client_hits={}
     end
     core._smart_native_shots13={stats=stats,reset=reset,rebind=function(current_model,current_aim)
         if model~=current_model or aim~=current_aim then

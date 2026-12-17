@@ -265,6 +265,10 @@ function M.new(core,blitz,opts)
                     local shot_id
                     if witness and witness.confirmed and witness.damage==e.damage and witness.result==e.result then
                         shot_id=witness.id
+                    elseif witness and witness.client_rpc143 and witness.confirmed then
+                        -- Server damage may differ from the local prediction.
+                        shot_id=witness.id;e.shot_provenance143='CLIENT_RPC_AFTER_EXACT_LOCAL_HIT'
+                        inc('ranged_client_rpc')
                     end
                     bus:emit_sync('attack_processed',processed_view,e,shot_id)
                 elseif e then
