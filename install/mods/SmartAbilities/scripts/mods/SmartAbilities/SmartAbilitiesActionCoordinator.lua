@@ -4852,13 +4852,43 @@ function M.install(mod, h)
                 end
                 for id,why in pairs(urgent_rejected or {}) do rejected[id]=why end
                 if not s.manual_assist_id and mod.smart_api and mod.smart_api.run_family_optional then
-                    local ordinary,ordinary_rejected=mod.smart_api:run_family_optional("SmartAbilities.OrdinaryForecast20",.003,function(stop)
+                    local function ordinary_work_rev2(stop)
                         if not enrich_gather21(s,shared21,stop) then return nil end
                         if #s.enemies>0 and base_opts.smart_ability_proactive142~=false and not stop() then
                             s.syringe_offense18=parse_helpers18.syringe_offense18(s,ctx,stop)
                         end
                         return P.candidates(s,base_opts,stop,function(id) return not urgent_ids21[id] end)
-                    end)
+                    end
+                    local ordinary,ordinary_rejected=mod.smart_api:run_family_optional("SmartAbilities.OrdinaryForecast20",.003,ordinary_work_rev2)
+                    -- REV2 8: the ordinary F/G forecast is basic autonomous
+                    -- combat, not optional work. When the shared optional
+                    -- allowance has denied it for 0.5 s, run it once outside
+                    -- that allowance with its own 1.5 ms CPU cap; a capped
+                    -- (partial) result is discarded exactly as in the budget.
+                    local tm_rev2=Managers and Managers.time
+                    local got_rev2,now_rev2=pcall(function() return tm_rev2 and tm_rev2:time('main') end)
+                    now_rev2=got_rev2 and type(now_rev2)=='number' and now_rev2==now_rev2 and now_rev2 or nil
+                    if ordinary then
+                        mod._sa_ordinary_ok_rev2=now_rev2
+                    elseif now_rev2 and os and type(os.clock)=='function' then
+                        local last=mod._sa_ordinary_ok_rev2
+                        local tried=mod._sa_ordinary_guard_rev2
+                        if (not last or now_rev2<last or now_rev2-last>=.5)
+                            and (not tried or now_rev2<tried or now_rev2-tried>=.5) then
+                            mod._sa_ordinary_guard_rev2=now_rev2
+                            local clock=os.clock
+                            local t0=clock()
+                            local function capped(stop_any) return clock()-t0>=.0015 end
+                            local ok,a,b=pcall(ordinary_work_rev2,capped)
+                            if ok and a and not capped() then
+                                ordinary,ordinary_rejected=a,b
+                                mod._sa_ordinary_ok_rev2=now_rev2
+                                bump('ordinary_budget_guard_rev2')
+                            else
+                                bump('ordinary_budget_guard_capped_rev2')
+                            end
+                        end
+                    end
                     if ordinary then
                         for _,plan in ipairs(ordinary) do default_plans[#default_plans+1]=plan end
                         for id,why in pairs(ordinary_rejected or {}) do rejected[id]=why end

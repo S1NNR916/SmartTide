@@ -32,6 +32,7 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | P0-C: automatic melee deny reasons and no-plan reasons now logged per mission (`SMARTMELEE TRIGGER_DENY_REV2`); source review found no provable artificial gate without these data |
 | (this commit) | P0-F: melee special refusal reasons counted per mission (`SMARTMELEE SPECIAL_REFUSAL_REV2`); arc-maul deactivation reviewed (justified, no oscillation) |
 | (this commit) | P0-F source review closed (automatic OFF only for arc maul, no oscillation path); `docs/COMBAT142.md` gains "REV2 changes by area" covering `204c13c`..`de39294` and later commits |
+| (this commit) | P0-G / P0-B: ordinary F/G forecast was computed only inside the optional 3 ms allowance and starved under load (REV2 log: 0 F/G proposals with thousands of budget denials); added a 0.5 s starvation guard with its own 1.5 ms cap. Aiming optional paths reviewed (mandatory seeds exist) |
 
 ## REV2 - remaining
 
@@ -40,13 +41,13 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 1. P0-C 4, 4.1 and P0-A 2: fix the dominant melee deny / no-plan gates once `SMARTMELEE TRIGGER_DENY_REV2` from a live log names them (REV2 log: veto 76 / 43, no turn 78 / 9, camera assist 14 / 0, sensor empty 2040 / 3264, R8 eligibility 0). `204c13c` already covered point-blank acquisition.
 2. P0-F 7: fix dominant special refusals once `SMARTMELEE SPECIAL_REFUSAL_REV2` from a live log names them (source review of deactivation paths done).
 3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
-4. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
+4. P0-G 8, 8.1: budget starvation of basic actions - F/G fixed, aiming reviewed; check remaining `run_family_optional` callers that may gate a basic action (SmartDefense `Core.GauntletContact49`, SmartMelee planner `begin_family_optional('SmartMelee')` - `204c13c` already falls back to legal basic roots, SmartPetCommander shortlist). Stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
 5. Documentation (0.2, 10.1, 11.2-11.4): blocker audit and "REV2 changes by area" exist in `docs/COMBAT142.md`; keep both updated with every change. Prepare the explicit live-test scenario list (10.1) at hand-over.
 6. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths; rear360 refusal reasons and `SMARTCLOSE146` for aiming) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
 7. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
 
 ## Next step
 
-All source-only REV2 reviews are done; every remaining P0 item (melee deny gates, special refusals, dodge rejections, rear360 refusals, stalls) depends on the next live log. Next action: when the user agrees, prepare the hand-over (item 6: package / manifest only on explicit command, live-test scenario list from REV2 10 / 10.1). If asked to continue without a test, the only source-side candidate left is P0-G item 4 (inspect `SmartCombatPerformanceBudget.lua` ~179-197 for basic sensor or action paths that depend on an optional, expired budget - REV2 8).
+Item 4: review the remaining `run_family_optional` / `begin_family_optional` callers listed there for a basic action that has no non-optional fallback (start with `SmartDefenseCombatDecisions.lua` ~2362 `Core.GauntletContact49` and `SmartPetThreatTracking.lua` ~47). Apply the same bounded starvation-guard pattern only where a basic action starves. Then the hand-over (item 6) once the user agrees to a live test.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

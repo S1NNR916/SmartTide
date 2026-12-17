@@ -1,3 +1,7 @@
+# offline-142 - REV2 F/G nie są już głodzone przez budżet opcjonalny
+
+- Zwykła prognoza F/G była liczona wyłącznie w opcjonalnym, wspólnym budżecie 3 ms i pod obciążeniem nie dochodziła do skutku (log REV2: 0 propozycji F/G przy tysiącach odmów budżetu). Jeżeli budżet odmawia przez 0,5 s, prognoza wykonuje się raz poza nim, z własnym limitem 1,5 ms; częściowy wynik jest odrzucany. Limity budżetu bez zmian. Bez testów i weryfikacji w grze.
+
 # offline-142 - REV2 przegląd speciali i dokumentacja obszarów
 
 - Automatyczne wyłączanie speciala dotyczy tylko maula z trybem łuku; aktywne speciale innych broni nie są ponownie naciskane, przełączanie trybów tylko przez wybraną krawędź. `docs/COMBAT142.md` zawiera tabelę zmian REV2 według obszarów. Pozostałe punkty P0 wymagają nowego logu z gry.
