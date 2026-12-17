@@ -1,3 +1,28 @@
+# REV2 live scenarios (P0 AUTONOMOUS COMBAT RECOVERY, section 10 / 10.1)
+
+For the user's next live session after an explicitly requested package. Nothing below is confirmed in game yet. Play with all Smart features on, focus active and no physical combat input unless a scenario says otherwise. Keep InformationOverload running; compare with the REV2 baseline in `docs/COMBAT142.md` (section 1 and "Measurement map"). The log lines named here print once per mission at gameplay exit.
+
+| # | Scenario | Expected | Read in the log |
+|---|---|---|---|
+| 1 | One ordinary enemy in melee range, no LMB | Consecutive legal native attacks, hits, kill | `SMARTMELEE TRIGGER_DENY_REV2`, `REPORT_SCOPE143` (`client_rpc_auto`), `SMARTDAMAGE44 summary` (`melee_client_rpc`) |
+| 2 | Enemy almost touching the character, front and side | No persistent rejection; correct turn and attack | `TRIGGER_DENY_REV2` plan reasons, `SMARTCLOSE146` |
+| 3 | Group / horde, `chainsword_2h_p2_m1` and other families | Fluid combos, no idling, special kept, defense balanced | `TRIGGER_DENY_REV2`, `SPECIAL_REFUSAL_REV2`, `SMARTDODGE58` |
+| 4 | Long heavy while the target is briefly lost or swapped | No unjustified block reset; native handoff only on real danger | `TRIGGER_DENY_REV2`, `SMARTDEFENSE_NEXT26` |
+| 5 | Crossbow hip and ADS, single-shot, full-auto, charged and projectile weapons | Correct mode, steady until the shot, native cadence, manual control works | `SMARTHIT13`, `SMARTNATIVE146`, `SMARTTRIGGER49`, `SMARTDAMAGE44 summary` (`ranged_client_rpc`, `ranged_client_unpaired`) |
+| 6 | Distant target plus a real close attack while holding a ranged weapon | Close pressure answered (push / dodge), no forced weapon switch | `SMARTDODGE58` rejection reasons, `ranged_push_requests`, `block_no_plan_ranged` (counter only) |
+| 7 | Sprinting, attacked from behind | No useless synthetic block / reload / attack; legal reaction to a real urgent threat, synthetic state released at once | `SMARTDEFENSE_NEXT26`, `SMARTMANUAL146` |
+| 8 | Mutant / Trapper, also with stale `target_me` | Decision from current native state, no false success, no spam | `SMARTDODGE58` (`not_local`, disabler retries) |
+| 8a | Hound targeting the player, ranged weapon held | Native push used even with dodge available | `ranged_push_requests` |
+| 8b | Poxburster | Effective legal push, follow-up reaction to the blast, damage limited when no safe reaction exists, team not exposed | `SMARTDEFENSE_NEXT26`, `SMARTDAMAGE44 incidents` |
+| 9 | Sister Whip and Syringe, both F/G layouts | Legal native start and settlement, real Faith balance, correct return; other classes not regressed | `SMARTABILITY NEXT27`, `NEXT26_VETO`, `SMARTFAITH51`, `SMARTTX144`, `ordinary_budget_guard_rev2` |
+| 10 | Special active, brief target loss, plan change, block / dodge | Special stays on; justified mode change still works; no oscillation | `SPECIAL_REFUSAL_REV2` |
+| 11 | Focus off/on, death / revive / respawn, mission change, slot change, long stall | Clean state reset, no stale requests or stuck owners | `SMARTTX144`, `SMARTDECISION141 SUMMARY` |
+| 12 | High pressure at low frame rate | Current key decisions still reach legal execution; optional work does not starve them | `SMARTDECISION141 SUMMARY`, `SMARTMELEE BUDGET42`, `ordinary_budget_guard_rev2` / `_capped_rev2`, pet shortlist guard |
+| - | Rear and side shooters, before and while firing | Preventive ranking; turning beyond the cone only under `rear360_*` settings | rear360 refusal reasons, `SMARTCLOSE146` |
+| - | Manual override in every scenario | Physical input always wins and is released cleanly | `SMARTMANUAL146` |
+
+Scenario 13 (Horde Awareness) waits for P1 after live confirmation of P0. Requirements excluded on purpose (REV2 10.1): no "100% hits", "zero damage", "zero engine stalls" or "every ready scan casts F/G". Report the mission summaries plus an anonymized log; never commit raw logs.
+
 # Pending LIVE acceptance
 
 The external reviewer executes this plan after explicit user authorization and records the candidate commit, installed bytes, game version and hardware. Keep current engine observations separate from controlled offline and historical results. The private acceptance ZIP supplies the complete install.

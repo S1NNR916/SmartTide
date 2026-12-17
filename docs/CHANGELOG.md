@@ -1,3 +1,7 @@
+# offline-142 - REV2 scenariusze następnego testu w grze
+
+- Na początku `validation/LIVE_TEST_PLAN.md` dodano listę scenariuszy REV2 10/10.1 z oczekiwanym zachowaniem i liniami logu do odczytu. Nic nie jest potwierdzone w grze. P1 Horde Awareness czeka na potwierdzenie P0 w grze (REV2 9, 11.6).
+
 # offline-142 - REV2 F/G nie są już głodzone przez budżet opcjonalny
 
 - Zwykła prognoza F/G była liczona wyłącznie w opcjonalnym, wspólnym budżecie 3 ms i pod obciążeniem nie dochodziła do skutku (log REV2: 0 propozycji F/G przy tysiącach odmów budżetu). Jeżeli budżet odmawia przez 0,5 s, prognoza wykonuje się raz poza nim, z własnym limitem 1,5 ms; częściowy wynik jest odrzucany. Limity budżetu bez zmian. Bez testów i weryfikacji w grze.
