@@ -401,7 +401,11 @@ function M.install(mod, h)
         "reload", "weapon_reload_pressed", "weapon_reload_hold", "pocketable_ability_pressed", "pocketable_ability_hold", "interact", "interact_pressed", "interact_hold", "wield_1", "wield_2", "wield_3", "wield_4", "wield_5",
         "wield_3_gamepad", "wield_previous", "wield_next", "wield_scroll_up", "wield_scroll_down", "wield_extra",
         "quick_wield", "weapon_extra_pressed", "dodge", "jump", "show_chat", "tactical_overlay",
-        "sprint", "sprinting", "sprint_pressed",
+        -- R8 audit: "sprint"/"sprinting" left this list. Sprint owns
+        -- movement, not F/G: native 1.14.3 admits most activations during
+        -- sprint (allowed_during_sprint) and normal_state accepts "sprinting".
+        -- Only an activation that natively ends the sprint defers to it
+        -- (sprint_conflict_r8); "sprint_pressed" is no native input.
     }
     local rule_names = {
         "cryptic_chordclaw_do_quick_stab_combo", "cryptic_chordclaw_do_horizontal_swipe",
@@ -680,7 +684,43 @@ function M.install(mod, h)
                         periodic_seconds=period
                     end
                 end
+                -- R8 audit: does THIS activation natively end a sprint? Native
+                -- PlayerCharacterStateSprinting._abort_sprint: abort_sprint, or
+                -- a kind in ActionHandlerSettings.abort_sprint when abort_sprint
+                -- is unset; a character_state_change (lunge) leaves sprinting.
+                -- Inspect is never started here. Unknown templates keep the veto.
+                local sprint_key_r8=tostring(native and native.ability_template).."|"..tostring(d.weapon)
+                local sprint_cache_r8=mod._sa_sprint_conflict_r8 or {}
+                mod._sa_sprint_conflict_r8=sprint_cache_r8
+                local sprint_conflict_r8=sprint_cache_r8[sprint_key_r8]
+                if sprint_conflict_r8==nil then
+                    local ok_ahs,ahs=pcall(require,"scripts/settings/action/action_handler_settings")
+                    local abort_kinds={}
+                    for _,kind in ipairs(ok_ahs and type(ahs)=="table" and type(ahs.abort_sprint)=="table" and ahs.abort_sprint or {}) do
+                        if kind~="inspect" and kind~="inspect_3p" then abort_kinds[kind]=true end
+                    end
+                    local known=false
+                    sprint_conflict_r8=false
+                    for _,tpl in ipairs({native and AbilityTemplates24 and AbilityTemplates24[native.ability_template] or false,
+                            d.weapon and WT and WT[d.weapon] or false}) do
+                        local actions=type(tpl)=="table" and tpl.actions
+                        if type(actions)=="table" then
+                            known=true
+                            for _,action in pairs(actions) do
+                                if type(action)=="table" and action.override_allow_during_sprint~=true
+                                    and (action.abort_sprint==true
+                                        or (action.abort_sprint==nil and abort_kinds[action.kind])
+                                        or action.kind=="character_state_change") then
+                                    sprint_conflict_r8=true
+                                end
+                            end
+                        end
+                    end
+                    if not ok_ahs or not known then sprint_conflict_r8="unknown" end
+                    sprint_cache_r8[sprint_key_r8]=sprint_conflict_r8
+                end
                 result[id] = {
+                    sprint_conflict_r8=sprint_conflict_r8~=false,
                     periodic_seconds=periodic_seconds,
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     resolved_definition33=d.dynamic_slot and d or nil,
@@ -781,6 +821,12 @@ function M.install(mod, h)
         local primary_edge=yes("action_one_pressed") or yes("weapon_extra_pressed")
         local secondary_edge=yes("action_two_pressed")
         local edge = primary_edge or secondary_edge
+        -- R8 audit: physical sprint intent (native Sprint.sprint_input reads
+        -- "sprinting" held or the "sprint" press) and the key behind a
+        -- manual refusal, for bounded attribution only.
+        mod._sa_sprint_intent_r8=yes("sprinting") or yes("sprint")
+        mod._sa_manual_key_r8=manual_key or (primary_edge and (yes("action_one_pressed")
+            and "action_one_pressed" or "weapon_extra_pressed")) or (secondary_edge and "action_two_pressed") or nil
         -- Buffered native edges remain authoritative; a later raw false is
         -- not evidence that an earlier physical edge was synthetic.
         local active=mod._sa_tx
@@ -2302,10 +2348,31 @@ function M.install(mod, h)
             end
         end
     end
+    -- R8 audit: bounded attribution of the physical key behind an F/G
+    -- manual-input refusal or manual-takeover (fixed native key names).
+    function mod._sa_note_manual_key_r8(phase)
+        local t=mod._sa_manual_keys_r8 or {}
+        mod._sa_manual_keys_r8=t
+        local k=tostring(phase)..":"..tostring(mod._sa_manual_key_r8 or "none")
+        if t[k]==nil then
+            local n=0
+            for _ in pairs(t) do n=n+1 end
+            if n>=48 then return end
+        end
+        t[k]=(t[k] or 0)+1
+    end
     local function sa_report(now, force)
         if not force and now-(mod._sa_report_t or now)<30 then return end
         mod._sa_report_t = now
         local a = mod._sa_stats or {}
+        local keys_r8=mod._sa_manual_keys_r8
+        if keys_r8 and next(keys_r8)~=nil then
+            local parts={}
+            for k,v in pairs(keys_r8) do parts[#parts+1]=k.."="..tostring(v) end
+            table.sort(parts)
+            mod:info("SMARTMANUAL_R8 %s (physical key behind F/G manual-input refusal or manual-takeover)",
+                table.concat(parts,","))
+        end
         mod:info("SmartAbilities 4.4.44 [diagnostic] profile=%s scans=%d ready=%d enemies=%d candidates=%d started=%d F/G=%d native=%d/%d top=%s",
             tostring(mod._sa_profile or "default"), a.scans or 0,
             a.ready_scans or 0, a.visible_enemies or 0,
@@ -3803,6 +3870,7 @@ function M.install(mod, h)
                 bump(tx.def.kind=="dauntless_whip" and "whip_paid_unverified_r4" or "drone_paid_unverified_r6")
             end
             tx._sa_finish_reason24=out and out.why or "UNKNOWN"
+            if out and out.why=="manual-takeover" and mod._sa_note_manual_key_r8 then mod._sa_note_manual_key_r8("takeover") end
             if mod._sa_settlement19 then mod._sa_settlement19.summary(tx) end
             -- Fallback for a same-frame abort; dedup prevents re-attributing
             -- observations that were already recorded at P.step().
@@ -4061,6 +4129,7 @@ function M.install(mod, h)
         retry71 = Retry71.new()
         mod._sa_backoff, mod._sa_stats, mod._sa_last, mod._sa_rejected = {}, {}, nil, nil
         mod._sa_by_id61={}
+        mod._sa_manual_keys_r8=nil
         mod._sa143_reach={}
         mod._sa144_next_tx=0
         mod._sa_claw_reasons, mod._sa_claw_last_report_t = {}, h.now()
@@ -4747,6 +4816,15 @@ function M.install(mod, h)
             and current_tx65.def.throwable ~= true then
             s.manual=false
         end
+        -- R8 audit: a physical sprint takes over only an issued activation
+        -- that natively ends the sprint; others keep native sprint admission.
+        s.sprint_intent_r8=mod._sa_sprint_intent_r8==true
+        if s.sprint_intent_r8 and not s.manual and current_tx65 and current_tx65.def then
+            local rec_r8=s.abilities and s.abilities[current_tx65.id]
+            if not rec_r8 or rec_r8.sprint_conflict_r8~=false then
+                s.manual=true;mod._sa_manual_key_r8="sprint-conflict"
+            end
+        end
         if ws.slot == "slot_grenade_ability" and type(ws.template)=="table" then
             for id, a in pairs(s.abilities or {}) do
                 local d=P.snapshot_definition33(s,id)
@@ -4922,6 +5000,7 @@ function M.install(mod, h)
                     or s.defense and "defense" or s.weapon_busy and "weapon-busy"
                     or s.reloading and "reloading" or "recent-manual-input"
                 parse_helpers18.sa_reason(why)
+                if why=="manual-input" and mod._sa_note_manual_key_r8 then mod._sa_note_manual_key_r8("refuse") end
                 parse_helpers18.bridge_save24(s,why)
                 if why == "invalid-context" then
                     parse_helpers18.sa_reason("native-vitals:" .. tostring(s.sensor_failure or "unknown"))

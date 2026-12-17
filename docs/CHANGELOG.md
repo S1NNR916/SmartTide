@@ -1,3 +1,10 @@
+# offline-142 - R8: audyt blokerów F/G (sprint)
+
+- W obu logach z 2026-12-17 najczęstszą odmową SmartAbilities jest `manual-input` (363 / 444), a bicz i dron kończą się jako `manual-takeover` (31 / 12). Lista klawiszy ręcznych zawierała "sprint" i "sprinting" (oraz nienatywny "sprint_pressed"), więc przytrzymany sprint blokował każde F/G i przejmował każde już wysłane.
+- Kod gry 1.14.3: większość aktywacji jest dozwolona w sprincie (`allowed_during_sprint`), a `normal_state` już przyjmował stan "sprinting". Teraz sprint odkłada (`PHYSICAL_SPRINT_OWNER`) lub przejmuje tylko aktywację, która natywnie kończy sprint (`abort_sprint`, rodzaj z `ActionHandlerSettings.abort_sprint`, szarża / dash przez `character_state_change`). Nieznany szablon zachowuje dawne weto.
+- Bicz, dron, sztandar i modlitwa Siostry natywnie przerywają sprint, więc nadal czekają na puszczenie sprintu. Krzyk, niewidzialność, strzykawka i podobne już nie.
+- Nowa linia `SMARTMANUAL_R8` podaje fizyczny klawisz stojący za każdą odmową i przejęciem. Pozostałe bramki sprawdzone bez zmian (opis w `validation/WORK_STATE.md`). Nic nie jest potwierdzone w grze.
+
 # offline-142 - R8: audyt hooków całej rodziny Smart
 
 - DMF trzyma jeden hook na mod i funkcję, niezależnie od typu: ponowna rejestracja tego samego typu zastępuje poprzednią, a innego typu jest odrzucana. Sprawdzone wszystkie rejestracje Smart* według faktycznej tożsamości DMF oraz linie `Hooking` z obu logów z 2026-12-17.

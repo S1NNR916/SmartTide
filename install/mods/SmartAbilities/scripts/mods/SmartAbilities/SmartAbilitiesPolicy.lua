@@ -1013,6 +1013,11 @@ end
 
 local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     local memo21={}
+    -- R8 audit: a physically held sprint defers only an activation that
+    -- natively ends the sprint (abort_sprint / lunge); see sprint_conflict_r8.
+    if s.sprint_intent_r8==true and (type(a)~="table" or a.sprint_conflict_r8~=false) then
+        return nil,"PHYSICAL_SPRINT_OWNER"
+    end
     if def.dynamic_slot then
         if a.resource_kind33~="resource" or a.pool~="combat_ability"
             or not finite(a.resource) or not finite(a.max_resource) or a.max_resource<=0
