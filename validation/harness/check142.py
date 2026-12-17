@@ -24,6 +24,7 @@ def inventory_check(filename, output):
         raise SystemExit(f'{filename} changed, review before regenerating')
 
 print(run('combat142.lua', native), end='')
+print(run('shot143.lua', native), end='')
 print(run('dauntless143.lua', native), end='')
 with TemporaryDirectory() as tmp:
     files, summary = inventory(native, Path(tmp))

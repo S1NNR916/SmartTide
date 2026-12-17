@@ -645,7 +645,7 @@ local function live_fire_configuration18(action,weapon,wa,unit,selected_name,run
     end
     if object._action_settings~=action or object._player_unit~=unit
         or object._base_fire_configurations~=action.fire_configurations
-        or object._action_component~=data:write_component('action_shoot') then return nil end
+        or object._action_shoot_component~=data:write_component('action_shoot') then return nil end
     local index=native_field146(data:read_component('action_shoot'),'current_fire_config')
     if not finite(index) or index~=math.floor(index) then return nil end
     if is_running then return index,'native-running-action' end
@@ -747,7 +747,7 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
     end
     -- Remaining time comes from the live native ActionShoot component, never
     -- from an elapsed-time guess for a different firing mode.
-    local shoot=active and type(current._fire_rate_settings)=='function' and current._action_component
+    local shoot=active and type(current._fire_rate_settings)=='function' and current._action_shoot_component
     local due=shoot and tonumber(shoot.fire_at_time)
     clock=current and fixed_time_next21() or nil
     local native_start=wa and tonumber(native_field146(wa,'start_t'))
@@ -1587,7 +1587,7 @@ local function install_action_shoot_receipts(mod, api)
 
     local function start(action, settings, t)
         local kind = settings and receipt_kinds[settings.kind]
-        if not kind or native_field146(action._action_component, "num_shots_fired") ~= 0 then return end
+        if not kind or native_field146(action._action_shoot_component, "num_shots_fired") ~= 0 then return end
         local pending, request, bound_component
         if settings.use_charge then
             pending, request, bound_component = plasma_successor(action, settings, t)
@@ -1744,7 +1744,7 @@ local function install_action_shoot_receipts(mod, api)
         local generation, request = current(action)
         if not generation or not valid_clock(t) or not valid_clock(frame)
             or t < generation.started or generation.last_frame and frame <= generation.last_frame then return end
-        local component = action._action_component
+        local component = action._action_shoot_component
         local state = native_field146(component, "fire_state")
         if state == "shot" then
             generation.terminal = {kind = "fire_state", time = t, ordinal = generation.ordinal}
@@ -1769,7 +1769,7 @@ local function install_action_shoot_receipts(mod, api)
 
     local function finish_fixed(sample)
         local action, g, request = sample.action, sample.generation, sample.request
-        local component = action._action_component
+        local component = action._action_shoot_component
         -- Native sets the flag after the concrete _shoot call. The other
         -- native path that sets it is resimulation, excluded at frame entry.
         local dispatched = action._has_shot_this_frame == true

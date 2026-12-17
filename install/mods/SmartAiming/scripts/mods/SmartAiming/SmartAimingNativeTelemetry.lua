@@ -90,9 +90,15 @@ return function(shared)
         local native=action._weapon_action_component
         local native_weapon=NativeInput.read_field146(native,'template_name')
         local native_action=NativeInput.read_field146(native,'current_action_name')
+        -- ResponsiveTrigger retains the read proxy. ActionShoot owns the
+        -- write proxy for the same unit component. They are distinct tables.
+        local data=action._unit_data_extension
+        local shoot=data and data==ScriptUnit.has_extension(unit,"unit_data_system")
+            and action._action_shoot_component and action._action_shoot_component==data:write_component("action_shoot")
+            and data:read_component("action_shoot") or nil
         local origin=Context.native_origin14615(auth,unit,native_weapon,native_action,t,
             held,held_known,pressed,pressed_known,NativeInput.read_field146(native,'start_t'),
-            safe(FixedFrame.get_latest_fixed_time),action._action_component,
+            safe(FixedFrame.get_latest_fixed_time),shoot,
             NativeInput.read_field146(native,'action_context_id'))
         local auto=origin=='auto_trigger' or origin=='auto_legacy' or origin=='auto_charge_native'
         local pos,fwd=shared._hook_camera(nil,player,unit)

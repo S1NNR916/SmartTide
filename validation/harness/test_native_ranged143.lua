@@ -530,7 +530,7 @@ local function controller_fixture(template,name,scope,archetype_name)
  for an,a in pairs(template.actions)do
   local o={_action_settings=a,action_settings=function()return a end,allow_chain_actions=function()return true end,running_action_state=noop,trigger_anim_event=noop,
    _player_unit=player,_weapon_template=template,_weapon_extension=ext,_weapon_action_component=wa,_weapon_tweak_templates_component={},_charge_module=charge_obj,_action_module_charge_component=charge,_inventory_component=inv,_inventory_slot_component=slot,
-   _alternate_fire_component=alt,_action_component=shot,_unit_data_extension=ude,_buff_extension=buff,_critical_strike_component={is_active=false},_shooting_status_component={num_shots=0},_recoil_control_component={},_first_person_component={position={},rotation={}},_shot_result={},_weapon_spread_extension={randomized_spread=function(_,rot)return rot end},_talent_extension={has_special_rule=function()return false end},_base_fire_configurations=a.fire_configurations or {a.fire_configuration},_fire_special_configurations=a.fire_special_configuration and {a.fire_special_configuration},_multi_fire_mode=a.multi_fire_mode or multi.single,
+   _alternate_fire_component=alt,_action_shoot_component=shot,_unit_data_extension=ude,_buff_extension=buff,_critical_strike_component={is_active=false},_shooting_status_component={num_shots=0},_recoil_control_component={},_first_person_component={position={},rotation={}},_shot_result={},_weapon_spread_extension={randomized_spread=function(_,rot)return rot end},_talent_extension={has_special_rule=function()return false end},_base_fire_configurations=a.fire_configurations or {a.fire_configuration},_fire_special_configurations=a.fire_special_configuration and {a.fire_special_configuration},_multi_fire_mode=a.multi_fire_mode or multi.single,
    _shoot=function()shot_requests=shot_requests+1 end,_start_warp_charge_action=noop,_pay_warp_charge_cost_immediate=noop,_add_heat=function(self)if ext:charge_template() and ext:charge_template().overheat_percent then error('heat transition not modeled')end end,_handle_shot_concluded_stats=noop,_muzzle_fx_source=noop,_reference_attachment_id=noop,_check_for_critical_strike=noop,_check_for_auto_critical_strike=noop,_check_for_auto_critical_strike_end=noop,_play_muzzle_smoke=noop,_play_shoot_sound=noop,_update_looping_shoot_sound=noop,_set_charge_animation_variable=noop,_update_sound_reflection=noop,_play_muzzle_flash_vfx=noop}
   local native_class=Spawn and an=='grenade_ability_zealot_throwing_knives' and Spawn or native_objects[a.kind]
   if native_class then
@@ -558,6 +558,7 @@ local function controller_fixture(template,name,scope,archetype_name)
    o.running_action_state=native_class.running_action_state or noop
   end
   if Spawn and native_class==Spawn then
+   o._action_component=shot -- ActionSpawnProjectile has its own field.
    o._is_server=true;o._player=player_obj;o._player.remote=false
    o._ability_extension=ability_extension;o._ability_type='grenade_ability'
    o._shooting_status_component=knife_status;o._charge_component=charge

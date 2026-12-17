@@ -5199,7 +5199,7 @@ function M.install(mod)
         local projectile=shot and shot.config.projectile
         local exact=current(mod,r,tx) and r.kind=="shoot_projectile" and finite(t)
             and finite(r.started) and t>=r.started and action._is_grenade_ability_weapon==true
-            and action._action_component and action._action_component.num_shots_fired==1
+            and action._action_shoot_component and action._action_shoot_component.num_shots_fired==1
             and projectile and projectile.name=="broker_missile"
         local previous=throw_scope11
         throw_scope11=exact and action._is_server==true
