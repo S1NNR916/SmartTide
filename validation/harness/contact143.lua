@@ -186,3 +186,24 @@ for _,v in ipairs({"natural_terminal","missing_window","target_callback","penetr
 end
 assert(counts.sweep_receipt143_clip_unchanged==count*2 and not counts.sweep_receipt143_window_exit)
 print("PASS direct Extra, late vetoes, native sweep callbacks, correction and terminal",count)
+
+do
+    local id="chainsword_2h_p2_m1"
+    local wt=load_template(id,reg[id])
+    local sms={_lifecycle_stat146=function()end,_lifecycle_finite146=tonumber}
+    local env=setmetatable({mod={_sms=sms},_fixed_step=function()return 1/60 end,
+        _now=one,_local_player_ctx_raw=function()return ctx end},{__index=_G})
+    sms.action_timing=assert(loadfile(arg[1].."/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua","t",setmetatable({require=function()return {}end},{__index=_G})))()
+    sms.action_timing.native_admission146=yes
+    sms.action_timing.fixed_time=one
+    module("SmartMelee","SmartMeleeNativeChainRouting")(env)
+    for source,goal in pairs({action_wield="action_special_1",action_special_1="action_special_2",action_special_2="action_special_1"}) do
+        local ws={template=wt,action_name=source,action={},melee=true}
+        local routes,why=sms.native_chain_special_routes_next4(ws,nil,2,stop,{})
+        local path=assert(routes and routes[goal],tostring(why).."/"..source)
+        assert(#path==2 and path[1].raw=="weapon_extra_pressed")
+        assert(path[2].key=="heavy_attack_special" and path[2].release and path[2].raw=="weapon_extra_hold")
+        assert(path[2].minimum_hold==.35 and path[2].native_link.chain_time==.8)
+    end
+    print("PASS chainsword two-handed alternating special paths, press and owned hold/release")
+end

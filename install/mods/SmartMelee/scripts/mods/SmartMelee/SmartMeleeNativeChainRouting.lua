@@ -366,6 +366,29 @@ return function(shared)
     local function route_state_key27(state)
         return mod._sms.route_state_key27(state)
     end
+    local function route_owned_releases_next4(path)
+        local owned={}
+        for i=1,#path do
+            local step=path[i]
+            if step.multi_release then
+                if not owned.action_one_hold or not owned.action_two_hold then return false end
+                owned.action_one_hold=nil;owned.action_two_hold=nil
+            elseif step.release then
+                -- The executor acquires and releases its own HOLD within this step.
+                if step.guard_raw then owned[step.guard_raw]=true end
+            elseif step.value==false then
+                if not owned[step.raw] then return false end
+                owned[step.raw]=nil
+            else
+                if step.guard_raw then owned[step.guard_raw]=true end
+                if step.value==true and (step.raw=='action_one_hold'
+                    or step.raw=='action_two_hold' or step.raw=='weapon_extra_hold') then
+                    owned[step.raw]=true
+                end
+            end
+        end
+        return true
+    end
     local function native_route_search146(ws,lookup,max_steps,goal,require_special,stop18,ctx27)
         local template=ws and ws.template
         local actions=template and template.actions
@@ -449,8 +472,18 @@ return function(shared)
                                 local seen_key=require_special
                                     and (edge.to..(has_special and '|1' or '|0')) or edge.to
                                 if ordered then seen_key=seen_key..'|'..route_state_key27(projection.state) end
-                                if (edge.to==goal and (not require_special or has_special))
-                                    or ordered and projection.terminal or not visited[seen_key] then
+                                -- A release without an acquired hold cannot
+                                -- claim a goal ahead of a legal hold+release
+                                -- to the same action (two-handed chain sword).
+                                local eligible=true
+                                if require_special and has_special and (edge.value==false or edge.multi_release) then
+                                    local test={}
+                                    for j=1,#node.path do test[j]=node.path[j] end
+                                    test[#test+1]=edge
+                                    eligible=route_owned_releases_next4(test)
+                                end
+                                if eligible and ((edge.to==goal and (not require_special or has_special))
+                                    or ordered and projection.terminal or not visited[seen_key]) then
                                     local path={}
                                     for j=1,#node.path do path[j]=node.path[j] end
                                     path[#path+1]=edge
@@ -509,7 +542,7 @@ return function(shared)
     local function owned_channel_taken146(raw)
         if raw=='action_one_hold' and mod._physical_lmb_held==true then return true end
         if raw=='action_two_hold' and (mod._physical_rmb_held==true
-            or mod._auto_block_required==true or mod._pending_block_unit~=nil) then return true end
+            or mod._auto_block_required==true or now<(mod._input_veto_until or 0)) then return true end
         return false
     end
     function mod._sms.flush_owned_native_releases146(ws,now,lookup,write)
@@ -643,29 +676,6 @@ return function(shared)
     -- but arming a SOURCE-VALID route remains legal; the actual writer owns the
     -- authoritative release veto in native_chain_tick146. This preserves the
     -- older public begin() contract and the ETAP4 regression fixtures.
-    local function route_owned_releases_next4(path)
-        local owned={}
-        for i=1,#path do
-            local step=path[i]
-            if step.multi_release then
-                if not owned.action_one_hold or not owned.action_two_hold then return false end
-                owned.action_one_hold=nil;owned.action_two_hold=nil
-            elseif step.release then
-                -- The executor acquires and releases its own HOLD within this step.
-                if step.guard_raw then owned[step.guard_raw]=true end
-            elseif step.value==false then
-                if not owned[step.raw] then return false end
-                owned[step.raw]=nil
-            else
-                if step.guard_raw then owned[step.guard_raw]=true end
-                if step.value==true and (step.raw=='action_one_hold'
-                    or step.raw=='action_two_hold' or step.raw=='weapon_extra_hold') then
-                    owned[step.raw]=true
-                end
-            end
-        end
-        return true
-    end
     function mod._sms.begin_native_chain146(ws,path,goal,status,now)
         -- Never carry an obsolete release lease into another equipped weapon.
         -- No old synthetic input may be emitted against that new owner.
@@ -744,7 +754,7 @@ return function(shared)
             context_id=ws.action_context_id146,
             observed=0,deadline=now+math.min(9,math.max(2.0,#path*1.65)),
             step_geometry=step_geometry,goal_reach=goal_reach,goal_reach_evidence='native-sweep-envelope',
-            native_contract='SOURCE_1.13.4_CLIENT_UNVERIFIED'}
+            native_contract='SOURCE_1.14.3_CLIENT_UNVERIFIED'}
         mod._sms.copy_target_proof_next22(tx,status)
         mod._smart_melee_chain_tx146=tx
         trace_native_chain146('ROUTE_SELECTED',tx,ws,now,path[1],'parser-backed route')
@@ -1020,6 +1030,12 @@ return function(shared)
                     mod._sms.cancel_native_chain146('native-route-readback-unverified',ws,now,write)
                     return false
                 end
+                if tx.primed_extra17 and tx.held_raw=="weapon_extra_hold" then
+                    if write("weapon_extra_hold",true)~=true then
+                        mod._sms.cancel_native_chain146("windup-hold-lost",ws,now,write)
+                        return false
+                    end
+                end
                 observe_native_chain_start146(tx,step,ws,now,native_clock)
                 return false -- next input only on a later engine frame
             end
@@ -1089,6 +1105,17 @@ return function(shared)
         if timing.native_admission146 then
             live_admission,admission_reason=timing.native_admission146(ws,_local_player_ctx_raw(),
                 step.key,step.to,fixed_t,step.raw)
+        end
+        if tx.primed_extra17==tx.step and tx.held_raw==step.raw and step.release then
+            -- Continue only the synthetic hold acquired with the verified
+            -- special press. The native chain window controls release, not
+            -- the onset of the parser's duration timer.
+            local open=live_admission and timing.native_chain_window146
+                and timing.native_chain_window146(ws,step.native_link,step.raw,fixed_t-ws.action_start_t)
+            if not open then
+                if write(step.raw,true)~=true then mod._sms.cancel_native_chain146('hold-lost',ws,now,write) end
+                return false
+            end
         end
         if live_admission~=true then -- NEXT5: no writer without positive ActionHandler admission
             tx.native_denied=(tx.native_denied or 0)+1
@@ -1225,7 +1252,21 @@ return function(shared)
             mod._sms.cancel_native_chain146('special-readback-pending',ws,now,write)
             return false
         end
-        if write(step.raw,not step.release and step.value)~=true then
+        local follow=tx.path[tx.step+1]
+        local prime=step.key=="special_action" and step.raw=="weapon_extra_pressed" and step.value==true
+            and next_action.kind=="windup" and next_action.activate_special_during_windup==true
+            and follow and follow.key=="heavy_attack_special" and follow.release
+            and follow.raw=="weapon_extra_hold" and follow.minimum_hold>0
+        if prime then
+            if type(write_batch)~="function" or not write_batch({{key=step.raw,value=true},
+                {key=follow.raw,value=true}},tx) then
+                mod._sms.cancel_native_chain146("windup-press-hold-denied",ws,now,write)
+                return false
+            end
+            tx.primed_extra17=tx.step+1
+            tx.hold_step,tx.held_raw=tx.step+1,follow.raw
+            tx.hold_started_at,tx.hold_started_fixed21=now,fixed_t
+        elseif write(step.raw,not step.release and step.value)~=true then
             mod._sms.cancel_native_chain146('input-write-failed',ws,now,write)
             return false
         end
@@ -1329,10 +1370,12 @@ return function(shared)
     end
     function mod._sms.chain_tactical_candidate146(ws,ctx,plan)
         -- A safe autonomous route is ONLY considered with a real, current
-        -- reticle target and no proven imminent defensive preemption.
+        -- surface or reticle target and no imminent defensive preemption.
         if not ws or not ws.melee or not ctx
             or not ctx.status or not ctx.status.unit or ctx.status.reachable~=true
-            or ctx.reticle_checked~=true or ctx.reticle_hit_zone==nil
+            or not (ctx.reticle_checked==true and ctx.reticle_hit_zone~=nil
+                or ctx.status.first_surface22==true and ctx.status.geometry22=="A"
+                    and ctx.status.structural_los~="HARD_BLOCKED" and not ctx.status.hard_wall)
             or ctx.suppress_special or ctx.force_normal_attack or ctx.special_ready==false
             or ctx.other_urgent141==true or not route_fits142(ctx,0) then return nil end
         if mod._smart_melee_chain_tx146 or mod._smart_melee_special_hold_action
@@ -1413,8 +1456,8 @@ return function(shared)
                 and (action.damage_window_start~=nil or action.damage_window_end~=nil) then
                 local reach=mod._sms.verified_sweep_reach146(ws,action)
                 if reach and reach>=distance then
-                    local value,features,damage=mod._sms.attack_utility(action,
-                        ctx.runtime_special_active==true,ctx)
+                    local powered=ctx.runtime_special_active==true or action.activate_special_during_sweep==true
+                    local value,features,damage=mod._sms.attack_utility(action,powered,ctx)
                     if features and features.direct and lifecycle_finite146(value)
                         and not (damage and damage.phase_unknown22) then
                         -- Conservative sequence value: first-hit utility must

@@ -395,6 +395,30 @@ return function(shared)
             mod._smart_melee_force_normal_template = nil
             mod._smart_melee_normal_pending146 = nil
         end
+        if mod._smart_melee_force_normal_attack and ws then
+            local baseline=mod._sms.normal_recovery17
+            local current=ws.template and ws.template.actions and ws.template.actions[ws.action_name]
+            local start=lifecycle_finite146(ws.action_start_t)
+            local native=ws.slot_component
+            local active=native and native.special_active
+            if baseline and baseline.template==ws.template and baseline.slot==ws.slot
+                and baseline.clock==ws.clock_generation and baseline.sim==ws.action_simulation_generation then
+                -- A real replacement swing can differ from the expected edge.
+                -- A later active -> consumed cycle is equally conclusive that
+                -- a previous failed transaction no longer owns this weapon.
+                if (start and baseline.start and start>baseline.start and current and current.kind=="sweep")
+                    or (baseline.active==true and active==false) then
+                    mod._smart_melee_force_normal_attack=false
+                    mod._smart_melee_force_normal_template=nil
+                    mod._smart_melee_normal_pending146=nil
+                    mod._smart_melee_plan_cache_key=nil
+                    mod._sms.normal_recovery17=nil
+                elseif active==true then baseline.active=true end
+            else
+                mod._sms.normal_recovery17={template=ws.template,slot=ws.slot,clock=ws.clock_generation,
+                    sim=ws.action_simulation_generation,start=start,active=active}
+            end
+        else mod._sms.normal_recovery17=nil end
         local direct_protect146=mod._sms.observe_direct_recovery146(ws,now)
         local suppress_followup146=mod._sms.observe_special_followup146(ws,now)
         local normal = mod._smart_melee_normal_pending146
