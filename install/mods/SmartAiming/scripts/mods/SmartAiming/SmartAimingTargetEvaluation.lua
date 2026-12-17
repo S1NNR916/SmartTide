@@ -902,13 +902,15 @@ return function(shared)
             if not root then return end
             local diff = (root + Vector3(0, 0, CFG.ENEMY_ROOT_Z)) - cam_pos
             local dist = Vector3.length(diff)
-            if dist > max_distance or dist <= 0.15 then return end
-            local err = _angle(cam_fwd, diff)
+            local body_distance=player_origin and Vector3.length(root-player_origin)
+            local contact=prefer_near_melee_next8 and body_distance and body_distance<=max_distance
+            if dist~=dist or dist<0 or dist==math.huge or not contact and dist>max_distance then return end
+            local err = dist>0 and _angle(cam_fwd, diff) or 0
             -- HOTFIX135: cheap, VERY conservative broad cone before fetching
             -- breeds, tags, health and tactical data for the whole enemy side.
             -- Always preserve native, reticle and forced targets. A 15m height
             -- envelope cannot eliminate a normal Darktide silhouette.
-            if not engine_target and not reticle_target
+            if not contact and not engine_target and not reticle_target
                 and err > fov_rad*1.30 + math.atan(15/math.max(dist,.1)) then
                 return
             end
@@ -952,7 +954,7 @@ return function(shared)
             end
             local focus_fov = daemon_focus and math.max(fov_rad,
                 math.min(CFG.INTRA_UNIT_MAX_DEG*RAD,7*RAD)) or fov_rad
-            if not engine_target and not reticle_target
+            if not contact and not engine_target and not reticle_target
                 and err > focus_fov * 1.30 + envelope then return end
             if mod._boss_burster97 and mod._boss_burster97.boss_blocked(unit,breed) then return end
             if CLOSE_BURSTER_NAMES[name] then
@@ -966,7 +968,7 @@ return function(shared)
             end
             n = n + 1
             roots[n] = { unit = unit, root_err = err, dist = dist,
-                player_root_distance143=player_origin and Vector3.length(root-player_origin),breed = breed, name = name, tags = tags,
+                player_root_distance143=body_distance,breed = breed, name = name, tags = tags,
                 priority102=smart_priority102, priority_reason102=smart_reason102,
                 threat_tier146=threat_tier146,threat_tti146=threat_tti146,offense_rank14613=offense_rank14613,
                 engine_target = engine_target == true, reticle_target = reticle_target == true,
@@ -1396,6 +1398,11 @@ return function(shared)
                 max_point_rays-rays-math.min(#roots-i,max_point_rays-rays-1))) or max_point_rays
             local r_fov = r.daemon_focus and math.max(fov_rad,
                 math.min(CFG.INTRA_UNIT_MAX_DEG*RAD,7*RAD)) or fov_rad
+            -- Broaden discovery only. Parser authorization still re-traces the
+            -- selected enemy and requires overlap with the actual Mk sweep.
+            if fast_melee and r.player_root_distance143 and r.player_root_distance143<=max_distance then
+                r_fov=math.pi
+            end
             local unit_admitted56 = not fast_melee and wp.attack_type ~= 'melee'
                 and enemy_silhouette_admitted56(r, r_fov, cam_pos, cam_fwd)
             local live_old = mod._target and mod._target.unit == r.unit and mod._target or nil
@@ -1421,7 +1428,7 @@ return function(shared)
             if current_unit and _hit_belongs_to_target(current_unit, r.unit)
                 and not _is_blocking_shield_zone(current_zone, r.unit) and current_pos then
                 local distance = Vector3.length(current_pos - cam_pos)
-                if distance >= CFG.MIN_RAY_DISTANCE and distance <= max_distance then
+                if (fast_melee and distance>=0 or distance>=CFG.MIN_RAY_DISTANCE) and distance<=max_distance then
                     local group = _is_center_zone(current_zone) and "center" or "fallback"
                     anchor = make_enemy_point(r,wp,fast_melee,reticle_unit,current_pos, "__reticle_hit", group, "body", 0, current_zone, 0, distance)
                     if fast_melee then
@@ -1544,7 +1551,7 @@ return function(shared)
                 local diff = entry.p - cam_pos
                 entry.distance = Vector3.length(diff)
                 entry.error = _angle(cam_fwd, diff)
-                if entry.distance >= CFG.MIN_RAY_DISTANCE and entry.distance <= max_distance
+                if (fast_melee and entry.distance>0 or entry.distance>=CFG.MIN_RAY_DISTANCE) and entry.distance <= max_distance
                     and entry.error <= r_fov then inspect(entry) end
             end
             if not fast_melee and not r.optional21 and not (center or weak or fallback or damage_weak)
@@ -1583,7 +1590,7 @@ return function(shared)
                     if continuing and not shield_witness14624 then
                         limit = math.min(limit, old.guide_limit or limit)
                     end
-                    if eligible and not entry.checked and entry.distance >= CFG.MIN_RAY_DISTANCE
+                    if eligible and not entry.checked and (fast_melee and entry.distance>0 or entry.distance>=CFG.MIN_RAY_DISTANCE)
                         and entry.distance <= max_distance and entry.error <= limit then
                         -- A bounded center destination cannot become a generic far-away fallback.
                         local primary_needed = entry.damage_weakspot == true or entry.group ~= "center" or not center or entry.weight < center.weight

@@ -275,7 +275,7 @@ return function(shared)
         if ctx.monster or ctx.captain_like or ctx.disabler then return false, 'other-priority' end
         if ctx.target_electrocuted == true then return false, 'already-controlled' end
         local distance = num(ctx.status and ctx.status.distance, 99)
-        if distance < 0.25 or distance > 2.35 then return false, 'out-of-contact' end
+        if distance < 0 or distance > 2.35 then return false, 'out-of-contact' end
         local hp = num(ctx.target_health, 0)
         if hp < 145 then return false, 'low-health-or-unknown' end
         local tti = num(ctx.imminent_tti, 99)

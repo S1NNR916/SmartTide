@@ -27,7 +27,7 @@ function M.evaluate(c)
     if type(c)~='table' then return 0,'unknown',0,0 end
     local d=bounded(c.distance,200,0,200)
     local zone=M.zone(d)
-    if d<=0 then return 0,'invalid-distance',0,zone end
+    if not finite(tonumber(c.distance)) or tonumber(c.distance)<0 then return 0,'invalid-distance',0,zone end
     local name=tostring(c.name or ''):lower()
     local tags=type(c.tags)=='table' and c.tags or nil
     local family=tostring(c.family or ''):lower()

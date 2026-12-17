@@ -80,9 +80,12 @@ return function(shared)
         -- cannot inherit a previous held-input right.
         local discontinuity=handler and previous and
             (previous.handler~=handler or previous.cache~=cache
-                or not finite26(native_frame) or not finite26(previous.native_frame)
-                or native_frame<previous.native_frame or native_frame>previous.native_frame+1
-                or (native_frame==previous.native_frame and index~=previous.index))
+                or not (native_frame==nil and previous.native_frame==nil
+                    and finite26(handler._input_buffer_size) and handler._input_buffer_size>0
+                    and finite26(previous.index) and index==previous.index%handler._input_buffer_size+1)
+                    and (not finite26(native_frame) or not finite26(previous.native_frame)
+                        or native_frame<previous.native_frame or native_frame>previous.native_frame+1
+                        or (native_frame==previous.native_frame and index~=previous.index)))
         if handler then
             self.frame_scope140={handler=handler,cache=cache,index=index,native_frame=native_frame}
         end
@@ -467,7 +470,27 @@ return function(shared)
         local bridged=prior and prior.status
         if status and existing and status.unit~=existing.target19 and not primary and not route
             and phase=='EXISTING_COMMITMENT' then
-            status=self:windup_target143(ctx,ws,now,status,existing)
+            local retained=self:windup_target143(ctx,ws,now,status,existing)
+            if retained~=status and existing.plan then
+                local valid=self:validate(ctx,ws,now,retained,existing.plan.aim_action)
+                if valid then status,transition_action22=valid,existing.plan.aim_action end
+            end
+        end
+        -- Continue the *same* witnessed swing on another reachable opponent.
+        -- Do not carry an aim target across a wall, or transplant special holds.
+        if existing and phase=='EXISTING_COMMITMENT' and not primary and not route
+            and existing.target19 and (not status or status.unit~=existing.target19)
+            and existing.plan and existing.edge and not existing.edge._sms_special_lane
+            and not existing.charge26 and existing.request21 and existing.request21.input_source23=='melee_trigger'
+            and mod._sms.same_owned_windup138(existing,ctx,ws) then
+            local attack=existing.plan.aim_action
+            local replacement=status and self:validate(ctx,ws,now,status,attack)
+            if replacement then
+                existing.target19=replacement.unit
+                existing.plan.context.status=replacement
+                mod._sms.copy_target_proof_next22(existing.request21,replacement)
+                status,transition_action22=replacement,attack
+            end
         end
         if not status and prior and prior.owned==true and prior.owner==ctx.unit and prior.template==ws.template
             and prior.request_id22 and bridged and bridged.source_kind22=='OWNED_TRANSITION_FRESH_FIRST_SURFACE'
@@ -536,7 +559,7 @@ return function(shared)
         -- no native-sweep target, publish an ephemeral REACQUISITION INTENT
         -- from the already bounded Core scene sensor. SmartAiming alone
         -- arbitrates geometry, value, mouse ownership and camera rotation.
-        local scene=mod._sms.scene_snapshot(status,now)
+        local scene=not status and mod._sms.scene_snapshot(status,now)
         if not sensor() then return self:deny('aim-sensor-unavailable') end
         if not status or not status.unit then
             local lock=mod._smart_melee_charge_lock
@@ -552,7 +575,7 @@ return function(shared)
                 local origin=shared._unit_position(ctx.unit)
                 local pos=shared._unit_position(candidate)
                 local dist=origin and pos and Vector3 and Vector3.distance(origin,pos)
-                if finite26(dist) and dist>0 and dist<=envelope.reach+.05 then
+                if finite26(dist) and dist>=0 and dist<=envelope.reach+.05 then
                     mod._smart_melee_turn_intent_next6={unit=candidate,player=ctx.unit,
                         template=ws.template,slot=ws.slot,epoch=mod._intent_epoch or 0,
                         at=now,phase='PREVIEW_ONLY_NO_NATIVE_ATTACK'}

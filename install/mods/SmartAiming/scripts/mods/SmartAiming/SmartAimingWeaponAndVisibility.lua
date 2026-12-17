@@ -1258,7 +1258,7 @@ return function(shared)
         if not from or not to or not target_unit then _ray_note('invalid_ray'); return false end
         local diff = to - from
         local distance = Vector3.length(diff)
-        if distance < CFG.MIN_RAY_DISTANCE then _ray_note('invalid_ray'); return false end
+        if not collision_finite28(distance) or distance<=0 then _ray_note('invalid_ray'); return false end
         -- For ordinary targets, gather BOTH actual first contact and a later
         -- target-actor contact from the SAME native all-hits ray. Direct-hit
         -- semantics remain strict for destructibles and center-fire checks.

@@ -749,6 +749,7 @@ return function(shared)
             local cached_ok = mod._melee_cached_key == melee_scan_key
                 and t >= (mod._melee_cached_at14615 or math.huge)
                 and t < (tonumber(mod._melee_next_scan_t) or 0)
+                and mod._melee_candidates_next22~=nil
                 and (target == nil or _health_alive(target.unit))
             if cached_ok and target and target.point_box and shared._melee_point_next22 then
                 local current_point22=shared._melee_point_next22(target)

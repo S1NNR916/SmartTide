@@ -1339,7 +1339,7 @@ return function(shared)
         end
         -- Current close revalidation already checked player-origin distance,
         -- active reach, the explicit manual limit and native first contact.
-        if dist < CFG.MIN_RAY_DISTANCE or (not rear_verified and dist > max_dist) then return nil end
+        if dist~=dist or dist<0 or (not target.smart_melee and dist < CFG.MIN_RAY_DISTANCE) or (not rear_verified and dist > max_dist) then return nil end
         local err = _angle(cam_fwd, diff)
         local fov = (target.objective and (tonumber(_safe_setting("objective_fov", 10.0)) or 10.0)
             or _enemy_fov_deg_for_target(target)) * RAD * CFG.TARGET_FOV_GRACE

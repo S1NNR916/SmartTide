@@ -734,10 +734,11 @@ return function(shared)
             end
             mod._smart_melee_unresolved_windup146=nil
         end
-        local status, status_reason = mod._sms.status(now)
         local trigger23=mod._melee_trigger23
         local auto23=trigger23 and trigger23.active
-        if auto23 then status=auto23.status;status_reason=nil end
+        local status, status_reason
+        if auto23 then status=auto23.status
+        else status,status_reason=mod._sms.status(now) end
         local aim_ready = status ~= nil
         if status_reason == "unavailable" then aim_ready = true end
         if status and status.unit then mod._smart_melee_target_unit = status.unit end

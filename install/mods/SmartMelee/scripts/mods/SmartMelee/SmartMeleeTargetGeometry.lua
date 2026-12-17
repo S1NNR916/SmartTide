@@ -131,7 +131,7 @@ return function(shared)
                 and policy.target_allowed(unit,breed)==true
             if allowed and breed.name~='chaos_poxwalker_bomber' and item.name~='chaos_poxwalker_bomber'
                 and item.first_surface22==true and item.los22=='FIRST_SURFACE'
-                and finite22(item.distance) and item.distance>0 and not item.hard_wall
+                and finite22(item.distance) and item.distance>=0 and not item.hard_wall
                 and item.structural_los~='HARD_BLOCKED' then
                 local geometries,preferred={},nil
                 local committed_name=owned and lock.target19==unit and lock.edge.action_name
@@ -146,7 +146,8 @@ return function(shared)
                         local value=1/math.max(.035,p.remaining+.12*item.distance/p.reach
                             +.08*math.abs(yaw)/(12*math.pi/180))
                         local g={class=class,reason=reason,yaw=yaw,reach=p.reach,remaining=p.remaining,
-                            action=p.action,action_name=p.action_name,kind=p.kind,value=value,parser_key=p.parser_key}
+                            action=p.action,action_name=p.action_name,kind=p.kind,value=value,parser_key=p.parser_key,
+                            basic_edge=not p.continuation_only22 and p.edge or nil}
                         local old=geometries[p.action_name]
                         if not old or value>old.value then geometries[p.action_name]=g end
                         if not preferred or (class=='A' and preferred.class~='A')
@@ -245,14 +246,22 @@ return function(shared)
 
     -- Count ONLY enemies in the camera-facing arc. Existing 360 scene is still used for
     -- overall threat and stance, but never represents free cleave damage behind the player.
+    local function group_reach(status)
+        local range=status and status.native_reach22
+        for _,geometry in pairs(status and status.action_geometry22 or {}) do
+            if finite22(geometry.reach) then range=math.max(range or 0,geometry.reach) end
+        end
+        return finite22(range) and range>0 and range or 3.65
+    end
     function mod._sms.decision_forward_extras(status, now)
         now = tonumber(now) or _now()
         local target = status and status.unit
         local player_ctx=_local_player_ctx_raw()
         local unit=player_ctx and player_ctx.unit
         local origin,forward=_camera(player_ctx)
+        local range=group_reach(status)
         local cached = mod._smart_melee_forward_cache
-        if cached and cached.player==unit and cached.target==target
+        if cached and cached.player==unit and cached.target==target and cached.range==range
             and now>=cached.at and now<(cached.expires_t or 0)
             and mod._sms.view_matches146(cached.view146,origin,forward) then
             return cached.count
@@ -267,7 +276,7 @@ return function(shared)
             if not enemies then return 0 end
             local inside = 0
             local total=#enemies
-            local local_units,local_count=_melee_native_neighbours146(unit,3.65,total,80)
+            local local_units,local_count=_melee_native_neighbours146(unit,range,total,80)
             local window=local_units and local_count or math.min(total,80)
             local cursor=mod._smart_melee_forward_cursor or 1
             if cursor<1 or cursor>total then cursor=1 end
@@ -281,9 +290,9 @@ return function(shared)
                     if pos then
                         local delta = pos - origin
                         local distance = Vector3.length(delta)
-                        if distance > 0.10 and distance < 3.65 then
-                            local bearing = Vector3.dot(delta, forward) / distance
-                            if bearing >= 0.43 then inside = inside + 1 end
+                        if finite22(distance) and distance>=0 and distance<=range then
+                            local bearing = distance>0 and Vector3.dot(delta, forward) / distance or 0
+                            if distance==0 or bearing >= 0.43 then inside = inside + 1 end
                         end
                     end
                 end
@@ -291,7 +300,7 @@ return function(shared)
             return inside
         end)
         if ok then count = math.min(8, math.max(0, tonumber(observed) or 0)) end
-        mod._smart_melee_forward_cache = {target=target,player=unit,at=now,
+        mod._smart_melee_forward_cache = {target=target,player=unit,range=range,at=now,
             view146=mod._sms.view_snapshot146(origin,forward),
             expires_t=now+0.20,count=count}
         return count
@@ -323,7 +332,8 @@ return function(shared)
             local dx,dy=px-ax,py-ay
             local d2=dx*dx+dy*dy
             local f2=fx*fx+fy*fy
-            if d2<.0001 or f2<.0001 or d2~=d2 or f2~=f2
+            if d2==0 then return 0,0 end
+            if f2==0 or d2~=d2 or f2~=f2
                 or d2==math.huge or f2==math.huge then return nil,nil end
             local b=(dx*fx+dy*fy)/math.sqrt(d2*f2)
             if b~=b then return nil,nil end
@@ -341,7 +351,7 @@ return function(shared)
     function mod._sms.secondary_rank_next15(distance,bearing,tags,urgent)
         local d=tonumber(distance)
         local b=tonumber(bearing)
-        if not d or d~=d or d<.1 or d>3.65 or not b or b~=b or b<.45 then
+        if not finite22(d) or d<0 or not finite22(b) or (b<.45 and d>0) then
             return -math.huge
         end
         tags=type(tags)=='table' and tags or {}
@@ -368,12 +378,13 @@ return function(shared)
             if not camera_origin or not forward or not pos then return nil,nil end
             local delta=pos-camera_origin
             local d=Vector3.length(delta)
-            if not d or d<0.1 or d~=d then return nil,nil end
+            if not finite22(d) or d<0 then return nil,nil end
+            if d==0 then return 0,0,0 end
             local flat_b,flat_l=_melee_flat_geometry146(camera_origin,forward,pos)
             return flat_b or Vector3.dot(delta,forward)/d,d,flat_l
         end)
         if geom_ok and type(geom_b)=='number' and geom_b==geom_b
-            and type(geom_d)=='number' and geom_d>=0.1 then
+            and type(geom_d)=='number' and geom_d>=0 then
             primary_bearing=math.max(-1,math.min(1,geom_b))
             primary_lateral=type(flat_l)=='number' and flat_l or
                 geom_d*math.sqrt(math.max(0,1-primary_bearing*primary_bearing))
@@ -381,7 +392,7 @@ return function(shared)
         local items={{unit=primary, distance=primary_distance,
             hp=(mod._sms.forecast_health49 or mod._sms.target_health)(primary),head_weakspot=weak and weak.head~=nil and weak.head~="shield" or false,
             hit_zone=status.hit_zone,bearing=primary_bearing,lateral=primary_lateral,
-            geometry_known146=geom_ok and geom_b~=nil,primary=true}}
+            geometry_known146=geom_ok and geom_b~=nil and geom_d>0,primary=true}}
         local ok, extras=pcall(function()
             local pc=_local_player_ctx_raw()
             local origin,forward=_camera(pc)
@@ -393,7 +404,8 @@ return function(shared)
             if not enemies then return {} end
             local best={}
             local total=#enemies
-            local local_units,local_count=_melee_native_neighbours146(pc and pc.unit,3.65,total,90)
+            local range=group_reach(status)
+            local local_units,local_count=_melee_native_neighbours146(pc and pc.unit,range,total,90)
             local window=local_units and local_count or math.min(total,90)
             local cursor=mod._smart_melee_targets_cursor or 1
             if cursor<1 or cursor>total then cursor=1 end
@@ -407,11 +419,11 @@ return function(shared)
                     if pos then
                         local delta=pos-origin
                         local dist=Vector3.length(delta)
-                        if dist>=0.18 and dist<=3.65 then
+                        if finite22(dist) and dist>=0 and dist<=range then
                             local bearing,lateral=_melee_flat_geometry146(origin,forward,pos)
-                            bearing=bearing or Vector3.dot(delta,forward)/dist
+                            bearing=bearing or (dist>0 and Vector3.dot(delta,forward)/dist or 0)
                             lateral=lateral or dist*math.sqrt(math.max(0,1-bearing*bearing))
-                            if bearing>=0.45 then
+                            if dist==0 or bearing>=0.45 then
                                 local b=_breed(u)
                                 local tags=b and b.tags or {}
                                 local priority=mod._sms.secondary_rank_next15(dist,bearing,tags,
@@ -473,7 +485,7 @@ return function(shared)
                     if not physics then return false end
                     local delta=target+Vector3(0,0,1)-origin
                     local distance=Vector3.length(delta)
-                    if distance<=.05 then return false end
+                    if not finite22(distance) or distance==0 then return false end
                     local hit=PhysicsWorld.raycast(physics,origin,delta/distance,distance,
                         "closest","types","statics","collision_filter","filter_player_character_shooting_raycast_statics")
                     return not hit

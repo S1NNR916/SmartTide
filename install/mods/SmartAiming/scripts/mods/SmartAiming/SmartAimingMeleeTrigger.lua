@@ -145,6 +145,15 @@ return function(shared)
         local point=status.surface_box22 and status.surface_box22:unbox() or status.point_box:unbox()
         local x,y,z=native_local(player,point,pos,fwd)
         if not finite22(x) or not finite22(y) or not finite22(z) then return nil,'native-orientation-unavailable' end
+        -- Near contact can put the first surface inside the swing while
+        -- a visible rig point on that same unit is still in the native volume.
+        if status.surface_box22 and status.point_box then
+            local rx,ry,rz=native_local(player,status.point_box:unbox(),pos,fwd)
+            if finite22(rx) and finite22(ry) and finite22(rz) and rx*rx+ry*ry+rz*rz<=range*range then
+                local inside,detail=reach:contains24(action,template,rx,ry,rz)
+                if inside then return 'A',detail,0 end
+            end
+        end
         if math.sqrt(x*x+y*y+z*z)>range+.000001 then return nil,'outside-native-reach' end
         local covers,why=reach:contains24(action,template,x,y,z)
         if covers==true then return 'A',why,0 end
@@ -216,8 +225,8 @@ return function(shared)
             if not contact then return nil end
             local diff=point-pos
             local distance=Vector3.length(diff)
-            if distance>reach+.05 or distance<.001 then return nil end
-            local dot=(diff.x*fwd.x+diff.y*fwd.y+diff.z*fwd.z)/distance
+            if not finite22(distance) or distance>reach+.05 then return nil end
+            local dot=distance>0 and (diff.x*fwd.x+diff.y*fwd.y+diff.z*fwd.z)/distance or 0
             local error=math.acos(math.max(-1,math.min(1,dot)))
             local fresh={};for k,v in pairs(status) do fresh[k]=v end
             fresh.distance=distance;fresh.error=error;fresh.hit_zone=zone or status.hit_zone
@@ -241,6 +250,11 @@ return function(shared)
             -- Prefer the actual visible collision surface; a visible internal rig
             -- point in the sweep is also evidence of overlap, never a through-wall ray.
             return accepted(surface,hit_zone,false) or accepted(point,hit_zone,false)
+        end
+        local current=shared._melee_point_next22(status)
+        if current then
+            local fresh=probe(current)
+            if fresh then return fresh end
         end
         local old=mod._melee_cached_target
         if old and old.unit==unit and not old.objective and old.point_box then

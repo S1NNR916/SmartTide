@@ -1082,6 +1082,35 @@ return function(shared)
             plan.context.contact_slot24=nil
         end
         if valid==false then return nil,close_reason or 'CONTEXT_RETIRED',true end
+        -- A terminated optional search need not discard the normal root
+        -- already enumerated from this live handler by legal_root_probe_next22.
+        -- Never turn a native veto, a stale probe or a special route into LMB.
+        if not plan and status and status.source_generation22 and status.first_surface22
+            and status.reachable and not status.hard_wall and status.structural_los~='HARD_BLOCKED'
+            and (deferred or expired or reason=='no-legal-root-or-candidate'
+                or reason=='no-native-damage-evidence' or reason=='no-verified-first-hit')
+            and not (type(reason)=='string' and reason:find('native%-veto:'))
+            and not mod._smart_melee_charge_lock and not mod._smart_melee_chain_tx146
+            and mod._sms.primary_context_valid_next22(status,ws,_local_player_ctx_raw(),now) then
+            local best
+            for name,g in pairs(status.action_geometry22 or {}) do
+                local edge=g.basic_edge
+                if edge and (edge.kind=='light' or edge.kind=='heavy') and not edge._sms_special_lane
+                    and g.class=='A' and g.action==ws.template.actions[name] and g.action.kind=='sweep'
+                    and not g.action.activate_special_during_sweep and not g.action.use_charge
+                    and (not best or g.value>best.value) then best=g end
+            end
+            if best then
+                local first={}
+                for k,v in pairs(best.basic_edge) do first[k]=v end
+                local powered=ws.slot_component and ws.slot_component.special_active==true or false
+                local context={status=status,template_name=ws.template_name,root_action=ws.action_name,
+                    now=now,runtime_special_active=powered}
+                return {first=first,sequence={first},score=best.value,aim_action=best.action,
+                    aim_action_name=best.action_name,context=context,special_active=powered,
+                    scoring_special_active=powered,basic_reason=reason or 'optional-search-ended'}
+            end
+        end
         if not plan and (deferred or expired) then
             return nil,budget.reason42 or close_reason or reason or 'OPTIONAL_EVALUATION_DEFERRED',true
         end

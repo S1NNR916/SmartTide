@@ -114,7 +114,7 @@ return function(shared)
         if not pos or not forward or not point then return end
         local aim=point-pos
         local distance=Vector3.length(aim)
-        if not finite(distance) or distance<.01 or distance>preview.reach then
+        if not finite(distance) or distance<0 or distance>preview.reach then
             core._sms_rear_counter14616=nil
             return
         end
@@ -192,7 +192,7 @@ return function(shared)
         local error=tonumber(candidate and candidate.error)
         local distance=tonumber(candidate and candidate.distance)
         if not finite(error) or error<0 or error>math.pi
-            or not finite(distance) or distance<=0 then return nil end
+            or not finite(distance) or distance<0 then return nil end
         if candidate.imminent then
             -- Only a fresh, committed, target-me attack with a native TTI
             -- can set imminent in the sensor below. Defense remains owner.
@@ -403,13 +403,17 @@ return function(shared)
                     and shared.CLOSE_BURSTER_NAMES[name]) then
                     local root=shared._unit_pos(hostile)
                     local distance=root and (root_distances and root_distances[hostile] or Vector3.length(root-origin))
-                    if finite(distance) and distance>.05 and distance<=sense+.000001 then
+                    if finite(distance) and distance>=0 and distance<=sense+.000001 then
                         -- Broadphase turn cost is horizontal yaw, not the
                         -- 3-D angle to a ground-level root from eye height.
                         -- The selected head/torso point gets a fresh 3-D
                         -- angle and real ray check below.
-                        local vector=root-pos
+                        local vector=root-origin
                         local yaw=shared._dir_to_yaw_pitch(vector)
+                        if not yaw or vector.x==0 and vector.y==0 then
+                            local point=shared._center_mass_point(hostile)
+                            yaw=point and shared._dir_to_yaw_pitch(point-pos) or o.yaw
+                        end
                         local error=yaw and math.abs(shared._angle_delta(o.yaw,yaw))
                         if finite(error) then
                             local rec=core._threat_cache and core._threat_cache[hostile]
