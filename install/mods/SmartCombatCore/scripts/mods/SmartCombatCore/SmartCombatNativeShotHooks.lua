@@ -5,6 +5,13 @@ local M={}
 local unpack=unpack or table.unpack
 local function pack(...) return {n=select('#',...),...} end
 local function finite(n) return type(n)=='number' and n==n and n~=math.huge and n~=-math.huge end
+-- R6: shared `_shoot` functions go through the Core hook multiplexer so
+-- SmartAbilities settlement hooks under the same DMF identity cannot replace
+-- this observer (DMF keeps one hook per mod and function).
+local function mux_hook146(core,class,method,key,fn)
+    if type(core._smart_hook_mux146)=='function' then return core._smart_hook_mux146('hook',class,method,key,fn) end
+    return core:hook(class,method,fn)
+end
 function M.install(core,model,aim)
     if not model or not aim or type(aim._native_shot_context13)~='function' then return false end
     if core._smart_native_shots13 then
@@ -122,7 +129,7 @@ function M.install(core,model,aim)
         end
         return unpack(r,2,r.n)
     end)
-    core:hook('ActionShootHitScan','_shoot',function(func,action,...)
+    mux_hook146(core,'ActionShootHitScan','_shoot','native_shots13',function(func,action,...)
         local shot=local_action(action) and decode6('ActionShootHitScan',action,...)
         local p=start(action,'hitscan',shot)
         -- R4 live log: ranged auto attribution stayed 0 with no unpaired
@@ -144,7 +151,7 @@ function M.install(core,model,aim)
         if not r[1] then error(r[2],0) end
         return unpack(r,2,r.n)
     end)
-    core:hook('ActionShootPellets','_shoot',function(func,action,...)
+    mux_hook146(core,'ActionShootPellets','_shoot','native_shots13',function(func,action,...)
         local comp=action and action._action_shoot_pellets_component
         local shot=local_action(action) and decode6('ActionShootPellets',action,...)
         if not shot then
@@ -204,7 +211,7 @@ function M.install(core,model,aim)
             shells[action]=nil
         end
     end)
-    core:hook('ActionShootProjectile','_shoot',function(func,action,...)
+    mux_hook146(core,'ActionShootProjectile','_shoot','native_shots13',function(func,action,...)
         local shot=local_action(action) and decode6('ActionShootProjectile',action,...)
         local p=start(action,'projectile',shot)
         if not p then return func(action,...) end

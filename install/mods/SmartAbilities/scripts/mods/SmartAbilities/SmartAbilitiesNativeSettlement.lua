@@ -3737,8 +3737,16 @@ local function child_observer12(mod)
             end)
         end
         -- A delayed projectile kill is deliberately not inferred from a live stance.
+        -- R6: `_shoot` is shared with Core's IO shot observer under the same
+        -- DMF identity; register through the Core multiplexer.
         for _,name in ipairs({"ActionShootHitScan","ActionShootPellets"}) do
-            hooks:hook(name,"_shoot",function(func,action,...)
+            local function register6(cls,method,fn)
+                if type(hooks._smart_hook_mux146)=="function" then
+                    return hooks._smart_hook_mux146("hook",cls,method,"veteran_stance",fn)
+                end
+                return hooks:hook(cls,method,fn)
+            end
+            register6(name,"_shoot",function(func,action,...)
                 local previous=state.veteran_attack
                 state.veteran_attack=state.veteran and guarded(state.veteran_action,action) or nil
                 local result=pack6(pcall(func,action,...))
@@ -5190,7 +5198,14 @@ function M.install(mod)
     -- Native missile uses grenade-ability charges as its magazine, not the
     -- ordinary consume_ability_usage_cost callback. Observe the actual
     -- concrete ActionShoot._set_current_ammo override and exact readback.
-    mod:hook("ActionShootProjectile","_shoot",function(func,action,...)
+    -- R6: shared with Core's IO shot observer under the same DMF identity.
+    local function register6(cls,method,fn)
+        if type(mod._smart_hook_mux146)=="function" then
+            return mod._smart_hook_mux146("hook",cls,method,"missile_settlement",fn)
+        end
+        return mod:hook(cls,method,fn)
+    end
+    register6("ActionShootProjectile","_shoot",function(func,action,...)
         local r,tx=guarded(witness,mod,action)
         local compat=get_mod("DT13Compat")
         local shot=current(mod,r,tx) and compat and type(compat.shot_arguments6)=="function"

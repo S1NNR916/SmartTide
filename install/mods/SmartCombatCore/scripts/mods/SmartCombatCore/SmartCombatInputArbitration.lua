@@ -791,6 +791,23 @@ return function(shared)
                         mod._sd_bump("horde_dodge_suppressed")
                     end
                 end
+                -- R6 live log 2026-12-17 (late=38 of 92 windows): a "too late"
+                -- forecast used to leave the player with NO defense at all.
+                -- Native ActionBlock.start sets is_blocking on its first fixed
+                -- frame, and heuristic impact clocks are conservative, so a
+                -- legal block started now still beats taking the hit. Only a
+                -- block that the native chain cannot start yet stays refused.
+                if block_plan and block_plan.too_late and blockable > 0 and ws.melee
+                    and cause_tti and cause_tti > 0
+                    and (tonumber(block_plan.wait) or 0) <= _fixed_step() * 0.75 + 0.005
+                    and t >= (mod._block_rearm_after or 0)
+                    and mod._sd_heuristic_block_gate_open(cause, t) then
+                    mod._sd_bump("block_late_attempt_r6")
+                    mod._auto_block_required = true
+                    mod._block_reason = cause
+                    _arm_block_hold(t, cause, false, cause_tti)
+                    return
+                end
             end
 
             -- Single, well-measured non-horde swing: use a real weapon parry when the CURRENT
@@ -871,6 +888,7 @@ return function(shared)
             -- final ~0.28 s; never dodge merely because budget is available farther out. Elites
             -- and other non-horde melee retain the configured broader emergency window.
             local dodge_limit = _dodge_tti_limit(melee,ws)
+            local evaded_r6=false
             if melee_tti <= dodge_limit then
                 -- An attempted but native-rejected dodge is NOT a defense
                 -- commitment. Do not steal camera/fire ownership if neither
@@ -878,14 +896,28 @@ return function(shared)
                 local accepted=_request_rear_forward_slide(ctx,ws,melee)
                     or _request_dodge(ctx,melee,dodge_limit)
                 if accepted then
+                    evaded_r6=true
                     _arm_input_veto(t,math.min(CFG.CRITICAL_INPUT_VETO_TTI,melee_tti+0.08))
                 end
             elseif melee.is_horde then
                 mod._sd_bump("horde_dodge_suppressed")
             elseif not scarce and melee_tti <= math.min(CFG.MELEE_MONITOR_TTI, dodge_limit + 0.12) then
-                if not _request_rear_forward_slide(ctx, ws, melee) then
-                    _request_dodge(ctx, melee, dodge_limit)
-                end
+                if _request_rear_forward_slide(ctx, ws, melee) then evaded_r6=true
+                elseif _request_dodge(ctx, melee, dodge_limit) then evaded_r6=true end
+            end
+            -- R6: a "too late" block forecast is not a native limit. When no
+            -- slide/dodge was queued and the native chain admits block now,
+            -- start the guard anyway; the native server decides the hit.
+            if not evaded_r6 and single_plan and single_plan.too_late and ws.melee
+                and melee_tti > 0
+                and (tonumber(single_plan.wait) or 0) <= _fixed_step() * 0.75 + 0.005
+                and t >= (mod._block_rearm_after or 0)
+                and mod._sd_heuristic_block_gate_open(melee, t) then
+                mod._sd_bump("block_late_attempt_r6")
+                mod._auto_block_required = true
+                mod._block_reason = melee
+                _arm_block_hold(t, melee, false, melee_tti)
+                return
             end
         end
     end

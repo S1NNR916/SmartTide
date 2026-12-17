@@ -297,6 +297,17 @@ return function(shared)
         mod:info("SMARTAIM PASS_THROUGH_R4 [%s] ragdoll=%d ally=%d soft_actor_los=%d other_unit_first=%d note=native-hitscan-pass-through",
             label, reasons.native_ragdoll_pass or 0, reasons.native_ally_pass99 or 0,
             reasons.soft_actor_los146 or 0, reasons.other_unit or 0)
+        do
+            local rows, list = mod._melee360_reasons_r6, {}
+            if type(rows) == "table" then
+                for key, count in pairs(rows) do
+                    if key ~= "n" then list[#list + 1] = key .. ":" .. tostring(count) end
+                end
+            end
+            table.sort(list)
+            mod:info("SMART360_R6 [%s] frames=%s note=melee-cooperative-turn-yield-reasons",
+                label, #list > 0 and table.concat(list, ",") or "none")
+        end
         local gate=stats.fire_gate or {}
         mod:info("SMARTAIM FIREGATE14 [%s] empty_mag=%d reload=%d shotgun_wait=%d shotgun_ready=%d ammo_unknown=%d other_not_ready=%d last=%s native=shotgun-chain-only bypass=no settings=unchanged",
             label,gate.no_ammo or 0,gate.reloading or 0,gate.reload_wait or 0,

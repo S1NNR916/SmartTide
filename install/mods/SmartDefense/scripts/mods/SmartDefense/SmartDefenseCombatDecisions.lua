@@ -986,6 +986,9 @@ parts[2] = function(shared)
             tonumber(st.ranged_push_branch27_inner) or 0,tonumber(st.ranged_push_branch27_outer) or 0,
             tonumber(st.ranged_push_branch27_weak) or 0,tonumber(st.ranged_push_branch27_unknown) or 0,
             tonumber(st.ranged_push_branch27_route) or 0)
+        mod:info("SMARTBLOCK_R6 [%s] too_late=%d late_attempt=%d native_ack=%d note=late-forecast-still-guards-when-native-chain-admits-block",
+            tostring(reason or "mission-exit"),tonumber(st.block_too_late) or 0,
+            tonumber(st.block_late_attempt_r6) or 0,tonumber(st.block_native_ack) or 0)
         local cover=mod._sd_cover72 and mod._sd_cover72.stats or {}
         mod:info("SMARTCOVER72 [%s] probes=%d blocked_samples=%d suppressed=%d confirm_wait=%d cache=%d unknown=%d budget=%d camera_fov_gate=false",
             tostring(reason or "mission-exit"), tonumber(cover.probes) or 0,

@@ -586,7 +586,15 @@ return function(shared)
             end
         end
     end
-    mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self)
+    -- R6: shared with the SmartAbilities F/G view under the same DMF
+    -- identity (SmartCombatCore); DMF kept only one handler.
+    local function register6(cls, method, fn)
+        if type(mod._smart_hook_mux146) == "function" then
+            return mod._smart_hook_mux146("hook_safe", cls, method, "melee_shivs_view", fn)
+        end
+        return mod:hook_safe(cls, method, fn)
+    end
+    register6("DefaultPlayerOrientation", "pre_update", function(self)
         local ok, err = pcall(mod._shivs_view_tick, self)
         if not ok then
             if _now() - (mod._shivs_error_t or -100) > 5 then

@@ -292,41 +292,53 @@ return function(shared)
     -- prealignment. It cannot attack, increase native sweep reach or equip a
     -- weapon. Any melee input still passes the independent native ActionHandler.
     function shared._melee_close360_turn14624(self,player,unit,targeting,input,now,dt,constraints,frontier_hint)
+        -- R6: each early gate names itself for the SMART360_R6 summary.
+        mod._melee_value14627_last_reason='gate-sprint'
         local owner17=get_mod("SmartCombatCore")
         if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local core=get_mod('SmartCombatCore')
         local feature=get_mod('SmartMelee')
+        mod._melee_value14627_last_reason='gate-disabled-or-companion'
         if not core or core._active~=true or not feature or not feature:is_enabled()
             or type(core.smartmelee_close_sensor_envelope14624)~='function'
             or feature:get('smart_melee_aim19')==false
             or feature:get('smart_melee_aim_lmb_only20')==true
-            or shared._companion_owns_view()
-            or shared._smartdefense_busy(now) then return false end
+            or shared._companion_owns_view() then return false end
+        mod._melee_value14627_last_reason='gate-defense-busy'
+        if shared._smartdefense_busy(now) then return false end
         local profile=feature:get('smart_melee_profile14614')
+        mod._melee_value14627_last_reason='gate-profile-legit'
         -- R4 live feedback: Custom keeps its own off-FOV speeds; only Legit stays in the cone.
         if profile~='rage' and profile~='semi_rage' and profile~='custom' then return false end
         local envelope=core.smartmelee_close_sensor_envelope14624(now)
+        mod._melee_value14627_last_reason='gate-no-native-envelope'
         if not envelope or envelope.player~=unit or not finite(envelope.reach)
             or envelope.reach<=0 then return false end
+        mod._melee_value14627_last_reason='gate-release-window'
         if now<(mod._release_until or 0) or not finite(dt) or dt<=0 then return false end
+        mod._melee_value14627_last_reason='gate-other-owner'
         if core._physical_rmb_held or core._auto_block_required or core._dodge_request
             or core._parry_request or core._auto_push_request or core._sa_tx
             or core._shivs_tx or (core._input_veto_until and now<core._input_veto_until) then
             return false
         end
         local survival=core.smart_survival14608
+        mod._melee_value14627_last_reason='gate-survival-threat'
         if survival and type(survival.current_melee36014615)=='function'
             and survival.current_melee36014615(core._smart_melee_360_threat14614,
                 now,core._threat_ranked) then return false end
+        mod._melee_value14627_last_reason='gate-physical-button'
         for i,key in ipairs(rear_buttons) do
             local held,known=shared._physical_hold(input,key)
             if held or (i<=4 and not known) then return false end
         end
+        mod._melee_value14627_last_reason='gate-camera'
         local o=self and self._orientation
         if not o or not finite(o.yaw) or not finite(o.pitch) then return false end
         local pos,forward=shared._hook_camera(self,player,unit,targeting)
         local origin=shared._unit_pos and shared._unit_pos(unit)
         if not pos or not forward or not origin then return false end
+        mod._melee_value14627_last_reason='no_enemy_in_native_shell'
 
         local reach=math.min(6,envelope.reach)
         -- Only a small weapon-specific warning shell, never 20m knife tracking.
@@ -597,8 +609,10 @@ return function(shared)
         local delta=shared._angle_delta
         local dy,dp=delta(o.yaw,yaw),delta(o.pitch,pitch)
         if geometry_yaw143 then dy,dp=geometry_yaw143,0 end
+        mod._melee_value14627_last_reason='manual_override_yield'
         if shared._manual_override and shared._manual_override(self,dy,dp,now) then return false end
         local error=math.sqrt(dy*dy+dp*dp)
+        mod._melee_value14627_last_reason='already_aligned'
         if error<.10*RAD then return false end
         -- NEXT7: the configured rate is the angular-speed CEILING; never
         -- silently clamp a 3000 deg/s value to 210. Authorization remains
@@ -648,6 +662,22 @@ return function(shared)
             end
         end
         return true
+    end
+    -- R6 live log 2026-12-17: SmartMelee denied 1931 frames as
+    -- off-FOV reacquisition while the camera assist applied only 15 frames.
+    -- Count WHY the cooperative 360 turn yielded (bounded key set, frames,
+    -- no behaviour change) so the next log names the real gate.
+    do
+        local turn360_r6=shared._melee_close360_turn14624
+        shared._melee_close360_turn14624=function(...)
+            local turned=turn360_r6(...)
+            local why=turned and 'turned' or tostring(mod._melee_value14627_last_reason or '-')
+            local rows=mod._melee360_reasons_r6
+            if type(rows)~='table' then rows={n=0};mod._melee360_reasons_r6=rows end
+            if rows[why] then rows[why]=rows[why]+1
+            elseif rows.n<24 then rows.n=rows.n+1;rows[why]=1 end
+            return turned
+        end
     end
 
     local function settings()

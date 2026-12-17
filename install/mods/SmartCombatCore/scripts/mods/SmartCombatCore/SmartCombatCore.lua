@@ -5,6 +5,52 @@ local mod = get_mod("SmartCombatCore")
 -- Invalidate the previous generation before any potentially failing installer.
 mod._startup_ready39 = nil
 local startup_generation39 = {}
+-- R6 live log 2026-12-17: SmartMelee and SmartAbilities run under this DMF
+-- identity, and DMF keeps ONE hook per mod, function and hook type: a later
+-- registration replaces the earlier handler. ActionShootHitScan / Pellets /
+-- Projectile `_shoot` (IO shot pairing vs Veteran stance / projectile
+-- settlement) and DefaultPlayerOrientation.pre_update (Shivs view vs F/G
+-- view) silently lost one handler. Every shared function now gets one DMF
+-- hook that calls all registered handlers in registration order.
+-- kind: "hook" (fn(func,...) wraps the next handler) or "hook_safe" (fn(...)).
+-- A re-executed Core file re-registers every owner; DMF replaces the same
+-- identity's dispatcher, so the registry starts empty for this generation.
+mod._smart_hook_mux_reg146 = nil
+function mod._smart_hook_mux146(kind, class, method, key, fn)
+    local reg = mod._smart_hook_mux_reg146
+    if not reg then reg = {}; mod._smart_hook_mux_reg146 = reg end
+    local id = kind .. "|" .. tostring(class) .. "|" .. tostring(method)
+    local entry = reg[id]
+    if not entry then
+        local order, fns, warned = {}, {}, {}
+        entry = { order = order, fns = fns }
+        reg[id] = entry
+        if kind == "hook_safe" then
+            mod:hook_safe(class, method, function(...)
+                for i = 1, #order do
+                    local name = order[i]
+                    local ok, err = pcall(fns[name], ...)
+                    if not ok and (warned[name] or 0) < 3 then
+                        warned[name] = (warned[name] or 0) + 1
+                        mod:warning("SMARTHOOKMUX146 %s handler %s: %s", id, tostring(name), tostring(err))
+                    end
+                end
+            end)
+        else
+            mod:hook(class, method, function(func, ...)
+                local n = #order
+                local function step(i, ...)
+                    if i > n then return func(...) end
+                    return fns[order[i]](function(...) return step(i + 1, ...) end, ...)
+                end
+                return step(1, ...)
+            end)
+        end
+    end
+    if not entry.fns[key] then entry.order[#entry.order + 1] = key end
+    entry.fns[key] = fn
+    return true
+end
 function mod._native_action_context_max39()
     -- The base require wrapper publishes a table to Mods.require_store ONLY
     -- after original_require returns successfully. A partial global alone is

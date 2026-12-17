@@ -3136,7 +3136,15 @@ function M.install(mod, h)
         end
     end
 
-    mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self,main_t,main_dt,input_service)
+    -- R6: DefaultPlayerOrientation.pre_update is shared with the SmartMelee
+    -- Shivs view under the same DMF identity; DMF kept only one of them.
+    local function register6(cls,method,fn)
+        if type(mod._smart_hook_mux146)=="function" then
+            return mod._smart_hook_mux146("hook_safe",cls,method,"abilities_view",fn)
+        end
+        return mod:hook_safe(cls,method,fn)
+    end
+    register6("DefaultPlayerOrientation", "pre_update", function(self,main_t,main_dt,input_service)
         if mod._sa_tx or mod._sa_assail_focus or mod._sa_claw_focus or mod._sa_view then
             local tx=mod._sa_tx or (mod._sa_view and mod._sa_view.tx)
             local player,targeting=mod._sa_current_owner18(tx and tx.unit)
@@ -3686,11 +3694,15 @@ function M.install(mod, h)
             -- action_whip_left pays at start (consume_usage_cost_at_start), so
             -- a debit of the combat pool after our issued input is a paid use.
             -- It only selects the normal retry gap; it is not a hit receipt.
-            if tx.def and tx.def.kind=="dauntless_whip" and tx._sa_input_issued==true
+            -- R6 live log: the Buff Drone shows the same pattern (Faith
+            -- 57.6 -> 11.1 after our press, finish "unconfirmed");
+            -- action_place has consume_ability_usage_cost.
+            if tx.def and (tx.def.kind=="dauntless_whip" or tx.def.kind=="dauntless_buff_drone")
+                and tx._sa_input_issued==true
                 and tx.resource_observed~=true and type(tx.balance_seen142)=="number"
                 and type(tx.resource_before)=="number" and tx.balance_seen142<tx.resource_before-.01 then
                 tx.resource_observed=true
-                bump("whip_paid_unverified_r4")
+                bump(tx.def.kind=="dauntless_whip" and "whip_paid_unverified_r4" or "drone_paid_unverified_r6")
             end
             tx._sa_finish_reason24=out and out.why or "UNKNOWN"
             if mod._sa_settlement19 then mod._sa_settlement19.summary(tx) end

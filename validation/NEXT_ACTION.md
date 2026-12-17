@@ -6,6 +6,13 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - live log feedback (R6)
+
+User feedback with the second live log after REV2 (shooting range + fm_cargo, Sister with crossbow_p1_m1 + chainsword_2h_p2_m1, buff drone F + Syringe G):
+- Analyze the new log and fix what it shows.
+- "Melee cannot cope with automatic attacks, and defense also fails (RMB in melee)": automatic melee attacks and the automatic melee block both fail in play; find and remove the blockers.
+- Everything else in this file stays binding.
+
 ### 2026-12-17 - R5 user follow-up
 
 - The Whip must have no artificial blocker: decide from native mechanics (and public player knowledge) when and on what it pays off.
