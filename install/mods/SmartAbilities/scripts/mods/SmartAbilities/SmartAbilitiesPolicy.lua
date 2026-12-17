@@ -918,19 +918,25 @@ function M.faith_opportunity143(s,def,a,near,mid)
         or a.resource<a.resource_payment then return end
     local allies=s.allies_near or 0
     if def.kind=="dauntless_syringe" then
-        local ally=s.syringe_ally143
-        if not ally or not ally.unit or ally.unit==s.unit then return end
-        if ally.down then return "syringe-revive",135,ally end
         -- R5: native Syringe (75 Faith) grants the ally 100 golden health
         -- (talent_settings dauntless.abilities.syringe) plus a 25% self heal.
         -- It was held back until the ally fell under 65% hp WITH extra
         -- pressure; a missing half, a real fight, or Faith at the cap (regen
         -- wasted) are each a native-useful moment.
+        -- R7: the ally under the crosshair first, then the best visible
+        -- wounded / downed ally the camera can turn onto (gather).
         local capped=finite(a.max_resource) and a.resource>=a.max_resource-.5
-        if finite(ally.hp) and (ally.hp<.5
-            or ally.hp<.8 and (mid.high>0 or near.unstaggered>=2 or s.ally_danger)
-            or capped and ally.hp<.95) then
-            return "syringe-support",86+(1-ally.hp)*10,ally
+        for pass=1,2 do
+            local ally=pass==1 and s.syringe_ally143 or s.syringe_turn_r7
+            local turn=pass==2 and "-turn-r7" or ""
+            if ally and ally.unit and ally.unit~=s.unit then
+                if ally.down then return "syringe-revive"..turn,135-(pass==2 and 3 or 0),ally end
+                if finite(ally.hp) and (ally.hp<.5
+                    or ally.hp<.8 and (mid.high>0 or near.unstaggered>=2 or s.ally_danger)
+                    or capped and ally.hp<.95) then
+                    return "syringe-support"..turn,86+(1-ally.hp)*10-(pass==2 and 3 or 0),ally
+                end
+            end
         end
     elseif def.kind=="dauntless_whip" then
         if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
@@ -974,7 +980,7 @@ function M.faith_opportunity143(s,def,a,near,mid)
         -- Faith is shared with the 75-Faith Syringe: when a hurt or downed
         -- ally could use it and this swing would leave too little, only a
         -- clearly valuable swing goes first (no reserve when in danger).
-        local ally=s.syringe_ally143
+        local ally=s.syringe_ally143 or s.syringe_turn_r7
         if not danger and ally and (ally.down or finite(ally.hp) and ally.hp<.8)
             and s.abilities and s.abilities.dauntless_syringe
             and a.resource-a.resource_payment<75 then need=need+1.5 end
@@ -1896,6 +1902,7 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     return {
         id = id, def = def, slot = def.slot, kind = def.kind, score = score, reason = reason,
         target = target and target.unit or nil,
+        syringe_turn_r7 = target and target.turn_r7==true or nil,
         area_recipient49=target and target.area_recipient49 or nil,
         tox_fresh_last11=target and target.tox_fresh_last11==true or false,
         anchor = target and (target.area_anchor and {x=target.area_anchor.x,y=target.area_anchor.y,z=target.area_anchor.z}
@@ -2155,6 +2162,7 @@ function M.begin(plan, s)
     local tx = {
         _slot_affinity12=stamp12,
         id = plan.id, def = plan.def, target = plan.target, anchor = plan.anchor,
+        syringe_turn_r7 = plan.syringe_turn_r7 == true and {} or nil,
         area_recipient49=plan.area_recipient49,
         native_input_key24 = M.activation_input24(plan.def, s.abilities and s.abilities[plan.id]),
         native_slot24 = s.abilities and s.abilities[plan.id] and s.abilities[plan.id].native_slot24,
@@ -2419,10 +2427,16 @@ local function step(tx, o)
     -- item templates are allowed. No camera turn and no unverified action graph.
     if tx.phase=="item-wield" and tx.def.kind=="dauntless_syringe" then
         local r=o.native_receipt19
-        if o.now-tx.phase_t>1.2 then return done(tx,"ally-aim-timeout",o.own_weapon==true) end
+        -- R7: a camera turn onto the chosen ally needs a little longer.
+        local turning=type(tx.syringe_turn_r7)=="table" and not tx.syringe_turn_r7.released
+        if o.now-tx.phase_t>(tx.syringe_turn_r7 and 1.8 or 1.2) then
+            return done(tx,"ally-aim-timeout",o.own_weapon==true)
+        end
         if not o.own_weapon or not r or not r.native_running
             or (r.last_name~="action_aim_close" and r.last_name~="action_aim_lunge") then return out end
         if not o.syringe_target143 then return out end
+        -- Another ally crossing the ray during the turn is not a refusal.
+        if turning and o.syringe_target143~=tx.target then return out end
         if not o.ready or not tx.target or o.syringe_target143~=tx.target then
             return done(tx,"ally-no-longer-eligible",true)
         end

@@ -1207,6 +1207,7 @@ function M.install(mod, h)
     end
     local function gather(ctx, s, pw, selected_options, stop19, reuse21, capture21, defer21)
         s.syringe_ally143=nil
+        s.syringe_turn_r7=nil
         s.holy_area49=nil -- never retain a stale liquid witness
         s._grenade_motion25=nil -- refresh only with this bounded sensor snapshot
         local open = selected_options and selected_options.penance_ids or {}
@@ -1242,7 +1243,7 @@ function M.install(mod, h)
         local friendly_ids = {}
         local players = call(Managers.player, "players") or {}
         local syringe=s.abilities and s.abilities.dauntless_syringe
-        local sighted
+        local sighted,syringe_precision_r7
         if syringe and syringe.ready and WT then
             local dash=call(ext(ctx.unit,"talent_system"),"has_special_rule","allow_dash")
             local actions=WT.dauntless_syringe and WT.dauntless_syringe.actions
@@ -1250,6 +1251,7 @@ function M.install(mod, h)
             local template=aim and aim.smart_targeting_template
             local precision=template and template.precision_target
             if precision and finite(precision.max_range) and finite(precision.min_range) then
+                syringe_precision_r7=precision
                 local ok,hit,point,distance,_,actor=pcall(PhysicsWorld.raycast,pw,eye,facing,precision.max_range,
                     "closest","types","both","collision_filter",precision.collision_filter)
                 if ok and hit and actor and finite(distance) and distance>=precision.min_range and los(pw,eye,point) then
@@ -1310,6 +1312,36 @@ function M.install(mod, h)
                     local state_name=native_component_field(comp(u,"character_state"),"state_name")
                     s.syringe_ally143={unit=u,down=state_name=="knocked_down",
                         hp=call(ext(u,"health_system"),"current_health_percent")}
+                end
+                -- R7 plan step: native Syringe targets only the ally under the
+                -- crosshair (precision raycast, filter_player_unit, 0.5-3 m
+                -- close or 1-21 m lunge). Offer the best visible wounded or
+                -- downed ally the camera can turn onto: downed at any angle
+                -- (the Syringe forces the assist), below half health within
+                -- 120 degrees, otherwise within 60 degrees.
+                if syringe_precision_r7 and u~=ctx.unit and u~=sighted
+                    and HEALTH_ALIVE and HEALTH_ALIVE[u] and native_alive(u) then
+                    local state_r7=native_component_field(comp(u,"character_state"),"state_name")
+                    local hp_r7=call(ext(u,"health_system"),"current_health_percent")
+                    local down_r7=state_r7=="knocked_down"
+                    if down_r7 or finite(hp_r7) and hp_r7<.95 then
+                        local node_r7=Unit.has_node(u,"j_spine") and Unit.node(u,"j_spine")
+                        local point_r7=node_r7 and Unit.world_position(u,node_r7)
+                            or v+Vector3(0,0,down_r7 and .35 or 1.0)
+                        local delta_r7=point_r7-eye
+                        local dist_r7=Vector3.length(delta_r7)
+                        if finite(dist_r7) and dist_r7>=syringe_precision_r7.min_range
+                            and dist_r7<=syringe_precision_r7.max_range then
+                            local cos_r7=Vector3.dot(facing,delta_r7/dist_r7)
+                            local need_r7=down_r7 and -1.01 or finite(hp_r7) and hp_r7<.5 and -.5 or .5
+                            local best_r7=s.syringe_turn_r7
+                            if cos_r7>=need_r7 and (not best_r7 or down_r7 and not best_r7.down
+                                or down_r7==best_r7.down and (hp_r7 or 1)<(best_r7.hp or 1))
+                                and los(pw,eye,point_r7) then
+                                s.syringe_turn_r7={unit=u,down=down_r7,hp=hp_r7,turn_r7=true}
+                            end
+                        end
+                    end
                 end
                 if u ~= ctx.unit and Vector3.length(v - feet) <= 12 then
                     s.allies_near = s.allies_near + 1
@@ -3144,12 +3176,78 @@ function M.install(mod, h)
         end
         return mod:hook_safe(cls,method,fn)
     end
+    -- R7 plan step: Syringe camera turn. The native aim action (target_ally)
+    -- selects only the ally hit by the camera ray, so while that action runs
+    -- the camera is steered onto the chosen ally's torso and finishes with an
+    -- exact snap. Physical look, another camera owner, UI, a lost line of
+    -- sight or the deadline release it; nothing is restored afterwards.
+    mod._sa_syringe_turn_r7=function(owner,now)
+        local tx=mod._sa_tx
+        local turn=tx and tx.def and tx.def.kind=="dauntless_syringe" and tx.syringe_turn_r7
+        if type(turn)~="table" or turn.released or tx.phase~="item-wield" then return end
+        local o=owner and owner._orientation
+        turn.request_seq=turn.request_seq or mod._sa_look_seq or 0
+        turn.deadline=turn.deadline or now+1.6
+        local why
+        if not o or not PV.finite(o.yaw) or not PV.finite(o.pitch) then why="orientation-invalid"
+        elseif not mod._active or mod._sg_ui_guard_blocked then why="inactive-or-ui"
+        elseif mod._sa_view or mod._sa_claw_focus or mod._sa_assail_focus or smartpet_camera_busy() then why="camera-owner"
+        elseif (mod._sa_look_seq or 0)~=turn.request_seq then why="physical-look"
+        elseif now>turn.deadline then why="deadline"
+        elseif not tx.target or not (HEALTH_ALIVE and HEALTH_ALIVE[tx.target]) then why="ally-gone" end
+        local eye,point
+        if not why then
+            eye=select(1,h.camera({player=owner._player,unit=tx.unit}))
+            local node=Unit.has_node(tx.target,"j_spine") and Unit.node(tx.target,"j_spine")
+            point=node and Unit.world_position(tx.target,node) or pos(tx.target)
+            if not eye or not point then why="geometry-unavailable" end
+        end
+        if not why and (not turn.los_t or now-turn.los_t>=.085) then
+            turn.los_t=now
+            local pw=world()
+            if not pw or not los(pw,eye,point) then why="los-lost" end
+        end
+        local ty,tp
+        if not why then
+            ty,tp=PV.bearing(xyz(eye),xyz(point),0)
+            if not ty or not tp then why="bearing-unavailable" end
+        end
+        if why then
+            turn.released=why
+            bump("syringe_turn_release_r7:"..why)
+            return
+        end
+        local dy,dp=Assail46.delta(o.yaw,ty),Assail46.delta(o.pitch,tp)
+        local dt=math.max(.008,math.min(.05,now-(turn.last_t or now-.016)))
+        turn.last_t=now
+        local rate=14*dt
+        local sy,sp=dy,dp
+        if math.abs(dy)>rate or math.abs(dp)>rate then
+            local scale=rate/math.max(math.abs(dy),math.abs(dp))
+            sy,sp=dy*scale,dp*scale
+        elseif not turn.aligned then
+            turn.aligned=true
+            bump("syringe_turn_aligned_r7")
+        end
+        local pitch=Assail46.delta(0,o.pitch)+sp
+        if PV.finite(owner._min_pitch) then pitch=math.max(owner._min_pitch,pitch) end
+        if PV.finite(owner._max_pitch) then pitch=math.min(owner._max_pitch,pitch) end
+        o.yaw=(o.yaw+sy)%(2*math.pi)
+        o.pitch=pitch%(2*math.pi)
+    end
     register6("DefaultPlayerOrientation", "pre_update", function(self,main_t,main_dt,input_service)
         if mod._sa_tx or mod._sa_assail_focus or mod._sa_claw_focus or mod._sa_view then
             local tx=mod._sa_tx or (mod._sa_view and mod._sa_view.tx)
             local player,targeting=mod._sa_current_owner18(tx and tx.unit)
             if not player or not self or self._player~=player or self._smart_targeting_extension~=targeting then return end
             mod._sa_capture_physical_look47(input_service,h.now())
+        end
+        if mod._sa_tx and mod._sa_tx.syringe_turn_r7 then
+            local ok,err=pcall(mod._sa_syringe_turn_r7,self,h.now())
+            if not ok then
+                mod._sa_tx.syringe_turn_r7.released="error"
+                mod:warning("SmartAbilities R7 Syringe turn fail-closed: %s",tostring(err))
+            end
         end
         if mod._sa_assail_focus then
             local ok,err=pcall(assail_focus_update,self and self._orientation,h.now())
@@ -3976,6 +4074,17 @@ function M.install(mod, h)
         mod:info("SmartAbilities 4.4.48 [%s] F/G=%d LMB=%d native_action=%d native_resource=%d unconfirmed=%d preempted=%d errors=%d",
             tostring(reason), s.ability_edges or 0, s.throw_edges or 0, s.native_action_observed or 0,
             s.native_resource_change_observed or 0, s.unconfirmed or 0, s.preempted or 0, s.errors or 0)
+        local released_r7={}
+        for k,v in pairs(s) do
+            if type(k)=="string" and k:sub(1,24)=="syringe_turn_release_r7:" then
+                released_r7[#released_r7+1]=k:sub(25)..":"..tostring(v)
+            end
+        end
+        table.sort(released_r7)
+        mod:info("SMARTSYRINGE_R7 [%s] turn_aligned=%d turn_released=%s whip_paid_unverified=%d drone_paid_unverified=%d",
+            tostring(reason),s.syringe_turn_aligned_r7 or 0,
+            #released_r7>0 and table.concat(released_r7,",") or "none",
+            s.whip_paid_unverified_r4 or 0,s.drone_paid_unverified_r6 or 0)
         sa_report(h.now(),true)
         local gate43={}
         for k,v in pairs(mod._sa_reasons or {}) do

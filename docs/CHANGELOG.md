@@ -1,3 +1,9 @@
+# offline-142 - R7: Strzykawka obraca kamerę na rannego lub powalonego sojusznika
+
+- Strzykawka w grze trafia tylko sojusznika, w którego celuje kamera (natywny precyzyjny wybór celu: 0,5-3 m bez lunge, 1-21 m z lunge). Teraz, gdy nikt nie jest pod celownikiem, wybierany jest najlepszy widoczny sojusznik w tym zasięgu: powalony pod dowolnym kątem (Strzykawka go podnosi), z mniej niż połową zdrowia do 120 stopni, inaczej do 60 stopni. Po dobyciu strzykawki kamera obraca się na jego tułów i kończy dokładnym wycelowaniem, potem LPM. Ruch myszy gracza, inny właściciel kamery, utrata widoczności albo limit czasu przerywają obrót. Widok nie jest potem przywracany.
+- Naprawiona niespójność: przy LPM Strzykawka wymagała jeszcze zdrowia sojusznika poniżej 65%, choć od R5 jest proponowana do 80% (w walce) i 95% (pełna Wiara). Po dobyciu strzykawki taki sojusznik był odrzucany. Teraz próg to 95%, jak w regule.
+- Bicz zostawia Wiarę na Strzykawkę także dla sojusznika, na którego można się obrócić. Nowa linia `SMARTSYRINGE_R7` (wycelowania, powody przerwania obrotu, opłacone użycia bicza i drona). Opis ustawienia EN/PL zaktualizowany. Nic nie jest potwierdzone w grze.
+
 # offline-142 - R6: kolizja hooków DMF, spóźniony blok, licznik obrotu 360 w melee
 
 - Integracja IO dla strzałów automatu: w logu `hitscan_calls=0` przy 105 automatycznych strzałach. Przyczyna: SmartAbilities i SmartMelee działają pod tożsamością DMF SmartCombatCore, a DMF trzyma jeden hook na mod, funkcję i typ. Hook `_shoot` z rozliczenia Weterana i pocisków (instalowany z opóźnieniem) zastępował obserwator strzału IO. Tak samo jeden z dwóch hooków `DefaultPlayerOrientation.pre_update` (widok F/G i widok noży Shivs) ginął. Nowy multiplekser `mod._smart_hook_mux146` w SmartCombatCore rejestruje jeden hook DMF na funkcję i wywołuje wszystkich właścicieli po kolei.

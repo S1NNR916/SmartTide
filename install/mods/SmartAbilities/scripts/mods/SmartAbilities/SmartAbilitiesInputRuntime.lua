@@ -267,7 +267,7 @@ function M.bind(d)
                 local hp=call(ext(tx.target,"health_system"),"current_health_percent")
                 local down=native_component_field(comp(tx.target,"character_state"),"state_name")=="knocked_down"
                 exact=own and not attack and not block and tx.target and tx.target~=ctx.unit
-                    and HEALTH_ALIVE and HEALTH_ALIVE[tx.target] and (down or finite(hp) and hp<.65)
+                    and HEALTH_ALIVE and HEALTH_ALIVE[tx.target] and (down or finite(hp) and hp<.95)
                     and r and r.native_running and not r.syringe_press143
                     and (r.last_name=="action_aim_close" or r.last_name=="action_aim_lunge")
                     and native_component_field(component25,"current_action_name")==r.last_name
