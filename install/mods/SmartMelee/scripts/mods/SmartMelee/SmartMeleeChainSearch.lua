@@ -95,6 +95,26 @@ return function(shared)
                         edge._sms_forces_special_active = true
                         return edge, m.score, edge.action_name, m
                     end
+                elseif not deactivate_only42 and behavior=="mode_toggle" and ctx.template_name=="crowbar_p1_m1" then
+                    local status=ctx.status
+                    local victim=status and status.unit
+                    if type(special_active)~="boolean" or special_active~=ctx.runtime_special_active
+                        or not victim or not HEALTH_ALIVE[victim] or status.visible==false or status.reachable==false
+                        or ctx.reticle_checked~=true or not ctx.ordered_native27 then return end
+                    local m=mod._sms.activation_marginal(actions,action_name,edge.action_name,ctx)
+                    local after=m and m.useful and m.after
+                    local hit=after and actions[after.action_name]
+                    local useful=hit and hit.kind=="sweep" and m.activation_route27
+                        and m.activation_route27.entry==edge.entry and m.activation_route27.chain_key==edge.chain_key
+                        and type(m.score)=="number" and m.score<math.huge and m.score>=CFG.SMART_MELEE_SOLVER_MODE_SWITCH_THRESHOLD
+                        and type(after.hit_delay)=="number" and after.hit_delay>0 and after.hit_delay<math.huge
+                        and mod._sms.edge_safety(edge,hit,nil,ctx,0,nil,after.hit_delay)
+                    local desired=special_active
+                    if useful then desired=not special_active end
+                    if mod._sms.stance18:allow(ctx.template_name,special_active,desired,ctx.now,victim) and useful then
+                        edge.crowbar_target143=victim
+                        return edge,m.score,after.action_name,m
+                    end
                 elseif not deactivate_only42 and behavior == "mode_toggle" and mod._sms.is_transonic_mode_template(ctx) then
                     local gain, _, after = mod._sms.mode_switch_context_bonus(actions, action_name, edge.action_name, false, ctx)
                     local edge_ok = mod._sms.transonic_edge_matches_transition(edge, ctx)
@@ -255,7 +275,8 @@ return function(shared)
             elseif special_toggle then
                 -- Mode switches are real runtime transactions, not search-tree flips.
                 -- Only preferred_special_edge may authorize a transonic switch.
-                if mod._sms.is_transonic_mode_template(ctx) and not preferred then skip = true end
+                if (mod._sms.is_transonic_mode_template(ctx) or ctx.template_name=="crowbar_p1_m1")
+                    and not preferred then skip = true end
                 -- Transonic stance is carried by the runtime action graph itself. Do not manufacture
                 -- a stance transition by flipping inventory_slot_component.special_active.
                 if not mod._sms.is_transonic_mode_template(ctx) then next_special = not next_special end
@@ -335,8 +356,8 @@ return function(shared)
                         if marginal and type(marginal.score)=='number' then immediate = immediate + marginal.score end
                     elseif special_toggle then
                         immediate = immediate - CFG.SMART_MELEE_SOLVER_MODE_SWITCH_COST
-                        local mode_gain = mod._sms.mode_switch_context_bonus(
-                            actions, action_name, edge.action_name, next_special, ctx)
+                        local mode_gain = preferred and edge.crowbar_target143 and root_comparison.gain
+                            or mod._sms.mode_switch_context_bonus(actions, action_name, edge.action_name, next_special, ctx)
                         immediate = immediate + mode_gain
                     end
 

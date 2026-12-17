@@ -22,9 +22,11 @@ end
 function M.new_stance()
     local state=nil
     local api={}
-    function api:allow(template,current,desired,now)
+    function api:allow(template,current,desired,now,victim)
         now=number(now,0)
-        if current~='slayer' and current~='dueller' then return false,'unknown-mode' end
+        if template=='crowbar_p1_m1' then
+            if type(current)~='boolean' or type(desired)~='boolean' or not victim then return false,'unknown-mode' end
+        elseif current~='slayer' and current~='dueller' then return false,'unknown-mode' end
         if not state or state.template~=template or now<(state.last_t or 0) then
             state={template=template,current=current,since=now,last_t=now,attempt=-100}
         end
@@ -36,10 +38,10 @@ function M.new_stance()
         if s.current~=current then
             s.current=current;s.since=now;s.desired=nil;s.want_since=nil
         end
-        if not desired or desired==current then
-            s.desired=nil;s.want_since=nil;return false,'already-suitable'
+        if desired==nil or desired==current or (desired==false and template~='crowbar_p1_m1') then
+            s.desired=nil;s.victim=nil;s.want_since=nil;return false,'already-suitable'
         end
-        if s.desired~=desired then s.desired=desired;s.want_since=now end
+        if s.desired~=desired or s.victim~=victim then s.desired=desired;s.victim=victim;s.want_since=now end
         if now-s.attempt<2.0 then return false,'attempt-cooldown' end
         if now-s.since<1.5 then return false,'stance-dwell' end
         if now-(s.want_since or now)<0.40 then return false,'scene-confirmation' end
@@ -50,8 +52,9 @@ function M.new_stance()
     end
     function api:ack(template,mode,now)
         if state and state.template==template then
-            state.current=mode or state.current;state.since=number(now,0)
-            state.desired=nil;state.want_since=nil
+            if mode~=nil then state.current=mode end
+            state.since=number(now,0)
+            state.desired=nil;state.want_since=nil;state.victim=nil
         end
     end
     return api

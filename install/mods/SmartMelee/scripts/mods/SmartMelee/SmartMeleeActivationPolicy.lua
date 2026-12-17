@@ -226,8 +226,14 @@ return function(shared)
                 prev_hit_delay=0,contact_slot24=ctx.contact_slot24,powered=ctx.runtime_special_active,
                 special_expiry=ctx.hammer146 and ctx.hammer146.expires})
             if not state or state.node~=current_action then return refused end
-            if state.contact_slot24 and (not state.contact_slot24.known or state.contact_slot24.live)
-                or not state.contact_slot24 and state.powered then return refused end
+            local slot=state.contact_slot24
+            local crowbar=ctx.template_name=="crowbar_p1_m1"
+            if crowbar then
+                if not slot or slot.class~="crowbar" or not slot.known or slot.live~=ctx.runtime_special_active
+                    or state.node~=ctx.root_action or #state.path~=0 or slot.pending_activation then return refused end
+            elseif slot and (not slot.known or slot.live) or not slot and state.powered then return refused end
+            local before_mode=crowbar and slot.live or false
+            local after_mode=not before_mode
             local action=actions[activated_action]
             if not action or (action.kind~='activate_special' and action.kind~='toggle_special') then return refused end
             -- Preserve current native Peril gate. Future unproven resource cost
@@ -238,16 +244,16 @@ return function(shared)
                 if not ws or ws.template~=ctx.weapon_template or type(timing)~='table' or type(timing.immediate_peril146)~='function'
                     or timing.immediate_peril146(ws,pc,action,1)~=true then return refused end
             end
-            local before=mod._sms.reachable_frontier_snapshot(actions,current_action,false,ctx,state)
+            local before=mod._sms.reachable_frontier_snapshot(actions,current_action,before_mode,ctx,state)
             if not before or before.phase_unknown22 or not before.phase_frontier23 then return refused end
             local best
             for _,edge in ipairs(mod._sms.decision_edges_readonly146(actions,current_action)) do
                 if budget.stop() then return refused end
                 if edge.action_name==activated_action and (edge.kind=='special' or edge.kind=='special_hold') then
                     local setup=mod._sms.ordered_setup_state27(actions,ctx,state,edge)
-                    if setup and setup.powered then
-                        local after=mod._sms.reachable_frontier_snapshot(actions,activated_action,true,ctx,setup)
-                        if not after or after.phase_unknown22 then
+                    if setup and setup.powered==after_mode then
+                        local after=mod._sms.reachable_frontier_snapshot(actions,activated_action,after_mode,ctx,setup)
+                        if not crowbar and (not after or after.phase_unknown22) then
                             local idle=mod._sms.ordered_post_activation27(actions,ctx,setup)
                             if idle then after=mod._sms.reachable_frontier_snapshot(actions,activated_action,true,ctx,idle) end
                         end

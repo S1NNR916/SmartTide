@@ -974,7 +974,9 @@ return function(shared)
         end
         local preferred,gain,aim,evidence
         local fallback_score,fallback_sequence,fallback_aim
-        if kind~='windup' and kind~='block_windup' and kind~='sweep' then
+        local finished_crowbar=ctx.template_name=='crowbar_p1_m1' and ctx.committed_sweep23
+            and ctx.committed_sweep23.stage=='after_damage_window' and not ctx.committed_sweep23.sticky
+        if kind~='windup' and kind~='block_windup' and (kind~='sweep' or finished_crowbar) then
             local active_arc=runtime_special_active and mod._sms.is_arc_maul_template(ctx)
             -- The active Arc policy can return a manual-off action without a
             -- target. Its resource-preserving exit needs no optional search.

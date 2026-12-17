@@ -458,7 +458,8 @@ return function(shared)
             and native_clock146>previous_clock146+0.000001
         local wave_primer146=tx.native_kind146=='activate_special'
             and (template_name=='forcesword_2h_p1_m1' or template_name=='forcesword_2h_p1_m2')
-        if wave_primer146 then
+        local crowbar=template_name=="crowbar_p1_m1" and tx.behavior=="mode_toggle"
+        if wave_primer146 or crowbar then
             local issued_fixed=lifecycle_finite146(tx.pre_fixed146)
             local current_fixed=lifecycle_finite146(ws.action_now_t)
             local range=NetworkConstants and NetworkConstants.action_context_id
@@ -573,6 +574,14 @@ return function(shared)
             useful_state=useful_state and native_action_running and ws.action
                 and ws.action_start_t==tx.native_fixed_start21 and ws.action_context_id146==tx.native_context135
                 and ws.action.special_active_at_start==tx.pre_active
+        end
+        if crowbar then
+            -- A new branch name alone does not establish a mode change.
+            useful_state=native_action_running and ws.action and type(active)=="boolean"
+                and type(tx.pre_active)=="boolean" and active~=tx.pre_active
+                and ws.action.special_active_at_start==tx.pre_active
+                and ws.action_start_t==tx.native_fixed_start21 and ws.action_context_id146==tx.native_context135
+            if useful_state and tx.native_seen146 then mod._sms.stance18:ack(template_name,active,now) end
         end
         if useful_state and tx.native_seen146 then
             if template_name:find('powermaul',1,true) then

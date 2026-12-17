@@ -556,6 +556,10 @@ return function(shared)
         local desc = mod._sms.action_descriptor(action, edge.action_name)
         local kind = string.lower(tostring(action.kind or ""))
         if ctx and ctx.persistent_mode_after_action18 and native_class=="toggle" then
+            if ctx.template_name=="crowbar_p1_m1" and kind=="toggle_special"
+                and (edge.action_name=="action_special_activate_1" or edge.action_name=="action_special_activate_2") then
+                return "mode_toggle"
+            end
             return ctx.runtime_special_active and "utility" or "activation"
         end
 

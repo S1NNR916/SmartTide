@@ -359,6 +359,13 @@ return function(shared)
                 mod._smart_melee_plan_cache_key=nil
                 return false
             end
+            if behavior=='mode_toggle' and ws.template_name=='crowbar_p1_m1' then
+                local victim=edge.crowbar_target143
+                if not victim or not HEALTH_ALIVE[victim] or victim~=mod._smart_melee_target_unit
+                    or not plan_context or not plan_context.status or plan_context.status.unit~=victim
+                    or plan_context.weapon_template~=ws.template or type(plan_context.runtime_special_active)~='boolean'
+                    or not ws.action then return false end
+            end
             if behavior=='mode_toggle' and plan_context and plan_context.runtime_special_active~=nil
                 and (not ws.slot_component or ws.slot_component.special_active~=plan_context.runtime_special_active) then
                 mod._smart_melee_special_admission146='native-mode-changed'

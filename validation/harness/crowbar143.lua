@@ -7,7 +7,7 @@ local id='crowbar_p1_m1'
 local wt=load_template(id,reg[id])
 local sms={weapon_exceptions=module('SmartMeleeWeaponExceptions')}
 local mod={_sms=sms,io_dofile=function(_,p)return module(p:match('([^/]+)$'))end}
-local shared=setmetatable({mod=mod,CFG={},require=function()return {}end},{__index=_G})
+local shared=setmetatable({mod=mod,CFG={SMART_MELEE_SOLVER_RESET_COST=.18,SMART_MELEE_SOLVER_DEPTH=6,SMART_MELEE_SOLVER_HORIZON=2.6,SMART_MELEE_SOLVER_MODE_SWITCH_THRESHOLD=.55,SMART_MELEE_SOLVER_MIN_STEP=.08},require=function()return {}end},{__index=_G})
 for _,key in ipairs({'WeaponCatalog','SpecialSemantics','NativeActionGraph','ActivationPolicy','ChainSearch'}) do module('SmartMelee'..key)(shared) end
 local actions=wt.actions
 local ctx={template_name=id,weapon_template=wt,fixed_identity25=true,fixed_step27=1/60,
@@ -56,3 +56,82 @@ for _,active in ipairs({true,false}) do
     end
 end
 print("PASS Crowbar ordered left/right chains, toggle clocks, generated powers and unknown guards",seen)
+-- Real graph, parser declarations, projected state, timing and stance policy.
+-- Native root admission and post-contact utility are controlled observations.
+local victim,other={},{}
+local ws={template=wt,slot_component={},action_name="none"}
+shared.HEALTH_ALIVE={[victim]=true,[other]=true}
+shared._local_player_ctx_raw=function()return {}end
+shared._weapon_state=function()return ws end
+ctx.status={unit=victim};ctx.reticle_checked=true
+ctx.root_action="action_wield";ctx.root_native_running18=false;ctx.timing_handler18=true
+ctx.time_scale27=1;ctx.special_ready=true;ctx.persistent_mode_after_action18=sms.persistent_mode_after_action18
+ctx._planner_budget45={stop=function()return false end}
+sms.action_time_scale18=function(_,a)return a.kind=="toggle_special" and 1.2 or 1 end
+local function seq(w,k)return w.action_inputs[k] and w.action_inputs[k].input_sequence end
+sms.action_timing={fixed_time=function()return 1 end,
+    native_admission146=function(_,_,k,name)
+        if k=="special_action" then return name=="action_special_activate_1" end
+        return k=="start_attack" and name==(ctx.runtime_special_active and "action_melee_start_left_special" or "action_melee_start_left")
+    end,resolve_input_sequence21=seq,parser_raw=function(w,k)return seq(w,k) and seq(w,k)[1].input end,
+    native_root_edges146=function(a,name,_,_,_,read)return read(a,name)end}
+local improve=true
+sms.phase_root_route23=function(a,e,_,context,state)
+    local action=a[e.action_name]
+    if action.kind~="sweep" then return end
+    local step,_,_,_,contact,slot=sms.combo_edge_time18(e,action,context,state)
+    if not step or not slot or not slot.known then return end
+    assert((e.action_name:find("_special")~=nil)==slot.live,e.action_name)
+    local alternate=slot.live~=context.runtime_special_active
+    if alternate then assert(contact>.5/1.2 and e.action_name:find("_from_activate")) end
+    return {action_name=e.action_name,contact=contact,value=alternate and (improve and 3 or .8) or 1}
+end
+for _,active in ipairs({true,false}) do
+    ctx.runtime_special_active=active
+    ws.slot_component.special_active=active
+    ctx.contact_slot24=sms.capture_contact_slot24(ws,ctx,{})
+    sms.stance18=sms.policy18.new_stance()
+    local function choose(now,u)
+        ctx.now=now;ctx.status.unit=u
+        return sms.preferred_special_edge(actions,ctx.root_action,active,ctx)
+    end
+    assert(not choose(0,victim))
+    assert(not choose(1,victim))
+    assert(not choose(1.6,other))
+    local edge,gain,aim,marginal=choose(2.1,other)
+    assert(edge and edge.crowbar_target143==other and gain>=.55 and aim:find("_from_activate"))
+    assert(marginal.before.value==1 and marginal.after.value==3 and marginal.probe.conditional_frontier27)
+    sms.stance18:attempt(id,2.1)
+    assert(not choose(2.2,other))
+    improve=false;assert(not choose(3.6,other) and not choose(4.5,other))
+    improve=true;assert(not choose(4.6,other))
+    shared.HEALTH_ALIVE[other]=false;assert(not choose(5.2,other));shared.HEALTH_ALIVE[other]=true
+end
+print("PASS Crowbar keep/switch utility, target stability, replay cooldown and dead victim")
+module("SmartMeleeSpecialLifecycle")(shared)
+module("SmartMeleeSpecialPostState")(shared)
+mod.info=function()end
+shared.NetworkConstants={action_context_id={max=8}}
+math.index_wrapper=function(n,max)return (n-1)%max+1 end
+sms.observe_direct_recovery146=function()end
+sms.observe_special_followup146=function()end
+sms.special_event146=function()end
+sms.runtime_moveset_signature=function()return "changed",1 end
+ws.template_name=id;ws.slot="slot_primary";ws.action_used_input146="weapon_extra_pressed"
+ws.action_name="action_special_activate_1";ws.action_start_t=2;ws.action_now_t=2.1
+for _,active in ipairs({true,false}) do
+    ws.action={special_active_at_start=active};ws.slot_component.special_active=active
+    local tx={behavior="mode_toggle",template_name=id,pre_active=active,pre_context135=8,
+        pre_action="none",pre_action_start146=-math.huge,pre_fixed146=2,native_kind146="toggle_special",
+        special_action=ws.action_name,pre_moveset="old",injected_t=2,ack_deadline_t=3}
+    mod._smart_melee_special_post=tx
+    ws.action_context_id146=2;sms.special_post_policy(ws,2)
+    assert(not tx.native_seen146 and mod._smart_melee_special_post==tx)
+    ws.action_context_id146=1;sms.special_post_policy(ws,2.01)
+    assert(tx.native_seen146 and mod._smart_melee_special_post==tx)
+    ws.slot_component.special_active=not active
+    sms.special_post_policy(ws,2.11)
+    assert(not mod._smart_melee_special_post and mod._smart_melee_special_followup146.observed_active==not active)
+    mod._smart_melee_special_followup146=nil
+end
+print("PASS Crowbar wrap-safe start and slot flip, no ACK from moveset or elapsed time")
