@@ -3683,9 +3683,12 @@ parts[6] = function(shared)
         -- not yet replicated; it is still only a REQUEST, never an ACK.
         local targeted=rec.target_me==true
         local disabler_path=rec.hard_disabler==true and rec.intersects==true
+            and (rec.target_me==nil or rec.spatial_confidence=="live-disabler-window"
+                or rec.spatial_confidence=="enemy-motion-intercept"
+                or rec.spatial_confidence=="native-net-sweep-envelope")
         local radial_burster27=mod._sd_burster_radial27
             and mod._sd_burster_radial27(ctx,rec,now)==true
-        if (not radial_burster27 and (rec.target_me==false or (not targeted and not disabler_path)))
+        if (not radial_burster27 and not targeted and not disabler_path)
             or (rec.family=='melee' and rec.intersects~=true)
             or (type(rec.tti)=='number' and rec.tti<=0) then
             mod._sd_bump('dodge_not_local_or_elapsed146')
@@ -3715,12 +3718,19 @@ parts[6] = function(shared)
         -- close poxwalker can repeatedly turn normal melee into evasive movement.
         local proximity_horde = rec.is_horde and tostring(rec.timing_source or ""):find("proximity-horde-pulse", 1, true) ~= nil
         local reload_override = tonumber(tti_limit_override) or 0
-        if proximity_horde and reload_override <= CFG.HORDE_DODGE_TTI then
+        local impact=mod._incoming17
+        local under_fire=impact and impact.owner==ctx.unit and impact.epoch==mod._intent_epoch
+            and impact.t<=now and now-impact.t<=CFG.HORDE_DODGE_TTI and impact.attacker==rec.unit
+            and (mod._summary.melee_count or 0)>=2 and impact.t>(mod._dodge_request_t or -100)
+        if proximity_horde and not under_fire and reload_override <= CFG.HORDE_DODGE_TTI then
             mod._sd_bump("horde_dodge_suppressed")
             return mod._sd_dodge_no_request26(rec,'proximity_horde','reject-proximity-horde-dodge26',now,true)
         end
 
         local ds = _dodge_state(ctx)
+        if (rec.hard_disabler or radial_burster27) and (ds.dodging or ds.sliding) then
+            mod._force_scan=true
+        end
         if ds.native_ready23==false or (type(ds.next_factor)=='number' and ds.next_factor<=0) then
             mod._sd_bump('dodge_reject_native_resource23')
             return mod._sd_dodge_no_request26(rec,'native_resource','reject-native-state-or-distance23',now,true)
@@ -3766,7 +3776,10 @@ parts[6] = function(shared)
             mod._sd_bump("hard_critical_retries")
             mod._sd_note_dodge_decision(rec, "critical-retry", now)
         end
-        if now < (mod._dodge_next_t or 0) and not critical_retry and not continuation97 then
+        local unresolved=(disabler_path or radial_burster27) and ds.native_ready23==true and ds.clock_known
+            and rec.committed and not mod._dodge_request and remaining_tti and remaining_tti<=_dodge_tti_limit(rec)
+            and mod._dodge_request_unit==rec.unit and (rec.last_seen_t or -1)>(mod._dodge_request_t or now)
+        if now < (mod._dodge_next_t or 0) and not critical_retry and not continuation97 and not unresolved then
             mod._sd_bump("dodge_reject_cooldown")
             return mod._sd_dodge_no_request26(rec,'synthetic_cooldown','reject-cooldown',now,true)
         end

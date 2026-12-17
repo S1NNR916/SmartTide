@@ -140,6 +140,10 @@ function M.new(core,blitz,opts)
             if not target_enemy then personal.unresolved_target_reports=(personal.unresolved_target_reports or 0)+1 end
         end
         if owner and target==owner and not local_hit and reported then
+            if positive then
+                core._incoming17={owner=owner,attacker=attacker,t=e.t,epoch=core._intent_epoch,source=channel}
+                core._force_scan=true
+            end
             incoming.reports=(incoming.reports or 0)+1;incoming.reported=(incoming.reported or 0)+damage
         end
         if local_hit and target_enemy and reported then

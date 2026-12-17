@@ -106,6 +106,11 @@ return function(shared)
             local hard = tonumber(_opt("disabler_dodge_tti", CFG.DISABLER_DODGE_TTI)) or CFG.DISABLER_DODGE_TTI
             -- Clamp old saved profiles to the current survival floor. A persisted 0.92 from
             -- V4.4.16 must not silently defeat the V4.4.17 hard-disabler tuning.
+            -- Do not spend the dodge during the first half of a replicated
+            -- wind-up while the netgunner is still tracking the player.
+            if rec.family=="trapper" and rec.preemptive and rec.action=="shoot_net" then
+                return math.min(math.max(normal,hard),0.45)
+            end
             return math.max(normal, CFG.DISABLER_DODGE_TTI, hard)
         end
         if rec and rec.family == "shield_blast97" then return math.max(normal,0.70) end

@@ -57,7 +57,7 @@ function M.classify(s)
     local action = tostring(s.action or '')
     local native_leaf = s.family == 'hound' and action == 'leap' or s.family == 'mutant' and action == 'charge'
     if SAFE[phase] then return false, nil, 'native-safe:'..phase end
-    if s.action_known and not native_leaf then return false, nil, 'non-attack-leaf:'..action end
+    if s.action_known and action~="" and action~="unknown" and action~="none" and not native_leaf then return false, nil, 'non-attack-leaf:'..action end
     if contains(action, SAFE_ACTIONS) then
         return false, nil, 'safe-action:'..action
     end
@@ -82,7 +82,7 @@ function M.classify(s)
     if phase ~= '' and not windup and not active_phase then return false,nil,'unrecognised-phase:'..phase end
     local ready_in = math.max(0, tonumber(s.ready_in) or 0)
     if windup then
-        if not s.target_me or not s.facing then return false,nil,'windup-not-at-player' end
+        if not s.facing or not (s.target_me or corridor and closing>0.75 and speed>0.75) then return false,nil,'windup-not-at-player' end
         return true, math.max(0.04,ready_in + math.max(0,distance-1.35)/13), 'native-windup'
     end
     -- Native phase alone is not enough after a miss: an enemy travelling past or

@@ -244,6 +244,11 @@ return function(shared)
             and imminent_dh.target_me and imminent_dh.committed and imminent_dh.intersects
             and dh_tti>0 and dh_tti<=0.82
             and mod.daemonhost_policy and mod.daemonhost_policy.attackable(imminent_dh.unit,imminent_dh.breed)
+        local crossing=mod._summary and (mod._summary.hard or mod._summary.burster)
+        local eta17=threat_time(crossing,t)
+        if eta17 and eta17>0 and eta17<=_dodge_tti_limit(crossing) and crossing.committed and crossing.intersects then
+            dh_dodge_preempts_block=true
+        end
         local runtime_owned=_sd_block_runtime_tick(t,ctx,ws,dh_dodge_preempts_block)
         _sd_guard_release_tick(t,ctx,ws)
         _sd_hold_continuous_guard(t,ctx,ws)

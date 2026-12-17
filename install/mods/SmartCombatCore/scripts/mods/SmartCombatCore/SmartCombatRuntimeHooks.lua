@@ -100,6 +100,44 @@ return function(shared)
             end)
         end)
         if not ok then mod:warning('SMARTPROJECTILE73 net observer unavailable: %s',tostring(why)) end
+        -- Clients receive decoded target/audio and projectile FX even without
+        -- the host's action leaf. Only observe events, never send RPCs.
+        local loaded,actions=pcall(require,"scripts/settings/breed/breed_actions")
+        local net=loaded and actions.renegade_netgunner and actions.renegade_netgunner.shoot_net
+        if net then
+            local function note(u,target,id,handler,index)
+                if not mod._active or not u or not HEALTH_ALIVE[u] then return end
+                mod.threat_notify_event(u,id and "flight17" or "windup17")
+                local h=mod._event_hint[u]
+                h.net,h.net_target,h.net_id,h.handler,h.index=net,target,id,handler,index
+                h.until_t=h.at_t+(id and 0 or net.aim_duration)+net.max_net_distance/net.net_speed
+            end
+            mod:hook_safe("MinionFxExtension","_trigger_inventory_wwise_event",function(fx,event,slot,_,target)
+                if slot~=net.inventory_slot or not fx._breed or fx._breed.name~="renegade_netgunner" then return end
+                if event==net.aim_wwise_event then note(fx._unit,target)
+                elseif event==net.aim_stop_wwise_event or event==net.drag_wwise_event then
+                    mod._event_hint[fx._unit]=nil
+                    mod._force_scan=true
+                end
+            end)
+            mod:hook_safe("FxSystem","rpc_start_template_effect",function(_,channel,handler,index,template,id)
+                if not id or NetworkLookup.effect_templates[template]~=net.effect_template_name then return end
+                local u=Managers.state.unit_spawner:unit(id)
+                if not u or not HEALTH_ALIVE[u] then return end
+                local _,name=_breed(u)
+                if name~="renegade_netgunner" then return end
+                local h=mod._event_hint[u]
+                note(u,h and _now()>=h.at_t and _now()<=h.until_t and h.net_target or nil,id,handler,index)
+            end)
+            mod:hook_safe("FxSystem","rpc_stop_template_effect",function(_,channel,handler,index)
+                for u,h in pairs(mod._event_hint) do
+                    if h.net_id and h.index==index and h.handler==handler then
+                        mod._event_hint[u]=nil
+                        mod._force_scan=true
+                    end
+                end
+            end)
+        else mod:warning("NET17 native event definitions unavailable") end
     end
 
     -- One Core registration, with the existing optional settlement scope

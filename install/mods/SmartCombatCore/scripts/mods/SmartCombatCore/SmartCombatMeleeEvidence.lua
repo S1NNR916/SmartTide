@@ -53,6 +53,16 @@ return function(shared)
         mod._force_scan = true
     end
 
+    local function net_flight17(h,u,ctx,player)
+        local state=Managers.state
+        local gs=state.game_session and state.game_session:game_session()
+        if not gs or state.unit_spawner:unit(h.net_id)~=u or not Unit.has_node(ctx.unit,"j_head") then return end
+        local ok,v=pcall(GameSession.game_object_field,gs,h.net_id,"net_sweep_position")
+        if ok and v then
+            return mod._sd_trapper102.replicated(h,v,player,Unit.world_position(ctx.unit,Unit.node(ctx.unit,"j_head")).z)
+        end
+    end
+
     -- V47: detailed host phases and conservative replicated-husk observations.
     mod._v47_window_module = mod:io_dofile("SmartDefense/scripts/mods/SmartDefense/SmartDefenseDisablerWindow")
     mod._v47_window = mod._v47_window_module.new({
@@ -410,6 +420,24 @@ return function(shared)
                             candidate_tti = math.max(0.02, burster_fuse136 - native_t)
                             timing_source = "native-burster-fuse136"
                         end
+                        if family=="trapper" and hint and hint.net
+                            and t>=hint.at_t and not (action_known and action and action~="shoot_net")
+                            and not (scratchpad and scratchpad.internal_state) and mod._sd_trapper102 then
+                            local net=hint.net
+                            local hit,eta
+                            if hint.net_id then hit,eta=net_flight17(hint,e,ctx,ppos) end
+                            local aimed=hint.net_target==ctx.unit or (not hint.net_target and target_me)
+                            local remaining=hint.at_t+(hint.net_id and 0 or net.aim_duration)-t+math.max(0,distance-1.1)/net.net_speed
+                            danger_active=hit==true or (hit==nil and aimed and remaining>0 and distance<=net.max_net_distance+1.1)
+                            runtime_committed=danger_active and hint.net_id~=nil
+                            preemptive=danger_active and not runtime_committed
+                            if danger_active then
+                                action="shoot_net"
+                                candidate_tti,candidate_tti_domain=eta or remaining,"main"
+                                timing_source=hit and "replicated-net-sweep" or "heuristic-net-aim-event"
+                                if aimed then target_me=true end
+                            end
+                        end
                         if sniper_beam_loss and sniper_los then
                             danger_active = true
                             runtime_committed = true
@@ -465,6 +493,8 @@ return function(shared)
                             local radial = distance <= CFG.MUTANT_360_RADIAL
                             intersects = corridor or radial
                             spatial_confidence = corridor and "heuristic-trajectory-360" or (radial and "emergency-radial-360" or "none")
+                        elseif family=="trapper" and danger_active and timing_source=="replicated-net-sweep" then
+                            intersects,spatial_confidence=true,"native-net-sweep-envelope"
                         elseif family == "trapper" and danger_active and not target_me then
                             -- Only a measured in-flight net can establish that a shot
                             -- aimed elsewhere crosses our lane. Nearness alone cannot.
@@ -620,6 +650,7 @@ return function(shared)
                                 local hit,eta=mod._sd_trapper102.flight(scratchpad,action_data,ppos,z_head)
                                 if hit~=nil then
                                     intersects=hit and spatial_confidence~="confirmed-static-cover"
+                                    danger_active,runtime_committed,preemptive=intersects,intersects,false
                                     candidate_tti=eta
                                     spatial_confidence=intersects and "native-net-sweep-envelope" or "none"
                                     timing_source="native-net-flight"
@@ -793,7 +824,8 @@ return function(shared)
                                 if not summary.hound or (rec.tti or 99) < (summary.hound.tti or 99) then summary.hound = rec end
                                 if target_me and (not summary.hound_primary or (rec.tti or 99) < (summary.hound_primary.tti or 99)) then summary.hound_primary = rec end
                             end
-                            if family == "burster" or family == "mutant" or family == "sniper" or rec.dodge_only then
+                            if family=="burster" and (not summary.burster or rec.tti<summary.burster.tti) then summary.burster=rec end
+                            if family == "burster" or family == "mutant" or family=="trapper" or family == "sniper" or rec.dodge_only then
                                 if not summary.direct_dodge or (rec.tti or 99) < (summary.direct_dodge.tti or 99) then summary.direct_dodge = rec end
                             end
                         end

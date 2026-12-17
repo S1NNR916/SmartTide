@@ -28,6 +28,7 @@ end
 -- Native BtShootNetAction publishes the current sweep origin, direction,
 -- remaining travel and net_speed on the host. Use its horizontal lane; a
 -- one-metre player allowance is conservative and is not a collision witness.
+local envelope
 function M.flight(sp, action, player_pos, head_z)
     local shot=sp and sp.shoot_data
     if not shot or not action or not player_pos then return nil end
@@ -36,7 +37,10 @@ function M.flight(sp, action, player_pos, head_z)
     local ok1,p=pcall(origin.unbox,origin)
     local ok2,v=pcall(direction.unbox,direction)
     if not ok1 or not ok2 or not p or not v then return nil end
-    local speed,radius,travel=action.net_speed,action.net_sweep_radius,shot.available_travel_distance
+    return envelope(p,v,action,shot.available_travel_distance,player_pos,head_z)
+end
+envelope=function(p,v,action,travel,player_pos,head_z)
+    local speed,radius=action.net_speed,action.net_sweep_radius
     if not finite(speed) or speed<=0 or not finite(radius) or radius<=0 or not finite(travel)
         or travel<0 or not finite(player_pos.x) or not finite(player_pos.y)
         or not finite(p.x) or not finite(p.y) or not finite(v.x) or not finite(v.y) then return nil end
@@ -52,6 +56,26 @@ function M.flight(sp, action, player_pos, head_z)
     local z=p.z+closest*v.z
     if z<player_pos.z-radius or z>head_z+radius then return false end
     return true,math.max(0.001,closest/speed)
+end
+-- The client has no AiBrain shoot_data. Read only the live template's
+-- replicated sweep. Persist numbers, never frame-local engine vectors.
+function M.replicated(h,point,player,head_z)
+    if not h or not h.net or not point or not player or not finite(point.x)
+        or not finite(point.y) or not finite(point.z) then return nil end
+    local x,y,z=point.x,point.y,point.z
+    if h.x then
+        local dx,dy,dz=x-h.x,y-h.y,z-h.z
+        local len=math.sqrt(dx*dx+dy*dy+dz*dz)
+        if len>h.net.max_net_distance then return nil end
+        if len>0.001 then
+            h.direction={x=dx/len,y=dy/len,z=dz/len}
+            h.travel=math.max(0,(h.travel or h.net.max_net_distance)-len)
+        end
+    end
+    h.x,h.y,h.z=x,y,z
+    if not h.direction then return nil end
+    if (player.x-x)*h.direction.x+(player.y-y)*h.direction.y < -h.net.net_sweep_radius then return false end
+    return envelope(point,h.direction,h.net,h.travel,player,head_z)
 end
 function M.should_dodge(c)
     if type(c)~='table' or c.family~='trapper' or c.action~='shoot_net'
