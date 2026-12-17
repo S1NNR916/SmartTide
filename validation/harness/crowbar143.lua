@@ -135,3 +135,34 @@ for _,active in ipairs({true,false}) do
     mod._smart_melee_special_followup146=nil
 end
 print("PASS Crowbar wrap-safe start and slot flip, no ACK from moveset or elapsed time")
+-- ActionWeaponBase receives PlayerUnitWeaponExtension's read proxy, while
+-- the registered ActionHandler lane retains the separate write proxy.
+local player={}
+local write={start_t=2,slot_name=ws.slot,action_context_id=1,end_t=3,special_active_at_start=true}
+local read=setmetatable({},{__index=write})
+local data={read_component=function()return read end,write_component=function()return write end}
+local lane={component=write}
+local ext={_unit_data_extension=data,_weapon_action_component=read,_action_handler={_registered_components={weapon_action=lane}}}
+local environment=setmetatable({require=function()return {}end,ScriptUnit={has_extension=function(unit,key)
+    if unit==player then return key=="weapon_system" and ext or key=="unit_data_system" and data end
+end}},{__index=_G})
+local timing=assert(loadfile(arg[1].."/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua","t",environment))()
+local second="forcesword_p1_m1"
+local force=load_template(second,reg[second])
+local activate
+for k,a in pairs(force.actions)do if a.kind=="activate_special" then activate=k;break end end
+assert(activate)
+for _,pair in ipairs({{wt,"action_special_activate_1"},{force,activate}}) do
+    ws.template,ws.action_name=pair[1],pair[2]
+    write.current_action_name=ws.action_name;ws.action=read
+    lane.running_action={_weapon_template=ws.template,_action_settings=ws.template.actions[ws.action_name],
+        _player_unit=player,_unit_data_extension=data,_weapon_extension=ext,_weapon_action_component=read}
+    local function sample()return timing.setup_sample25(ws,{unit=player})end
+    local actual=assert(sample())
+    assert(actual.powered and actual.ending==3)
+    write.action_context_id=2;assert(not sample());write.action_context_id=1
+    data.is_resimulating=true;assert(not sample());data.is_resimulating=false
+    lane.component=read;assert(not sample());lane.component=write
+    lane.running_action._weapon_action_component={};assert(not sample())
+end
+print("PASS native activate/toggle reads, registered writer, stale context and resimulation")

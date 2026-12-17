@@ -1,3 +1,7 @@
+# NEXT_ACTION — P0 AUTONOMOUS COMBAT RECOVERY REV2 / LIVE REGRESSION 2026-12-17
+
+P0 recovery on offline-142 takes precedence over P1 and the archived development queue. This is a work priority only. Live acceptance pending. See docs/COMBAT142.md. Keep the original denominators and BetterInventory bytes.
+
 # offline-142 - Git development against Darktide 1.14.3
 
 The [combat report](../docs/COMBAT142.md) describes the previous shooting-range log, current code and bounded fixtures. The imported archive remains at `aeffb684`. Native source is pinned to `185d23f0469d9e90bf3db0f91dae99052ff35935`. No client run, account operations, formal acceptance or release approval. BetterInventory and SmartRecoil unchanged.

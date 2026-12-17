@@ -487,11 +487,14 @@ function M.setup_sample25(ws,pc)
         local running=lane and lane.running_action
         local component=lane and lane.component
         local ude=ScriptUnit.has_extension(pc.unit,'unit_data_system')
-        if not (running and component and ude and ude==ext._unit_data_extension
+        -- Unlike ActionSweep.init, both setup classes keep the read
+        -- proxy from ActionWeaponBase. Only ActionHandler owns the writer.
+        if not (running and component and ude and not ude.is_resimulating and ude==ext._unit_data_extension
+            and rawget(running,'_unit_data_extension')==ude and ext._weapon_action_component==ws.action
             and rawget(running,'_player_unit')==pc.unit and rawget(running,'_weapon_extension')==ext
             and rawget(running,'_weapon_template')==ws.template and rawget(running,'_action_settings')==action
             and ws.action==ude:read_component('weapon_action') and component==ude:write_component('weapon_action')
-            and rawget(running,'_weapon_action_component')==component and component.slot_name==ws.slot
+            and rawget(running,'_weapon_action_component')==ws.action and component.slot_name==ws.slot
             and component.current_action_name==ws.action_name and component.start_t==ws.action_start_t
             and component.action_context_id==ws.action_context_id146) then return nil end
         local powered=component.special_active_at_start
