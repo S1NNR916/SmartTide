@@ -154,6 +154,23 @@ return function(shared)
             tonumber(p.max_ms) or 0,tonumber(p.fallbacks) or 0,
             tonumber(mod._smart_melee_native_budget_blocked) or 0,
             math.floor(samples),samples>0 and weak/samples or 0,damage,variants)
+        -- REV2 10.1: per-mission reasons why the automatic melee trigger did
+        -- not act (previously only via a manual console command). Top 10,
+        -- cleared after the once-per-mission flush. Diagnostics only.
+        local trigger=mod._melee_trigger23
+        if type(trigger)=='table' and type(trigger.blocked)=='table' then
+            local function top_rev2(rows,limit)
+                local list={}
+                for k,v in pairs(rows or {}) do if type(v)=='number' then list[#list+1]={k=tostring(k),v=v} end end
+                table.sort(list,function(x,y) if x.v~=y.v then return x.v>y.v end return x.k<y.k end)
+                local out={}
+                for i=1,math.min(limit,#list) do out[i]=list[i].k..':'..tostring(list[i].v) end
+                return #out>0 and table.concat(out,',') or 'none'
+            end
+            mod:info('SMARTMELEE TRIGGER_DENY_REV2 reason=%s top=%s no_plan=%s',tostring(reason),
+                top_rev2(trigger.blocked,10),top_rev2(trigger.plan_reasons142,6))
+            if reason~='mod-unload' then trigger.blocked={};trigger.plan_reasons142=nil end
+        end
         local services=mod.smart_runtime_services
         local budget=services and services.budget
         local snapshot=budget and budget.optional_summary and budget:optional_summary()

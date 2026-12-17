@@ -1,3 +1,7 @@
+# offline-142 - REV2 melee: powody odrzuceń w podsumowaniu misji
+
+- Nowa linia `SMARTMELEE TRIGGER_DENY_REV2` na koniec misji: 10 najczęstszych powodów, dla których automatyczny atak wręcz nie zadziałał, oraz powody braku planu. Wcześniej dostępne tylko komendą konsoli. Bez zmian w decyzjach. Kolejne poprawki melee wymagają nowego logu z gry.
+
 # offline-142 - REV2 przegląd celowania (P0-E)
 
 - Bez zmian w kodzie: ranking strzelców już daje rangę prewencyjną bez dowodu strzału; ograniczenia pola widzenia i obrotu 360 wynikają z ustawień użytkownika; `counter_shots=0` to telemetria nieużywanej trasy spustu. Wiersze audytu w `docs/COMBAT142.md`. Następny krok: melee (P0-C).

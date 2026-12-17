@@ -29,12 +29,13 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | Defense with ranged weapon: block impossible natively (kept, counter only); available dodge no longer vetoes native ranged push for ordinary horde and Hound targeting the player |
 | (this commit) | P0-D source review closed: Mutant nonlocal and proximity-horde paths already covered by `486fa97`; audit rows added. Remaining defense questions need the next live log |
 | (this commit) | P0-E source review: no artificial blocker in shooter ranking; FOV / rear360 gates are user settings (A); `counter_shots` is telemetry of an unused trigger route (C); semi/single hold already in `12c716d`. Audit rows added |
+| (this commit) | P0-C: automatic melee deny reasons and no-plan reasons now logged per mission (`SMARTMELEE TRIGGER_DENY_REV2`); source review found no provable artificial gate without these data |
 
 ## REV2 - remaining
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
-1. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
+1. P0-C 4, 4.1 and P0-A 2: fix the dominant melee deny / no-plan gates once `SMARTMELEE TRIGGER_DENY_REV2` from a live log names them (REV2 log: veto 76 / 43, no turn 78 / 9, camera assist 14 / 0, sensor empty 2040 / 3264, R8 eligibility 0). `204c13c` already covered point-blank acquisition.
 2. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
 3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
 4. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
@@ -44,6 +45,6 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 
 ## Next step
 
-Item 1 (P0-C 4, 4.1 and P0-A 2): melee veto 76 / 43 and no turn 78 / 9 (`SMARTDECISION141 SUMMARY`), melee camera assist 14 / 0 in 2787 / 3422 frames (`SmartAimingMeleeAssist.lua`, REV2 cites 195-213, 292-315, 519-580), R8 eligibility 0 with unknown native action 97 / 27. Start by locating where the veto and no-turn reasons are counted, classify each gate A/B/C, fix B/C gates acting as vetoes. Note `204c13c` already addressed point-blank acquisition.
+Source-only analysis has reached the point where the remaining P0 items (melee deny gates, defense dodge rejections, rear360 refusals) need a new live log. Recommended: hand the current `install/` to the user for a live session with InformationOverload (REV2 11.6), after the user decides whether the installation manifest / package should be regenerated (item 8, explicit command only). Without a new log, continue with item 2 (P0-F melee specials beyond chainsword and Crowbar) from source.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).
