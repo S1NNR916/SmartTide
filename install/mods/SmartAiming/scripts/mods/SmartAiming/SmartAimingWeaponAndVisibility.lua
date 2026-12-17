@@ -952,6 +952,13 @@ return function(shared)
                 end
                 if not collides then
                     _ray_note("skip_noncolliding")
+                elseif kind=='SELECTED' and hit_unit~=preferred_target and Health
+                    and type(Health.is_ragdolled)=='function' and select(2,pcall(Health.is_ragdolled,hit_unit))==true then
+                    -- Native HitScan.process_hits (hit_scan.lua): a body owned
+                    -- by the death manager is only pushed (attack_ragdoll) and
+                    -- the ray continues without consuming hit mass. A corpse in
+                    -- front of a living enemy is not a shot obstacle.
+                    _ray_note("native_ragdoll_pass")
                 elseif kind=='SELECTED' and not contacts29 and not forecast_config and exact_zone29
                     and ally_native99.transparent(local_unit,hit_unit,exact_zone29,hit_distance,config) then
                     _ray_note("native_ally_pass99")

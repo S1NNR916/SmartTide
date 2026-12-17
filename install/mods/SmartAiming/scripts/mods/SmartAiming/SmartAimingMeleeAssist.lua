@@ -77,7 +77,7 @@ return function(shared)
             or not core.smartmelee_rear_counter14616 or not core.smartmelee_rear_handoff14616 then return end
         local feature=get_mod('SmartMelee')
         local profile=feature and feature:get('smart_melee_profile14614')
-        if not feature or not feature:is_enabled() or (profile~='rage' and profile~='semi_rage')
+        if not feature or not feature:is_enabled() or (profile~='rage' and profile~='semi_rage' and profile~='custom')
             or feature:get('smart_melee_aim19')==false or feature:get('smart_melee_aim_lmb_only20')==true
             or shared._companion_owns_view() then
             core._sms_rear_counter14616=nil
@@ -303,7 +303,8 @@ return function(shared)
             or shared._companion_owns_view()
             or shared._smartdefense_busy(now) then return false end
         local profile=feature:get('smart_melee_profile14614')
-        if profile~='rage' and profile~='semi_rage' then return false end
+        -- R4 live feedback: Custom keeps its own off-FOV speeds; only Legit stays in the cone.
+        if profile~='rage' and profile~='semi_rage' and profile~='custom' then return false end
         local envelope=core.smartmelee_close_sensor_envelope14624(now)
         if not envelope or envelope.player~=unit or not finite(envelope.reach)
             or envelope.reach<=0 then return false end
@@ -378,7 +379,7 @@ return function(shared)
         local committed=protected_phase or pending or routed
         local attack_reach=committed and selected_reach or reach
         local intent=core._smart_melee_turn_intent_next6
-        local turn_intent_valid=intent and (profile=='rage' or profile=='semi_rage') and intent.player==unit
+        local turn_intent_valid=intent and (profile=='rage' or profile=='semi_rage' or profile=='custom') and intent.player==unit
             and intent.template==envelope.template and intent.slot=='slot_primary'
             and intent.epoch==(core._intent_epoch or 0)
             and finite(intent.at) and now>=intent.at and now-intent.at<=.18

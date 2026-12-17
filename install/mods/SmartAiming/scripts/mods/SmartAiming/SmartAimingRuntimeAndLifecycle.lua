@@ -292,6 +292,9 @@ return function(shared)
             reasons.invalid_ray or 0, reasons.skip_self or 0, reasons.skip_afro or 0,
             reasons.skip_noncolliding or 0, stats.companion_pauses, stats.input_pauses,
             stats.cooldown_frames, stats.scan_throttled, stats.nonstandard_hostile_candidates or 0)
+        mod:info("SMARTAIM PASS_THROUGH_R4 [%s] ragdoll=%d ally=%d soft_actor_los=%d other_unit_first=%d note=native-hitscan-pass-through",
+            label, reasons.native_ragdoll_pass or 0, reasons.native_ally_pass99 or 0,
+            reasons.soft_actor_los146 or 0, reasons.other_unit or 0)
         local gate=stats.fire_gate or {}
         mod:info("SMARTAIM FIREGATE14 [%s] empty_mag=%d reload=%d shotgun_wait=%d shotgun_ready=%d ammo_unknown=%d other_not_ready=%d last=%s native=shotgun-chain-only bypass=no settings=unchanged",
             label,gate.no_ammo or 0,gate.reloading or 0,gate.reload_wait or 0,

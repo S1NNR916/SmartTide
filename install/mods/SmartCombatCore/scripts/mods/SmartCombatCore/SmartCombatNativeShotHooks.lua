@@ -81,7 +81,8 @@ function M.install(core,model,aim)
         local a=active
         local ours=a and a.kind=='hitscan' and args[4]==a.p.owner
         local previous_trace=ours and a.in_trace
-        if ours then a.in_trace=true end
+        if ours then a.in_trace=true;stats.hs_trace_ours_r4=(stats.hs_trace_ours_r4 or 0)+1
+        else stats.hs_trace_other_r4=(stats.hs_trace_other_r4 or 0)+1 end
         local r=pack(pcall(func,unpack(args,1,args.n)))
         if ours then
             a.in_trace=previous_trace
@@ -109,7 +110,9 @@ function M.install(core,model,aim)
                 witness.result=r[3]
             end
             local profile=args[10]
+            stats.hs_exec_ours_r4=(stats.hs_exec_ours_r4 or 0)+1
             local now=type(profile)=='table' and args[3] and is_client() and main_now()
+            if not now then stats.hs_client_skip_r4=(stats.hs_client_skip_r4 or 0)+1 end
             if now then
                 if #client_hits>=CLIENT_MAX then table.remove(client_hits,1) end
                 client_hits[#client_hits+1]={id=a.p.id,owner=args[2],target=args[3],name=profile.name,t=now,generation=generation}
@@ -122,7 +125,12 @@ function M.install(core,model,aim)
     core:hook('ActionShootHitScan','_shoot',function(func,action,...)
         local shot=local_action(action) and decode6('ActionShootHitScan',action,...)
         local p=start(action,'hitscan',shot)
+        -- R4 live log: ranged auto attribution stayed 0 with no unpaired
+        -- reports. Count each stage so the next log names the missing step.
+        stats.hs_calls_r4=(stats.hs_calls_r4 or 0)+1
+        if shot then stats.hs_decoded_r4=(stats.hs_decoded_r4 or 0)+1 end
         if not p then return func(action,...) end
+        stats.hs_started_r4=(stats.hs_started_r4 or 0)+1
         local previous=active
         local a={p=p,kind='hitscan',traces=0,generation=generation};active=a
         local r=pack(pcall(func,action,...))

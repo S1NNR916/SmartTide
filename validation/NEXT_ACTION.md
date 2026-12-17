@@ -6,6 +6,16 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - live log feedback (R4)
+
+User feedback with the first live log after REV2 (cm_raid, client, Sister with crossbow_p1_m1 + chainsword_2h_p2_m1, Whip F + Syringe G):
+- A dead enemy (corpse) or an ally in front of a living enemy must not block the automatic shot: native bullets pass through them.
+- "Pull onto the target before the shot even without RMB (ADS)" - meaning to be clarified with the user; activation was already "always" (4) in that log.
+- The Whip is a group tool: do not use it on one ordinary enemy and do not whip the same Hound three times in a row.
+- Melee must also turn 360 degrees; combos were weak and sometimes no attack happened - look for new blockers.
+- Answer whether the InformationOverload integration works.
+- Then continue the current plan. Everything else in this file stays binding.
+
 ### 2026-12-17 - continue without a live log
 
 User instruction: continue with the next requirements before any live log exists. The live-confirmation gates in REV2 9 and 11.6-11.7 no longer block starting the remaining Sister abilities and talents (3, 11.7), P1 Horde Awareness (9) and then the archived queue (11.8). Order stays 11.7 then 11.8. Everything done this way is source-only: never mark it confirmed in game, keep `LIVE_ACCEPTANCE_PENDING`, and keep the P0 log-driven items (melee deny, special refusals, dodge, rear360, stalls) open until a log exists. All REV2 principles in 9 (`HORDE_CONTEXT_ONLY`, `CURRENT_THREAT_FIRST`, `EMERGENCY_OVERRIDE`, no new veto) still apply.

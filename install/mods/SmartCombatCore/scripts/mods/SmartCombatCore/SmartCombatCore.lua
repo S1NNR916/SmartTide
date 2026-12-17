@@ -173,7 +173,13 @@ mod.on_game_state_changed=function(status,state_name,...)
             local q=mod.smart_damage44:summary();local c=q.counters
             local shots13=mod._smart_native_shots13 and mod._smart_native_shots13.stats or {}
             mod:info('SMARTDAMAGE44 summary io=%d fallback=%d local=%d melee_correlated=%d melee_client_rpc=%d melee_manual=%d ranged_client_rpc=%d ranged_client_unpaired=%d',c.io_add or 0,c.fallback_add or 0,c.local_enemy_damage or 0,c.melee_correlated or 0,c.melee_correlated_client or 0,c.melee_manual or 0,c.ranged_client_rpc or 0,shots13.client_unpaired143 or 0)
+            mod:info('SMARTHIT13_STAGES_R4 hitscan_calls=%d decoded=%d started=%d trace_ours=%d trace_other=%d exec_ours=%d client_skip=%d paired=%d unpaired=%d',
+                shots13.hs_calls_r4 or 0,shots13.hs_decoded_r4 or 0,shots13.hs_started_r4 or 0,shots13.hs_trace_ours_r4 or 0,
+                shots13.hs_trace_other_r4 or 0,shots13.hs_exec_ours_r4 or 0,shots13.hs_client_skip_r4 or 0,
+                shots13.client_paired143 or 0,shots13.client_unpaired143 or 0)
             shots13.client_paired143=nil;shots13.client_unpaired143=nil -- per mission
+            shots13.hs_calls_r4=nil;shots13.hs_decoded_r4=nil;shots13.hs_started_r4=nil;shots13.hs_trace_ours_r4=nil
+            shots13.hs_trace_other_r4=nil;shots13.hs_exec_ours_r4=nil;shots13.hs_client_skip_r4=nil
             local function damage_line(scope,b)
                 mod:info('SMARTDAMAGE44 scope=%s reports=%d reported=%.3f useful=%.3f overkill=%.3f unknown=%.3f shield=%.3f auto_reports=%d auto_useful=%.3f auto_overkill=%.3f auto_unknown=%.3f',scope,
                     b.reports or 0,b.reported or 0,b.useful or 0,b.overkill or 0,b.unknown or 0,b.shield_reported or 0,b.auto_reports or 0,b.auto_useful or 0,b.auto_overkill or 0,b.auto_unknown or 0)

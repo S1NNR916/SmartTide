@@ -3672,6 +3672,18 @@ function M.install(mod, h)
         -- INPUT / native start / server-specific damage / recovery are
         -- independent evidence levels. A finished animation is not a hit.
         if tx then
+            -- R4 live log 2026-12-17: every Whip finished unconfirmed or as
+            -- manual-takeover although Faith fell (100 -> 81 after the press);
+            -- the fast unconfirmed retry then whipped the same Hound again.
+            -- action_whip_left pays at start (consume_usage_cost_at_start), so
+            -- a debit of the combat pool after our issued input is a paid use.
+            -- It only selects the normal retry gap; it is not a hit receipt.
+            if tx.def and tx.def.kind=="dauntless_whip" and tx._sa_input_issued==true
+                and tx.resource_observed~=true and type(tx.balance_seen142)=="number"
+                and type(tx.resource_before)=="number" and tx.balance_seen142<tx.resource_before-.01 then
+                tx.resource_observed=true
+                bump("whip_paid_unverified_r4")
+            end
             tx._sa_finish_reason24=out and out.why or "UNKNOWN"
             if mod._sa_settlement19 then mod._sa_settlement19.summary(tx) end
             -- Fallback for a same-frame abort; dedup prevents re-attributing

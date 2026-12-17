@@ -928,23 +928,45 @@ function M.faith_opportunity143(s,def,a,near,mid)
         if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
         -- ActionDauntlessWhip queries a sphere half a range ahead and then
         -- counts only strict flat-cone hits, even inside CLOSE_RANGE.
-        local hits,priority,close=0,0,false
+        -- R4 live feedback 2026-12-17: the Whip is a group tool. One
+        -- ordinary enemy never justifies it, and the same single priority
+        -- target (e.g. a Hound) is not whipped again within 6 s; the native
+        -- settlement can miss the start, so repeated requests spent Faith
+        -- three times on one Hound. Groups and real danger still use it.
+        local recent=M.whip_recent_r4
+        if not recent then recent=setmetatable({},{__mode="k"});M.whip_recent_r4=recent end
+        local now=finite(s.now) and s.now or nil
+        local hits,priority,fresh_priority,close=0,0,{},0
         for _,e in ipairs(s.enemies or {}) do
             local dot=e.whip_dot or e.dot
             local along=e.whip_forward or (finite(dot) and finite(e.distance) and dot*e.distance)
             if usable(e) and finite(along) and finite(dot) and dot>a.whip_dot143
                 and e.distance>=0 and e.distance<=a.whip_range143
-                and e.distance*e.distance<=a.whip_range143*along then
-                if high(e) then priority=priority+1 end
-                if not e.controlled then
-                    hits=hits+1
-                    close=close or e.distance<3 or e.target_me or e.committed
+                and e.distance*e.distance<=a.whip_range143*along and not e.controlled then
+                hits=hits+1
+                if e.distance<3 or e.target_me or e.committed then close=close+1 end
+                if high(e) then
+                    priority=priority+1
+                    local last=e.unit~=nil and recent[e.unit] or nil
+                    -- The same decision is re-checked while its press is
+                    -- pending: a record younger than 1.5 s is that decision.
+                    if e.unit~=nil and (not now or not last or now<last or now-last>=6 or now-last<=1.5) then
+                        fresh_priority[#fresh_priority+1]=e.unit
+                    end
                 end
             end
         end
-        if priority>0 or hits>=2 or hits==1 and (close or near.unstaggered>=2
-            or a.resource>=a.max_resource or s.ally_danger or (s.toughness or 1)<.5) then
-            return "whip-forward-contact",66+hits+priority*3
+        local danger=s.ally_danger or (s.toughness or 1)<.5
+        local group=hits>=3 or hits>=2 and (#fresh_priority>0 or close>=2 or danger or near.unstaggered>=4)
+        local single=#fresh_priority>0 and (priority>=2 or close>=1 or danger)
+        if group or single then
+            if now then
+                for i=1,#fresh_priority do
+                    local u=fresh_priority[i];local last=recent[u]
+                    if not last or now<last or now-last>=6 then recent[u]=now end
+                end
+            end
+            return group and "whip-group-r4" or "whip-priority-r4",66+hits+priority*3
         end
     elseif def.kind=="dauntless_banner" then
         if a.banner_active143~=false then return end

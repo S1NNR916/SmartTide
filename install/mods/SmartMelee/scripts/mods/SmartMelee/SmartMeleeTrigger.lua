@@ -570,7 +570,7 @@ return function(shared)
             local envelope=mod.smartmelee_close_sensor_envelope14624
                 and mod.smartmelee_close_sensor_envelope14624(now)
             if not primary and candidate and envelope and envelope.template==ws.template
-                and (profile=='rage' or profile=='semi_rage')
+                and (profile=='rage' or profile=='semi_rage' or profile=='custom')
                 and HEALTH_ALIVE and HEALTH_ALIVE[candidate] then
                 local origin=shared._unit_position(ctx.unit)
                 local pos=shared._unit_position(candidate)

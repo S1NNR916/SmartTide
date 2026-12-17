@@ -1,3 +1,11 @@
+# offline-142 - R4: poprawki po logu z gry 2026-12-17
+
+- Strzał automatyczny: zwłoki (jednostka w ragdollu) przed żywym celem nie blokują już strzału; natywny HitScan przepuszcza przez nie pocisk bez zużycia masy trafienia (sojusznicy byli już przepuszczani). Nowa linia `SMARTAIM PASS_THROUGH_R4`.
+- Bicz Siostry: tylko na grupę (3+ wrogów w natywnym stożku lub 2+ z bliskim zagrożeniem / priorytetem / niebezpieczeństwem) albo na priorytetowy cel, którego nie smagano w ostatnich 6 s. Jeden zwykły wróg nie wystarcza, ten sam Hound nie dostaje bicza trzy razy pod rząd.
+- Bicz: spadek Wiary po wysłanym wejściu liczy się jako zapłacone użycie (natywnie koszt jest pobierany na starcie zamachu). Wcześniej każda transakcja kończyła się jako niepotwierdzona i szybki ponów smagał ten sam cel znowu.
+- Melee 360: profil Własny (Custom) może obracać się poza stożek jak Semi Rage i Rage (wcześniej tylko te dwa); Legit zostaje w stożku. Opisy EN/PL zaktualizowane.
+- IO: integracja działa (raporty IO, obrażenia, przypisanie automatycznego melee). Przypisanie strzałów automatu do IO było zerowe; nowa linia `SMARTHIT13_STAGES_R4` pokaże, na którym etapie strzał hitscan ginie. Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT: uderzenie Boltera i Bolt pistola w porównaniu kontaktu
 
 - Bolter (p1 m1/m2) i Bolt pistol (p1 m1/m2) dołączają do istniejącego porównania "zwykły strzał z biodra vs natywne uderzenie" (te same bramki co rewolwer, Galvanic i dual-autopistole: dopuszczony start, profil uderzenia, powrót do strzału, ten sam cel). Porównanie działa tylko, gdy eksplozja pocisku nie może się uzbroić w zasięgu kontaktu (natywnie od 5 m razy mnożnik z talentów), bo zwykły strzał nie wycenia tej eksplozji. Phosphor pozostaje poza porównaniem (podpalenie zwykłego strzału nie jest wyceniane). Whip dual-autopistoli i uderzenie Galvanic sprawdzone z 1.14.3, latarka Galvanic nie jest trasą kontaktu. Nic nie jest potwierdzone w grze.
