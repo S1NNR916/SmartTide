@@ -1,3 +1,13 @@
+# offline-142 - źródła 1.14.3 i walka
+
+- `00396dd4` aktualizuje drzewo Darktide i manifest źródeł.
+- `5278713d` do `741ee673` poprawiają ocenę przebicia i pancerza, ochronę trwającej aktywacji, utrzymanie celu zamachu oraz wybór przeciwnika z przodu.
+- `11fe5983`, `f3b358ca` i `59118f6e` uruchamiają Banner, Buff Drone, Whip i Syringe przez wyposażone F/G i wspólną pulę Faith.
+- `54fa8885`, `4b816556` i `b1be60c3` poprawiają odczyt rzeczywistych strzałów, obsługę Melty i obserwację pocisku Brokera.
+- `aa39aa88`, `98acd213` i `8da65adf` sprawdzają trasy speciali, rozszerzają ciężkie zwolnienia i rozdzielają czas pchnięcia, bloku oraz zamachu.
+- `180d8e09`, `ef22976c` i `f93d14b9` dodają porównanie uderzenia z ogniem z biodra, w tym serie P3, oraz obserwację kontaktu i końca akcji.
+- [Wyniki offline i ograniczenia](COMBAT142.md). Bez zmian w BetterInventory i SmartRecoil. Brak potwierdzenia w grze po poprawkach.
+
 # offline-142 po imporcie OFF142
 
 - GitHub przechowuje pełny import w `aeffb684`, a tagi `archive/…` zachowują sześć poprzednich gałęzi. Gałąź `main` pozostała bez zmian.
