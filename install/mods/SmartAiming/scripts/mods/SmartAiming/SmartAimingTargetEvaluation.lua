@@ -322,7 +322,8 @@ return function(shared)
                 or not wp.native_state or wp.native_state.name~="hip" or wp.special_active
                 or not mode or mode.explosive or mode.charged or mode.family~="hitscan"
                 or not resources or resources.no_ammo_cost or resources.configuration_pool_index146
-                or (mode.cadence~="single" and (mode.cadence~="auto" or mode.timing_confidence~="native-scaled-fixed")) then return nil end
+                or (mode.cadence~="single" and ((mode.cadence~="auto" and mode.cadence~="burst")
+                    or mode.timing_confidence~="native-scaled-fixed")) then return nil end
             raw=mod._native_input146.primary_raw(direct.template,shot.start_input)
             if not raw then return nil end
         elseif not wp.contact_root72 or not wp.contact_normal49 then return nil end
@@ -341,7 +342,7 @@ return function(shared)
                 if direct then
                     best.direct143=true;best.action=shot;best.raw=raw
                     best.template=wp.native_collision_template28;best.context=wp.action_context18;best.start=wp.action_start18
-                    best.cadence=wp.mode.cadence;best.interval=wp.mode.shot_interval
+                    best.cadence=wp.mode.cadence;best.interval=wp.mode.shot_interval;best.burst143=wp.mode.max_shots
                     best.startup=wp.mode.first_shot_delay;best.cost=wp.resources.ammo_per_shot
                     best.admission=wp.resources.nominal_admission_ammo
                 end

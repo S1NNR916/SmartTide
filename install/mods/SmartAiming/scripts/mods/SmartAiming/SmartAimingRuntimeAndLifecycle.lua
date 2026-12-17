@@ -1732,10 +1732,16 @@ return function(shared)
     function mod.smartdefense_enemy_hint(ctx,ws,loader,now,contact_probe72)
         local _,unit=_direct_local_context()
         if not unit or not ctx or ctx.unit~=unit then return nil end
-        local target = mod._target
+        -- A native bash windup closes the firearm gate. Keep the accepted
+        -- victim for this paid-in-time action only, without steering the camera.
+        local held=contact_probe72 and contact_probe72.held143
+        local target = held and {unit=held} or mod._target
         if not target or target.objective or not target.unit or not _health_alive(target.unit) then return nil end
         local breed, name, tags = _breed(target.unit)
         if not Breed.is_minion(breed) then return nil end
+        if held then
+            return {unit=held,disabler=tags and tags.disabler==true,target_health=_current_health(held)}
+        end
         local contact=target.contact_normal49
         if contact_probe72 and ws and ws.template_name=='ogryn_gauntlet_p1_m1' and ws.action_name=='none' then
             contact=shared._contact_ordinary72(unit,target,breed,name,contact_probe72.pos,contact_probe72.fwd,contact_probe72.stop,now)

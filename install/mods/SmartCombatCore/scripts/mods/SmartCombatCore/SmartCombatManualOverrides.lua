@@ -82,7 +82,9 @@ return function(shared)
         if not request or current.action_name ~= request.route.start_action
             or not finite_ranged_time25(current.action_start_t) or current.action_start_t < request.hold_fixed_t
             or current.action_used_input146~=request.route.raw_input
-            or not finite_ranged_time25(current.action_context_id146) or current.action_context_id146==request.source_context
+            or not finite_ranged_time25(current.action_context_id146) or not finite_ranged_time25(request.source_context)
+            or not NetworkConstants or not NetworkConstants.action_context_id
+            or current.action_context_id146~=math.index_wrapper(request.source_context+1,NetworkConstants.action_context_id.max)
             or (request.native_context25 and request.native_context25~=current.action_context_id146)
             or (request.native_start_t25 and request.native_start_t25 ~= current.action_start_t) then return nil end
         local component, unit = ranged_push_running25(ext, current, world, request.route.start_settings)
@@ -210,12 +212,15 @@ return function(shared)
             if event=="start" then
                 local q=mod._ranged_push_observation25
                 if not q or q.scope49~="OFFENSIVE_CONTACT" or not q.normal49 or not q.normal49.direct143
-                    or not q.route or q.route.kind~="sweep" or q.route.contact_action~=q.action
-                    or q.input_raw25~=q.route.raw_input or q.unit~=q.contact_unit49 or not q.unit then return end
+                    or not q.route or q.route.contact_action~=q.action or q.unit~=q.contact_unit49 or not q.unit then return end
+                local held=q.route.kind=="windup" and q.native_started and q.hold_written25
+                    and q.input_context25==q.native_context25 and q.input_raw25==q.route.follow_raw_input
+                if not held and (q.route.kind~="sweep" or q.input_raw25~=q.route.raw_input) then return end
                 local c=scope50(action,q)
                 local range=NetworkConstants and NetworkConstants.action_context_id
                 local age=_now()-q.at
-                if not c or not range or not finite_ranged_time25(age) or age<0 or age>CFG.RANGED_PUSH_REQUEST_TTL
+                if not c or held and (c.previous_action_name~=q.route.start_action or c.transition_type~="chain")
+                    or not range or not finite_ranged_time25(age) or age<0 or age>CFG.RANGED_PUSH_REQUEST_TTL
                     or not finite_ranged_time25(q.input_context25) or not finite_ranged_time25(q.input_fixed_t)
                     or c.action_context_id~=math.index_wrapper(q.input_context25+1,range.max)
                     or c.used_input~=q.input_raw25 or c.start_t<q.input_fixed_t then return end
@@ -1575,7 +1580,7 @@ return function(shared)
                 request.native_started = true
                 request.native_start_t25 = ws.action_start_t
                 request.native_context25 = ws.action_context_id146
-                if offense then mod._sd_bump("gauntlet_windup_native_start49")
+                if offense then mod._sd_bump(request.normal49.direct143 and "bash_windup_start143" or "gauntlet_windup_native_start49")
                 else mod._sd_trace23("NATIVE_DEFENSE_STARTED",rec,"PUSH","native-special-windup-observed",{core_input="ACCEPTED"}) end
             end
             -- Gauntlet starts with a single press, then a distinct native hold.
@@ -1613,7 +1618,7 @@ return function(shared)
                         request.hold_fixed_budget54=timing.hold_fixed_budget54
                         request.hold_written25 = true
                         request.input_handler25 = self
-                        if offense then mod._sd_bump("gauntlet_press_hold49")
+                        if offense then mod._sd_bump(request.normal49.direct143 and "bash_hold143" or "gauntlet_press_hold49")
                         else mod._sd_trace23("INPUT_ACCEPTED",rec,"PUSH","native-special-hold-input-accepted") end
                     end
                     return
@@ -1649,7 +1654,7 @@ return function(shared)
                         request.stage = "cancel"
                         request.native_start_t25 = ws.action_start_t
                         request.native_context25 = ws.action_context_id146
-                        if offense then mod._sd_bump("gauntlet_cancel_native49")
+                        if offense then mod._sd_bump(request.normal49.direct143 and "bash_cancel143" or "gauntlet_cancel_native49")
                         else mod._sd_trace23("UNKNOWN", rec, "PUSH", "own-windup-needs-native-cancel") end
                     end
                     local held = _cache_set(input_cache, lookup, "weapon_extra_hold", index, true)

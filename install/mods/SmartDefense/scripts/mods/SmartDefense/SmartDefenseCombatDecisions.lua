@@ -2130,7 +2130,8 @@ parts[4] = function(shared)
                             if ws.action_name==route.start_action and ranged_finite54(start_t) and start_t>=request.hold_fixed_t
                                 and ranged_finite54(ws.time_scale) and ws.time_scale>0
                                 and ws.action_used_input146==route.raw_input
-                                and ws.action_context_id146~=request.source_context
+                                and ranged_finite54(request.source_context) and NetworkConstants and NetworkConstants.action_context_id
+                                and ws.action_context_id146==math.index_wrapper(request.source_context+1,NetworkConstants.action_context_id.max)
                                 and (not request.native_context25 or request.native_context25==ws.action_context_id146)
                                 and (not request.native_start_t25 or request.native_start_t25==start_t) then
                                 result.native_started=true
@@ -2206,7 +2207,13 @@ parts[4] = function(shared)
                             route.start_action,fixed,route.raw_input)==true
                         if p then result.start_wait=p.dt end
                     end
-                    if allowed and (not best or result.start_wait + result.damage_time < best.start_wait + best.damage_time)
+                    if allowed and request and request.compare143 then
+                        -- Offensive candidates compete on their own hit/profile
+                        -- and recovery. Emergency defense still uses first contact.
+                        local offer=request.compare143(result)
+                        if offer and (not best or offer.gain>best.gain or offer.gain==best.gain
+                            and offer.contact_hit52<best.contact_hit52) then best=offer end
+                    elseif allowed and (not best or result.start_wait + result.damage_time < best.start_wait + best.damage_time)
                         and (not contact_possible or contact_possible(result)) then
                         best = result
                     end
@@ -2274,13 +2281,14 @@ parts[4] = function(shared)
         end
         return true
     end
-    -- Only ordinary hip hitscan versus a direct, unmetered sweep. The
-    -- Gauntlet, alternate shells, DoT, explosives and charged shots retain
-    -- their own accounting. No release or future reload is assumed.
-    local function direct_contact143(ws)
+    -- Only hip hitscan versus an unmetered sweep. No future reload.
+    local function direct_contact143(ws,request)
         local id=ws.template_name
-        return ws.action_name=="none" and ws.slot_component and ws.slot_component.special_active==false
-            and (id=="stubrevolver_p1_m1" or id=="stubrevolver_p1_m2" or id=="galvanic_rifle_p1_m1"
+        local p3=id=="autogun_p3_m1" or id=="autogun_p3_m2" or id=="autogun_p3_m3"
+        local held=p3 and request and request.stage=="hold" and request.route and request.route.kind=="windup"
+            and request.normal49 and request.normal49.direct143 and request.route.start_action==ws.action_name
+        return (held or ws.action_name=="none") and ws.slot_component and ws.slot_component.special_active==false
+            and (p3 or id=="stubrevolver_p1_m1" or id=="stubrevolver_p1_m2" or id=="galvanic_rifle_p1_m1"
                 or id=="dual_autopistols_p1_m1" or id=="autogun_p2_m1" or id=="autogun_p2_m2" or id=="autogun_p2_m3"
                 or id=="ogryn_heavystubber_p1_m1" or id=="ogryn_heavystubber_p1_m2" or id=="ogryn_heavystubber_p1_m3")
     end
@@ -2296,17 +2304,25 @@ parts[4] = function(shared)
             or shot.kind~="shoot_hit_scan" or shot.use_charge or shot.ammunition_usage~=normal.admission then return end
         local key=shot.start_input
         local interval=normal.interval
-        if normal.cadence=="single" then
+        local burst,cycle=1
+        if normal.cadence=="single" or normal.cadence=="burst" then
             local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions[key]
             if not repeat_edge or repeat_edge.action_name~="action_shoot_hip" or repeat_edge.condition_func
                 or repeat_edge.running_action_state_requirement or not positive49(repeat_edge.chain_time)
                 or not positive49(shot.total_time) then return end
-            interval=math.min(shot.total_time,repeat_edge.chain_time)/scale
+            cycle=math.min(shot.total_time,repeat_edge.chain_time)/scale
+            if normal.cadence=="burst" then
+                burst=normal.burst143
+                if not positive49(interval) or not positive49(burst) or burst<2 or burst%1~=0
+                    or normal.startup+(burst-1)*interval>=cycle then return end
+            else interval=cycle end
         elseif normal.cadence~="auto" then return end
         if not positive49(interval) then return end
         local ordinary=math.ceil(hp/normal.damage)
         local follow=math.max(0,math.ceil((hp-contact)/normal.damage))
-        if follow>=ordinary or (ordinary-1)*normal.cost+math.max(normal.admission,normal.cost)>clip then return end
+        local rounds=math.ceil(ordinary/burst)*burst
+        local remaining=math.ceil(follow/burst)*burst
+        if follow>=ordinary or (rounds-1)*normal.cost+math.max(normal.admission,normal.cost)>clip then return end
         local back=hit.allowed_chain_actions and hit.allowed_chain_actions[key]
         local recovery=timing.recovery49
         if back and back.action_name=="action_shoot_hip" and not back.condition_func
@@ -2314,20 +2330,30 @@ parts[4] = function(shared)
             recovery=math.min(recovery,back.chain_time/timing.native_scale56)
         end
         if recovery<timing.damage_time then return end
-        local ordinary_hit=normal.startup+(ordinary-1)*interval
-        local ordinary_ready=ordinary_hit+interval
+        local function firing_window(hits)
+            if burst==1 then
+                local last=normal.startup+(hits-1)*interval
+                return last,last+interval
+            end
+            local prior=math.floor((hits-1)/burst)
+            return prior*cycle+normal.startup+((hits-1)%burst)*interval,(prior+1)*cycle
+        end
+        local ordinary_hit,ordinary_ready=firing_window(ordinary)
         local first=timing.start_wait+timing.damage_time
         local ready=timing.start_wait+recovery
-        local finish=follow>0 and ready+normal.startup+(follow-1)*interval or first
-        if follow>0 then ready=finish+interval end
+        local finish=first
+        if follow>0 then
+            local last,reset=firing_window(follow)
+            finish,ready=ready+last,ready+reset
+        end
         local gain=math.min(ordinary_hit-finish,ordinary_ready-ready)
         if not positive49(gain) then return end
         return {unit=normal.unit,normal=normal,timing=timing,gain=gain,contact=contact,ordinary=normal.damage,
-            ordinary_rounds52=ordinary*normal.cost,contact_rounds_upper52=follow*normal.cost,
+            ordinary_rounds52=rounds*normal.cost,contact_rounds_upper52=remaining*normal.cost,
             ordinary_ready52=ordinary_ready,contact_ready52=ready,ordinary_hit52=ordinary_hit,contact_hit52=finish}
     end
     function mod._sd_contact_offer49(ctx,ws,now,request,timing)
-        local direct=ws and direct_contact143(ws)
+        local direct=ws and direct_contact143(ws,request)
         if not ctx or not ws or (not direct and ws.template_name~="ogryn_gauntlet_p1_m1") or ws.slot~="slot_secondary"
             or ws.reload_protected19 or ws.reloading or not mod._sd_contact_safe49(now) then return nil end
         local aim=get_mod("SmartAiming")
@@ -2336,7 +2362,8 @@ parts[4] = function(shared)
         return api:run_family_optional("Core.GauntletContact49",.0015,function(stop)
             if stop() then return nil end
             local pos,fwd=_camera(ctx)
-            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop,direct143=direct})
+            local held=direct and request and request.stage=="hold" and request.contact_unit49
+            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop,direct143=direct,held143=held})
             if not hint or not hint.unit or not HEALTH_ALIVE[hint.unit] or hint.disabler
                 or request and request.contact_unit49~=hint.unit then return nil end
             local native=mod._sms.action_timing
@@ -2363,32 +2390,50 @@ parts[4] = function(shared)
             local clip=ws.slot_component and Ammo49.current_ammo_in_clips(ws.slot_component)
             if not positive49(clip) or not shot or not positive49(shot.ammunition_usage)
                 or clip<shot.ammunition_usage then return nil end
-            local probe=request or {scope49="OFFENSIVE_CONTACT"}
-            timing=timing or _ranged_special_timing25(ctx,ws,probe)
-            if not timing or not timing.route or not positive49(timing.recovery49) or stop() then return nil end
-            if direct then
-                if timing.route.kind~="sweep" or timing.route.start_action~=timing.route.contact_action
-                    or timing.raw_input~="weapon_extra_pressed" or timing.route.source_action56~="none" then return end
-            elseif not timing.route.offense_only49 then return end
-            local reach=mod._sms.reach20:action(timing.settings,ws.template)
-            if not positive49(reach) or not pos or not fwd then return nil end
-            local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
-            if not status or status.unit~=hint.unit or status.geometry22~="A" or status.first_surface22~=true
-                or not status.hit_zone or stop() then return nil end
-            local ud=ScriptUnit.has_extension(hint.unit,"unit_data_system")
-            local breed=ud and ud:breed()
-            local armor=breed and Armor49.armor_type(hint.unit,breed,status.hit_zone,"melee")
-            if not armor then return nil end
-            local dmgctx={status=status,hit_zone=status.hit_zone,armor_type=armor,_planner_budget45={stop=stop}}
-            local contact=mod._sms.estimate_action_damage(timing.settings,false,dmgctx,{gauntlet49=true})
             local scale=ranged_special_scale25(ctx,shot)
-            if not positive49(contact) or not scale or stop() then return nil end
-            if direct then
-                if request and request.normal49 and (request.normal49.action~=normal.action
-                    or request.normal49.template~=normal.template or request.normal49.unit~=normal.unit
-                    or request.normal49.context~=normal.context or request.normal49.start~=normal.start) then return end
-                return mod._sd_direct_value143(normal,hint.target_health,clip,timing,contact,scale)
+            if not scale then return end
+            local function evaluate(timing)
+                if not timing or not timing.route or not positive49(timing.recovery49) or stop() then return nil end
+                if direct then
+                    local r=timing.route
+                    if r.source_action56~="none" or not (r.kind=="sweep" and r.start_action==r.contact_action
+                        and timing.raw_input=="weapon_extra_pressed" or r.kind=="windup" and r.start_action=="action_bash_start"
+                        and r.raw_input=="weapon_extra_hold" and r.follow_raw_input==r.raw_input
+                        and (r.contact_action=="action_bash" or r.contact_action=="action_bash_heavy")) then return end
+                elseif not timing.route.offense_only49 then return end
+                local reach=mod._sms.reach20:action(timing.settings,ws.template)
+                if not positive49(reach) or not pos or not fwd then return nil end
+                local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
+                if not status or status.unit~=hint.unit or status.geometry22~="A" or status.first_surface22~=true
+                    or not status.hit_zone or stop() then return nil end
+                local ud=ScriptUnit.has_extension(hint.unit,"unit_data_system")
+                local breed=ud and ud:breed()
+                local armor=breed and Armor49.armor_type(hint.unit,breed,status.hit_zone,"melee")
+                if not armor then return nil end
+                local dmgctx={status=status,hit_zone=status.hit_zone,armor_type=armor,_planner_budget45={stop=stop}}
+                local contact=mod._sms.estimate_action_damage(timing.settings,false,dmgctx,{gauntlet49=true})
+                if not positive49(contact) or stop() then return nil end
+                if direct then
+                    if held then
+                        -- The comparison was settled before the first HOLD. A
+                        -- changed HP breakpoint cannot turn release into a cancel.
+                        return {unit=hint.unit,timing=timing,normal=normal}
+                    end
+                    if request and request.normal49 and (request.normal49.action~=normal.action
+                        or request.normal49.template~=normal.template or request.normal49.unit~=normal.unit
+                        or request.normal49.context~=normal.context or request.normal49.start~=normal.start) then return end
+                    return mod._sd_direct_value143(normal,hint.target_health,clip,timing,contact,scale)
+                end
+                return contact,breed,status,dmgctx
             end
+            if direct and not timing and not request then
+                local best=_ranged_special_timing25(ctx,ws,{scope49="OFFENSIVE_CONTACT",compare143=evaluate})
+                return not stop() and best or nil
+            end
+            timing=timing or _ranged_special_timing25(ctx,ws,request or {scope49="OFFENSIVE_CONTACT"})
+            if direct then return evaluate(timing) end
+            local contact,breed,status,dmgctx=evaluate(timing)
+            if not contact then return end
             if not positive49(shot.total_time) then return end
             local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions.zoom_shoot
             local repeat_time=repeat_edge and repeat_edge.action_name=="action_shoot_zoomed"

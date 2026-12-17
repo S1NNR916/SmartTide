@@ -10,6 +10,7 @@ local defense=module("SmartDefense","SmartDefenseCombatDecisions")
 local player,enemy={},{}
 local ctx={unit=player}
 local aim={smartdefense_ranged_special_routes25=input.native_special_routes25,_native_input146=input}
+local heavy_only
 local current,profile,trigger,first,clip,health,damage,ordinary
 local function stop()return false end
 local function yes()return true end
@@ -32,6 +33,7 @@ end}
 core._sms.reach20={action=one}
 core._sms.estimate_action_damage=function(a,_,d)
     assert(a.kind=="sweep" and d.armor_type=="armored" and d.hit_zone=="torso")
+    if heavy_only and heavy_only~=a then return 1 end
     return damage
 end
 aim.smartmelee_trigger_target23=function()
@@ -39,6 +41,7 @@ aim.smartmelee_trigger_target23=function()
 end
 aim.smartdefense_enemy_hint=function(_,ws,_,now,probe)
     assert(probe.direct143)
+    if probe.held143 then return {unit=enemy,target_health=health} end
     local n=se._contact_ordinary72(player,{unit=enemy},{},"target",{},{},stop,now,ws)
     return {unit=enemy,contact_normal49=n,target_health=health}
 end
@@ -70,6 +73,10 @@ local function receipt(request,wa,ws)
     request.handler._registered_components={weapon_action={component=wa,running_action=a}}
     request.input_context25,request.input_fixed_t,request.input_raw25=4,1,request.route.raw_input
     request.unit,request.at=enemy,1
+    if request.route.kind=="windup" then
+        request.hold_written25,request.native_started,request.native_context25=true,true,5
+        wa.previous_action_name=request.route.start_action;wa.transition_type="chain"
+    end
     core._ranged_push_observation25=request
     wa.current_action_name=request.action;wa.start_t=1
     local start=hooks._reset_sweep_component
@@ -89,9 +96,14 @@ local function receipt(request,wa,ws)
     assert(hooks.finish(yes,a,"new_interrupting_action") and not core._sweep_receipt143)
 end
 local count=0
-for _,id in ipairs({"stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1_m1","dual_autopistols_p1_m1",
+for _,id in ipairs({"autogun_p3_m1","autogun_p3_m2","autogun_p3_m3","stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1_m1","dual_autopistols_p1_m1",
     "autogun_p2_m1","autogun_p2_m2","autogun_p2_m3","ogryn_heavystubber_p1_m1","ogryn_heavystubber_p1_m2","ogryn_heavystubber_p1_m3"}) do
     local wt=load_template(id,reg[id])
+    local p3=id:find("autogun_p3")
+    local burst=id=="autogun_p3_m1" and 3 or id=="autogun_p3_m3" and 2 or 1
+    heavy_only=nil
+    core._sms.action_timing.chain_time=function(entry)return entry.chain_time end
+    core._sms.action_timing.fixed_time=one
     local action=wt.actions.action_shoot_hip
     local wa={template_name=id,slot_name="slot_secondary",current_action_name="none",action_context_id=4,start_t=0,time_scale=1}
     local ws={ranged=true,template_name=id,template=wt,slot=wa.slot_name,action=wa,action_start_t=0,
@@ -113,10 +125,21 @@ for _,id in ipairs({"stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1
         resources={ammo_per_shot=1,nominal_admission_ammo=1},safe_max_native_range63=20,
         mode={family="hitscan",cadence=auto and "auto" or "single",timing_confidence="native-scaled-fixed",
             shot_interval=.1,first_shot_delay=0}}
+    if burst>1 then
+        profile.mode.cadence="burst";profile.mode.max_shots=burst
+        if burst==2 then profile.mode.shot_interval=.08 end
+    end
     trigger,first,clip,health,damage,ordinary=true,true,40,200,250,10
     local function offer()return core._sd_contact_offer49(ctx,ws,1)end
     local value=assert(offer(),id)
-    assert(value.gain>0 and value.contact_rounds_upper52==0 and value.ordinary_rounds52==20)
+    assert(value.gain>0 and value.contact_rounds_upper52==0 and value.ordinary_rounds52==math.ceil(20/burst)*burst)
+    if p3 then
+        assert(value.timing.action_name=="action_bash")
+        if burst==3 then clip=20;assert(not offer());clip=40 end
+        heavy_only=wt.actions.action_bash_heavy
+        value=assert(offer(),id.." heavy")
+        assert(value.timing.action_name=="action_bash_heavy" and value.timing.start_wait>=.35)
+    end
     ordinary=250;assert(not offer());ordinary=10
     trigger=false;assert(not offer());trigger=true
     clip=1;assert(not offer());clip=40
@@ -127,9 +150,33 @@ for _,id in ipairs({"stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1
     first=false;assert(not offer());first=true
     assert(core._sd_request_contact49(ctx,ws,1))
     local request=core._ranged_push_context25
-    assert(request.route.raw_input=="weapon_extra_pressed" and request.scope49=="OFFENSIVE_CONTACT")
+    assert(request.route.raw_input==(p3 and "weapon_extra_hold" or "weapon_extra_pressed") and request.scope49=="OFFENSIVE_CONTACT")
     assert(core._sd_ranged_start_current54(ctx,ws,request,value.timing))
     wa.action_context_id=5;assert(not core._sd_ranged_start_current54(ctx,ws,request,value.timing))
+    if p3 then
+        local r=request.route
+        request.stage="hold";request.hold_fixed_t=1;request.hold_fixed_budget54=value.timing.hold_fixed_budget54
+        wa.current_action_name=r.start_action;wa.start_t=1
+        ws.action_name=r.start_action;ws.action_start_t=1;ws.action_context_id146=5;ws.action_used_input146=r.raw_input
+        parser._hierarchy_position[1][1]=r.input_key
+        local seq=parser._sequences[1]
+        local n=lookup[r.follow_input_key]
+        seq[1][n],seq[2][n],seq[3][n]=true,1,1
+        core._sms.action_timing.native_chain_window146=function(_,e,_,passed)
+            return passed>=e.chain_time,e.chain_time-passed
+        end
+        local waiting=assert(env._ranged_push_timing(ctx,ws,request))
+        assert(waiting.waiting and not waiting.release and waiting.native_started)
+        seq[2][n],seq[3][n]=2,1.26
+        parser._last_fixed_frame=84;core._sms.action_timing.fixed_time=function()return 1.4 end
+        local due=assert(env._ranged_push_timing(ctx,ws,request))
+        assert(due.release and due.raw_value==false and core._sd_ranged_release_current54(ctx,ws,request,due))
+        health=5
+        assert(core._sd_contact_offer49(ctx,ws,1.4,request,due))
+        first=false;assert(not core._sd_contact_offer49(ctx,ws,1.4,request,due));first=true
+        parser.peek_next_input=function()return "physical" end
+        assert(not core._sd_ranged_release_current54(ctx,ws,request,due))
+    end
     core._ranged_push_request=false;core._ranged_push_context25=nil
     receipt(request,wa,ws)
     count=count+1
