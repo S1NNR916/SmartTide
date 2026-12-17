@@ -439,6 +439,15 @@ return function(shared)
         -- during slide, stagger, grab, dodge, recovery, resimulation or death.
         if state~='walking' then return self:deny('not-normal-state') end
         local busy=self:busy(now);if busy then return self:deny(busy) end
+        -- R9: SmartAbilities asked for the next native chain window for an
+        -- F/G it would use now (rejected only because this weapon action
+        -- cannot be interrupted). Start or continue no offensive chain for
+        -- that bounded lease; defense owners are not affected.
+        local window_r9=mod._sa_window_request_r9
+        if window_r9 and window_r9.unit==ctx.unit and type(now)=='number'
+            and now>=window_r9.t and now<window_r9.until_t then
+            return self:deny('ability-window-r9')
+        end
         local existing=mod._smart_melee_charge_lock
         local phase=mod._sms.charge_phase139 and mod._sms.charge_phase139(existing,ctx,ws,now)
         if phase=='INPUT_RELINQUISHED' or phase=='OBSERVATION_ONLY' or phase=='INPUT_NOT_ADMITTED'

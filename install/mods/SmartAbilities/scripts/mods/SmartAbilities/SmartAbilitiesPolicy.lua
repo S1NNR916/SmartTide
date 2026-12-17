@@ -2036,6 +2036,15 @@ function M.candidates(s, opts, stop19, filter21, urgent_only21)
                 -- HOTFIX144: another F's parallel permission never licenses
                 -- THIS ability to interrupt the current native weapon action.
                 rejected[id] = "ability-weapon-action-incompatible144"
+                -- R9: still price it. If this scan would use it now, the
+                -- coordinator asks SmartMelee for the next native chain window
+                -- instead of losing the ability to a continuous melee chain.
+                if not physical_g then
+                    local plan = candidate(s, id, a, def, opts,stop19,urgent_only21 and s.manual_assist_id~=id)
+                    if plan and finite(plan.score) and (not s.weapon_window_r9 or plan.score>s.weapon_window_r9.score) then
+                        s.weapon_window_r9={id=id,score=plan.score}
+                    end
+                end
             else
                 local plan, why = candidate(s, id, a, def, opts,stop19,urgent_only21 and s.manual_assist_id~=id)
                 if plan then result[#result + 1] = plan else rejected[id] = why end

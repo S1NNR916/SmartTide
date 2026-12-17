@@ -1,3 +1,10 @@
+# offline-142 - R9 (audyt całej rodziny Smart), część 1: definicje F/G i okno dla zdolności w walce wręcz
+
+- Wszystkie 62 identyfikatory zdolności w SmartAbilities istnieją w natywnym `PlayerAbilities` 1.14.3. Pozostałe natywne F/G (Cryptic discharge, precision stance, rozkazy servo-skulla, gwizdek Arbites) obsługują celowo SmartPetCommander i SmartDefense.
+- Wada koordynacji: zajęta broń (każda akcja poza idle, blokiem, celowaniem i zoomem) kończyła skan F/G (`weapon-busy`) albo odrzucała zdolność przed jej oceną (`ability-weapon-action-incompatible144`, strzykawka 462 razy). SmartMelee ustępował dopiero istniejącej transakcji, więc ciągły łańcuch ataków zagłodził F/G.
+- Teraz zdolność zablokowana tylko przez akcję broni jest wyceniana. Jeśli jest warta użycia teraz, SmartAbilities prosi o okno na 0,8 s (skan co 0,06 s). SmartMelee nie zaczyna wtedy nowego łańcucha ataków (`ability-window-r9`), a obrona działa bez zmian. Nieudane okno daje tej zdolności 2 s przerwy. Nowa linia `SMARTWINDOW_R9`.
+- Ochrona przeładowania i fizyczne LPM / PPM (`MANUAL_OWNER`) zostają: to natywne przerwanie akcji i świadoma kontrola gracza. Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycja 22: HOLD trzymany do prawdziwego przerwania
 
 - Przytrzymany zamach (kolba Autoguna P3, Gauntlet) był anulowany natywną zmianą broni, gdy opcjonalnemu porównaniu kontaktu zabrakło budżetu planera (1,5 ms). Odroczone porównanie zwracało to samo `nil` co "brak oferty".

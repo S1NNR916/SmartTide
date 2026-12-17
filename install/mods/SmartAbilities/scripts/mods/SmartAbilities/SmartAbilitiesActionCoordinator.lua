@@ -2361,6 +2361,35 @@ function M.install(mod, h)
         end
         t[k]=(t[k] or 0)+1
     end
+    -- R9: bounded "ability window" request. Published only when the best
+    -- worthwhile F/G of this scan is rejected solely because the current
+    -- native weapon action cannot be interrupted. SmartMelee starts no new
+    -- offensive chain for the lease, so the native chain point frees up; the
+    -- defense owners are untouched. A lease that produced no transaction
+    -- cools that ability for 2 s.
+    function mod._sa_window_publish_r9(id, unit, now)
+        if type(id)~="string" or not unit or type(now)~="number" then return false end
+        local cool=mod._sa_window_cool_r9 or {}
+        mod._sa_window_cool_r9=cool
+        local req=mod._sa_window_request_r9
+        if req and now>=req.until_t then
+            mod._sa_window_request_r9=nil
+            if not req.served then cool[req.id]=now+2.0;bump("ability_window_expired_r9") end
+            req=nil
+        end
+        if now<(cool[id] or 0) then return false end
+        if req and req.id==id and req.unit==unit then return true end
+        mod._sa_window_request_r9={id=id,unit=unit,t=now,until_t=now+0.8}
+        bump("ability_window_requested_r9")
+        return true
+    end
+    function mod._sa_window_served_r9(id)
+        local req=mod._sa_window_request_r9
+        if req and req.id==id then
+            req.served=true;mod._sa_window_request_r9=nil
+            bump("ability_window_served_r9")
+        end
+    end
     local function sa_report(now, force)
         if not force and now-(mod._sa_report_t or now)<30 then return end
         mod._sa_report_t = now
@@ -2372,6 +2401,10 @@ function M.install(mod, h)
             table.sort(parts)
             mod:info("SMARTMANUAL_R8 %s (physical key behind F/G manual-input refusal or manual-takeover)",
                 table.concat(parts,","))
+        end
+        if (a.ability_window_requested_r9 or 0)>0 then
+            mod:info("SMARTWINDOW_R9 requested=%d served=%d expired=%d (F/G blocked only by the weapon action; melee yields the next chain window)",
+                a.ability_window_requested_r9 or 0,a.ability_window_served_r9 or 0,a.ability_window_expired_r9 or 0)
         end
         mod:info("SmartAbilities 4.4.44 [diagnostic] profile=%s scans=%d ready=%d enemies=%d candidates=%d started=%d F/G=%d native=%d/%d top=%s",
             tostring(mod._sa_profile or "default"), a.scans or 0,
@@ -4130,6 +4163,7 @@ function M.install(mod, h)
         mod._sa_backoff, mod._sa_stats, mod._sa_last, mod._sa_rejected = {}, {}, nil, nil
         mod._sa_by_id61={}
         mod._sa_manual_keys_r8=nil
+        mod._sa_window_request_r9,mod._sa_window_cool_r9=nil,nil
         mod._sa143_reach={}
         mod._sa144_next_tx=0
         mod._sa_claw_reasons, mod._sa_claw_last_report_t = {}, h.now()
@@ -4992,12 +5026,15 @@ function M.install(mod, h)
                     has_ready = true; break
                 end
             end
+            -- R9: a busy weapon no longer ends the scan here. Policy rejects
+            -- each ability that cannot start during this native action, but
+            -- still prices it, so a worthwhile one can ask SmartMelee for the
+            -- next native chain window (_sa_window_publish_r9).
             if not s.valid or not s.normal_state or s.ui or s.manual or s.busy
-                or s.defense or s.quiet < 0.08 or
-                (s.weapon_busy and not s.manual_assist_id and next(s.ability_parallel) == nil) then
+                or s.defense or s.quiet < 0.08 then
                 local why = not s.valid and "invalid-context" or not s.normal_state and "not-normal-state"
                     or s.ui and "ui" or s.manual and "manual-input" or s.busy and "external-busy"
-                    or s.defense and "defense" or s.weapon_busy and "weapon-busy"
+                    or s.defense and "defense"
                     or s.reloading and "reloading" or "recent-manual-input"
                 parse_helpers18.sa_reason(why)
                 if why=="manual-input" and mod._sa_note_manual_key_r8 then mod._sa_note_manual_key_r8("refuse") end
@@ -5132,6 +5169,13 @@ function M.install(mod, h)
                 end
             else rejected.global="reload-or-invalid-context21" end
             table.sort(default_plans,function(a,b) return a.score==b.score and a.id<b.id or a.score>b.score end)
+            -- R9: only when nothing startable outranks it, ask for the next
+            -- native chain window and rescan soon inside the bounded lease.
+            local window_r9=s.weapon_window_r9
+            if window_r9 and (not default_plans[1] or default_plans[1].score<window_r9.score)
+                and mod._sa_window_publish_r9 and mod._sa_window_publish_r9(window_r9.id,ctx.unit,now) then
+                mod._sa_next_scan=math.min(mod._sa_next_scan or now,now+0.06)
+            end
             if bridge_detail24 then
                 for id,why in pairs(rejected or {}) do parse_helpers18.bridge_save24(s,tostring(why),id) end
             end
@@ -5421,6 +5465,7 @@ function M.install(mod, h)
                         mod.smart_api:publish('SmartAbilities','abilities',
                             {id=tostring(tx.id or 'unknown'),phase='requested',verified=false},.40,now)
                     end
+                    if mod._sa_window_served_r9 then mod._sa_window_served_r9(tx.id) end
                     mod._sa_tx = tx; break
                 else
                     local why = shield_veto96 and "boss-shield-reserved96"
