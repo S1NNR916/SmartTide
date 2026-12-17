@@ -2,6 +2,7 @@
 
 - Brak bloku przy broni dystansowej to ograniczenie natywne (żaden szablon dystansowy 1.14.3 nie ma akcji bloku); licznik pozostaje, ścieżka przechodzi do pchnięcia i uniku. Bez automatycznej zmiany broni (REV2 6.1).
 - Dostępny unik nie blokuje już natywnego pchnięcia bronią dystansową przy zwykłej hordzie i Houndzie atakującym gracza. Elity, bossy i pełne przeładowanie bez zmian. Bez testów i weryfikacji w grze.
+- Przegląd P0-D zamknięty: Mutant odrzucany jako nielokalny i odrzucanie uniku przy hordzie pokrywa już `486fa97`. Wiersze audytu w `docs/COMBAT142.md`. Następny krok: celowanie (P0-E).
 
 # offline-142 - REV2 pomiar InformationOverload zamknięty
 
