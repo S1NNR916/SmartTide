@@ -629,6 +629,22 @@ return function(shared)
         -- HOTFIX140: read this fixed-frame's physical WASD BEFORE threat scan.
         -- Previously the scan could plan a lateral dodge using last frame's
         -- movement while the current frame had W held (a native forward veto).
+        local sprint17=physical_known133 and (_cache_get(input_cache,lookup,'sprint',index)==true
+            or _cache_get(input_cache,lookup,'sprinting',index)==true
+            or _cache_get(input_cache,lookup,'sprint_pressed',index)==true)
+        mod._sprint_unit17=sprint17 and ctx.unit or nil
+        mod._sprint_t17=now
+        if sprint17 then
+            mod._sms_sprint_exit_next6=nil
+            mod._smart_melee_aim_source33=nil
+            if mod._sd_block_watch or mod._auto_block_required or now<(mod._block_hold_until or 0) then
+                _sd_cancel_watch146(now,'physical-sprint')
+                mod._sd_bump("sprint_released_synthetic_guard17")
+            end
+            if mod._pending_block_unit then _clear_block_reservation() end
+            if mod._auto_push_request and mod._auto_push_kind=="melee" then _clear_auto_push() end
+            mod._parry_request=false
+        end
         local raw_axes138 = mod._sd_dodge_axes138.read(input_cache, lookup, index)
         if raw_axes138 then
             mod._move_input, mod._move_input_t = raw_axes138, now
@@ -822,7 +838,7 @@ return function(shared)
         -- native cancellation is permitted outside the UI guard.
         if mod._sg_ui_guard_active() then
             preserve_manual_cancel25(now,ctx,ws,self,input_cache,lookup,index,false)
-            if ws.melee and mod._auto_block_required then
+            if ws.melee and mod._auto_block_required and not sprint17 then
                 if _cache_set(input_cache, lookup, "action_two_hold", index, true) then
                     _mark_injection("chat-block")
                     local watch=mod._sd_block_watch
@@ -1802,7 +1818,7 @@ return function(shared)
             _clear_block_reservation()
             return
         end
-        if ws.melee and mod._auto_block_required then
+        if ws.melee and mod._auto_block_required and not sprint17 then
             -- Verified swing telemetry is a coordination hint, NOT a block prerequisite.
             -- Existing last-moment block and native chain safety remain authoritative.
             if mod._smart_action_lifecycle and ctx and ctx.unit then
@@ -1921,7 +1937,7 @@ return function(shared)
                     local safe,reason=mod._sd_dodge_commit_geometry57(ctx,current,planned,'preflight')
                     if not safe then mod._sd_dodge_terrain_veto57(now,reason);return end
                     local hold=_cache_get(input_cache,lookup,'hold_to_sprint',index)
-                    if sprint.is_sprint_jumping~=true and not mod._slide_request then
+                    if not sprint17 and sprint.is_sprint_jumping~=true and not mod._slide_request then
                         if hold==true then
                             if lookup.sprinting then _cache_set(input_cache,lookup,'sprinting',index,false) end
                         elseif hold==false and mod._dodge_sprint_toggle135~=mod._dodge_request_t then
@@ -1966,7 +1982,7 @@ return function(shared)
                         end
                         mod._sd_bump('dodge_axes_committed138')
                     end
-                    if not mod._slide_request then
+                    if not sprint17 and not mod._slide_request then
                         for _,key in ipairs({'sprint','sprinting','sprint_pressed'}) do
                             if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
                         end

@@ -16,9 +16,8 @@ local function input_owner(mod,now)
     if not finite(now) then return 'input-clock-unknown' end
     if mod._physical_rmb_held==true then return 'manual-rmb-owner' end
     local hold=finite(mod._block_hold_until) and now<mod._block_hold_until
-    local pending=mod._pending_block_unit~=nil
-        and finite(mod._pending_block_until) and now<mod._pending_block_until
-    if hold or pending or mod._auto_block_required==true
+    -- Reservations are advice until a live due veto or actual guard takes ownership.
+    if hold or mod._auto_block_required==true
         or mod._dodge_request==true or mod._slide_request==true
         or mod._parry_request==true or mod._auto_push_request==true
         or mod._voltaic_request==true then return 'defense' end
@@ -64,9 +63,13 @@ function M.install(mod,clock)
     end
     -- Only a live, already-authorized melee decision can ask Core to stop
     -- sprinting. No write to native locomotion or physical shift state.
+    function mod.physical_sprint17(unit,now)
+        return unit~=nil and mod._sprint_unit17==unit and finite(now) and finite(mod._sprint_t17)
+            and now>=mod._sprint_t17 and now-mod._sprint_t17<=.18
+    end
     function mod.smartmelee_request_sprint_exit_next6(ctx,ws,now,physical,target)
         if mod._active~=true or not finite(now) or not ctx or not ctx.unit
-            or not ws or not ws.melee or ws.slot~='slot_primary'
+            or mod.physical_sprint17(ctx.unit,now) or not ws or not ws.melee or ws.slot~='slot_primary'
             or not ws.template or not target or not target.unit
             or type(physical)~='table' or physical.hard==true
             or physical.rmb or physical.rmb_pressed or physical.lmb

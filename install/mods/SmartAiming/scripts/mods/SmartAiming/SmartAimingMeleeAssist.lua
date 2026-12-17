@@ -70,6 +70,8 @@ return function(shared)
     -- Align only after a correlated block start and a new safe window. A
     -- turning frame never publishes a target to the native attack trigger.
     function shared._melee_rear_counter14616(self,player,unit,targeting,input,now,dt,constraints)
+        local owner17=get_mod("SmartCombatCore")
+        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local core=get_mod('SmartCombatCore')
         if not core or core._active~=true or not core._sms_rear_counter14616
             or not core.smartmelee_rear_counter14616 or not core.smartmelee_rear_handoff14616 then return end
@@ -290,6 +292,8 @@ return function(shared)
     -- prealignment. It cannot attack, increase native sweep reach or equip a
     -- weapon. Any melee input still passes the independent native ActionHandler.
     function shared._melee_close360_turn14624(self,player,unit,targeting,input,now,dt,constraints,frontier_hint)
+        local owner17=get_mod("SmartCombatCore")
+        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local core=get_mod('SmartCombatCore')
         local feature=get_mod('SmartMelee')
         if not core or core._active~=true or not feature or not feature:is_enabled()
@@ -698,6 +702,8 @@ return function(shared)
         return step
     end
     function shared._melee_follow_through98(orientation,unit,position,forward,dt,now,constraints)
+        local owner17=get_mod("SmartCombatCore")
+        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local w=mod._melee_follow98
         if not w then return false end
         local function retire() mod._melee_follow98=nil;mod._melee_aim_point19=nil;return false end
@@ -785,6 +791,8 @@ return function(shared)
         return true
     end
     function shared._melee_aim19(orientation,sensor,wp,unit,position,forward,dt,now,hint,constraints)
+        local owner17=get_mod("SmartCombatCore")
+        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local config=settings()
         local diag=mod._melee_aim_diag33
         if type(diag)~='table' then

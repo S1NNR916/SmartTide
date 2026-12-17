@@ -520,6 +520,14 @@ parts[9] = function(shared)
         if action_name ~= "sprint" and action_name ~= "sprinting" then return end
         mod._v44_reload_sprint_raw = mod._v44_reload_sprint_raw or {}
         local state = mod._v44_reload_sprint_raw[action_name] or {}
+        -- Holding Shift across R keeps the full-magazine protection. A new
+        -- physical edge inside this reload explicitly chooses movement.
+        if mod._v44_reload_guard_active and raw_value==true and state.value==false
+            and state.t and t>=state.t and t-state.t<=CFG.RELOAD_SPRINT_RAW_FRESH then
+            mod._sprint_takeover17=true
+            mod._v44_reload_manual_interrupt=true
+            clear_sprint_resume()
+        end
         state.value = raw_value == true
         state.t = t or now()
         mod._v44_reload_sprint_raw[action_name] = state
@@ -530,7 +538,7 @@ parts[9] = function(shared)
         if type(states) ~= "table" then return false end
         for _, name in ipairs({ "sprint", "sprinting" }) do
             local state = states[name]
-            if state and state.value == true and t - (tonumber(state.t) or -100) <= CFG.RELOAD_SPRINT_RAW_FRESH then
+            if state and state.value == true and state.t and t>=state.t and t - (tonumber(state.t) or -100) <= CFG.RELOAD_SPRINT_RAW_FRESH then
                 return true
             end
         end
@@ -581,7 +589,7 @@ parts[9] = function(shared)
     end
 
     function reload_guard_blocks_sprint(t)
-        if not mod._v44_reload_guard_active then return false end
+        if not mod._v44_reload_guard_active or mod._sprint_takeover17 then return false end
         -- Unknown start-intent stays protected only until the real action reveals its kind.
         -- Confirmed shell-by-shell reloads never get the hard sprint veto: sprint may cancel
         -- the current shell animation, but already inserted shells are retained.
@@ -610,6 +618,7 @@ parts[9] = function(shared)
     end
 
     function clear_reload_guard_state()
+        mod._sprint_takeover17=nil
         mod._v44_reload_guard_active = false
         mod._v44_reload_guard_slot = nil
         mod._v44_reload_manual_interrupt = false
@@ -629,12 +638,13 @@ parts[9] = function(shared)
             bump("reload_guard_native_end")
         end
 
+        local manual_sprint17=mod._sprint_takeover17
         local sprint_was_blocked = mod._v44_reload_guard_sprint_was_blocked == true
         reload_guard_trace("END", ws, reason)
         clear_reload_guard_state()
         mod._v44_reload_intent_until = 0
 
-        if natural_end and sprint_was_blocked then
+        if natural_end and sprint_was_blocked and not manual_sprint17 then
             arm_sprint_resume(t)
         else
             clear_sprint_resume()
@@ -719,14 +729,17 @@ parts[9] = function(shared)
 
     -- `raw_value` is the unmodified InputService value captured by SmartDefense.lua before
     -- this guard vetoes sprint. Raw sprint/sprinting are still observed so held-SHIFT intent can
-    -- be restored after a NATURAL reload end, but no sprint state is allowed to reach gameplay
-    -- while the reload latch is active.
+    -- be restored after a NATURAL reload end, while a new manual press can interrupt.
     function mod._v44_input_get(action_name, raw_value)
         local t = now()
         local is_sprint_input = action_name == "sprint" or action_name == "sprinting" or action_name == "sprint_pressed"
 
         if action_name == "sprint" or action_name == "sprinting" then
             note_raw_sprint_input(action_name, raw_value, t)
+        elseif action_name=="sprint_pressed" and raw_value==true and mod._v44_reload_guard_active then
+            mod._v44_reload_manual_interrupt=true
+            mod._sprint_takeover17=true
+            clear_sprint_resume()
         elseif action_name == "weapon_reload_pressed" and raw_value == true then
             mod._v44_reload_intent_until = t + CFG.RELOAD_GUARD_INTENT_WINDOW
         end
@@ -785,6 +798,11 @@ parts[9] = function(shared)
 
         local reload19=mod.smart_api and mod.smart_api:reload_protection19(nil,cache,lookup,index)
         local reload_guard_now = ensure_reload_guard_active(t)
+        if reload_guard_now and cache_get(cache,lookup,"sprint_pressed",index)==true then
+            mod._v44_reload_manual_interrupt=true
+            mod._sprint_takeover17=true
+            clear_sprint_resume()
+        end
         if reload_guard_now and reload_guard_blocks_sprint(t) then
             -- Fixed-frame fallback for full-mag/unknown reload transactions. Confirmed
             -- shell-by-shell (`reload_shotgun`) actions deliberately bypass this hard veto.
@@ -1024,6 +1042,7 @@ parts[9] = function(shared)
         mod._v44_doctrine_inactive_since = nil
         mod._v44_doctrine_reload_pending = false
         mod._v44_doctrine_reload_until = 0
+        mod._sprint_takeover17=nil
         mod._v44_reload_guard_active = false
         mod._v44_reload_guard_slot = nil
         mod._v44_reload_manual_interrupt = false

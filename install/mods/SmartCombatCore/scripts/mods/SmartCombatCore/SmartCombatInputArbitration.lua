@@ -369,6 +369,12 @@ return function(shared)
         -- temporarily reports stagger/recovery instead of a committed top.
         if mod._sd_burster_tick27 and mod._sd_burster_tick27(ctx,ws,t) then return end
 
+        if mod.physical_sprint17 and mod.physical_sprint17(ctx.unit,t)
+            and not (crossing and eta17 and eta17<=_dodge_tti_limit(crossing)) and not (top and (top.hard_disabler or top.dodge_only or top.family=="burster" or top.family=="sniper")) then
+            if top and top.committed and top.intersects and top.target_me and top_tti and top_tti<=_dodge_tti_limit(top)
+                and not top.is_horde then _request_dodge(ctx,top) end
+            return
+        end
         if not top or not top.committed then
             -- Contact and shell requests share the existing writer. Neither
             -- request fires a round or displaces a committed threat.

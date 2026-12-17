@@ -103,7 +103,7 @@ function M.classify(s)
     -- Last resort for remote husks without a brain/event. This is deliberately
     -- a high-speed ENEMY trajectory, not distance delta or proximity alone.
     local min_speed = s.family=='hound' and 10.5 or 9.0
-    if not s.action_known and speed >= min_speed and closing > min_speed*0.65
+    if (not s.action_known or action=='' or action=='unknown' or action=='none') and speed >= min_speed and closing > min_speed*0.65
         and corridor and distance <= 13 then
         return true,math.max(0.035,(distance-1.7)/closing),'kinematic-husk-fast-intercept'
     end

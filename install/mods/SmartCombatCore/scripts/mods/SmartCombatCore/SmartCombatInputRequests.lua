@@ -246,7 +246,7 @@ return function(shared)
 
         -- V4.4.3 Reload Sprint Guard: read the genuine sprint input first, then let V4.4 mask it
         -- during reload. This preserves physical SHIFT-held state so a completed reload can recreate
-        -- one normal sprint edge without ever allowing sprint itself to interrupt the reload.
+        -- one normal sprint edge. A fresh physical press can take over.
         if mod._v44_input_get and (action_name == "sprint" or action_name == "sprinting"
             or action_name == "sprint_pressed" or action_name == "weapon_reload_pressed") then
             local raw = func(self, action_name)
