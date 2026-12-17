@@ -28,22 +28,22 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | IO measurement closed: existing per-module mission lines cover all 8.1 categories; measurement map in `docs/COMBAT142.md` instead of a duplicate aggregate line |
 | (this commit) | Defense with ranged weapon: block impossible natively (kept, counter only); available dodge no longer vetoes native ranged push for ordinary horde and Hound targeting the player |
 | (this commit) | P0-D source review closed: Mutant nonlocal and proximity-horde paths already covered by `486fa97`; audit rows added. Remaining defense questions need the next live log |
+| (this commit) | P0-E source review: no artificial blocker in shooter ranking; FOV / rear360 gates are user settings (A); `counter_shots` is telemetry of an unused trigger route (C); semi/single hold already in `12c716d`. Audit rows added |
 
 ## REV2 - remaining
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
-1. P0-E 6.1a, 6.2: rifle target choice, shooters before they fire, turning to the right target, crossbow and all semi/single-shot modes (partly `12c716d`).
-2. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
-3. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
-4. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
-5. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
-6. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
-7. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
-8. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
+1. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
+2. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
+3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
+4. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
+5. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
+6. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths; rear360 refusal reasons and `SMARTCLOSE146` for aiming) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
+7. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
 
 ## Next step
 
-Item 1 (P0-E 6.1a, 6.2): `install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimPriority.lua` (shooter / sniper classes ~35-76, native priority ~163-193, response window ~195-225) - check whether a preventive shooter candidate is rejected for lack of proof that it already started shooting, or lost in the final selector, FOV, stickiness, fire gate or owner arbitration (`SMARTAUTO146 counter_shots=0/0`). Then semi/single-shot lock (6.2), noting `12c716d` already holds aim through native emission.
+Item 1 (P0-C 4, 4.1 and P0-A 2): melee veto 76 / 43 and no turn 78 / 9 (`SMARTDECISION141 SUMMARY`), melee camera assist 14 / 0 in 2787 / 3422 frames (`SmartAimingMeleeAssist.lua`, REV2 cites 195-213, 292-315, 519-580), R8 eligibility 0 with unknown native action 97 / 27. Start by locating where the veto and no-turn reasons are counted, classify each gate A/B/C, fix B/C gates acting as vetoes. Note `204c13c` already addressed point-blank acquisition.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

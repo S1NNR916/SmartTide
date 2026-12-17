@@ -1,3 +1,7 @@
+# offline-142 - REV2 przegląd celowania (P0-E)
+
+- Bez zmian w kodzie: ranking strzelców już daje rangę prewencyjną bez dowodu strzału; ograniczenia pola widzenia i obrotu 360 wynikają z ustawień użytkownika; `counter_shots=0` to telemetria nieużywanej trasy spustu. Wiersze audytu w `docs/COMBAT142.md`. Następny krok: melee (P0-C).
+
 # offline-142 - REV2 obrona przy broni dystansowej
 
 - Brak bloku przy broni dystansowej to ograniczenie natywne (żaden szablon dystansowy 1.14.3 nie ma akcji bloku); licznik pozostaje, ścieżka przechodzi do pchnięcia i uniku. Bez automatycznej zmiany broni (REV2 6.1).
