@@ -2808,6 +2808,17 @@
       "implemented": "Qualified Broker Stimm pre-root refund compensation uses the native base click and derived specialization event, reverse descendant order, known expertise cost, exact owner/selection and readback after every step.",
       "remaining_source": "Uncertain or dispatched roots, choice/slot variants, unqualified specialization and saved backend restoration remain unsupported. Parent M114-01C-TALENT remains partial.",
       "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "offline142_git": {
+      "reference": "1.14.3",
+      "commit": "185d23f0469d9e90bf3db0f91dae99052ff35935",
+      "source_review": "validation/requirements_b18/SOURCE_REVIEW_143.csv",
+      "report": "docs/COMBAT142.md",
+      "denominator": "50 original requirements, 62 units in 60 ordered batches and one external-only unit.",
+      "combat": "670 sweep paths on 77 melee templates. 143 player Extra graphs. 148 ranged mode projections. 40 ranged contact descriptors. Offensive hip comparison for 10 direct and 3 P3 templates. Gauntlet accounted separately.",
+      "dauntless": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified.",
+      "controls": "Bounded development fixtures and syntax only. No formal case advancement, live client, account operations or release approval.",
+      "frozen": "BetterInventory and SmartRecoil unchanged."
     }
   },
   "b18_3_quality": {

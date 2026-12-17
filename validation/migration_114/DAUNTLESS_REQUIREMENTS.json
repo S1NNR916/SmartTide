@@ -583,5 +583,26 @@
     "executable_acceptance": "NOT_ATTEMPTED",
     "release_approved": false,
     "acceptance_definitions": 755
+  },
+  "offline142_git": {
+    "native": "1.14.3",
+    "existing": [
+      "dauntless_prayer",
+      "dauntless_holy_grenade"
+    ],
+    "routed": [
+      "dauntless_banner",
+      "dauntless_buff_drone",
+      "dauntless_whip",
+      "dauntless_syringe"
+    ],
+    "shared_pool": "combat_ability",
+    "slots": [
+      "combat_ability",
+      "grenade_ability"
+    ],
+    "fixture": "validation/harness/dauntless143.lua",
+    "scope": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified.",
+    "acceptance": "NOT_ATTEMPTED"
   }
 }

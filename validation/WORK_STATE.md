@@ -1,3 +1,11 @@
+# offline-142 - Git development against Darktide 1.14.3
+
+The [combat report](../docs/COMBAT142.md) describes the previous shooting-range log, current code and bounded fixtures. The imported archive remains at `aeffb684`. Native source is pinned to `185d23f0469d9e90bf3db0f91dae99052ff35935`. No client run, account operations, formal acceptance or release approval. BetterInventory and SmartRecoil unchanged.
+
+[Unit review](requirements_b18/SOURCE_REVIEW_143.csv) follows the dependency order. The 63 rows cover all 50 original IDs across 60 batches and the external compiler unit. Counts refer to unique paths in defining and additive production/acceptance lists, including older validation line references. The symbol column records matching named definitions in current Lua or Python. Some older labels are descriptive or renamed. A match does not establish a working caller, and a missing label cannot by itself justify a rewrite. The historical harness path for final_acceptance18 now points to a file in the validation root.
+
+DEV_27 remains partial. The hip comparison handles ten direct sweeps and three P3 variants. Keep the existing Gauntlet owner. Other typed effects, charged routes, and non-idle roots still need valuation and execution checks. The four previous Dauntless route gaps now have input and observation paths. No claim is made for all talent combinations. Historical completion counts in [implementation state](requirements_b18/IMPLEMENTATION_STATE.json) are preserved. Earlier checkpoint notes follow.
+
 # OFFLINE-136 · Smart Family 1.4.3 B18 · 2026-12-15
 
 The complete installation is in `install/`. Apply BetterInventory and the bundled DMF together. The installation manifest uses paths relative to `install/`. See `docs/SMARTTIDE_B18_OFFLINE136_REPORT.md` for the journal changes and runtime limitations.

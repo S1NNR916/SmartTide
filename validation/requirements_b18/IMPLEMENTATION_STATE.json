@@ -1,13 +1,13 @@
 {
   "schema": "B18_IMPLEMENTATION_STATE_V1",
-  "branch": "OFFLINE_SNAPSHOT",
+  "branch": "offline-142",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
-    "luajit": "UNAVAILABLE_REPORTED_BY_USER",
+    "luajit": "OFFLINE_SYNTAX_BINDING_ONLY_NO_GAME_RUNTIME",
     "executable_validation_authorized": false,
     "toolchain_install_authorized": false,
-    "sync_status": "OFFLINE_SNAPSHOT"
+    "sync_status": "GIT_DEVELOPMENT"
   },
   "units": {
     "C01-HOLD": {
@@ -18,7 +18,8 @@
         "implemented": "Bind the automatic Psyker shield to the captured weapon handler and component, its native equip and immediate normal aim, and the next matching release action. Yield to physical F and retire replaced owners. Existing ranged and Pet obligations are covered by prior checkpoints."
       },
       "acceptance_pending": "External exact native cancellation, single release, replacement, physical input and terminal witnesses. Arc Maul mode persistence, F/G payment and melee contact attribution remain with their linked units.",
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "Check wrap-safe successor generation for owned windup and contact. Manual and native cancellation remain distinct."
     },
     "C02-CONTEXT": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -84,7 +85,8 @@
         "source": "SmartMeleeSpecialSemantics.lua:cooldown_projection146; SmartMeleeSpecialResourcePolicy.lua:project_cooldown146; SmartMeleePowerSwordCombo.lua:choose; SmartMeleeDecisionEngine.lua:choose; SmartMeleeActivationPolicy.lua:activation_marginal",
         "implemented": "Power Sword P3 M1 carries observed slot balance, capacity and registered native recovery deadline through the specialized and generic planners. Projected windup and sweep starts consume the native debit once for a continuous powered lane. The native transition controls active-state carry. Ogryn Power Maul and Crusher P1 M2 share the native relative recovery clock but use their own separately paid activation and ordinary L/H impacts. Only current native charges can admit a real activation."
       },
-      "acceptance_pending": "External cooldown readback across marks, transitions and unwield, actual captured native payment, contact and exact terminal. Keep impact effects in MELEE03-IMPACT-EFFECT."
+      "acceptance_pending": "External cooldown readback across marks, transitions and unwield, actual captured native payment, contact and exact terminal. Keep impact effects in MELEE03-IMPACT-EFFECT.",
+      "source_1143": "Finite valuation of unbounded cleave. Do not retry activation during native start."
     },
     "M01-WAVE": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -215,7 +217,8 @@
         ],
         "remaining": "Original 29-item contract remains open. P3 heavy parser/timing subset of 8/9 only; Gauntlet and actual offensive comparison/admission/receipt still missing; DEV26 dependency remains."
       },
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "10 Extra sweeps and 3 Autogun P3 light/heavy alternatives with shot, burst, contact and recovery costs. Actual successor checked, contact, clip and window observed. No broad effect equivalence."
     },
     "F02-ASSAIL": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -363,7 +366,8 @@
           }
         ]
       },
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "Broker missile shot field corrected. Dauntless item use, cost and terminal observed separately."
     },
     "F04-WHISTLE": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -967,12 +971,14 @@
     "R02-STAFF": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "acceptance": "NOT_ATTEMPTED",
-      "current_checkpoint": "OFFLINE-30"
+      "current_checkpoint": "OFFLINE-30",
+      "source_1143": "Native Extra heavy branches identified and timed on all four staff templates."
     },
     "F01-ECONOMY": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "acceptance": "NOT_ATTEMPTED",
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified."
     },
     "N02-ACCURACY": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -1098,7 +1104,8 @@
           "Actual native hit-mass/armor contact, sticky/dodge/finish ordering, forecast accuracy, native execution and measured TTK independently unconfirmed."
         ]
       },
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "First victim, later profile and armor overrides, finite utility, push clock separated from scaled sweep."
     },
     "MELEE01-SNAPSHOT": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -1466,7 +1473,8 @@
           "Observe client-local projectile release versus host dispatch and impact, host Voidblast explosion, Electrokinetic start/payment/fixed/finish, native minimum holds and shortened bursts, direct/brace/manual/stun Plasma, and vent goal versus passive cooling/override/terminal. A02/A05 fixture migration, F03 interaction, and REV2 mode geometry/range remain assigned to their own batches."
         ]
       },
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "source_1143": "Read ActionShoot._action_shoot_component and verify read/write owner. Distinguish delayed schedule and dispatched shot."
     },
     "R01-HITSCAN-GEOMETRY": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -1990,7 +1998,8 @@
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
         "remaining": "Complete Gauntlet ordinary-versus-contact comparison including native conditional explosion value, timing, stagger and exact payment; extend DEV27 to remaining original ordered marks. Ordinal 19 owned-action observation source implemented, not externally accepted. Holy full alternate aim, both-slot return/cancellation, explosion variant and actual recipient outcomes; remaining standard/handleless/mine, missile, Assail and pocketable routes; complete Prayer and individual remaining Dauntless parents independently. Persistent fire spread/escape still open. No unrelated external blocker prerequisite."
-      }
+      },
+      "source_1143": "10 Extra sweeps and 3 Autogun P3 light/heavy alternatives with shot, burst, contact and recovery costs. Actual successor checked, contact, clip and window observed. No broad effect equivalence."
     },
     "DEV_28": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -2211,7 +2220,7 @@
   "current_work": {
     "batch": "DEV_27",
     "unit": "R01-CONTACT",
-    "next_step": "Complete remaining independently supported original routes; retain exact economic and manual/native proof. No mandatory diagnostics.",
+    "next_step": "DEV_27 remains open. Price remaining typed contact alternatives under the real input, native damage and resource owners. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
@@ -4332,6 +4341,17 @@
       "runtime_acceptance": "NOT_ATTEMPTED",
       "release_approved": false,
       "acceptance_definitions": 791
+    },
+    "offline142_git": {
+      "reference": "1.14.3",
+      "commit": "185d23f0469d9e90bf3db0f91dae99052ff35935",
+      "source_review": "validation/requirements_b18/SOURCE_REVIEW_143.csv",
+      "report": "docs/COMBAT142.md",
+      "denominator": "50 original requirements, 62 units in 60 ordered batches and one external-only unit.",
+      "combat": "670 sweep paths on 77 melee templates. 143 player Extra graphs. 148 ranged mode projections. 40 ranged contact descriptors. Offensive hip comparison for 10 direct and 3 P3 templates. Gauntlet accounted separately.",
+      "dauntless": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified.",
+      "controls": "Bounded development fixtures and syntax only. No formal case advancement, live client, account operations or release approval.",
+      "frozen": "BetterInventory and SmartRecoil unchanged."
     }
   },
   "release_approved": false,
@@ -4341,7 +4361,8 @@
     "total_units": 63,
     "total_batches": 60,
     "DEV27": "5/29",
-    "Novitiate": "0/6"
+    "Novitiate": "0/6",
+    "scope": "Original source completion counts retained. Novitiate counts closed contracts, not selectable routes. All acceptance fields remain historical."
   },
   "historical_branch": "smartfamily-development"
 }
