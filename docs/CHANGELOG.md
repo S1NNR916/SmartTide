@@ -1,6 +1,7 @@
 # offline-142 - REV2 F/G nie są już głodzone przez budżet opcjonalny
 
 - Zwykła prognoza F/G była liczona wyłącznie w opcjonalnym, wspólnym budżecie 3 ms i pod obciążeniem nie dochodziła do skutku (log REV2: 0 propozycji F/G przy tysiącach odmów budżetu). Jeżeli budżet odmawia przez 0,5 s, prognoza wykonuje się raz poza nim, z własnym limitem 1,5 ms; częściowy wynik jest odrzucany. Limity budżetu bez zmian. Bez testów i weryfikacji w grze.
+- Ten sam ogranicznik dla wyboru celu rozkazu psa (SmartPetCommander). Porównanie kontaktu rękawicy pozostaje opcjonalne, bo zwykły strzał jest zawsze dostępny.
 
 # offline-142 - REV2 przegląd speciali i dokumentacja obszarów
 

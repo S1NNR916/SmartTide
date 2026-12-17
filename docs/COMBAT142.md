@@ -43,7 +43,7 @@ Source changes only; none verified in game. Commit messages carry the details.
 
 | Area (REV2) | Commits | Change |
 |---|---|---|
-| P0-B F/G | `0024b7f`, (budget guard commit) | Sister Syringe slot transitions, Whip native cone opportunity, delegated gaps instead of MANUAL_OWNER veto; ordinary F/G forecast no longer starved by the optional budget |
+| P0-B F/G | `0024b7f`, `8a656eb` | Sister Syringe slot transitions, Whip native cone opportunity, delegated gaps instead of MANUAL_OWNER veto; ordinary F/G forecast no longer starved by the optional budget |
 | P0-C melee | `204c13c`, `a16af97` | Point-blank Mk sweep acquisition, retained witnessed windups, legal basic roots on planner expiry; per-mission trigger deny reasons |
 | P0-D defense | `486fa97`, `bb70158`, `d5b563b` | Net flight and crossing disablers beyond stale target ids; native push geometry and Poxburster contact vs escape; ranged push for ordinary horde and Hound despite an available dodge |
 | P0-A manual priority | `5dbe292` | Guard, camera and reload yield to deliberate sprint edges |
@@ -84,6 +84,8 @@ Per-mission log lines at gameplay exit, read together with InformationOverload. 
 | `SmartMeleeSpecialSemantics.lua` `special_behavior`, `SmartMeleeChainSearch.lua` | special edge classification and search | A second press of an active powered special is not another activation | REV2 7 (persistence) | B, justified | Kept: automatic OFF exists only for the arc maul; an active Power Sword / Force Sword style special is `utility` (no re-press); transonic and Crowbar mode toggles only via the preferred special edge | Active specials stay active; no oscillation path found in source |
 | `SmartAbilitiesActionCoordinator.lua` ordinary F/G forecast (`SmartAbilities.OrdinaryForecast20`) | F/G proposal -> `run_family_optional` | Ordinary (non-urgent) F/G candidates treated as optional work in the shared 3 ms allowance | REV2 log: 12104 DEADLINE_EXPIRED and 6824 SHARED_ALLOWANCE_EXHAUSTED in the two long missions; F/G 4909 ready samples, 0 proposals; a denied run sets `rejected.global=optional-budget21` | B/C used as A (basic action depending on optional budget, REV2 8) | Fixed: starvation guard - after 0.5 s without a successful ordinary forecast, run it once outside the allowance with its own 1.5 ms CPU cap (at most every 0.5 s); a capped partial result is discarded. Counters `ordinary_budget_guard_rev2`, `ordinary_budget_guard_capped_rev2`. Limits not raised | F/G gets evaluated under load instead of starving; worst-case extra CPU 1.5 ms per 0.5 s |
 | `SmartAimingTargetEvaluation.lua` `optional18` callers | target discovery and ranking | Extra challengers, ranking and AoE under the optional allowance | REV2 8 | B | Kept: reticle, current target, stock target, Core's nearest pressure and one shooter are mandatory seeds outside the budget; only extra challengers are optional | Basic aim not starved |
+| `SmartPetThreatTracking.lua` `SmartPetCommander.PrimaryShortlist19` | ordinary pet command target (Arbites whistle) | Ordinary target shortlist only inside the optional allowance | REV2 8 (same pattern as F/G) | B/C used as A | Fixed with the same 0.5 s starvation guard and own 1.5 ms cap; rescue targets were already outside the budget | Command target chosen under load |
+| `SmartDefenseCombatDecisions.lua` `Core.GauntletContact49` | Gauntlet / direct contact offer vs ordinary shot | Optional comparison | REV2 8 | B | Kept: the ordinary shot remains available when the comparison is skipped | None |
 
 # SmartTide OFFLINE-142 - system walki
 

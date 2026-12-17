@@ -47,6 +47,28 @@ return function(shared)
                 res=api:run_family_optional("SmartPetCommander.PrimaryShortlist19",.003,function(stop)
                     return _pick_target_body(ctx,ignore_blocks,nil,exclude_unit,stop)
                 end)
+                -- REV2 8: the ordinary command target is basic F-ability
+                -- work. After 0.5 s of optional-budget denials, run it once
+                -- outside the allowance with its own 1.5 ms CPU cap; a
+                -- capped result is discarded.
+                local tm=Managers and Managers.time
+                local got,now=pcall(function() return tm and tm:time('main') end)
+                now=got and type(now)=='number' and now==now and now or nil
+                if res then
+                    mod._pet_shortlist_ok_rev2=now
+                elseif now and os and type(os.clock)=='function' then
+                    local last,tried=mod._pet_shortlist_ok_rev2,mod._pet_shortlist_guard_rev2
+                    if (not last or now<last or now-last>=.5) and (not tried or now<tried or now-tried>=.5) then
+                        mod._pet_shortlist_guard_rev2=now
+                        local clock=os.clock
+                        local t0=clock()
+                        local function capped() return clock()-t0>=.0015 end
+                        local done,picked=pcall(_pick_target_body,ctx,ignore_blocks,nil,exclude_unit,capped)
+                        if done and picked and not capped() then
+                            res=picked;mod._pet_shortlist_ok_rev2=now
+                        end
+                    end
+                end
             else res=nil end
             ok=true
         end
