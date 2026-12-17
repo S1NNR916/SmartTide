@@ -1,3 +1,7 @@
+# offline-142 - REV2 przegląd speciali i dokumentacja obszarów
+
+- Automatyczne wyłączanie speciala dotyczy tylko maula z trybem łuku; aktywne speciale innych broni nie są ponownie naciskane, przełączanie trybów tylko przez wybraną krawędź. `docs/COMBAT142.md` zawiera tabelę zmian REV2 według obszarów. Pozostałe punkty P0 wymagają nowego logu z gry.
+
 # offline-142 - REV2 speciale melee: powody odmowy w podsumowaniu misji
 
 - Nowa linia `SMARTMELEE SPECIAL_REFUSAL_REV2` na koniec misji: najczęstsze powody, dla których zaplanowany special melee nie został uruchomiony (wcześniej nigdzie nie raportowane). Wyłączanie trybu łuku maula sprawdzone: tylko po okresie spokoju, bez oscylacji. Bez zmian w decyzjach, bez testów.

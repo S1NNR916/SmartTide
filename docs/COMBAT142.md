@@ -37,6 +37,20 @@ Keep A for native legality, actual risk, focus, authorization and deliberate phy
 * SmartCombatManualOverrides observes the cache before _sa_parse_input, ahead of automatic attack injection. Raw buttons alone cannot prove automation. SmartAbilitiesActionCoordinator.base_snapshot checks the previous same-player physical delegation with current hold, configured melee mode, no new edge or guard latch. SmartAbilitiesPolicy.candidate retains real overrides (A), permits delegated gaps, moves Faith time estimates to ranking (B), and the coordinator admits a fresh legal idle window after sweep. Native incompatibility still yields to the next window. No inference that all MANUAL_OWNER samples were wrong.
 * SmartCombatAbilityCompatibility.equipment_transition12 originally treated the Syringe kind as an unknown graph. Recognize only the selected dedicated item and template in either slot. Keep unknown graph rejection and current handler validation (A). Whip previously lost the ordinary cone when PlayerUnitTalentExtension returned nil for an absent rule. Use the native flat direction, displaced sphere and strict hit dot of ActionDauntlessWhip, including a single immediate or full-resource opportunity. Preserve LOS, shared pool, payment and active state. For Syringe an injured or downed sighted ally must match the close/lunge target finder again before select_lunge_or_use. Existing InputRuntime and NativeSettlement observe native use and return. No self-target fallback. Unit tests cover slots, opportunity and staged inputs, not network healing, full rotations or every talent.
 
+## REV2 changes by area
+
+Source changes only; none verified in game. Commit messages carry the details.
+
+| Area (REV2) | Commits | Change |
+|---|---|---|
+| P0-B F/G | `0024b7f` | Sister Syringe slot transitions, Whip native cone opportunity, delegated gaps instead of MANUAL_OWNER veto |
+| P0-C melee | `204c13c`, `a16af97` | Point-blank Mk sweep acquisition, retained witnessed windups, legal basic roots on planner expiry; per-mission trigger deny reasons |
+| P0-D defense | `486fa97`, `bb70158`, `d5b563b` | Net flight and crossing disablers beyond stale target ids; native push geometry and Poxburster contact vs escape; ranged push for ordinary horde and Hound despite an available dodge |
+| P0-A manual priority | `5dbe292` | Guard, camera and reload yield to deliberate sprint edges |
+| P0-E aiming | `12c716d` | Single-shot aim held through native emission; current threats ahead of optional scans |
+| P0-F specials | `38c265c`, `20615ea`, `2afb82a`, `de39294`, `bd890e1` | Crowbar route and verified flag change; activation and toggle observed through the real read proxy; chainsword activation primed into held special sweeps; per-mission special refusal reasons |
+| P0-G / 8.1 measurement | `94cd4c6`, `b013cf1`, `d1c6007` | Client melee and ranged damage reports paired with recent exact local contacts; measurement map |
+
 ## Measurement map (REV2 8.1)
 
 Per-mission log lines at gameplay exit, read together with InformationOverload. No separate aggregate line: these already cover every category.
@@ -67,6 +81,7 @@ Per-mission log lines at gameplay exit, read together with InformationOverload. 
 | `SmartAimingMeleeAssist.lua` close-360 physical-input check | off-FOV melee turn | Unknown physical attack input fails closed | Native 1.14.3 `pressed`/`held` actions use boolean defaults and combiners, so "unknown" occurs only on a read error | A | Kept | None |
 | `SmartMeleeSpecialInputTransactions.lua` `special_input` gates (`_smart_melee_special_admission146`) | planned special edge -> native admission -> input | Native slot, charge, peril, two-stage and graph checks | `special=0` in `WEAPON_RUNTIME_R3`; the refusal reason was overwritten every call and never reported | unresolved (mostly A) | Added per-mission `SMARTMELEE SPECIAL_REFUSAL_REV2` (top 10 reasons, frame counts); no gate changed without evidence | Next live log names the special gate to fix |
 | `SmartMeleeSpecialResourcePolicy.lua` `arc_should_deactivate` | powermaul_p3_m1 arc mode OFF | Deactivate only after a quiet period, no native action, no manual input, no defense | REV2 7 (no oscillation) | B, justified | Kept: deactivation requires a sustained quiet engagement corridor from a fresh Core scan | No ON/OFF oscillation from this path |
+| `SmartMeleeSpecialSemantics.lua` `special_behavior`, `SmartMeleeChainSearch.lua` | special edge classification and search | A second press of an active powered special is not another activation | REV2 7 (persistence) | B, justified | Kept: automatic OFF exists only for the arc maul; an active Power Sword / Force Sword style special is `utility` (no re-press); transonic and Crowbar mode toggles only via the preferred special edge | Active specials stay active; no oscillation path found in source |
 
 # SmartTide OFFLINE-142 - system walki
 

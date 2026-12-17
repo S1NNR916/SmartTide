@@ -31,21 +31,22 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | P0-E source review: no artificial blocker in shooter ranking; FOV / rear360 gates are user settings (A); `counter_shots` is telemetry of an unused trigger route (C); semi/single hold already in `12c716d`. Audit rows added |
 | (this commit) | P0-C: automatic melee deny reasons and no-plan reasons now logged per mission (`SMARTMELEE TRIGGER_DENY_REV2`); source review found no provable artificial gate without these data |
 | (this commit) | P0-F: melee special refusal reasons counted per mission (`SMARTMELEE SPECIAL_REFUSAL_REV2`); arc-maul deactivation reviewed (justified, no oscillation) |
+| (this commit) | P0-F source review closed (automatic OFF only for arc maul, no oscillation path); `docs/COMBAT142.md` gains "REV2 changes by area" covering `204c13c`..`de39294` and later commits |
 
 ## REV2 - remaining
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
 1. P0-C 4, 4.1 and P0-A 2: fix the dominant melee deny / no-plan gates once `SMARTMELEE TRIGGER_DENY_REV2` from a live log names them (REV2 log: veto 76 / 43, no turn 78 / 9, camera assist 14 / 0, sensor empty 2040 / 3264, R8 eligibility 0). `204c13c` already covered point-blank acquisition.
-2. P0-F 7: fix dominant special refusals once `SMARTMELEE SPECIAL_REFUSAL_REV2` names them; then check each family in `docs/specials142.csv` for a deactivation path other than the arc maul (search `toggle_special`, `special_active` writes in SmartMelee) to confirm no unjustified OFF.
+2. P0-F 7: fix dominant special refusals once `SMARTMELEE SPECIAL_REFUSAL_REV2` from a live log names them (source review of deactivation paths done).
 3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
 4. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
-5. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
+5. Documentation (0.2, 10.1, 11.2-11.4): blocker audit and "REV2 changes by area" exist in `docs/COMBAT142.md`; keep both updated with every change. Prepare the explicit live-test scenario list (10.1) at hand-over.
 6. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths; rear360 refusal reasons and `SMARTCLOSE146` for aiming) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
 7. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
 
 ## Next step
 
-Without a new live log: item 2 second half - search SmartMelee for other automatic special deactivation or re-toggle paths (`toggle_special`, `special_active`, `deactivat`) beyond `arc_should_deactivate`, and confirm each is justified per REV2 7; then item 4 (P0-G) only if a Smart-mod stall cause is visible in source. With a new live log: start from `TRIGGER_DENY_REV2` and `SPECIAL_REFUSAL_REV2`.
+All source-only REV2 reviews are done; every remaining P0 item (melee deny gates, special refusals, dodge rejections, rear360 refusals, stalls) depends on the next live log. Next action: when the user agrees, prepare the hand-over (item 6: package / manifest only on explicit command, live-test scenario list from REV2 10 / 10.1). If asked to continue without a test, the only source-side candidate left is P0-G item 4 (inspect `SmartCombatPerformanceBudget.lua` ~179-197 for basic sensor or action paths that depend on an optional, expired budget - REV2 8).
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).
