@@ -28,16 +28,17 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
-1. P0-D 5.1-5.2: guard with ranged weapon equipped ("no plan" 164 / 168 of 210 / 187); Mutant at .97 m, .035 TTI rejected as nonlocal (log 14908-09) and caught during an early dodge (15682-83) - check what `486fa97` covers; Hound; dodge local rejections 50 / 213, zero hard retry / 360 / critical guard / parry / counter paths; idle under pressure (5.1a).
-2. P0-E 6.1a, 6.2: rifle target choice, shooters before they fire, turning to the right target, crossbow and all semi/single-shot modes (partly `12c716d`).
-3. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
-4. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
-5. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
-6. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem; IO melee correlation 0/525 in `SmartDamageEvidence.lua` (fix correlation separately from execution).
-7. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
-8. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
-9. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
+1. P0-G 8.1 - InformationOverload measurement (first, so the next live log can measure REV2 effects): find why automatic melee correlation in `SmartCombatCore/SmartDamageEvidence.lua` (`_sms.record_melee_report`, approx. lines 159-171) matched 0 / 525 despite 21 auto native starts (client vs host reports, scope/epoch, record lifecycle, `ActionSweep` observation, exact-contact wrappers). Fix correlation separately from execution; missing correlation lowers confidence and never gates an action; keep `UNKNOWN`. Then add a compact per-mission summary from existing IO/Core data (ranged, melee, defense, F/G; auto / manual / unknown; focus and physical vs synthetic input) per 8.1. No new collector, no InformationOverload change without proven need, no per-frame logging.
+2. P0-D 5.1-5.2: guard with ranged weapon equipped ("no plan" 164 / 168 of 210 / 187); Mutant at .97 m, .035 TTI rejected as nonlocal (log 14908-09) and caught during an early dodge (15682-83) - check what `486fa97` covers; Hound; dodge local rejections 50 / 213, zero hard retry / 360 / critical guard / parry / counter paths; idle under pressure (5.1a).
+3. P0-E 6.1a, 6.2: rifle target choice, shooters before they fire, turning to the right target, crossbow and all semi/single-shot modes (partly `12c716d`).
+4. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
+5. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
+6. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
+7. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
+8. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
+9. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
+10. After live confirmation: P1 Horde Awareness (section 9), then the archived queue (11.8).
 
 ## Next step
 
-Start item 1 (guard plan with ranged weapon): locate the "no plan" path in `install/mods/SmartDefense/` and `install/mods/SmartCombatCore/`, confirm native guard/block legality for ranged templates in native source (targeted), remove the artificial veto if native mechanics allow it, and add the blocker to the audit table (item 7).
+Start item 1 (IO measurement): read `SmartDamageEvidence.lua` around the melee correlation, then the SmartMelee side of `record_melee_report` and the intent record lifecycle; fix the correlation, then the per-mission summary. Afterwards item 2 (guard plan with ranged weapon).
