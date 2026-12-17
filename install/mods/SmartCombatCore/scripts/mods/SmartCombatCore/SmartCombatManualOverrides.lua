@@ -202,6 +202,50 @@ return function(shared)
                 or action._inventory_slot_component~=action._weapon.inventory_slot_component then return nil end
             return c
         end
+        -- Use Core's installed ActionSweep observers. A local damage callback
+        -- and window exit are separate from action completion and server health.
+        local function sweep_count143(k) mod._sd_bump("sweep_receipt143_"..k) end
+        function mod._sd_sweep_receipt143(event,action,value,aborted)
+            local r=mod._sweep_receipt143
+            if event=="start" then
+                local q=mod._ranged_push_observation25
+                if not q or q.scope49~="OFFENSIVE_CONTACT" or not q.normal49 or not q.normal49.direct143
+                    or not q.route or q.route.kind~="sweep" or q.route.contact_action~=q.action
+                    or q.input_raw25~=q.route.raw_input or q.unit~=q.contact_unit49 or not q.unit then return end
+                local c=scope50(action,q)
+                local range=NetworkConstants and NetworkConstants.action_context_id
+                local age=_now()-q.at
+                if not c or not range or not finite_ranged_time25(age) or age<0 or age>CFG.RANGED_PUSH_REQUEST_TTL
+                    or not finite_ranged_time25(q.input_context25) or not finite_ranged_time25(q.input_fixed_t)
+                    or c.action_context_id~=math.index_wrapper(q.input_context25+1,range.max)
+                    or c.used_input~=q.input_raw25 or c.start_t<q.input_fixed_t then return end
+                if r then sweep_count143("replaced") end
+                mod._ranged_push_observation25=nil
+                mod._sweep_receipt143={instance=action,request=q,start=c.start_t,context=c.action_context_id,
+                    ammo=Ammo50.current_ammo_in_clips(action._inventory_slot_component)}
+                sweep_count143("started")
+                return
+            end
+            if not r or r.instance~=action then return end
+            local c=scope50(action,r.request)
+            if event=="correction" or not c or c.start_t~=r.start or c.action_context_id~=r.context then
+                mod._sweep_receipt143=nil
+                sweep_count143("unresolved")
+            elseif event=="contact" and not r.window then
+                if value==r.request.unit then r.target=true end
+            elseif event=="window" and not r.window and finite_ranged_time25(value) and value>=0 then
+                r.window=true
+                sweep_count143(aborted==true and "penetration_stop" or "window_exit")
+                sweep_count143(r.target and "target_callback" or value>0 and "other_or_unknown" or "zero_hits")
+            elseif event=="finish" then
+                mod._sweep_receipt143=nil
+                sweep_count143(value=="action_complete" and "natural_terminal" or "other_terminal")
+                if not r.window then sweep_count143("missing_window") end
+                local clip=Ammo50.current_ammo_in_clips(action._inventory_slot_component)
+                sweep_count143(finite_ranged_time25(clip) and clip>=0 and clip==r.ammo
+                    and "clip_unchanged" or "debit_unknown")
+            end
+        end
         local function current50(action)
             local r=mod._gauntlet_receipt50
             if not r or r.instance~=action then return nil end
@@ -305,6 +349,12 @@ return function(shared)
             else count50("contact_without_scheduled_effect_terminal") end
         end
         function gauntlet_receipt50.retire_if_stale(ctx,ws)
+            local sweep=mod._sweep_receipt143
+            if sweep and (not ctx or not ws or ctx.unit~=sweep.request.player or ws.template~=sweep.request.template
+                or ws.slot~=sweep.request.slot or ws.action_context_id146~=sweep.context or ws.action_start_t~=sweep.start) then
+                mod._sweep_receipt143=nil
+                sweep_count143("unresolved")
+            end
             local r=mod._gauntlet_receipt50
             if not r then return end
             local q=r.request
@@ -1457,7 +1507,9 @@ return function(shared)
             if same25 and ws.action_name == observed25.action and type(ws.action_start_t) == "number"
                 and ws.action_start_t >= observed25.input_fixed_t
                 and finite_ranged_time25(ws.action_context_id146)
-                and ws.action_context_id146~=observed25.input_context25
+                and NetworkConstants and NetworkConstants.action_context_id
+                and finite_ranged_time25(observed25.input_context25)
+                and ws.action_context_id146==math.index_wrapper(observed25.input_context25+1,NetworkConstants.action_context_id.max)
                 and ws.action_used_input146==observed25.input_raw25 then
                 if observed25.scope49=="OFFENSIVE_CONTACT" then
                     mod._sd_bump(observed25.normal49 and observed25.normal49.direct143 and "sweep_contact_native_start143" or "gauntlet_contact_native_start49")

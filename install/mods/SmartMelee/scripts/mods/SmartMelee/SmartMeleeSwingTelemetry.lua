@@ -404,6 +404,9 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
                 if c and c.outcome then c.outcome.aborted=true end
                 error(r[2],0)
             end
+            if core._sweep_receipt143 and core._sd_sweep_receipt143 then
+                pcall(core._sd_sweep_receipt143,"contact",self,target)
+            end
             if qualified then
                 counters.local_contact_returns143=(counters.local_contact_returns143 or 0)+1
                 if exact then
@@ -423,6 +426,9 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
     local action_sweep = type(cls) == 'table' and cls.ActionSweep
     if not action_sweep then return false, 'ActionSweep-unavailable' end
     local ok1, ret1 = pcall(core.hook_safe, core, action_sweep, '_reset_sweep_component', function(self)
+        if core._ranged_push_observation25 and core._sd_sweep_receipt143 then
+            pcall(core._sd_sweep_receipt143,"start",self)
+        end
         if not enabled() then return end
         local owner = M.owner(self)
         if not M.accept(owner, local_unit()) then return end
@@ -560,6 +566,9 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
     -- of is_resimulating. The old observation cannot prove a complete trial.
     if type(action_sweep.server_correction_occurred)=='function' then
         core:hook_safe(action_sweep,'server_correction_occurred',function(self)
+            if core._sweep_receipt143 and core._sd_sweep_receipt143 then
+                pcall(core._sd_sweep_receipt143,"correction",self)
+            end
             if active[self] or local_native[self] or routes[self] then censor_replay(self) end
         end)
     end
@@ -574,11 +583,17 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
                 censor_replay(self) -- incomplete observation, not a successful sweep
             end
             if not r[1] then error(r[2],0) end
+            if core._sweep_receipt143 and core._sd_sweep_receipt143 then
+                pcall(core._sd_sweep_receipt143,"finish",self,reason)
+            end
             return unpack44(r,2,r.n)
         end)
     end
     local ok2, ret2 = pcall(core.hook_safe, core, action_sweep, '_exit_damage_window',
         function(self, t, num_hit_enemies, aborted)
+            if core._sweep_receipt143 and core._sd_sweep_receipt143 then
+                pcall(core._sd_sweep_receipt143,"window",self,num_hit_enemies,aborted)
+            end
             if replaying(self) then censor_replay(self);return end
             local route=routes[self];routes[self]=nil
             local native=local_native[self];local_native[self]=nil

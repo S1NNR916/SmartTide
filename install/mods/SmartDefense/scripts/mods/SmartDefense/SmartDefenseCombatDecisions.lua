@@ -877,12 +877,16 @@ parts[2] = function(shared)
         mod._sd_summary_logged = true
         local st = mod._sd_stats or {}
         local inj = mod._sd_injection_counts or {}
-        local contact50={}
+        local contact50,sweeps={},{}
         for k,v in pairs(st) do
             if type(k)=="string" and k:sub(1,19)=="gauntlet_receipt50_" then
                 contact50[#contact50+1]=k:sub(20).."="..tostring(v)
+            elseif type(k)=="string" and k:sub(1,17)=="sweep_receipt143_" then
+                sweeps[#sweeps+1]=k:sub(18).."="..tostring(v)
             end
         end
+        table.sort(sweeps)
+        if #sweeps>0 then mod:info("SMARTCONTACT143 %s damage_outcome=UNKNOWN",table.concat(sweeps," ")) end
         table.sort(contact50)
         if #contact50>0 then mod:info("SMARTCONTACT50 %s damage_outcome=UNKNOWN",table.concat(contact50," ")) end
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",

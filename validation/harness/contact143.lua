@@ -42,6 +42,52 @@ aim.smartdefense_enemy_hint=function(_,ws,_,now,probe)
     local n=se._contact_ordinary72(player,{unit=enemy},{},"target",{},{},stop,now,ws)
     return {unit=enemy,contact_normal49=n,target_health=health}
 end
+-- Capture the existing DMF observers. The local handler and both component
+-- proxies are deliberate stand-ins. No synthetic owner creates a second input.
+local hooks,counts={},{}
+function core:hook(_,key,f) hooks[key]=f end
+core.hook_safe=core.hook
+function core:io_dofile() return {apply_if_neutral=yes} end
+core._sd_bump=function(k)counts[k]=(counts[k] or 0)+1 end
+env.NetworkConstants={action_context_id={max=5}}
+env.CFG.RANGED_PUSH_REQUEST_TTL=.25
+env._now=one
+math.index_wrapper=function(n,max)return (n-1)%max+1 end
+module("SmartCombatCore","SmartCombatManualOverrides")(env)
+CLASS={ActionSweep={finish=yes,server_correction_occurred=yes}}
+local telemetry=module("SmartMelee","SmartMeleeSwingTelemetry")
+assert(telemetry.install(core,function()return player end,stop,stop,stop))
+local function receipt(request,wa,ws)
+    local ext=current.weapon_system
+    local reader=setmetatable({},{__index=wa})
+    local data={read_component=function()return reader end,write_component=function()return wa end}
+    local weapon={inventory_slot_component=ws.slot_component}
+    ext._world={};ext._weapons={[ws.slot]=weapon};ext._unit_data_extension=data
+    local a={_is_local_unit=true,_player_unit=player,_weapon=weapon,_inventory_component={wielded_slot=ws.slot},
+        _action_settings=request.route.contact_settings,_unit_data_extension=data,_world=ext._world,
+        _weapon_extension=ext,_weapon_template=ws.template,_inventory_slot_component=ws.slot_component,
+        _weapon_action_component=reader}
+    request.handler._registered_components={weapon_action={component=wa,running_action=a}}
+    request.input_context25,request.input_fixed_t,request.input_raw25=4,1,request.route.raw_input
+    request.unit,request.at=enemy,1
+    core._ranged_push_observation25=request
+    wa.current_action_name=request.action;wa.start_t=1
+    local start=hooks._reset_sweep_component
+    wa.used_input="action_one_pressed";start(a);assert(not core._sweep_receipt143)
+    wa.used_input=request.input_raw25;wa.action_context_id=1;start(a);assert(not core._sweep_receipt143)
+    request.input_context25=5;data.is_resimulating=true;start(a);assert(not core._sweep_receipt143)
+    data.is_resimulating=false;start(a);assert(core._sweep_receipt143 and not core._ranged_push_observation25)
+    hooks.server_correction_occurred(a);assert(not core._sweep_receipt143)
+    core._ranged_push_observation25=request;start(a)
+    local function hit()return false,nil,3 end
+    local x,y,z=hooks._do_damage_to_unit(hit,a,{},enemy)
+    assert(x==false and y==nil and z==3)
+    hooks._exit_damage_window(a,1.1,1,true)
+    hooks._exit_damage_window(a,1.2,1,false)
+    assert(hooks.finish(yes,a,"action_complete") and not core._sweep_receipt143)
+    core._ranged_push_observation25=request;start(a)
+    assert(hooks.finish(yes,a,"new_interrupting_action") and not core._sweep_receipt143)
+end
 local count=0
 for _,id in ipairs({"stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1_m1","dual_autopistols_p1_m1",
     "autogun_p2_m1","autogun_p2_m2","autogun_p2_m3","ogryn_heavystubber_p1_m1","ogryn_heavystubber_p1_m2","ogryn_heavystubber_p1_m3"}) do
@@ -85,6 +131,11 @@ for _,id in ipairs({"stubrevolver_p1_m1","stubrevolver_p1_m2","galvanic_rifle_p1
     assert(core._sd_ranged_start_current54(ctx,ws,request,value.timing))
     wa.action_context_id=5;assert(not core._sd_ranged_start_current54(ctx,ws,request,value.timing))
     core._ranged_push_request=false;core._ranged_push_context25=nil
+    receipt(request,wa,ws)
     count=count+1
 end
-print("PASS direct Extra vs ordinary fire, independent ownership and late vetoes",count)
+for _,v in ipairs({"natural_terminal","missing_window","target_callback","penetration_stop","other_terminal","unresolved"}) do
+    assert(counts["sweep_receipt143_"..v]==count,v)
+end
+assert(counts.sweep_receipt143_clip_unchanged==count*2 and not counts.sweep_receipt143_window_exit)
+print("PASS direct Extra, late vetoes, native sweep callbacks, correction and terminal",count)
