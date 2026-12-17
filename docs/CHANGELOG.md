@@ -1,3 +1,7 @@
+# offline-142 - REV2 pomiar InformationOverload zamknięty
+
+- Istniejące podsumowania misji obejmują wszystkie kategorie z 8.1. Zamiast dublującego wiersza `docs/COMBAT142.md` zawiera mapę linii logu dla każdej kategorii. Następny krok: osłona przy broni dystansowej.
+
 # offline-142 - REV2 pomiar InformationOverload, część 2a
 
 - Raporty trafień ranged na kliencie (wysyłane przez serwer przez RPC) łączą się z ostatnim dokładnym lokalnym trafieniem tego samego celu i profilu (do 1,5 s) i otrzymują identyfikator strzału z osobnym oznaczeniem pochodzenia. Ścieżka hosta bez zmian. Bez zmian w strzelaniu i decyzjach. Liczniki w podsumowaniu `SMARTDAMAGE44`. Bez testów i weryfikacji w grze.

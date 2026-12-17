@@ -37,6 +37,19 @@ Keep A for native legality, actual risk, focus, authorization and deliberate phy
 * SmartCombatManualOverrides observes the cache before _sa_parse_input, ahead of automatic attack injection. Raw buttons alone cannot prove automation. SmartAbilitiesActionCoordinator.base_snapshot checks the previous same-player physical delegation with current hold, configured melee mode, no new edge or guard latch. SmartAbilitiesPolicy.candidate retains real overrides (A), permits delegated gaps, moves Faith time estimates to ranking (B), and the coordinator admits a fresh legal idle window after sweep. Native incompatibility still yields to the next window. No inference that all MANUAL_OWNER samples were wrong.
 * SmartCombatAbilityCompatibility.equipment_transition12 originally treated the Syringe kind as an unknown graph. Recognize only the selected dedicated item and template in either slot. Keep unknown graph rejection and current handler validation (A). Whip previously lost the ordinary cone when PlayerUnitTalentExtension returned nil for an absent rule. Use the native flat direction, displaced sphere and strict hit dot of ActionDauntlessWhip, including a single immediate or full-resource opportunity. Preserve LOS, shared pool, payment and active state. For Syringe an injured or downed sighted ally must match the close/lunge target finder again before select_lunge_or_use. Existing InputRuntime and NativeSettlement observe native use and return. No self-target fallback. Unit tests cover slots, opportunity and staged inputs, not network healing, full rotations or every talent.
 
+## Measurement map (REV2 8.1)
+
+Per-mission log lines at gameplay exit, read together with InformationOverload. No separate aggregate line: these already cover every category.
+
+| Category | Lines | Auto / manual / unknown |
+|---|---|---|
+| Damage base (IO) | `SMARTDAMAGE44 summary`, `SMARTDAMAGE44 scope=...` | `melee_correlated`, `melee_client_rpc`, `melee_manual`, `ranged_client_rpc`, `ranged_client_unpaired`; per-source `auto_*` |
+| Ranged | `SMARTHIT13`, `SMARTNATIVE146`, `SMARTTRIGGER49`, `SMARTAUTO143_BOUNDARY`, `SMARTMANUAL146` | shot ledger by owner |
+| Melee | `SMARTMELEE NATIVE_REPORT`, `REPORT_SCOPE143`, `DAMAGE_ATTRIBUTION_NEXT11`, `WEAPON_RUNTIME_R3`, `CONTACT43` | `matched_auto`, `client_rpc_auto`, `manual_assist`, unmatched reasons |
+| Defense | `SMARTDODGE58`, `SMARTDEFENSE_NEXT26`, `SMARTDAMAGE44 incidents` | incidents keep `attribution=UNKNOWN` |
+| F/G | `SMARTABILITY NEXT27`, `NEXT26_VETO`, `SMARTFAITH51`, `SMARTTX144` | transactions by strategy |
+| Planner, budget | `SMARTDECISION141 SUMMARY`, `SMARTMELEE BUDGET42` | - |
+
 ## Blocker audit (REV2 0.2, 10.1)
 
 | File / function | Call path | Historical reason | Evidence | Class | Decision | Effect in play |
