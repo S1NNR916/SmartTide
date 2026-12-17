@@ -618,6 +618,26 @@ return function(shared)
         end
         return injected
     end
+    -- REV2 10.1: count why a planned melee special input was refused, per
+    -- mission (frames, not opportunities). Diagnostics only; the reason is
+    -- set by the gates above and was previously never reported.
+    do
+        local special_input_raw146=mod._sms.special_input
+        local function counted146(...)
+            local reason=mod._smart_melee_special_admission146
+            if not (...) and type(reason)=='string' then
+                local rows=mod._smart_melee_special_refusals_rev2
+                if type(rows)~='table' then rows={n=0};mod._smart_melee_special_refusals_rev2=rows end
+                if rows[reason] then rows[reason]=rows[reason]+1
+                elseif rows.n<32 then rows[reason]=1;rows.n=rows.n+1 end
+            end
+            return ...
+        end
+        function mod._sms.special_input(...)
+            mod._smart_melee_special_admission146=nil
+            return counted146(special_input_raw146(...))
+        end
+    end
 
     function mod._sms.push_input(input_cache, lookup, index, now, ws, edge)
         if now < (mod._smart_melee_push_next_t or 0) then return false end

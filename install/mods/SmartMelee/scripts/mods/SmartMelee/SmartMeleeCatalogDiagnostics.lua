@@ -170,6 +170,11 @@ return function(shared)
             mod:info('SMARTMELEE TRIGGER_DENY_REV2 reason=%s top=%s no_plan=%s',tostring(reason),
                 top_rev2(trigger.blocked,10),top_rev2(trigger.plan_reasons142,6))
             if reason~='mod-unload' then trigger.blocked={};trigger.plan_reasons142=nil end
+            local refusals=mod._smart_melee_special_refusals_rev2
+            local rows={}
+            if type(refusals)=='table' then for k,v in pairs(refusals) do if k~='n' then rows[k]=v end end end
+            mod:info('SMARTMELEE SPECIAL_REFUSAL_REV2 reason=%s frames_top=%s',tostring(reason),top_rev2(rows,10))
+            if reason~='mod-unload' then mod._smart_melee_special_refusals_rev2=nil end
         end
         local services=mod.smart_runtime_services
         local budget=services and services.budget

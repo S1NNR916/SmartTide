@@ -30,13 +30,14 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | P0-D source review closed: Mutant nonlocal and proximity-horde paths already covered by `486fa97`; audit rows added. Remaining defense questions need the next live log |
 | (this commit) | P0-E source review: no artificial blocker in shooter ranking; FOV / rear360 gates are user settings (A); `counter_shots` is telemetry of an unused trigger route (C); semi/single hold already in `12c716d`. Audit rows added |
 | (this commit) | P0-C: automatic melee deny reasons and no-plan reasons now logged per mission (`SMARTMELEE TRIGGER_DENY_REV2`); source review found no provable artificial gate without these data |
+| (this commit) | P0-F: melee special refusal reasons counted per mission (`SMARTMELEE SPECIAL_REFUSAL_REV2`); arc-maul deactivation reviewed (justified, no oscillation) |
 
 ## REV2 - remaining
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
 1. P0-C 4, 4.1 and P0-A 2: fix the dominant melee deny / no-plan gates once `SMARTMELEE TRIGGER_DENY_REV2` from a live log names them (REV2 log: veto 76 / 43, no turn 78 / 9, camera assist 14 / 0, sensor empty 2040 / 3264, R8 eligibility 0). `204c13c` already covered point-blank acquisition.
-2. P0-F 7: special usage and persistence beyond chainsword and Crowbar.
+2. P0-F 7: fix dominant special refusals once `SMARTMELEE SPECIAL_REFUSAL_REV2` names them; then check each family in `docs/specials142.csv` for a deactivation path other than the arc maul (search `toggle_special`, `special_active` writes in SmartMelee) to confirm no unjustified OFF.
 3. P0-B 3: remaining Sister abilities and talents only after basic combat is confirmed (11.7); check other classes for regression.
 4. P0-G 8, 8.1: stalls only where a Smart-mod cause is shown; SmartRecoil only on a concrete problem.
 5. Documentation required by 0.2, 10.1 and 11.2-11.4: blocker audit table and per-area changes in `docs/COMBAT142.md`, including commits `204c13c`..`de39294`; logging of key failures (10.1) without per-frame spam.
@@ -45,6 +46,6 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 
 ## Next step
 
-Source-only analysis has reached the point where the remaining P0 items (melee deny gates, defense dodge rejections, rear360 refusals) need a new live log. Recommended: hand the current `install/` to the user for a live session with InformationOverload (REV2 11.6), after the user decides whether the installation manifest / package should be regenerated (item 8, explicit command only). Without a new log, continue with item 2 (P0-F melee specials beyond chainsword and Crowbar) from source.
+Without a new live log: item 2 second half - search SmartMelee for other automatic special deactivation or re-toggle paths (`toggle_special`, `special_active`, `deactivat`) beyond `arc_should_deactivate`, and confirm each is justified per REV2 7; then item 4 (P0-G) only if a Smart-mod stall cause is visible in source. With a new live log: start from `TRIGGER_DENY_REV2` and `SPECIAL_REFUSAL_REV2`.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

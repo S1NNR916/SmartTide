@@ -1,3 +1,7 @@
+# offline-142 - REV2 speciale melee: powody odmowy w podsumowaniu misji
+
+- Nowa linia `SMARTMELEE SPECIAL_REFUSAL_REV2` na koniec misji: najczęstsze powody, dla których zaplanowany special melee nie został uruchomiony (wcześniej nigdzie nie raportowane). Wyłączanie trybu łuku maula sprawdzone: tylko po okresie spokoju, bez oscylacji. Bez zmian w decyzjach, bez testów.
+
 # offline-142 - REV2 melee: powody odrzuceń w podsumowaniu misji
 
 - Nowa linia `SMARTMELEE TRIGGER_DENY_REV2` na koniec misji: 10 najczęstszych powodów, dla których automatyczny atak wręcz nie zadziałał, oraz powody braku planu. Wcześniej dostępne tylko komendą konsoli. Bez zmian w decyzjach. Kolejne poprawki melee wymagają nowego logu z gry.
