@@ -190,7 +190,11 @@ local function install_skull_receipts(mod, deps)
 
     -- One synchronous observation scope shared by the existing order and tag owners.
     -- The callback must still qualify its own native terminal.
-    mod:hook("StatsManager", "record_private", function(func, manager, event, player, ...)
+    -- R8 audit: shared with another record_private owner of this mod.
+    local record_private_r8=type(mod._spc_hook_chain_r8)=="function" and function(fn)
+        return mod._spc_hook_chain_r8("StatsManager","record_private","skull_objective15",fn)
+    end or function(fn) return mod:hook("StatsManager","record_private",fn) end
+    record_private_r8(function(func, manager, event, player, ...)
         local scope=mod._skull_objective_scope15
         if not scope or scope.player~=player or scope.event~=event or scope.recorded
             or scope.argument~=(...) then return func(manager,event,player,...) end

@@ -12,6 +12,33 @@ if mod:get(AUTO102_MARKER) ~= true then
     mod:set(AUTO102_MARKER, true, false)
 end
 mod._smart_refactor_v47 = {owner="SmartPetCommander", sections=11}
+-- R8 audit (live log 2026-12-17): two modules hook StatsManager.record_private
+-- under this DMF identity. DMF keeps one hook per mod and function, so the
+-- later registration replaced the earlier one. One DMF hook now calls every
+-- registered wrapper in registration order. Pass the class by name.
+mod._spc_hook_chain_reg_r8 = nil
+function mod._spc_hook_chain_r8(class, method, key, fn)
+    local reg = mod._spc_hook_chain_reg_r8
+    if not reg then reg = {}; mod._spc_hook_chain_reg_r8 = reg end
+    local id = tostring(class) .. "|" .. tostring(method)
+    local entry = reg[id]
+    if not entry then
+        local order, fns = {}, {}
+        entry = { order = order, fns = fns }
+        reg[id] = entry
+        mod:hook(class, method, function(func, ...)
+            local n = #order
+            local function step(i, ...)
+                if i > n then return func(...) end
+                return fns[order[i]](function(...) return step(i + 1, ...) end, ...)
+            end
+            return step(1, ...)
+        end)
+    end
+    if not entry.fns[key] then entry.order[#entry.order + 1] = key end
+    entry.fns[key] = fn
+    return true
+end
 do
     local install = mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext")
     assert(type(install)=="function", "SmartPetCommander section SmartPetConfigAndContext missing")

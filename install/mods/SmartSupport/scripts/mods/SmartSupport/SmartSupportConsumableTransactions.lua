@@ -61,8 +61,15 @@ parts[9] = function(shared)
         end
     end
 
-    if CLASS and CLASS.ActionHandler and CLASS.ActionHandler.start_action then
-        mod:hook_safe(CLASS.ActionHandler, "start_action", action_handler_hook)
+    -- R8 audit (live log 2026-12-17): CLASS.ActionHandler did not exist yet
+    -- when this part ran, so this observer was never registered (no crate /
+    -- stimm action confirmation). Register by class name so DMF delays it
+    -- until the class exists, through the Core multiplexer: SmartAbilities
+    -- hooks the same function under this DMF identity.
+    if type(mod._smart_hook_mux146) == "function" then
+        mod._smart_hook_mux146("hook_safe", "ActionHandler", "start_action", "support_consumables", action_handler_hook)
+    else
+        mod:hook_safe("ActionHandler", "start_action", action_handler_hook)
     end
     local evidence = mod.smart_damage44
     if evidence and evidence.subscribe then

@@ -4461,7 +4461,12 @@ function M.install(mod)
     mod._sa_settlement19=api
     -- The native handler is the existing selected-action boundary. This
     -- preserves class-copy semantics and direct finish-paid ability calls.
-    mod:hook("ActionHandler","start_action",function(func,handler,id,objects,name,params,settings,raw,t,transition,conditions,automatic,...)
+    -- R8 audit: SmartSupport observes the same function under this DMF
+    -- identity; register through the Core multiplexer (one DMF hook).
+    local start_action_r8=mod._smart_hook_mux146 and function(fn)
+        return mod._smart_hook_mux146("hook","ActionHandler","start_action","abilities_activation",fn)
+    end or function(fn) return mod:hook("ActionHandler","start_action",fn) end
+    start_action_r8(function(func,handler,id,objects,name,params,settings,raw,t,transition,conditions,automatic,...)
         local returning=guarded(children12.select_return,handler,id,objects,name,settings,raw,t,transition,automatic)
         local r,tx=guarded(activation_select,mod,handler,id,objects,name,settings,raw,t,transition,automatic)
         func(handler,id,objects,name,params,settings,raw,t,transition,conditions,automatic,...)

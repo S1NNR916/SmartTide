@@ -518,7 +518,11 @@ return function(shared)
             end
         end
     end)
-    mod:hook("StatsManager","record_private",function(func,manager,event,player,...)
+    -- R8 audit: shared with another record_private owner of this mod.
+    local record_private_r8=type(mod._spc_hook_chain_r8)=="function" and function(fn)
+        return mod._spc_hook_chain_r8("StatsManager","record_private","doctrine_penance15",fn)
+    end or function(fn) return mod:hook("StatsManager","record_private",fn) end
+    record_private_r8(function(func,manager,event,player,...)
         local stamp=mod._auto_doctrine_receipt
         local owned=event=="hook_kill" and stamp and stamp.penance_kill15
         local kill=owned and (...)

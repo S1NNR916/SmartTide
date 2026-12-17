@@ -5,50 +5,55 @@ local mod = get_mod("SmartCombatCore")
 -- Invalidate the previous generation before any potentially failing installer.
 mod._startup_ready39 = nil
 local startup_generation39 = {}
--- R6 live log 2026-12-17: SmartMelee and SmartAbilities run under this DMF
--- identity, and DMF keeps ONE hook per mod, function and hook type: a later
--- registration replaces the earlier handler. ActionShootHitScan / Pellets /
--- Projectile `_shoot` (IO shot pairing vs Veteran stance / projectile
--- settlement) and DefaultPlayerOrientation.pre_update (Shivs view vs F/G
--- view) silently lost one handler. Every shared function now gets one DMF
--- hook that calls all registered handlers in registration order.
+-- R6 live log 2026-12-17: SmartMelee, SmartAbilities, SmartDefense and
+-- SmartSupport modules run under this DMF identity. DMF keeps ONE hook per
+-- mod and function, whatever its type (dmf hooks.lua create_hook): a later
+-- registration of the same type replaces the earlier handler, and one of a
+-- different type is dropped. ActionShootHitScan / Pellets / Projectile
+-- `_shoot` and DefaultPlayerOrientation.pre_update silently lost a handler
+-- (R6); ActionHandler.start_action had a `hook` (ability settlement) and a
+-- `hook_safe` (consumable confirmation) owner (R8 audit). Every shared
+-- function now gets one DMF `hook` that runs the wrapping handlers in
+-- registration order, then the observers, with the original arguments.
 -- kind: "hook" (fn(func,...) wraps the next handler) or "hook_safe" (fn(...)).
+-- Pass the class by name: the registry key is the class name and method.
 -- A re-executed Core file re-registers every owner; DMF replaces the same
 -- identity's dispatcher, so the registry starts empty for this generation.
 mod._smart_hook_mux_reg146 = nil
 function mod._smart_hook_mux146(kind, class, method, key, fn)
     local reg = mod._smart_hook_mux_reg146
     if not reg then reg = {}; mod._smart_hook_mux_reg146 = reg end
-    local id = kind .. "|" .. tostring(class) .. "|" .. tostring(method)
+    local id = tostring(class) .. "|" .. tostring(method)
     local entry = reg[id]
     if not entry then
-        local order, fns, warned = {}, {}, {}
-        entry = { order = order, fns = fns }
+        local order, fns, safe_order, safe_fns, warned = {}, {}, {}, {}, {}
+        local unpack_r8 = unpack or table.unpack
+        local function pack_r8(...) return { n = select("#", ...), ... } end
+        entry = { order = order, fns = fns, safe_order = safe_order, safe_fns = safe_fns }
         reg[id] = entry
-        if kind == "hook_safe" then
-            mod:hook_safe(class, method, function(...)
-                for i = 1, #order do
-                    local name = order[i]
-                    local ok, err = pcall(fns[name], ...)
-                    if not ok and (warned[name] or 0) < 3 then
-                        warned[name] = (warned[name] or 0) + 1
-                        mod:warning("SMARTHOOKMUX146 %s handler %s: %s", id, tostring(name), tostring(err))
-                    end
+        mod:hook(class, method, function(func, ...)
+            local n = #order
+            local function step(i, ...)
+                if i > n then return func(...) end
+                return fns[order[i]](function(...) return step(i + 1, ...) end, ...)
+            end
+            if #safe_order == 0 then return step(1, ...) end
+            local r = pack_r8(step(1, ...))
+            for i = 1, #safe_order do
+                local name = safe_order[i]
+                local ok, err = pcall(safe_fns[name], ...)
+                if not ok and (warned[name] or 0) < 3 then
+                    warned[name] = (warned[name] or 0) + 1
+                    mod:warning("SMARTHOOKMUX146 %s handler %s: %s", id, tostring(name), tostring(err))
                 end
-            end)
-        else
-            mod:hook(class, method, function(func, ...)
-                local n = #order
-                local function step(i, ...)
-                    if i > n then return func(...) end
-                    return fns[order[i]](function(...) return step(i + 1, ...) end, ...)
-                end
-                return step(1, ...)
-            end)
-        end
+            end
+            return unpack_r8(r, 1, r.n)
+        end)
     end
-    if not entry.fns[key] then entry.order[#entry.order + 1] = key end
-    entry.fns[key] = fn
+    local order, fns = entry.order, entry.fns
+    if kind == "hook_safe" then order, fns = entry.safe_order, entry.safe_fns end
+    if not fns[key] then order[#order + 1] = key end
+    fns[key] = fn
     return true
 end
 function mod._native_action_context_max39()

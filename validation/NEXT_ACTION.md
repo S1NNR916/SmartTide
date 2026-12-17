@@ -6,6 +6,13 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - whole Smart family audit (R8)
+
+User command: "Check the whole Smart family. Hooks, blockers etc. Then continue the tasks."
+- Audit every Smart* mod for hook defects (DMF identity collisions, registrations that never apply) and for artificial blockers / unjustified vetoes; fix what is provably wrong, keep real native limits, real risk and deliberate manual control.
+- Then continue the current plan (WORK_STATE next step).
+- Everything else in this file stays binding.
+
 ### 2026-12-17 - live log feedback (R6)
 
 User feedback with the second live log after REV2 (shooting range + fm_cargo, Sister with crossbow_p1_m1 + chainsword_2h_p2_m1, buff drone F + Syringe G):

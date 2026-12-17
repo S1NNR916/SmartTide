@@ -1,3 +1,11 @@
+# offline-142 - R8: audyt hooków całej rodziny Smart
+
+- DMF trzyma jeden hook na mod i funkcję, niezależnie od typu: ponowna rejestracja tego samego typu zastępuje poprzednią, a innego typu jest odrzucana. Sprawdzone wszystkie rejestracje Smart* według faktycznej tożsamości DMF oraz linie `Hooking` z obu logów z 2026-12-17.
+- SmartSupport: obserwator `ActionHandler.start_action` (potwierdzenie rozłożenia skrzynki, użycia stimma i użycia zdolności) nigdy się nie rejestrował, bo przy ładowaniu klasa jeszcze nie istniała. Teraz rejestracja po nazwie klasy (DMF ją odracza) przez multiplekser Core, wspólnie z rozliczeniem aktywacji SmartAbilities na tej samej funkcji.
+- Multiplekser Core: jeden hook DMF na klasę i metodę, z wrapperami i obserwatorami w kolejności rejestracji.
+- SmartPetCommander: dwa hooki `StatsManager.record_private` - drugi zastępował pierwszy (dowód kill dla doktryny Arbites). Teraz oba działają przez wspólny łańcuch.
+- SmartAiming: beczki wybuchowe są natywnymi komponentami (`Components`), nie klasami, więc hook po nazwie czekał całą sesję i żadna beczka nie trafiała do celowania. Teraz hook na tabeli komponentu albo przez `hook_require`. Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycja 12: lejek uderzenia kolbą Boltera i Bolt pistola w logu
 
 - Ścieżka bezpośredniego uderzenia (Bolter, Bolt pistol `action_push`) prześledzona w kodzie od oferty do potwierdzenia: oferta, żądanie, zapis wejścia w Core, natywny start `ActionSweep` w nowym kontekście akcji, potwierdzenie (`sweep_receipt143`) z kontaktem, końcem okna obrażeń, zakończeniem akcji i stanem magazynka. Hooki `ActionSweep` pod tożsamością Core nie mają duplikatów, które DMF by po cichu zastąpił.

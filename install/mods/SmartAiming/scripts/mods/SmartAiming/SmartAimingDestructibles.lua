@@ -688,16 +688,36 @@ function M.install(shared)
     -- Explosive props have a separate native component instead of PropData.
     -- Defaults apply only to new settings. Existing saved choices are retained.
     -- Native current effect and team/benefit checks remain required.
-    for _,class in ipairs({'Explosive','ExplosiveOnImpact'}) do
-        local hook_ok,hook_err=pcall(mod.hook_safe,mod,class,'init',function(ext,unit)
-            local t=ext and ext._explosion_template
-            local name=t and t.name
-            if name=='explosive_barrel' or name=='fire_barrel' then
-                G:register(unit or ext._unit,name,t)
+    -- R8 audit (live log 2026-12-17): these are native components
+    -- (scripts/components/components.lua `component()` stores them in the
+    -- global Components table), not CLASS entries, so the hook by name stayed
+    -- delayed for the whole session and no barrel was registered. Hook the
+    -- component table itself, or its file once the game requires it.
+    local function barrel_init88(ext,unit)
+        local t=ext and ext._explosion_template
+        local name=t and t.name
+        if name=='explosive_barrel' or name=='fire_barrel' then
+            G:register(unit or ext._unit,name,t)
+        end
+    end
+    for _,spec in ipairs({{'Explosive','scripts/components/explosive'},
+        {'ExplosiveOnImpact','scripts/components/explosive_on_impact'}}) do
+        local class,path=spec[1],spec[2]
+        local function apply_r8(tbl)
+            if type(tbl)~='table' or type(tbl.init)~='function' then return end
+            local hook_ok,hook_err=pcall(mod.hook_safe,mod,tbl,'init',barrel_init88)
+            if not hook_ok and mod.warning then
+                mod:warning('HOTFIX88: native optional barrel hook unavailable (%s): %s',class,tostring(hook_err))
             end
-        end)
-        if not hook_ok and mod.warning then
-            mod:warning('HOTFIX88: native optional barrel hook unavailable (%s): %s',class,tostring(hook_err))
+        end
+        local components=rawget(_G,'Components')
+        local tbl=type(components)=='table' and components[class] or nil
+        if tbl then apply_r8(tbl)
+        elseif type(mod.hook_require)=='function' then
+            local ok,err=pcall(mod.hook_require,mod,path,apply_r8)
+            if not ok and mod.warning then
+                mod:warning('HOTFIX88: native optional barrel hook unavailable (%s): %s',class,tostring(err))
+            end
         end
     end
     return G
