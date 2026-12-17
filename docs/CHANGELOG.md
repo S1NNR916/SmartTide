@@ -5,7 +5,7 @@
 # offline-142 - REV2 pomiar InformationOverload, część 1
 
 - Raporty obrażeń melee na kliencie przychodzą z serwera przez RPC, poza synchronicznym zakresem kontaktu, więc wszystkie pozostawały nieprzypisane. Teraz łączą się z ostatnim dokładnym lokalnym kontaktem (ten sam cel, profil i epoka, do 1,5 s) z osobnym oznaczeniem pochodzenia. Niejednoznaczne przypadki pozostają nieznane. Bez zmian w decyzjach walki i w InformationOverload.
-- Podsumowania misji `SMARTDAMAGE44` i `SMARTMELEE REPORT_SCOPE143` pokazują trafienia automatu z RPC klienta i ręczne. Pierwszy wiersz audytu blockerów w `docs/COMBAT142.md`. Bez testów i weryfikacji w grze.
+- Podsumowania misji `SMARTDAMAGE44` i `SMARTMELEE REPORT_SCOPE143` pokazują trafienia automatu z RPC klienta i ręczne. Pierwszy wiersz audytu blockerów w `docs/COMBAT142.md`. Bez testów i weryfikacji w grze. Ta sama luka dotyczy raportów ranged na kliencie: następny krok.
 
 # offline-142 - REV2 i organizacja repozytorium
 
