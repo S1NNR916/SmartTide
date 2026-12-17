@@ -1,3 +1,7 @@
+# offline-142 - DEV27 R01-CONTACT: uderzenie Boltera i Bolt pistola w porównaniu kontaktu
+
+- Bolter (p1 m1/m2) i Bolt pistol (p1 m1/m2) dołączają do istniejącego porównania "zwykły strzał z biodra vs natywne uderzenie" (te same bramki co rewolwer, Galvanic i dual-autopistole: dopuszczony start, profil uderzenia, powrót do strzału, ten sam cel). Porównanie działa tylko, gdy eksplozja pocisku nie może się uzbroić w zasięgu kontaktu (natywnie od 5 m razy mnożnik z talentów), bo zwykły strzał nie wycenia tej eksplozji. Phosphor pozostaje poza porównaniem (podpalenie zwykłego strzału nie jest wyceniane). Whip dual-autopistoli i uderzenie Galvanic sprawdzone z 1.14.3, latarka Galvanic nie jest trasą kontaktu. Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT: natywne pchnięcie broni dystansowej (Flamer)
 
 - Geometria pchnięcia z broni dystansowej (Flamer i każda broń z natywnym `push`) odpowiada natywnemu PushAttack: cel w kącie wewnętrznym lub zewnętrznym (każdy z własnym modyfikatorem), a przy słabym pchnięciu (stamina poniżej kosztu) bez sprawdzania kąta. Wcześniej cel poza kątem zewnętrznym był odrzucany, choć gra by go trafiła. Pchnięcie nie jest wyceniane jako obrażenia ani oferowane jako atak ofensywny. Nowa linia `SMARTPUSH_BRANCH27`. Trasy Staffów i Lasguna P2 sprawdzone z 1.14.3 - bez zmian. Nic nie jest potwierdzone w grze.

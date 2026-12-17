@@ -49,7 +49,7 @@ Source changes only; none verified in game. Commit messages carry the details.
 | P0-A manual priority | `5dbe292` | Guard, camera and reload yield to deliberate sprint edges |
 | P0-E aiming | `12c716d` | Single-shot aim held through native emission; current threats ahead of optional scans |
 | P0-F specials | `38c265c`, `20615ea`, `2afb82a`, `de39294`, `bd890e1` | Crowbar route and verified flag change; activation and toggle observed through the real read proxy; chainsword activation primed into held special sweeps; per-mission special refusal reasons |
-| Archived queue DEV27 R01-CONTACT | (this commit) | Native ranged push geometry follows inner/outer half-angles and the native weak push; `SMARTPUSH_BRANCH27` per mission. Staff and Lasgun P2 held light/heavy routes re-checked against 1.14.3, already exact since `98acd21` |
+| Archived queue DEV27 R01-CONTACT | `96fc29d`, (this commit) | Native ranged push geometry follows inner/outer half-angles and the native weak push; `SMARTPUSH_BRANCH27` per mission. Staff and Lasgun P2 held light/heavy routes re-checked against 1.14.3, already exact since `98acd21`; Bolter / Bolt pistol bash join the direct hip-shot vs contact comparison while the bolt-shell explosion cannot arm at contact; Phosphor whip kept out (unpriced burn) |
 | P0-G / 8.1 measurement | `94cd4c6`, `b013cf1`, `d1c6007` | Client melee and ranged damage reports paired with recent exact local contacts; measurement map |
 
 ## Measurement map (REV2 8.1)

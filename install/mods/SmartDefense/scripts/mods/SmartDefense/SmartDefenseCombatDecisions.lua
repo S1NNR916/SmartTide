@@ -2293,7 +2293,12 @@ parts[4] = function(shared)
         local held=p3 and request and request.stage=="hold" and request.route and request.route.kind=="windup"
             and request.normal49 and request.normal49.direct143 and request.route.start_action==ws.action_name
         return (held or ws.action_name=="none") and ws.slot_component and ws.slot_component.special_active==false
+            -- DEV27: Bolter / Bolt pistol action_push is a damaging native
+            -- bash sweep (autogun_weapon_special_bash / boltpistol_weapon_special)
+            -- with a direct shoot_pressed return chain. Phosphor whip stays
+            -- out: its ordinary shot carries an unpriced burn effect.
             and (p3 or id=="stubrevolver_p1_m1" or id=="stubrevolver_p1_m2" or id=="galvanic_rifle_p1_m1"
+                or id=="bolter_p1_m1" or id=="bolter_p1_m2" or id=="boltpistol_p1_m1" or id=="boltpistol_p1_m2"
                 or id=="dual_autopistols_p1_m1" or id=="autogun_p2_m1" or id=="autogun_p2_m2" or id=="autogun_p2_m3"
                 or id=="ogryn_heavystubber_p1_m1" or id=="ogryn_heavystubber_p1_m2" or id=="ogryn_heavystubber_p1_m3")
     end
@@ -2408,6 +2413,24 @@ parts[4] = function(shared)
                 elseif not timing.route.offense_only49 then return end
                 local reach=mod._sms.reach20:action(timing.settings,ws.template)
                 if not positive49(reach) or not pos or not fwd then return nil end
+                if direct then
+                    -- DEV27 R01-CONTACT: bolt shells (Bolter, Bolt pistol) add a
+                    -- hitmass/penetration explosion once the native hit distance
+                    -- reaches explosion_arming_distance * its stat multiplier
+                    -- (hit_scan.lua). The ordinary estimate does not price that
+                    -- explosion, so compare only while it cannot arm at contact.
+                    local fc=shot and shot.fire_configuration
+                    local hs=fc and fc.hit_scan_template
+                    local dcfg=hs and hs.damage
+                    local arming=type(dcfg)=="table" and dcfg.explosion_arming_distance or nil
+                    if arming~=nil then
+                        local buff=ScriptUnit.has_extension(ctx.unit,"buff_system")
+                        local st=buff and buff:stat_buffs()
+                        local m=st and st.explosion_arming_distance_multiplier or 1
+                        if not positive49(arming) or type(m)~="number" or m~=m or m<0
+                            or arming*m<=reach+1 then return nil end
+                    end
+                end
                 local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
                 if not status or status.unit~=hint.unit or status.geometry22~="A" or status.first_surface22~=true
                     or not status.hit_zone or stop() then return nil end

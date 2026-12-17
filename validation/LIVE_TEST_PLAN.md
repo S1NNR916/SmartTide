@@ -14,6 +14,7 @@ For the user's next live session after an explicitly requested package. Nothing 
 | 8 | Mutant / Trapper, also with stale `target_me` | Decision from current native state, no false success, no spam | `SMARTDODGE58` (`not_local`, disabler retries) |
 | 8a | Hound targeting the player, ranged weapon held | Native push used even with dodge available | `ranged_push_requests` |
 | 8c | Flamer (and other ranged push weapons) against an ordinary horde swing, once with full and once with drained stamina, target slightly off-center | Native push used; with low stamina a weak push still fires on units at the side | `ranged_push_requests`, `SMARTPUSH_BRANCH27` (inner / outer / weak) |
+| 8d | Bolter or Bolt pistol, single ordinary enemy at bash range, no physical input | Native bash chosen only when it finishes the target sooner than hip shots, then return to shooting | `SMARTDEFENSE` `sweep_contact_offer143`, `sweep_receipt143_*` |
 | 8b | Poxburster | Effective legal push, follow-up reaction to the blast, damage limited when no safe reaction exists, team not exposed | `SMARTDEFENSE_NEXT26`, `SMARTDAMAGE44 incidents` |
 | 9 | Sister Whip and Syringe, both F/G layouts | Legal native start and settlement, real Faith balance, correct return; other classes not regressed | `SMARTABILITY NEXT27`, `NEXT26_VETO`, `SMARTFAITH51`, `SMARTTX144`, `ordinary_budget_guard_rev2` |
 | 10 | Special active, brief target loss, plan change, block / dodge | Special stays on; justified mode change still works; no oscillation | `SPECIAL_REFUSAL_REV2` |
