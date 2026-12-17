@@ -981,6 +981,11 @@ parts[2] = function(shared)
             tonumber(st.guard_release_threat_return) or 0, tonumber(st.guard_release_native_stale) or 0,
             tonumber(st.guard_release_scan_lost) or 0,tostring(mod._sd_block_cancel146 or "-")
         )
+        mod:info("SMARTPUSH_BRANCH27 [%s] ranged_push_req=%d inner=%d outer=%d weak=%d stamina_unknown=%d sweep_route=%d effect=UNKNOWN",
+            tostring(reason or "mission-exit"),tonumber(st.ranged_push_requests) or 0,
+            tonumber(st.ranged_push_branch27_inner) or 0,tonumber(st.ranged_push_branch27_outer) or 0,
+            tonumber(st.ranged_push_branch27_weak) or 0,tonumber(st.ranged_push_branch27_unknown) or 0,
+            tonumber(st.ranged_push_branch27_route) or 0)
         local cover=mod._sd_cover72 and mod._sd_cover72.stats or {}
         mod:info("SMARTCOVER72 [%s] probes=%d blocked_samples=%d suppressed=%d confirm_wait=%d cache=%d unknown=%d budget=%d camera_fov_gate=false",
             tostring(reason or "mission-exit"), tonumber(cover.probes) or 0,
@@ -2565,7 +2570,29 @@ parts[4] = function(shared)
             local stats = buff and buff:stat_buffs()
             local modifier = stats and stats.outer_push_angle_modifier or 1
             if type(modifier) ~= "number" or modifier ~= modifier or modifier < 0 or modifier == math.huge then return false end
-            if Vector3.length(direction) >= 0.05 and _angle_between(direction, forward) > outer * modifier then return false end
+            -- DEV27 R01-CONTACT: PushAttack.push hits a unit inside the inner
+            -- OR the outer half-angle (each with its own stat modifier), and a
+            -- weak push (current stamina below the weapon push cost) applies
+            -- the outer profile to every overlapped unit without an angle test.
+            -- The branch is recorded for telemetry only; no damage is credited
+            -- to a push and no new veto is added here.
+            local inner = settings.inner_push_rad
+            local inner_modifier = stats and stats.inner_push_angle_modifier or 1
+            local half = outer * modifier
+            if type(inner) == "number" and inner == inner and inner >= 0 and inner < math.huge
+                and type(inner_modifier) == "number" and inner_modifier == inner_modifier
+                and inner_modifier >= 0 and inner_modifier < math.huge then
+                half = math.max(half, inner * inner_modifier)
+            else
+                inner = nil
+            end
+            -- Lua's and/or cannot carry false: call explicitly.
+            local weak
+            if type(mod._sd_ranged_push_weak27) == "function" then weak = mod._sd_ranged_push_weak27(ctx, stats) end
+            local angle = Vector3.length(direction) >= 0.05 and _angle_between(direction, forward) or 0
+            if weak ~= true and angle > half then return false end
+            timing.push_branch27 = weak == true and "weak" or weak == nil and "unknown"
+                or inner and angle <= inner * inner_modifier and "inner" or "outer"
             if not _geometry_clear(push_position, epos) then return false end
             local wm = Managers.world
             if not wm or not wm:has_world("level_world") then return false end
@@ -4109,6 +4136,29 @@ parts[12] = function(shared)
         return push, block, minimum_push
     end
 
+    -- DEV27 R01-CONTACT: native ActionPush._push weak_push predicate for the
+    -- currently wielded weapon (ranged included): current stamina below
+    -- stamina_template.push_cost * push_cost_multiplier (missing template or
+    -- cost means math.huge, i.e. always weak). nil when stamina is unknown.
+    function mod._sd_ranged_push_weak27(ctx, stats)
+        if not ctx or not ctx.unit or type(mod._sd_read_stamina) ~= 'function' then return nil end
+        local ok, weak = pcall(function()
+            local weapon = ScriptUnit.has_extension(ctx.unit, 'weapon_system')
+            if not weapon or type(weapon.stamina_template) ~= 'function' then return nil end
+            local template = weapon:stamina_template()
+            local raw = type(template) == 'table' and template.push_cost or math.huge
+            local multiplier = type(stats) == 'table' and stats.push_cost_multiplier or 1
+            if type(raw) ~= 'number' or raw ~= raw or type(multiplier) ~= 'number'
+                or multiplier ~= multiplier or multiplier < 0 or multiplier == math.huge then return nil end
+            local sample = mod._sd_read_stamina(ctx.unit, _now())
+            local current = sample and sample.value
+            if type(current) ~= 'number' or current ~= current or current < 0 or current == math.huge then return nil end
+            return current < raw * multiplier
+        end)
+        if not ok then return nil end
+        return weak
+    end
+
     -- Reserve only for a current stamina-based defensive obligation. nil
     -- means a relevant cost is unknown; it does not disable ordinary defense.
     function mod._sd_stamina_reserve_need(ctx, ws, now, counter_target, profile)
@@ -4598,6 +4648,7 @@ parts[14] = function(shared)
         mod._ranged_push_context25=request
         mod._ranged_push_next_t=now+CFG.RANGED_PUSH_POST_LOCK
         mod._sd_bump("ranged_push_requests")
+        mod._sd_bump("ranged_push_branch27_"..(timing.push_branch27 or "route"))
         mod._sd_trace23('DEFENSE_PLANNED',rec,'PUSH','native-ranged-push-window',{core_input='NOT_REQUESTED'})
         _dbg("ranged emergency push for %s TTI=%.2f",tostring(rec.name),rec.tti or -1)
         return true

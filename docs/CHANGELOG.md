@@ -1,3 +1,7 @@
+# offline-142 - DEV27 R01-CONTACT: natywne pchnięcie broni dystansowej (Flamer)
+
+- Geometria pchnięcia z broni dystansowej (Flamer i każda broń z natywnym `push`) odpowiada natywnemu PushAttack: cel w kącie wewnętrznym lub zewnętrznym (każdy z własnym modyfikatorem), a przy słabym pchnięciu (stamina poniżej kosztu) bez sprawdzania kąta. Wcześniej cel poza kątem zewnętrznym był odrzucany, choć gra by go trafiła. Pchnięcie nie jest wyceniane jako obrażenia ani oferowane jako atak ofensywny. Nowa linia `SMARTPUSH_BRANCH27`. Trasy Staffów i Lasguna P2 sprawdzone z 1.14.3 - bez zmian. Nic nie jest potwierdzone w grze.
+
 # offline-142 - P1 Horde Awareness: wspólny kontekst hordy
 
 - SmartCombatCore odczytuje natywne zapowiedzi hordy (pre-stinger i stinger z HordePacing, host i klient) i udostępnia fazy: zapowiedź, zbliżanie, obecność, koniec, wygaśnięcie. Nowa linia `SMARTHORDE_REV2` na koniec misji. SmartAbilities używa kontekstu tylko do rozstrzygania remisów między zdolnościami grupowymi, które już mają bieżący powód; nic nie jest blokowane ani odkładane. Nic nie jest potwierdzone w grze.
