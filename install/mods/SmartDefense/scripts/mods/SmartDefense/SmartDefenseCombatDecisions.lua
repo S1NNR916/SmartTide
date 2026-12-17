@@ -906,6 +906,16 @@ parts[2] = function(shared)
             tonumber(st.gauntlet_contact_input49) or 0,tonumber(st.gauntlet_contact_native_start49) or 0,
             tonumber(st.gauntlet_receipt50_started) or 0,tonumber(st.gauntlet_native_start_unobserved49) or 0,
             table.concat(tpl27,","))
+        -- DEV27 22 / C01: owned HOLD kept over a budget-deferred comparison,
+        -- and how a held route ended without a release (native cancel proof
+        -- or an unqualified handoff). None of these is a hit.
+        mod:info("SMARTCONTACT_HOLD27 [%s] bash[deferred=%d cancel=%d cancel_observed=%d handoff=%d] gauntlet[deferred=%d cancel=%d cancel_observed=%d handoff=%d forced_start=%d]",
+            tostring(reason or "mission-exit"),
+            tonumber(st.bash_hold_deferred27) or 0,tonumber(st.bash_cancel143) or 0,
+            tonumber(st.bash_cancel_observed143) or 0,tonumber(st.bash_handoff_unqualified143) or 0,
+            tonumber(st.gauntlet_hold_deferred27) or 0,tonumber(st.gauntlet_cancel_native49) or 0,
+            tonumber(st.gauntlet_cancel_observed49) or 0,tonumber(st.gauntlet_handoff_unqualified49) or 0,
+            tonumber(st.gauntlet_contact_forced_start49) or 0)
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
@@ -2383,13 +2393,17 @@ parts[4] = function(shared)
             ordinary_ready52=ordinary_ready,contact_ready52=ready,ordinary_hit52=ordinary_hit,contact_hit52=finish}
     end
     function mod._sd_contact_offer49(ctx,ws,now,request,timing)
+        mod._sd_contact_deferred49=nil
         local direct=ws and direct_contact143(ws,request)
         if not ctx or not ws or (not direct and ws.template_name~="ogryn_gauntlet_p1_m1") or ws.slot~="slot_secondary"
             or ws.reload_protected19 or ws.reloading or not mod._sd_contact_safe49(now) then return nil end
         local aim=get_mod("SmartAiming")
         local api=mod.smart_api
         if not aim or not api or not api.run_family_optional or not mod._sms or not mod._sms.reach20 then return nil end
-        return api:run_family_optional("Core.GauntletContact49",.0015,function(stop)
+        -- DEV27 22 / C01: a budget-deferred comparison means "not decided
+        -- yet", never "no offer"; the Core writer then keeps an owned HOLD.
+        local entered49,stopped49,produced49=false,false,false
+        local function body49(stop)
             if stop() then return nil end
             local pos,fwd=_camera(ctx)
             local held=direct and request and request.stage=="hold" and request.contact_unit49
@@ -2532,7 +2546,18 @@ parts[4] = function(shared)
                 contact_rounds_upper52=ammo_upper+contact_follow*shot.ammunition_usage,
                 ordinary_ready52=ordinary_ready,contact_ready52=contact_ready,
                 ordinary_hit52=ordinary_hit,contact_hit52=contact_hit}
+        end
+        local offer49=api:run_family_optional("Core.GauntletContact49",.0015,function(stop_raw)
+            entered49=true
+            local result49=body49(function()
+                if stop_raw() then stopped49=true;return true end
+                return false
+            end)
+            produced49=result49~=nil
+            return result49
         end)
+        if offer49==nil and (not entered49 or stopped49 or produced49) then mod._sd_contact_deferred49=true end
+        return offer49
     end
 
     function _ranged_push_timing(ctx, ws, request, contact_possible)

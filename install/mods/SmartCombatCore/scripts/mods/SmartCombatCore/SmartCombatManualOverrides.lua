@@ -1583,11 +1583,21 @@ return function(shared)
                 and not manual_handoff25 and not dodge_due25
             -- Cheap ownership/freshness vetoes precede native calls and rays.
             local timing = valid and _ranged_push_timing(ctx, ws, request)
+            -- DEV27 22 / C01: the offer is evaluated under the same
+            -- preconditions as before; a budget-deferred comparison during an
+            -- owned HOLD keeps that HOLD (release waits), it is no cancel.
+            local offer_ok27,hold_deferred27=false,false
+            if valid and offense and timing and request.action == timing.action_name
+                and (not clock or (request.generation == clock:generation()
+                    and request.simulation == clock:simulation_generation())) then
+                offer_ok27=mod._sd_contact_offer49(ctx,ws,now,request,timing)~=nil
+                hold_deferred27=not offer_ok27 and request.stage=="hold" and mod._sd_contact_deferred49==true
+            end
             valid = valid and timing and request.action == timing.action_name
                 -- Reading fixed time can discover resimulation during preflight.
                 and (not clock or (request.generation == clock:generation()
                     and request.simulation == clock:simulation_generation()))
-                and (offense and mod._sd_contact_offer49(ctx,ws,now,request,timing)~=nil
+                and (offense and offer_ok27
                     or not offense and _ranged_push_geometry25(ctx,timing,rec.unit)
                     and (timing.start_wait or 0)+timing.damage_time+CFG.PUSH_SAFETY_MARGIN<left
                     and (rec.family~="burster" or not mod._sd_burster_commit27
@@ -1618,6 +1628,14 @@ return function(shared)
                     and mod._sd_ranged_start_current54(ctx,ws,request,timing)==true
                     and (not clock or (request.generation==clock:generation()
                         and request.simulation==clock:simulation_generation()))
+            end
+            if not valid and hold_deferred27 and lookup.weapon_extra_hold
+                and (request.route.hold_raw49 or request.route.raw_input)=="weapon_extra_hold"
+                and ranged_push_owned25(now,ctx,ws,self)==request
+                and _cache_set(input_cache,lookup,"weapon_extra_hold",index,true) then
+                _mark_injection("ranged-special-hold")
+                mod._sd_bump(request.normal49 and request.normal49.direct143 and "bash_hold_deferred27" or "gauntlet_hold_deferred27")
+                return
             end
             local written=valid and lookup[timing.raw_input]
                 and _cache_set(input_cache,lookup,timing.raw_input,index,timing.raw_value)
@@ -1704,7 +1722,10 @@ return function(shared)
                         local observed_cancel = request.stage == "cancel" and request.cancel_input_t25
                             and ws.action_name == "action_unwield" and ws.template == request.template
                             and weapon_ext and weapon_ext._action_handler == request.handler
-                        if offense then mod._sd_bump(observed_cancel and "gauntlet_cancel_observed49" or "gauntlet_handoff_unqualified49")
+                        -- DEV27 22: name the route family (held Autogun P3 bash vs Gauntlet).
+                        local bash27=request.normal49 and request.normal49.direct143
+                        if offense then mod._sd_bump(bash27 and (observed_cancel and "bash_cancel_observed143" or "bash_handoff_unqualified143")
+                            or (observed_cancel and "gauntlet_cancel_observed49" or "gauntlet_handoff_unqualified49"))
                         else mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
                             "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof") end
                     end

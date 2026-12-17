@@ -151,6 +151,7 @@
           18,
           20,
           21,
+          22,
           24,
           27
         ],
@@ -177,6 +178,14 @@
           "implemented": "Direct Bolter / Bolt pistol action_push path traced in source: offer (InputArbitration idle branch) -> request -> Core writer -> observation -> native ActionSweep.start -> _reset_sweep_component hook (Core identity, no same-identity DMF duplicate) -> sweep_receipt143 start on context+1, used_input and start_t >= input fixed time -> contact callback, window exit, terminal, clip check. Funnel counters now logged as SMARTCONTACT_FUNNEL27 with per-template offers; input delivery is counted separately and certifies nothing.",
           "remaining": "Live log showing offer > 0 and receipt_start > 0 for Bolter / Bolt pistol, ordinal 22 receipt-to-C01 linkage, external acceptance.",
           "external_acceptance": "NOT_ATTEMPTED"
+        },
+        "c01_hold27": {
+          "ordinal": 22,
+          "state": "PARTIAL_SOURCE",
+          "implemented": "Owned held windup (Autogun P3 bash, Gauntlet) keeps its native weapon_extra_hold while the optional contact comparison is budget-deferred (Defense _sd_contact_offer49 marks _sd_contact_deferred49; Core writes the HOLD continuation, no release, no wield cancel). A comparison that ran and found no offer still cancels as before. Held-route handoff counters name the route family (bash vs gauntlet). Forced action_end contact exists natively only on defense-scope routes (Lasgun P2 M3, Staffs) and on the Gauntlet, whose forced receipt already exists; no offensive direct route has a forced end.",
+          "receipt": "Sweep receipt names contact, damage window, terminal and clip debit; Gauntlet receipt names contacts, scheduled conditional explosion and debit. Neither certifies damage.",
+          "log": "SMARTCONTACT_HOLD27 per mission",
+          "acceptance": "NOT_ATTEMPTED; needs a live log with held Autogun P3 bash or Gauntlet special"
         }
       },
       "preparatory_source": {

@@ -6,6 +6,18 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - Smart family as one mod, full junior-code audit (R9)
+
+User command: "The Smart family is one big mod: Core and sub-mods. Everything must run like clockwork, including the InformationOverload integration into Smart. Treat the whole Smart as if a junior wrote it. Do an audit. Refactorings, remove dead code, fix hooks, remove blockers. Check the skill conditions, check their definitions. Everything must be used as well as possible."
+- Scope: SmartCombatCore and every Smart* sub-mod it drives (SmartAbilities, SmartMelee, SmartDefense, SmartSupport, SmartAiming, SmartPetCommander, SmartOverloads, SmartGraphics and the other Smart* mods), plus the InformationOverload bridge.
+- This explicit command overrides the AGENTS.md "no refactoring for its own sake" rule for the Smart family: refactor where it removes duplication, dead paths or fragile ownership, and remove dead code proven unreferenced (search every caller, including string-keyed `mod.` / `smart_api` access, DMF callbacks and settings). Keep behavior that is in use; no file splitting; BetterInventory and third-party bytes stay frozen; SmartRecoil only on a concrete problem.
+- Check every F/G definition (SmartAbilities registry) and its use conditions against native 1.14.3 (ability / weapon templates, PlayerAbilities, talents): wrong identities, wrong slots, wrong native routes, conditions that never fire, artificial vetoes. Abilities must be used as effectively as native mechanics allow.
+- Hooks: continue the R8 rule (one DMF hook per mod identity and function).
+- Blockers: remove artificial ones; keep real native limits, real risk, focus / authorization and deliberate physical control.
+- IO: InformationOverload integration must feed real outcomes into Smart decisions, not only logs.
+- Tests, validation and compilation stay forbidden without a separate explicit command; never mark unverified behavior as confirmed in game. Commit and push after each larger logical step.
+- Everything else in this file stays binding.
+
 ### 2026-12-17 - whole Smart family audit (R8)
 
 User command: "Check the whole Smart family. Hooks, blockers etc. Then continue the tasks."

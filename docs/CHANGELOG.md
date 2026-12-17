@@ -1,3 +1,10 @@
+# offline-142 - DEV27 R01-CONTACT pozycja 22: HOLD trzymany do prawdziwego przerwania
+
+- Przytrzymany zamach (kolba Autoguna P3, Gauntlet) był anulowany natywną zmianą broni, gdy opcjonalnemu porównaniu kontaktu zabrakło budżetu planera (1,5 ms). Odroczone porównanie zwracało to samo `nil` co "brak oferty".
+- Teraz odroczenie jest oznaczone, a Core podtrzymuje natywne HOLD w tej klatce: bez zwolnienia i bez anulowania. Porównanie, które się wykonało i nie znalazło oferty, nadal anuluje jak wcześniej.
+- Liczniki zakończenia trasy przytrzymanej rozróżniają kolbę i Gauntlet (wcześniej P3 liczył się jako Gauntlet). Nowa linia `SMARTCONTACT_HOLD27`. Nic nie jest potwierdzone w grze.
+- Nowe polecenie użytkownika (R9) zapisane w `validation/NEXT_ACTION.md`: pełny audyt całej rodziny Smart jako jednego moda.
+
 # offline-142 - R8: audyt blokerów F/G (sprint)
 
 - W obu logach z 2026-12-17 najczęstszą odmową SmartAbilities jest `manual-input` (363 / 444), a bicz i dron kończą się jako `manual-takeover` (31 / 12). Lista klawiszy ręcznych zawierała "sprint" i "sprinting" (oraz nienatywny "sprint_pressed"), więc przytrzymany sprint blokował każde F/G i przejmował każde już wysłane.
