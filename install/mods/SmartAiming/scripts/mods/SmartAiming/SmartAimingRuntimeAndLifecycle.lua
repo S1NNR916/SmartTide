@@ -326,6 +326,8 @@ return function(shared)
             f.disabled or 0, f.no_target or 0, f.not_ready or 0, f.no_ammo or 0, f.weapon_changed or 0,
             f.los or 0, f.alignment or 0, f.camera or 0, f.cache_missing or 0, f.expired or 0,
             f.hold_timeout or 0, f.released or 0, f.release_queued or 0, mod._fire_weapon or "-", mod._fire_action or "-")
+        mod:info("SMARTWINDOW_R9 AIM [%s] auto_fire_yield_frames=%d note=synthetic-shots-paused-for-SmartAbilities-window",
+            label, f.ability_window_r9 or 0)
         mod:info("SMARTFIRE_RECEIPT_OWNER [%s] owner_preflight=%d acknowledged=%d terminal=%d missing=%d registration=%d equipment=%d generation=%d action=%d context=%d observer_frames=%d emissions=%d duplicate_frames=%d",
             label, f.receipt_owner_preflight or 0, f.receipt_owner_acknowledged or 0,
             f.receipt_owner_terminal or 0, f.receipt_owner_missing or 0, f.receipt_owner_registration or 0,

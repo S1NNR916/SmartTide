@@ -1,3 +1,9 @@
+# offline-142 - R9 (audyt całej rodziny Smart), część 3: warunki skilli i okno F/G przy broni dystansowej
+
+- Każde twarde weto w `SmartAbilitiesPolicy.candidate` sprawdzone z kodem gry 1.14.3. Zostały tylko: natywne limity (ładunki, Faith, przedmiot, okno akcji, Peril), realne ryzyko (szarża przy HP <= 25% w grupę, aktywna tarcza bossa), ustawienie użytkownika "Zachowaj ostatni granat / minę poza sytuacją kryzysową" oraz reguły wartości (ostatni ładunek Chordclaw nie na grupę zwykłych wrogów poniżej 6 bez elity - i tak się natywnie odnawia).
+- Luka z części 1: okno dla F/G (R9) zatrzymywało tylko SmartMelee. Automatyczny ogień trzymał broń dystansową w akcji, więc strzykawka / bicz itd. dalej dostawały odmowę `ability-weapon-action-incompatible144`. Teraz SmartAiming wstrzymuje nowe syntetyczne strzały na czas świeżego okna (max 0,8 s). Fizyczny LPM gracza nie jest ruszany. Nowa linia `SMARTWINDOW_R9 AIM`.
+- Hooki ponownie zeskanowane po porządkach: bez zmian względem audytu R8. Nic nie jest potwierdzone w grze.
+
 # offline-142 - R9 (audyt całej rodziny Smart), część 2: integracja InformationOverload i martwy kod
 
 - Integracja IO -> Smart sprawdzona od początku do końca. Pomiary IO (zdrowie przed i po trafieniu) trafiają do Core `smart_damage44` (log: io=9713, unknown=0) i realnie zasilają decyzje: obrażenia przychodzące (natychmiastowy skan, Burster), uczenie obrony na wynikach ataków, korelację raportów melee, kalibrację strzałów (balistyka SmartAiming), raporty psa i broni. IO czyta prognozy Core - wszystkie używane metody istnieją.

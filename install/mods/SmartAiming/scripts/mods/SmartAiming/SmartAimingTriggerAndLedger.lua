@@ -1216,6 +1216,22 @@ return function(shared)
             mod._shot_auto_authorization13=nil
             return -- Core owns this transaction; do not touch physical input.
         end
+        -- R9: a fresh SmartAbilities window (a worthwhile F/G refused only
+        -- because the weapon action is busy) pauses new synthetic shots for
+        -- at most 0.8 s, the same yield SmartMelee gives. Physical input is
+        -- not touched, so a deliberate shot still wins and the window expires.
+        local window_r9=core19 and core19._active==true and core19._sa_window_request_r9
+        if window_r9 and window_r9.unit==unit then
+            local now_r9=_now()
+            if now_r9>=window_r9.t and now_r9<window_r9.until_t then
+                _observe_shot(now_r9,service)
+                mod._fire_ticket=nil
+                mod._fire_release_pending=nil
+                mod._shot_auto_authorization13=nil
+                _fire_note('ability_window_r9')
+                return
+            end
+        end
         if NativeLifecycle146:drain_tick(self,cache,service,index) then return end
         if not mod:is_enabled() then mod._dormant_manual34=nil; return end
         if shared._dormant_manual_contact34(self,cache,service,index,unit) then
