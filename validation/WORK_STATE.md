@@ -23,12 +23,13 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | `bb70158` | Defense: native push geometry, Poxburster contact separated from post-push escape |
 | `12c716d` | Aiming: single-shot aim held through native emission, current threats ahead of optional scans |
 | `de39294` | Melee specials: chainsword activation primed and retained into held special sweeps |
+| (this commit) | IO measurement, part 1: client melee reports correlated to recent exact local contacts (cause: server RPC arrives outside the synchronous contact scope); melee auto / client / manual counters in SMARTDAMAGE44 and SMARTMELEE summaries. Blocker audit table started in `docs/COMBAT142.md` |
 
 ## REV2 - remaining
 
 Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each against current code before acting; log counts are in `docs/COMBAT142.md`.
 
-1. P0-G 8.1 - InformationOverload measurement (first, so the next live log can measure REV2 effects): find why automatic melee correlation in `SmartCombatCore/SmartDamageEvidence.lua` (`_sms.record_melee_report`, approx. lines 159-171) matched 0 / 525 despite 21 auto native starts (client vs host reports, scope/epoch, record lifecycle, `ActionSweep` observation, exact-contact wrappers). Fix correlation separately from execution; missing correlation lowers confidence and never gates an action; keep `UNKNOWN`. Then add a compact per-mission summary from existing IO/Core data (ranged, melee, defense, F/G; auto / manual / unknown; focus and physical vs synthetic input) per 8.1. No new collector, no InformationOverload change without proven need, no per-frame logging.
+1. P0-G 8.1 - InformationOverload measurement, part 2 (part 1 done: melee correlation). Add one compact per-mission summary line built from existing data only (SMARTDAMAGE44 counters and incidents, SmartMelee report stats, existing ranged shot/F-G transaction counters, focus and physical vs synthetic input where an owner already tracks them): ranged / melee / defense / F/G with auto / manual / unknown. Emit at the existing `StateGameplay` exit in `SmartCombatCore.lua` (~line 163). No new collector, no InformationOverload change, no per-frame logging. Missing data is printed as UNKNOWN, never 0.
 2. P0-D 5.1-5.2: guard with ranged weapon equipped ("no plan" 164 / 168 of 210 / 187); Mutant at .97 m, .035 TTI rejected as nonlocal (log 14908-09) and caught during an early dodge (15682-83) - check what `486fa97` covers; Hound; dodge local rejections 50 / 213, zero hard retry / 360 / critical guard / parry / counter paths; idle under pressure (5.1a).
 3. P0-E 6.1a, 6.2: rifle target choice, shooters before they fire, turning to the right target, crossbow and all semi/single-shot modes (partly `12c716d`).
 4. P0-C 4, 4.1 and P0-A 2: melee veto 76 / 43, no turn 78 / 9, melee camera assist 14 / 0, R8 eligibility 0, no minimum-distance qualification; Core coordination and player priority.
@@ -41,4 +42,6 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 
 ## Next step
 
-Start item 1 (IO measurement): read `SmartDamageEvidence.lua` around the melee correlation, then the SmartMelee side of `record_melee_report` and the intent record lifecycle; fix the correlation, then the per-mission summary. Afterwards item 2 (guard plan with ranged weapon).
+Item 1 part 2: in `SmartCombatCore.lua` `on_game_state_changed` (StateGameplay exit), find the existing ranged (SmartAiming shot ledger), F/G (`SMARTTX144` transactions) and focus/manual counters by targeted search, then add the single summary line. Afterwards item 2 (guard plan with ranged weapon).
+
+Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

@@ -8,6 +8,9 @@ local local_native=setmetatable({}, {__mode='k'})
 local native_seen21=setmetatable({}, {__mode='k'})
 local observation_serial21=0
 local current44
+-- REV2 8.1: bounded recent exact local contacts awaiting the server's later
+-- rpc_add_attack_result on a client. Attribution only, never an action gate.
+local client143,CLIENT_TTL143,CLIENT_MAX143={},1.5,24
 local finishing43=setmetatable({}, {__mode="k"})
 local unpack44=unpack or table.unpack
 local function pack44(...) return {n=select("#",...),...} end
@@ -50,7 +53,7 @@ function M.accept(owner, local_unit)
     return owner ~= nil and local_unit ~= nil and owner == local_unit
 end
 function M.reset()
-    current44=nil;finishing43=setmetatable({}, {__mode="k"})
+    current44=nil;finishing43=setmetatable({}, {__mode="k"});client143={}
     weapon_rows={};weapon_row_count=0
     active=setmetatable({}, {__mode='k'});routes=setmetatable({}, {__mode='k'})
     local_native=setmetatable({}, {__mode='k'})
@@ -258,6 +261,39 @@ function M.match_report44(target,profile,t,epoch)
     count43('report_reasons43','exact-native-contact')
     return c.intent,c.intent.target~=target,'exact-native-contact',c.outcome
 end
+-- A client's damage report is created by the server and arrives after the
+-- local predicted contact through rpc_add_attack_result, outside the exact
+-- synchronous scope above. Pair it with the oldest unused exact local contact
+-- for the same victim, damage profile name and epoch inside a short network
+-- window. Lower-confidence attribution; mixed manual/auto candidates stay
+-- unresolved.
+function M.match_client_report143(target,profile,t,epoch)
+    local name=type(profile)=='table' and profile.name or nil
+    if not target or type(name)~='string' or not finite21(t) then
+        count43('report_reasons43','client-report-invalid143');return nil,nil,'client-report-invalid143'
+    end
+    local keep,first,mixed={},nil,false
+    for i=1,#client143 do
+        local c=client143[i]
+        local age=t-c.t
+        if not c.used and age<=CLIENT_TTL143 and c.epoch==epoch then
+            keep[#keep+1]=c
+            if age>=0 and c.target==target and c.name==name then
+                if not first then first=c elseif (first.manual==true)~=(c.manual==true) then mixed=true end
+            end
+        end
+    end
+    client143=keep
+    local reason
+    if not first then reason='client-no-recent-exact-contact143'
+    elseif mixed then reason='client-contact-owner-ambiguous143' end
+    if reason then count43('report_reasons43',reason);return nil,nil,reason end
+    first.used=true
+    if first.manual then count43('report_reasons43','client-manual-contact143');return nil,nil,'exact-native-manual-contact' end
+    if not first.intent then count43('report_reasons43','client-contact-unowned143');return nil,nil,'native-contact-unowned' end
+    count43('report_reasons43','client-rpc-after-exact-contact143')
+    return first.intent,first.intent.target~=target,'client-rpc-after-exact-contact143',first.outcome
+end
 -- Native prediction replay can start/finish actions but skips real damage.
 -- Censor the interrupted observation; do not turn rollback into a miss,
 -- a new owned attack, or another training sample.
@@ -393,6 +429,11 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
                 count43('contact_reasons43',c and 'EXACT_SCOPE' or exact and intent.route_receipt139 and 'ROUTE_SCOPE_EXCLUDED' or 'NO_EXACT_SCOPE')
             end
             current44=c
+            if c and rawget(self,'_is_server')==false then
+                if #client143>=CLIENT_MAX143 then table.remove(client143,1) end
+                client143[#client143+1]={target=target,name=profile.name,t=c.t,epoch=c.epoch,
+                    intent=c.intent,manual=c.manual,outcome=c.outcome}
+            end
             local feedback=core._smart_outcomes22
             if c and c.outcome and feedback then
                 pcall(feedback.contact,feedback,c.outcome,target,profile.name,

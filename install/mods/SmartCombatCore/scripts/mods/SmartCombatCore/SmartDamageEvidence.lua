@@ -163,14 +163,15 @@ function M.new(core,blitz,opts)
             local recorder=core._sms and core._sms.record_melee_report
             local matched,intent,origin=consume('melee',recorder,target,attacker,weak,damage,kind,e)
             if matched==true and type(intent)=='table' then
-                e.origin='AUTO_NATIVE_SWEEP_CORRELATED';e.action_id=intent.event_id
+                e.origin=origin=='AUTO_CLIENT_RPC_CORRELATED' and origin or 'AUTO_NATIVE_SWEEP_CORRELATED';e.action_id=intent.event_id
                 e.decision_id=intent.decision_id22 or intent.decision_id or intent.decision_id21
                 e.action_name=intent.action;e.primary=intent.target==target;e.intent=intent;inc('melee_correlated')
+                if origin=='AUTO_CLIENT_RPC_CORRELATED' then inc('melee_correlated_client') end
                 local b=bins[source];b.auto_reports=(b.auto_reports or 0)+1;b.auto_reported=(b.auto_reported or 0)+damage
                 if useful~=nil then b.auto_useful=(b.auto_useful or 0)+useful;b.auto_overkill=(b.auto_overkill or 0)+overkill
                 else b.auto_unknown=(b.auto_unknown or 0)+damage end
             elseif origin=='MANUAL' then
-                e.origin='MANUAL'
+                e.origin='MANUAL';inc('melee_manual')
             end
         end
         if learn and (target_enemy or owner and target==owner) then

@@ -173,8 +173,8 @@ return function(shared)
         mod:info('SMARTMELEE NATIVE_REPORT next10 local_melee_damage=%d matched_auto=%d unmatched=%d attribution=observed-native-start+target+epoch server_effect=UNKNOWN',
             reports.native_owned or 0,reports.matched_auto or 0,reports.unmatched or 0)
         local roles=reports.manager_roles143 or {}
-        mod:info('SMARTMELEE REPORT_SCOPE143 client_manager=%d host_manager=%d unknown_manager=%d exact_contact_only=true',
-            roles.CLIENT_MANAGER or 0,roles.HOST_MANAGER or 0,roles.UNKNOWN or 0)
+        mod:info('SMARTMELEE REPORT_SCOPE143 client_manager=%d host_manager=%d unknown_manager=%d client_rpc_auto=%d attribution=exact_scope+client_recent_exact_contact',
+            roles.CLIENT_MANAGER or 0,roles.HOST_MANAGER or 0,roles.UNKNOWN or 0,reports.matched_auto_client143 or 0)
         local reasons=reports.reasons_next11 or {}
         local keys={};for reason in pairs(reasons) do keys[#keys+1]=reason end
         table.sort(keys)

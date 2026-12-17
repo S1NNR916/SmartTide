@@ -164,7 +164,7 @@ mod.on_game_state_changed=function(status,state_name,...)
         show_elite141('gameplay_exit')
         if mod.smart_damage44 then
             local q=mod.smart_damage44:summary();local c=q.counters
-            mod:info('SMARTDAMAGE44 summary io=%d fallback=%d local=%d melee_correlated=%d',c.io_add or 0,c.fallback_add or 0,c.local_enemy_damage or 0,c.melee_correlated or 0)
+            mod:info('SMARTDAMAGE44 summary io=%d fallback=%d local=%d melee_correlated=%d melee_client_rpc=%d melee_manual=%d',c.io_add or 0,c.fallback_add or 0,c.local_enemy_damage or 0,c.melee_correlated or 0,c.melee_correlated_client or 0,c.melee_manual or 0)
             local function damage_line(scope,b)
                 mod:info('SMARTDAMAGE44 scope=%s reports=%d reported=%.3f useful=%.3f overkill=%.3f unknown=%.3f shield=%.3f auto_reports=%d auto_useful=%.3f auto_overkill=%.3f auto_unknown=%.3f',scope,
                     b.reports or 0,b.reported or 0,b.useful or 0,b.overkill or 0,b.unknown or 0,b.shield_reported or 0,b.auto_reports or 0,b.auto_useful or 0,b.auto_overkill or 0,b.auto_unknown or 0)

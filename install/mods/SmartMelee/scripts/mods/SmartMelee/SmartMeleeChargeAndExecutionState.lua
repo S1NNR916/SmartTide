@@ -458,6 +458,15 @@ return function(shared)
         if witness and witness.match_report44 then
             intent,collateral,reason,swing=witness.match_report44(attacked_unit,evidence.profile_ref,t,mod._intent_epoch or 0)
         end
+        -- REV2 8.1: a client receives the server's report later by RPC. Use the
+        -- bounded exact local contact record instead of leaving every client
+        -- report unmatched. Lower confidence, separate provenance.
+        local client143=false
+        if not intent and reason=='native-contact-not-observed' and manager_role=='CLIENT_MANAGER'
+            and witness and witness.match_client_report143 then
+            intent,collateral,reason,swing=witness.match_client_report143(attacked_unit,evidence.profile_ref,t,mod._intent_epoch or 0)
+            client143=intent~=nil
+        end
         if reason=='exact-native-manual-contact' then
             st.manual_assist_next11=(st.manual_assist_next11 or 0)+1
             return nil,nil,'MANUAL'
@@ -493,7 +502,8 @@ return function(shared)
         end
         local function attributed21()
             intent.damage21=damage146
-            intent.damage_provenance21='LOCAL_NATIVE_REPORT_NOT_SERVER_CONFIRMATION'
+            intent.damage_provenance21=client143 and 'CLIENT_RPC_AFTER_EXACT_LOCAL_CONTACT'
+                or 'LOCAL_NATIVE_REPORT_NOT_SERVER_CONFIRMATION'
             intent.damage_report_id44=evidence.id
             intent.useful_damage44=evidence.useful
             intent.overkill44=evidence.overkill
@@ -506,23 +516,25 @@ return function(shared)
             -- A multiple-target swing may damage others. Count that only while
             -- the SAME verified local native sweep window is still active;
             -- do NOT train primary-target zone, armor or damage from collateral.
-            if reason=='exact-native-contact' then
+            if reason=='exact-native-contact' or client143 then
                 st.matched_auto_collateral_next13=(st.matched_auto_collateral_next13 or 0)+1
                 attributed21()
-                return true,intent -- verified native auto hit, NOT a primary-zone sample
+                return true,intent,client143 and 'AUTO_CLIENT_RPC_CORRELATED' or nil -- verified native auto hit, NOT a primary-zone sample
             else
                 unmatched('target-mismatch-outside-verified-sweep')
             end
             return
         end
         st.matched_auto=st.matched_auto+1
+        if client143 then st.matched_auto_client143=(st.matched_auto_client143 or 0)+1 end
         attributed21()
         if swing and mod._smart_outcomes22 then
             pcall(mod._smart_outcomes22.report,mod._smart_outcomes22,evidence,swing,intent.event_id)
         end
         -- Unknown native flags cannot enter the weakspot denominator. Count
         -- at most one primary-zone sample per uniquely identified swing.
-        if type(hit_weakspot)~='boolean' or intent.zone_sampled then return true,intent end
+        local origin143=client143 and 'AUTO_CLIENT_RPC_CORRELATED' or nil
+        if type(hit_weakspot)~='boolean' or intent.zone_sampled then return true,intent,origin143 end
         intent.zone_sampled=true
         local key=table.concat({intent.template,intent.action,intent.shape,
             tostring(intent.zone or "none"),
@@ -541,7 +553,7 @@ return function(shared)
         entry.count=entry.count+1
         entry.weak=entry.weak+(hit_weakspot and 1 or 0)
         entry.damage=entry.damage+damage146
-        return true,intent -- strict native auto attribution for Core outcome ledger
+        return true,intent,origin143 -- native auto attribution for Core outcome ledger
     end
 
 
