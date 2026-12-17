@@ -42,14 +42,23 @@ function FireGate.new(deps)
         end
         local slot=deps.read_component(unit,'slot_secondary')
         if not slot then return false,'not_ready' end
-        -- Clip count, NOT reserve count. Zero bullets means no aim magnet, even if
-        -- the player can still manually dry-fire or start another reload.
+        -- Clip count only. A prepaid beam can still be firing after the last debit.
         local max_ok,max_ammo=pcall(deps.max_ammo_in_clips,slot)
         if not max_ok or not finite_nonnegative(max_ammo) then return false,'ammo_unknown' end
         if max_ammo>0 then
             local ammo_ok,ammo=pcall(deps.current_ammo_in_clips,slot)
             if not ammo_ok or not finite_nonnegative(ammo) then return false,'ammo_unknown' end
-            if ammo<=0 then return false,'no_ammo' end
+            if ammo<=0 then
+                -- ActionShoot spends on pulse one and resets the count on start.
+                -- A completed shot, stale pulse or new charge cannot open the gate.
+                local shoot=kind=='shoot_beam' and wa.template_name=='meltagun_p1_m1'
+                    and current_action.only_consume_ammo_on_first_shot==true
+                    and deps.read_component(unit,'action_shoot')
+                if not shoot or shoot.fire_state~='waiting_to_shoot'
+                    or not finite_nonnegative(shoot.num_shots_fired) or shoot.num_shots_fired<1
+                    or not finite_nonnegative(wa.start_t) or not finite_nonnegative(shoot.fire_last_t)
+                    or shoot.fire_last_t<wa.start_t then return false,'no_ammo' end
+            end
         end
         local state=deps.read_component(unit,'character_state')
         local state_name=state and state.state_name or ''

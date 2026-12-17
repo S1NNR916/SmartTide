@@ -490,6 +490,21 @@ do
         assert(wp.mode.family=="beam" and wp.mode.cadence=="pulse" and not cycle.continuous(a,rate))
         assert(ranges.plan(wp,55,true).search==20 and ranges.plan(wp,10,false).search==10)
         assert(router.route(true,wp,false)=="off" and router.route(true,wp,true)=="off")
+        local wa={template_name=wt.name,current_action_name=name,start_t=10}
+        local shot={fire_state="waiting_to_shoot",num_shots_fired=1,fire_last_t=10}
+        local data={action_shoot=shot,weapon_action=wa,slot_secondary={}}
+        local function yes()return true end
+        local gate=module("SmartAiming","SmartAimingFireGate").new{
+            is_ranged=yes,alive=yes,read_component=function(u,c)return u[c] end,
+            current_weapon_template=function()return wt end,max_ammo_in_clips=function()return 3 end,
+            current_ammo_in_clips=function()return 0 end}
+        assert(gate(data,wt.name) and not gate(data,"other"))
+        shot.fire_state="shot";assert(not gate(data))
+        shot.fire_state="waiting_to_shoot";shot.num_shots_fired=0;assert(not gate(data))
+        shot.num_shots_fired=1;wa.start_t=11;assert(not gate(data))
+        wa.start_t=10;wa.current_action_name=charge;assert(not gate(data))
+        wa.current_action_name=name;a.only_consume_ammo_on_first_shot=false;assert(not gate(data))
+        a.only_consume_ammo_on_first_shot=true;assert(gate(data))
         local edge=wt.actions[charge].allowed_chain_actions.charged_enough
         edge.action_name="wrong";assert(not cycle.resolve(wt,charge));edge.action_name=name
     end
