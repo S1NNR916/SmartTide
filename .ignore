@@ -1,0 +1,3 @@
+# Read-only native reference: excluded from default searches only.
+# Targeted access: open a known path, or `rg --no-ignore ... native_source/...`.
+native_source/

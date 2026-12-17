@@ -1,3 +1,8 @@
+# offline-142 - REV2 i organizacja repozytorium
+
+- `38c265c` do `de39294`: poprawki P0 AUTONOMOUS COMBAT RECOVERY REV2 (Crowbar, F/G Dauntless, zamachy, sieci i Mutant, sprint, pchnięcie i Poxburster, celowanie, chainsword). Lista: `validation/WORK_STATE.md`. Brak potwierdzenia w grze.
+- Wspólne instrukcje agentów w `AGENTS.md` (`CLAUDE.md` importuje je). Aktualne polecenie w `validation/NEXT_ACTION.md`, stan prac w `validation/WORK_STATE.md`. Wcześniejsze instrukcje, stan i raporty OFF137-141 w `docs/history/`. `native_source/` wyłączone z domyślnych wyszukiwań (`.ignore`). Bez zmian w kodzie produkcyjnym, testach i źródłach natywnych.
+
 # offline-142 - źródła 1.14.3 i walka
 
 - `00396dd4` aktualizuje drzewo Darktide i manifest źródeł.
