@@ -83,6 +83,11 @@ function M.install(s)
         if e.events[key] then return end
         e.events[key] = true
         if mod._sd_bump then mod._sd_bump("burster27_" .. name) end
+        if mod.info then
+            mod:info("SDBURSTER17 id=%d phase=%s event=%s action=%s reason=%s damage=%s avoided=UNKNOWN",
+                e.id,e.phase or "UNKNOWN",name,e.response or "UNKNOWN",reason,
+                tostring(details and details.damage or "UNKNOWN"))
+        end
         local owner = type(s.get_mod) == "function" and s.get_mod("SmartDefense")
         if not owner or type(owner.get) ~= "function" or owner:get("debug") ~= true
             or not mod._sg_flight_event then return end
@@ -101,6 +106,14 @@ function M.install(s)
         mod._sg_flight_event(string.format("SD27 episode=%d state=%s response=%s reason=%s result=UNKNOWN",
             e.id, name, row.selected, reason), row)
     end
+    function mod._sd_burster_event17(unit,name,reason,damage)
+        local e=state.episodes[unit]
+        local t=s._now()
+        if e and t>=e.last_at and t-e.last_at<=approach.fuse_timer+.25
+            and e.context.generation==mod.smart_time:generation() then
+            event(e,name,reason,damage and {damage=damage})
+        end
+    end
     local function observe(rec, c, e)
         local bb = s.BLACKBOARDS and s.BLACKBOARDS[rec.unit]
         local death, stagger = bb and bb.death, bb and bb.stagger
@@ -113,6 +126,7 @@ function M.install(s)
             phase = "LUNGE_COMMITTED"
         elseif type(sp) == "table" and sp.state == "lunging" and positive(sp.lunge_duration)
             and sp.lunge_duration > c.gameplay then phase = "LUNGE_COMMITTED"
+        elseif rec.timing_source=="precommit-burster-approach136" and rec.intersects then phase="APPROACH_INTERCEPT"
         elseif rec.action == "approach" and not rec.committed then phase = "APPROACHING"
         elseif not rec.committed then phase = "NO_THREAT" end
         e.phase, e.tti, e.tti_source = phase, s._remaining_defense_tti14617(rec, c.at), rec.timing_source
@@ -221,6 +235,10 @@ function M.install(s)
         if not ds or ds.native_ready23 ~= true or ds.dodging or ds.sliding
             or not number(ds.cooldown_eta) or ds.cooldown_eta > 0 then return nil, "native-dodge-unavailable" end
         local distance, duration = dodge_projection(ctx, ds)
+        if not distance and mod._sd_dodge_travel57 then
+            local _,nominal=mod._sd_dodge_travel57(ctx,ds)
+            if positive(nominal) then distance=nominal end
+        end
         if not distance then return nil, "native-dodge-projection-unknown" end
         local ppos, epos = s._unit_position(ctx.unit), s._unit_position(rec.unit)
         local f, r = s._camera_basis(ctx)
@@ -242,7 +260,7 @@ function M.install(s)
                 local dir = s._safe_normalize(s._horizontal(r * choice.x + f * choice.y))
                 local dest = dir and ppos + dir * distance
                 local radius = dest and s.Vector3.distance(s._horizontal(dest), s._horizontal(epos))
-                if radius and radius > current + .10 and s._path_clear(ppos, dir, distance) then
+                if radius and radius > current and s._path_clear(ppos, dir, distance) then
                     local risk = s._dodge_destination_risk97(ctx, dest, rec)
                     -- Do not plan an escape INTO a second current bomber's
                     -- blast. Reuse only the bounded existing threat records.
@@ -286,8 +304,7 @@ function M.install(s)
             -- old general planner's .20 s estimate is not a contact witness.
             local value = timing.settings.damage_time
             if value == nil then value = 0 end
-            local scale = ws.time_scale
-            if number(value) and value >= 0 and positive(scale) then return value / scale end
+            if number(value) and value >= 0 then return value end
             return nil
         end
         return timing.damage_time
@@ -297,8 +314,12 @@ function M.install(s)
         local gameplay = mod.smart_time and mod.smart_time:now("gameplay")
         local bb = s.BLACKBOARDS and s.BLACKBOARDS[rec.unit]
         local fuse = bb and bb.death and bb.death.fuse_timer
-        if not number(gameplay) or not number(fuse) or fuse <= gameplay
-            or fuse - gameplay > approach.fuse_timer + .10 then return false end
+        local active=state.active
+        local pulse=active and active.unit==rec.unit and (active.stagger_observed or active.native_started)
+            and now>=active.accepted_at and now-active.accepted_at<=approach.fuse_timer
+        if not pulse and rec.timing_source~="precommit-burster-approach136" and
+            (not number(gameplay) or not number(fuse) or fuse <= gameplay
+            or fuse - gameplay > approach.fuse_timer + .10) then return false end
         local ppos, epos = s._unit_position(ctx.unit), s._unit_position(rec.unit)
         -- Target selection does not protect a second player from a radial
         -- native blast. This is threat evidence, never a successful dodge.
@@ -312,7 +333,13 @@ function M.install(s)
         e.weapon = ws.template_name or ws.template.name
         local phase, stagger = observe(rec, c, e)
         result.phase, result.episode_id = phase, e.id
+        local out,why
         local function finish(response, reason)
+            if response=="DODGE" and not out then
+                response,reason="NO_LEGAL_RESPONSE",reason.."/"..tostring(why)
+            elseif response=="DODGE" and not out.safe_projection then
+                reason="reduce-exposure/"..reason
+            end
             result.response, result.reason = response, reason
             e.response = response
             event(e, "BURSTER_DEFENSE_SELECTED", reason, { selected = response, safe_projection = result.escape_proven == true })
@@ -321,29 +348,22 @@ function M.install(s)
         if not fresh(rec, now) then return finish("NO_SAFE_ACTION_PROVEN", "stale-or-dead-threat") end
         if manual(now) then return finish("NO_SAFE_ACTION_PROVEN", "manual-ui-or-disabled") end
         if not rec.committed or rec.intersects ~= true then return finish("NO_THREAT", "no-committed-intersection") end
-        local out, why = escape(ctx, rec, now)
+        out, why = escape(ctx, rec, now)
         result.escape, result.escape_proven = out, out and out.safe_projection == true
         if phase == "EXPLOSION_OBSERVED" then return finish("NO_SAFE_ACTION_PROVEN", "explosion-already-observed") end
         if phase == "EXPLOSION_ARMED" or e.accepted or stagger and (tonumber(stagger.num_triggered_staggers) or 0) > 0
             or mod._burster_push_attempted98 and mod._burster_push_attempted98[rec.unit] then
             return finish(out and "DODGE" or "NO_SAFE_ACTION_PROVEN", out and "armed-or-previous-push-escape-only" or why)
         end
-        if not out then return finish("NO_SAFE_ACTION_PROVEN", why) end
-        if out.safe_projection then return finish("DODGE", "native-dodge-projects-outside-blast") end
-        -- Native readiness is separate from the existing owner's pending
-        -- transaction and post-lock. Do not start Push assuming that owner
-        -- will later discard its current ticket or bypass its cooldown.
-        if mod._dodge_request then
-            return finish("NO_SAFE_ACTION_PROVEN", "escape-owner-pending-request")
+        if out and out.safe_projection and positive(out.duration) and positive(e.tti) and out.duration<e.tti then
+            return finish("DODGE", "outward-projection-before-impact")
         end
-        local next_dodge = mod._dodge_next_t
-        if next_dodge ~= nil and (not number(next_dodge) or now < next_dodge) then
-            return finish("NO_SAFE_ACTION_PROVEN", "escape-owner-post-lock")
-        end
+        -- A pending dodge is neither a native movement nor a promise of safety.
+        -- Compare the current contact independently of a later escape.
         local proof = timing and s._burster_push_profile_proven97(timing) == true
         result.native_profile = proof
-        if phase ~= "LUNGE_COMMITTED" or not proof or not positive(e.fuse_left) then
-            return finish("DODGE", "push-proof-or-native-fuse-unavailable")
+        if (phase ~= "LUNGE_COMMITTED" and phase~="APPROACH_INTERCEPT") or not proof then
+            return finish("DODGE", "push-profile-or-incoming-phase-unavailable")
         end
         local contact = contact_time(timing, ws)
         -- A native-admitted immediate ranged Push has no windup field.
@@ -351,47 +371,29 @@ function M.install(s)
         if not number(wait) or wait < 0 or not number(contact) or contact < 0 then return finish("DODGE", "push-contact-time-unknown") end
         local left = s._remaining_defense_tti14617(rec, now)
         local step = s._fixed_step()
-        local end_contact = contact
-        if timing.settings.kind == "sweep" then
-            local last = timing.settings.damage_window_end
-            local first = timing.settings.damage_window_start
-            local scale = positive(first) and positive(contact) and first / contact or ws.time_scale
-            if not number(last) or not positive(scale) then return finish("DODGE", "native-contact-window-unknown") end
-            end_contact = last / scale
-        end
-        local attack = wait + end_contact + step * 2
+        local attack = wait + contact + step
         local velocity = type(s._enemy_velocity) == "function" and s._enemy_velocity(rec.unit)
         local ppos, epos = s._unit_position(ctx.unit), s._unit_position(rec.unit)
         local incoming = ppos and epos and s._safe_normalize(s._horizontal(ppos - epos))
         local closing = incoming and velocity and s.Vector3.dot(s._horizontal(velocity), incoming)
-        -- A ready dodge is not necessarily an escape from a moving lunge.
-        -- Choose interrupt + outward movement only with actual enemy motion,
-        -- a native melee-push profile, known contact time and a useful escape
-        -- beyond the full-damage inner radius. Do NOT add guessed knockback.
-        local useful = number(closing) and closing > .5 and out.end_radius > blast.close_radius + .15
-        -- Contact must beat the incoming lunge. Interrupting that lunge is the
-        -- reason to use Push; it need not allow an entire dodge before contact.
-        -- No displacement/extra fuse is credited. Escape must fit the current
-        -- native fuse and a conservative shortened breed-stagger window.
-        local stagger_window
-        for _, duration in pairs(rec.breed.stagger_durations or {}) do
-            if positive(duration) then
-                local shortened = duration * approach.stagger_duration_modifier_during_lunge
-                stagger_window = stagger_window and math.min(stagger_window, shortened) or shortened
-            end
+        -- Native push can itself arm a fuse. Do not start one against a
+        -- stationary, passing, recovering or already staggered bomber. A
+        -- whole dodge need not fit *inside* the shortened stagger.
+        if not (number(closing) and closing>.5) then return finish("DODGE","no-incoming-motion") end
+        if not positive(left) or attack>=left or e.fuse_left and attack>=e.fuse_left then
+            return finish("DODGE","contact-after-impact")
         end
-        local fits = positive(left) and attack < left and attack + out.duration < e.fuse_left
-            and positive(stagger_window) and out.duration + step * 2 < stagger_window
-        if not useful or not fits or other_urgent(rec, now, attack + out.duration) then
-            return finish("DODGE", not useful and "dodge-no-proven-interrupt-benefit" or not fits and "push-escape-window-too-short" or "earlier-other-threat")
+        if other_urgent(rec,now,attack) then return finish("DODGE","earlier-other-threat") end
+        if out and out.duration and e.fuse_left and out.duration<e.fuse_left
+            and attack+out.duration>=e.fuse_left and out.end_radius>blast.close_radius then
+            return finish("DODGE","push-would-spend-remaining-escape-time")
         end
         if ws.ranged then
             if not s._ranged_push_geometry25(ctx, timing, rec.unit) then return finish("DODGE", "native-ranged-contact-unavailable") end
         elseif not s._target_in_push_cone(ctx, timing, rec.unit, 0) or not s._geometry_clear(ppos, epos) then
             return finish("DODGE", "native-melee-contact-unavailable")
         end
-        result.escape_proven = out.safe_projection
-        return finish("PUSH_THEN_ESCAPE", "native-interrupt-and-outward-risk-reduction")
+        return finish(out and "PUSH_THEN_ESCAPE" or "PUSH", "incoming-contact-reassess-after-push")
     end
     function mod._sd_burster_commit27(ctx, ws, rec, now, timing)
         local plan = mod._sd_burster_plan27(ctx, ws, rec, now, timing)
@@ -410,7 +412,7 @@ function M.install(s)
         e.contact_kind = timing and timing.settings and timing.settings.kind
         e.contact_end_native = timing and timing.settings and
             (e.contact_kind == "push" and (timing.settings.damage_time or 0) or timing.settings.damage_window_end)
-        e.response, e.weapon = "PUSH_THEN_ESCAPE", ws.template_name or ws.template.name
+        e.response, e.weapon = e.response or "PUSH", ws.template_name or ws.template.name
         local bb = s.BLACKBOARDS and s.BLACKBOARDS[rec.unit]
         e.pre_staggers = bb and bb.stagger and tonumber(bb.stagger.num_triggered_staggers)
         state.active = e
@@ -423,7 +425,7 @@ function M.install(s)
             -- The existing arbiter calls this after UI/skill admission. A
             -- proven ranged Push must be compared BEFORE the ordinary Dodge
             -- fallback; otherwise a ready dodge makes the route unreachable.
-            local rec = mod._summary and mod._summary.direct_dodge
+            local rec = mod._summary and (mod._summary.burster or mod._summary.direct_dodge)
             local c = exact(rec) and context(ctx, ws, now)
             if c and fresh(rec, now) then
                 local phase, stagger = observe(rec, c, episode(rec, c))
@@ -440,7 +442,7 @@ function M.install(s)
                     and pending.generation == c.generation and pending.simulation == c.simulation
                     and age >= 0 and positive(lifetime) and age <= lifetime
                     and not manual(now) and rec.committed and rec.intersects
-                    and phase == "LUNGE_COMMITTED" and not other_urgent(rec, now, .24)
+                    and (phase=="LUNGE_COMMITTED" or phase=="APPROACH_INTERCEPT") and not other_urgent(rec, now, .24)
                     and not (stagger and (tonumber(stagger.num_triggered_staggers) or 0) > 0) then
                     -- Preserve the ORIGINAL finite Core lease. A second render
                     -- scan must not arm a competing Dodge before the parser
@@ -495,7 +497,8 @@ function M.install(s)
             if other_urgent(rec, now, e.tti or 0) then
                 event(e, "BURSTER_RESULT_UNKNOWN", "earlier-urgent-defense-preempts-push"); state.active = nil; return false
             end
-            if not e.native_started and now - e.accepted_at > .24 then
+            if not e.native_started and (now-e.accepted_at>.24 or positive(e.tti) and e.tti<=s._fixed_step()*2) then
+                mod._force_scan=true
                 event(e, "BURSTER_RESULT_UNKNOWN", "native-push-start-not-observed"); state.active = nil; return false
             end
             return true -- retain this finite sequence; never cancel before contact window
@@ -509,18 +512,22 @@ function M.install(s)
         end
         local ds = s._dodge_state(ctx)
         if ds.dodging or ds.sliding then return true end
-        if e.escape_requests >= 2 then return false end
+        if mod._dodge_request and mod._dodge_request_unit==rec.unit then return true end
         local out = escape(ctx, rec, now)
         local request_rec = rec
-        if positive(e.stagger_left) then
+        if positive(e.stagger_left) or positive(e.fuse_left) or e.stagger_observed or native_processed then
             -- The scanner's older fuse is not the earlier native stagger-end.
             -- Pass a bounded derived observation through the SAME Dodge API;
             -- its optional argument is a maximum decision window, not a TTI.
             request_rec = {}
             for key, value in pairs(rec) do request_rec[key] = value end
-            request_rec.tti = e.fuse_left and math.min(e.stagger_left, e.fuse_left) or e.stagger_left
-            request_rec.tti_seen_t, request_rec.tti_domain = c.gameplay, "gameplay"
-            request_rec.timing_source = "native-stagger-end-gameplay"
+            local remaining=approach.fuse_timer-(now-e.accepted_at)
+            if not positive(remaining) and not positive(e.tti) then state.active=nil;return false end
+            request_rec.tti=e.tti or remaining
+            request_rec.tti_seen_t,request_rec.tti_domain=c.gameplay,"gameplay"
+            request_rec.timing_source=e.tti and e.tti_source or "post-push-exposure-estimate"
+            request_rec.committed,request_rec.intersects=true,true
+            if not mod._sd_burster_radial27(ctx,request_rec,now) then return false end
         end
         if out and s._request_dodge(ctx, request_rec, request_rec.tti) and mod._sd_dodge_receipt18 then
             local sequence=mod._sd_dodge_receipt18.sequence

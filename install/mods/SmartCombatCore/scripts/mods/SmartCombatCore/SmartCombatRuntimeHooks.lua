@@ -222,6 +222,11 @@ return function(shared)
         if mod.smart_damage44 then mod.smart_damage44:clear_pending() end
         if mod._smart_action_lifecycle then mod._smart_action_lifecycle:reset() end
         mod._threat_cache=setmetatable({},{__mode='k'})
+        mod._sprint_unit17,mod._incoming17=nil,nil
+        if mod._sd_burster27 then
+            local b=mod._sd_burster27
+            b.active,b.episodes,b.count=nil,{},0
+        end
         mod._event_hint=setmetatable({},{__mode='k'})
         mod._threat_ranked={};mod._summary={};mod._last_scan_t=nil;mod._force_scan=true
         mod._smart_melee_chain_tx146=nil
@@ -270,6 +275,11 @@ return function(shared)
         mod._sg_build_sig_unit = nil
         mod._sg_build_sig_t = -100
         mod._sg_build_sig = nil
+        mod._sprint_unit17,mod._incoming17=nil,nil
+        if mod._sd_burster27 then
+            local b=mod._sd_burster27
+            b.active,b.episodes,b.count=nil,{},0
+        end
         mod._event_hint = setmetatable({}, { __mode = "k" })
         mod._threat_cache = setmetatable({}, { __mode = "k" })
         if mod._sd_cover72 then mod._sd_cover72:reset() end

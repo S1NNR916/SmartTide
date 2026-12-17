@@ -141,6 +141,9 @@ function M.new(core,blitz,opts)
         end
         if owner and target==owner and not local_hit and reported then
             if positive then
+                if core._sd_burster_event17 and attacker then
+                    core._sd_burster_event17(attacker,"BURSTER_INCOMING_DAMAGE",channel,damage)
+                end
                 core._incoming17={owner=owner,attacker=attacker,t=e.t,epoch=core._intent_epoch,source=channel}
                 core._force_scan=true
             end

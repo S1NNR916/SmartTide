@@ -466,6 +466,35 @@ return function(shared)
         local ppos, epos = _unit_position(ctx.unit), _unit_position(unit)
         local _, forward = _camera(ctx)
         if not ppos or not epos or not forward then return false end
+        local a=timing.settings
+        if a and a.kind=="push" and a.push_radius and a.outer_push_rad then
+            -- ActionPush -> PushAttack.push. The overlap is one metre ahead
+            -- of the push origin and the profile angles are already radians
+            -- from forward. Use the actual actor set for current contacts.
+            local ude=_unit_data(ctx.unit)
+            local fp=ude and ude:read_component("first_person")
+            local dir=fp and fp.rotation and Vector3.cross(Quaternion.right(fp.rotation),Vector3.down())
+                or _safe_normalize(_horizontal(forward))
+            if not dir then return false end
+            local buff=ScriptUnit.has_extension(ctx.unit,"buff_system")
+            local stats=buff and buff.stat_buffs and buff:stat_buffs() or {}
+            local radius=a.push_radius*(stats.push_radius_multiplier or 1)
+            local origin=ppos+dir*(a.push_offset or 0)
+            local center=origin+dir+Vector3(0,0,1)
+            local delta=_horizontal(epos-origin)
+            if Vector3.length_squared(delta)>0 and _angle_between(dir,delta)>
+                math.max(a.outer_push_rad*(stats.outer_push_angle_modifier or 1),
+                    (a.inner_push_rad or 0)*(stats.inner_push_angle_modifier or 1)) then return false end
+            local ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
+            local pw=ext and ext._physics_world
+            if pw and (future_extra or 0)==0 then
+                local actors,count=PhysicsWorld.immediate_overlap(pw,"shape","sphere","position",center,
+                    "size",radius,"collision_filter","filter_player_character_push")
+                for i=1,count do if Actor.unit(actors[i])==unit then return true end end
+                return false
+            end
+            return Vector3.distance(epos+Vector3(0,0,1),center)<=radius+(future_extra or 0)
+        end
         local to = epos - ppos
         local d = Vector3.length(to)
         if d > timing.radius + (future_extra or 0) then return false end

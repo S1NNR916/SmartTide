@@ -2,7 +2,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
-    local evidence_keys146={'immediate','hound_primary','direct_dodge','hard','ranged','melee'}
+    local evidence_keys146={'immediate','hound_primary','burster','direct_dodge','hard','ranged','melee'}
     -- The single SmartDefense owner publishes separate PLAN/SELECTED/REQUESTED/
     -- NATIVE_STARTED evidence.  Planning never implies native start or effect.
     -- SmartMelee consumes read-only evidence; no new input or camera owner.
@@ -579,7 +579,7 @@ return function(shared)
         local direct_tti=threat_time(direct,t)
         local burster_early_push136 = direct_tti and direct.family == "burster"
             and direct.committed and direct.intersects
-            and direct_tti <= 1.40 and direct.distance and direct.distance <= 2.65
+            and direct_tti <= 1.40 and direct.distance
             and ws.melee and direct.breed and direct.breed.always_stagger_on_melee_push == true
         if direct_tti and (direct_tti <= _dodge_tti_limit(direct)
             or burster_early_push136)
@@ -614,7 +614,12 @@ return function(shared)
                             and mod._burster_push_context_current27(ctx,ws,t) then return end
                         if mod._auto_push_kind=="burster" then _clear_auto_push() end
                         local lease27=burster_context27(ctx,ws,t,direct.unit)
-                        if not lease27 or not _arm_auto_push(direct,"burster",t) then return end
+                        if not lease27 or not _arm_auto_push(direct,"burster",t) then
+                            mod._force_scan=true
+                            defend(direct,false)
+                            return
+                        end
+                        if mod._sd_burster_event17 then mod._sd_burster_event17(direct.unit,"BURSTER_PUSH_REQUESTED","core-armed") end
                         mod._burster_push_context27=lease27
                         if mod._sd_trace23 then mod._sd_trace23('DEFENSE_PLANNED',direct,'PUSH','native-burster-push-window') end
                         _arm_input_veto(t,math.min(CFG.HARD_INPUT_VETO_TTI,direct_tti+0.06),direct)

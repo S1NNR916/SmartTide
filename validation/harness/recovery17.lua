@@ -24,3 +24,41 @@ assert(window.classify(mut))
 mut.corridor=false
 assert(not window.classify(mut))
 print('PASS replicated sweep, crossing / departing disablers, incompatible leaf')
+local burst=module('SmartDefense','SmartDefenseBursterWindow')
+local b='chaos_poxwalker_bomber'
+local data={explosion_templates={poxwalker_bomber={radius=6,close_radius=3}},
+    archetype_dodge_templates={default={}},breed_actions={[b]={approach={fuse_timer=1.5,stagger_duration_modifier_during_lunge=.175}}}}
+local m={smart_time={now=function() return 1 end,generation=function() return 1 end,simulation_generation=function() return 1 end},
+    _dodge_next_t=2}
+local attacker,owner,handler={},{},{}
+local v={__sub=function(a,b) return a.x-b.x end}
+local s={mod=m,require=function(name) return data[name:match('([^/]+)$')] end,
+    HEALTH_ALIVE={[attacker]=true},BLACKBOARDS={[attacker]={death={fuse_timer=2}}},
+    ScriptUnit={has_extension=function() return {_action_handler=handler} end},
+    _unit_data=function()end,_now=function()return 1 end,_fixed_step=function()return .016 end,
+    _unit_position=function(u)return setmetatable({x=u==owner and 2 or 0},v)end,
+    _safe_normalize=function(x)return x/2 end,_horizontal=function(x)return x end,
+    _enemy_velocity=function()return 3 end,Vector3={dot=function(x,y)return x*y end},
+    _dodge_state=function()return {native_ready23=false} end,_opt=function()return true end,
+    _target_in_push_cone=function()return true end,_geometry_clear=function()return true end,
+    _burster_push_profile_proven97=function()return true end,_remaining_defense_tti14617=function(rec)return rec.tti end}
+assert(burst.install(s))
+local rec={name=b,unit=attacker,family='burster',breed={name=b},committed=true,intersects=true,last_seen_t=1,tti=.5}
+local ctx,ws,timing={unit=owner},{melee=true,template={},slot='slot_primary'},{settings={kind='push'}}
+local function plan()return m._sd_burster_plan27(ctx,ws,rec,1,timing).response end
+assert(plan()=='PUSH')
+s.BLACKBOARDS[attacker].death={}
+rec.timing_source='precommit-burster-approach136'
+assert(plan()=='PUSH')
+s._geometry_clear=function()return false end
+assert(plan()=='NO_LEGAL_RESPONSE')
+ws.melee=false;ws.ranged=true;s._ranged_push_geometry25=function()return true end
+assert(plan()=='PUSH')
+rec.tti=.005
+assert(plan()=='NO_LEGAL_RESPONSE')
+rec.tti=.5
+s._enemy_velocity=function()return -3 end
+assert(plan()=='NO_LEGAL_RESPONSE')
+m._physical_lmb_held=true
+assert(not m._sd_burster_commit27(ctx,ws,rec,1,timing))
+print('PASS burster melee/ranged, no dodge, cover, elapsed contact, outgoing, manual')

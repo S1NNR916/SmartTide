@@ -3472,6 +3472,7 @@ parts[6] = function(shared)
         if not receipt.first_emitted_main58 then
             receipt.first_emitted_main58=emitted
             mod._sd_bump('dodge58_requests_with_input')
+            if mod._sd_burster_event17 then mod._sd_burster_event17(mod._dodge_request_unit,"BURSTER_DODGE_INPUT","existing-dodge-owner") end
         end
         mod._sd_bump('dodge58_input_emitted')
         if receipt.edge_fixed then return true end
@@ -3533,6 +3534,7 @@ parts[6] = function(shared)
             request_at=receipt.at,edge_at=receipt.edge_main,edge_fixed=receipt.edge_fixed}
         mod._sd_settle_dodge_cooldown141(now,true)
         mod._sd_bump('dodge58_native_confirmed')
+        if mod._sd_burster_event17 then mod._sd_burster_event17(mod._dodge_request_unit,"BURSTER_NATIVE_DODGE_STARTED","existing-dodge-owner") end
         if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
             mod._rager_last_dodge_unit=mod._dodge_request_unit
             mod._rager_last_dodge_action=mod._dodge_request_action
@@ -3992,6 +3994,7 @@ parts[6] = function(shared)
         mod._dodge_get_injected_until = -100
         mod._dodge_request_name = rec.name
         mod._dodge_request_unit = rec.unit
+        if mod._sd_burster_event17 then mod._sd_burster_event17(mod._dodge_request_unit,"BURSTER_DODGE_REQUESTED","existing-dodge-owner") end
         mod._dodge_request_action = rec.action
         mod._sd_trace23('DEFENSE_PLANNED',rec,'DODGE','native-state-and-path-admitted',{core_input='NOT_REQUESTED'})
         mod._sd_bump("dodge_requests")

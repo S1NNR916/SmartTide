@@ -294,7 +294,15 @@ return function(shared)
             -- If the death blackboard fuse was not replicated, require both
             -- proximity AND approach velocity: an idle/staggered bomber must not
             -- monopolize movement. Never use camera direction for this gate.
-            if a == "approach" and d <= 5.8 and v >= 1.0
+            local approaching=a=="approach"
+            if a=="" or a=="unknown" or a=="none" then
+                local vel,pos=_enemy_velocity(enemy),_unit_position(enemy)
+                local dir=pos and player_pos and _safe_normalize(_horizontal(player_pos-pos))
+                local towards=vel and dir and Vector3.dot(_horizontal(vel),dir)
+                approaching=towards and towards>=1 and _path_corridor_intersects_player(enemy,player_pos,7,2.6)
+                if approaching then v=towards end
+            end
+            if approaching and d <= 6 and v >= 1.0
                 and (target_me or d <= 3.5 or _path_corridor_intersects_player(
                     enemy, player_pos, math.max(5.8, d + 1), 2.6)) then
                 local eta = math.max(0.18, math.min(0.90,
