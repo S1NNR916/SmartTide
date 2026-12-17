@@ -379,6 +379,16 @@ return function(shared)
         combataxe_p3_m3={action_melee_start_left_special=true,action_left_down_light_special=true,
             action_left_heavy_special=true},
     }
+    -- Crowbar generates separate 550/600-power actions after each stance
+    -- change. Their copied native guards read the same slot flag. The
+    -- unguarded sibling wins only if the earlier guarded entry is false.
+    local crowbar143={action_pushfollow_special=true}
+    for _,root in ipairs({'action_melee_start_left','action_melee_start_right',
+        'action_light_1','action_heavy_1','action_light_2','action_heavy_2'}) do
+        crowbar143[root..'_special']=true
+        crowbar143[root..'_special_from_activate']=true
+    end
+    projected_slot_predicates26.crowbar_p1_m1=crowbar143
     local force_intervals27={forcesword_p1_m1=.6,forcesword_p1_m2=.6,forcesword_p1_m3=.575}
     local slide_marks27={forcesword_p1_m1=true,ogryn_pickaxe_2h_p1_m1=true,
         ogryn_pickaxe_2h_p1_m2=true,ogryn_pickaxe_2h_p1_m3=true,ogryn_powermaul_p1_m1=true}

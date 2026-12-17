@@ -38,6 +38,7 @@ with TemporaryDirectory() as tmp:
             stream.write(f'[{json.dumps(row["template"])}]={{{body}}},\n')
         stream.write('}\n')
     print(run('contact143.lua', tmp, native), end='')
+    print(run('crowbar143.lua', tmp, native), end='')
     output = run('specials143.lua', tmp, native)
     specials = {row['template']:row for row in csv.DictReader(output.splitlines())}
     with (repo/'docs/specials142.csv').open() as source:

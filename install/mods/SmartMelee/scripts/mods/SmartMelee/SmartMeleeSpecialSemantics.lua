@@ -285,6 +285,9 @@ return function(shared)
         if type(ws)~='table' or type(ctx)~='table' then return nil end
         local template=ws.template
         local class=template and contact_classes24[template.weapon_special_class]
+        if ctx.template_name=="crowbar_p1_m1" and mod._sms.native_manual_special_off18(template,ctx.template_name) then
+            class="crowbar"
+        end
         if not class then return nil end
         local slot=ws.slot_component
         local tweak=template.weapon_special_tweak_data or {}
@@ -361,6 +364,9 @@ return function(shared)
             local a=template.actions[sweep.action]
             if impact_class24(s) then s.finish_hits=sweep.hits end
             -- Already-exited/sticky native windows must never be debited again.
+            -- Neither window exit, penetration stop nor sticky finish can
+            -- change the Crowbar mode. Only a native manual_toggle can.
+            if class=='crowbar' then return s end
             if not sweep.sticky and sweep.stage~='after_damage_window' and a and scalar24(sweep.relative_start)
                 and scalar24(a.damage_window_end) and scalar24(ctx.time_scale27) then
                 local enter,exit,finish=mod._sms.contact_window25(a,sweep.relative_start,ctx.time_scale27,ctx)
@@ -406,7 +412,8 @@ return function(shared)
             -- A future native transition precedes weapon fixed_update in
             -- the pinned system order; current equal-tick ambiguity remains
             -- an observed-state boundary, never a duplicate activation.
-            if offset==0 and start==0 then return nil end
+            if offset==0 and start==0 and not (s.class=='crowbar' and kind=='toggle_special'
+                and want and trigger==0) then return nil end
             s.pending_activation=start+offset;s.activation_want=want
             s.activation_clear=kind=='activate_special' and (s.reactivate or s.clear_on_activate)
         elseif kind~='windup' and kind~='windup_heavy' and kind~='block_windup' and kind~='block' and kind~='push' then
@@ -506,7 +513,7 @@ return function(shared)
             end
         end
         -- Warp also owns an action terminal even though it has no exit debit.
-        if s.class=='warp' then
+        if s.class=='warp' or s.class=='crowbar' then
             local _,_,finish=mod._sms.contact_window25(action,start,scale,ctx)
             s.pending_finish=current and s.pending_finish or finish
         end
