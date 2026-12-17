@@ -133,6 +133,11 @@ local function equipment_transition12(selected,template,slot,lunges)
         if kind=="stance_change" then
             dest=tweak.auto_wield_slot or action.auto_wield_slot
             why="native-stance-effective-auto-wield"
+        elseif kind=="dauntless_syringe" and selected.name=="dauntless_syringe"
+            and selected.ability_template=="dauntless_syringe_ability" and dedicated
+            and selected.inventory_item_name=="content/items/weapons/player/dauntless_syringe_p1_m1"
+            and action.auto_wield_slot==nil then
+            dest,why=dedicated,"native-dauntless-syringe-item"
         elseif kind=="veteran_combat_ability" then
             dest=tweak.wield_secondary_slot and "slot_secondary" or nil
             why="native-veteran-concrete-wield-secondary"

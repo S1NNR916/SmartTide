@@ -926,9 +926,25 @@ function M.faith_opportunity143(s,def,a,near,mid)
         end
     elseif def.kind=="dauntless_whip" then
         if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
-        local arc=count(s,a.whip_range143,a.whip_dot143)
-        if arc.high>0 or arc.unstaggered>=2 then
-            return "whip-forward-contact",66+arc.unstaggered+arc.high*3
+        -- ActionDauntlessWhip queries a sphere half a range ahead and then
+        -- counts only strict flat-cone hits, even inside CLOSE_RANGE.
+        local hits,priority,close=0,0,false
+        for _,e in ipairs(s.enemies or {}) do
+            local dot=e.whip_dot or e.dot
+            local along=e.whip_forward or (finite(dot) and finite(e.distance) and dot*e.distance)
+            if usable(e) and finite(along) and finite(dot) and dot>a.whip_dot143
+                and e.distance>=0 and e.distance<=a.whip_range143
+                and e.distance*e.distance<=a.whip_range143*along then
+                if high(e) then priority=priority+1 end
+                if not e.controlled then
+                    hits=hits+1
+                    close=close or e.distance<3 or e.target_me or e.committed
+                end
+            end
+        end
+        if priority>0 or hits>=2 or hits==1 and (close or near.unstaggered>=2
+            or a.resource>=a.max_resource or s.ally_danger or (s.toughness or 1)<.5) then
+            return "whip-forward-contact",66+hits+priority*3
         end
     elseif def.kind=="dauntless_banner" then
         if a.banner_active143~=false then return end
@@ -951,7 +967,7 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
             or not finite(a.resource) or not finite(a.max_resource) or a.max_resource<=0
             or not finite(a.resource_payment) or a.resource_payment<0
             or a.resource<a.resource_payment then return nil,"native-faith-affordability33" end
-        if s.attack_hold or s.block_hold then return nil,"MANUAL_OWNER" end
+        if s.block_hold or s.attack_hold and not s.smart_melee_lmb then return nil,"MANUAL_OWNER" end
     end
     local penance_focus = penance_focus_wanted(def, id, opts)
     local turn_for_penance = penance_camera_wanted(def, id, opts)
@@ -1003,7 +1019,7 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     if def.kind=="item_brain" and s.psyker and s.psyker.brain then
         action_budget=(s.psyker.brain.remaining or s.psyker.brain.duration)+s.psyker.brain.startup
     end
-    if tti <= action_budget + 0.18 then return nil, "defense-window" end
+    if tti <= action_budget + 0.18 and not def.dynamic_slot then return nil, "defense-window" end
     -- Native in-progress attacks and reloads still own the weapon. Waiting for
     -- an actual safe idle frame is preferable to inventing an animation cancel.
     if (s.reloading or s.reload_protected19) or (s.weapon_busy and not manual_g65 and not
@@ -1782,6 +1798,8 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     if rescue_target then
         target=rescue_target;reason="beast-rescue";score=2000+rescue_target.value
     end
+    if reason and def.dynamic_slot and tti<=action_budget+.18 and not (def.kind=="dauntless_prayer"
+        or def.kind=="dauntless_whip" or reason=="syringe-revive") then score=score-10 end
     if not reason and not def.faith_action and not urgent_only21 and Resource142 and opts.smart_ability_proactive142~=false
         and def.kind~="ranged_stance" and def.weapon~="psyker_force_field" then
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)

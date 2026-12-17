@@ -1,3 +1,42 @@
+# REV2 recovery on offline-142, 17 December 2026
+
+Live regression. Acceptance pending. Reviewed all 18,525 lines from startup at 07:09:58.543 UTC through shutdown 08:02:08.494 and [Log end]. Input SHA256 bba0cb860f9443f7f5ea1bc0df0398cc188d4931618697ef9b29a02ba6d940d2. No raw log in Git. Development base 20615ea8. The 1712-01 archive with requested hash ed762a47... was absent. The older split OFF142 is a different snapshot. The client identifies 1.14.0-b842021, content 143716. Reference 1.14.3 is pinned below. Startup labels (Core HOTFIX144, Defense NEXT27, Abilities NEXT27, Melee NEXT22 and engine 1.5.0-next18, Aiming 146_27 and pipeline 0.1.31, Gore 2.1.6, Matchmaking 1.3.6) are mixed component labels. No per-file or client template identity can be inferred for this run from them, the other module hooks or the BI marker.
+
+## Baseline
+
+One exit per mission interval. Excluded loading, hub and duplicated state/unload totals. Synchronisation, focus changes and disabled states remain inside these elapsed intervals. They are not active control time. Default ability profile.
+
+| Lines | mission | UTC | scans / ready / proposals / F or G | IO channel / personal |
+|---|---|---|---|---|
+|4146-7112|km_heresy|07:12:54.666-07:34:15.159|4812 / 2613 / 0 / 0|14863 / 945|
+|9044-9266|km_enforcer_twins|07:36:04.703-07:36:28.955|95 / 14 / 0 / 0|191 / 0|
+|10829-10989|km_station|07:37:26.926-07:37:32.854|22 / 9 / 0 / 0|0 / 0|
+|12407-12605|km_heresy|07:38:18.412-07:38:31.505|53 / 39 / 0 / 0|112 / 0|
+|13913-17424|core_research|07:39:12.751-08:01:16.130|4862 / 2234 / 0 / 0|19667 / 601|
+
+Short attempts left at 9161, 10901 and 12504. No inferred cause. 9844 scans, 4909 ready samples, no native activation or spend. In attempt four alone (12576-88), Syringe transition unknown 39, Whip no opportunity 38 and defense window 1. In long missions respectively (7082-94, 17391-17403) Syringe unknown 1257 / 1569 with 1217 / 1307 combat-ready samples. Whip no opportunity 1270 / 1262 and manual owner 687 / 615 with 1920 / 1606 combat-ready samples. Counts overlap. This class has no commandable pet.
+
+Long missions only, lines 7037-7112, 7134-66, 17346-17424, 17446-80. Values below follow mission order.
+
+* chainsword_2h_p2_m1 plans 156 / 47, requested 65 / 16, accepted 62 / 16, sent 18 / 3, auto native starts 18 / 3. Events can cover multiple phases. Of 140 / 55 starts, 122 / 52 unknown, none proven manual. Light 126 / 49, heavy 14 / 6, special attack and push follow-up 0. These are attack kinds. Toggle activity is separate. Owned windows 14 / 3, local complete contacts 6 / 1. IO hooks 517-590 and Core fallback 0 / 0. Client melee candidate damage reports 355 / 170, all unmatched, no real auto sample. No basis to transfer these to auto or equate incomplete observations with interruptions.
+* Selected 369 / 93, veto 76 / 43, no turn 78 / 9, turn requested 4 / absent. Sensor populated 747 / 158 against empty 2040 / 3264. Melee camera assist 14 / 0 in 2787 / 3422 frames. R8 eligibility 0 in 308 / 204, unknown native action 97 / 27. Trigger 280 / 281 starts and 279 / 281 observed shots, separate counter channel 0 / 0. Guide arrivals 398 of 1730 and 275 of 1414. Switches 207 / 151, point rays 156413 / 109226. None of these measure accuracy.
+* Dodge considered 435 / 430, no request 405 / 422, proximity 222 / 197, local rejection 50 / 213, preempt candidate 16 / 14, preempt request 13 / 0, new 23 / 6, native 8 / 3. Short attempts add 3 proximity and 6 local. Guard considered 210 / 187, no plan 167 / 170 including ranged weapon 164 / 168, late 41 / 17, ready 2 / 0. Inject 1150 / 281 vs ACK 65 / 14 have different scopes. Hard retry, 360 dodge, critical guard, push, parry and counter paths report zero. High 27 / 14 and critical 8 / 10. Sprint reload holds 245 / 137. Incoming reported 3694 / 9322 cannot measure HP loss.
+* Verified 379 main and 254 renderer stalls across the whole file, 112 Panic start/resolve pairs. In long missions 48 / 99 main, 30 / 52 at least 500 ms, max 826 / 3233 ms, 37 / 63 Panic starts. Deepest frames fence 35 / 75, Lua 8 / 15, application 2 / 4, full GC 2 / 0, window 1 / 5. Main and renderer overlap. Focus near worst window stall. Fence waits also during combat. Shared deadline 7727 / 4377, allowance 4007 / 2817, distinct from individual planner decisions. No sub-threshold frame distribution or causal mod profile in this file.
+* Separate observations include 145 ItemPackage rows (141 and 4), 74 Wwise prayer husk warnings, 205 unknown Gore profiles, 11 resend warnings, title retries and network changes around transitions. Scanner / BI diagnostics, heap totals and hub Curio material warnings do not prove a stall source or mission purchase. No Smart mod error explains this run.
+
+## Incident reconstruction
+
+* 07:13:21 early collapse with three close, HP .79, toughness .22, no F/G. 5395-96 Mutant at 2.23 m, predicted .061, request age .204, older confirmed dodge 3.965. 5453-54 caught after a start .322 earlier. 07:27:21 and 07:28:26 down after pressure, incomplete or late threat. 6156 and 14016 Hound latches cannot identify attackers. No pounced or dog incident. Only Burster text is a startup label at 822. No explosion count possible.
+* 14908-09 runtime Mutant .97 m, .035 TTI rejected as nonlocal. 15682-83 caught at 1.06 m during a dodge started .160 earlier. All four Mutant incidents in focus. Five nets 6143-44, 6770-71, 15717-18, 15955-56 and 17063-64 all seen-not-active with no current record. Third latch is Mutant. Fourth Trapper at 11.20 m, request age 67.137. Last at 1.94 m. Last SMARTFOCUS65 state was false at 6771 and 17064, true at the other three. A latch is not attribution.
+* 16177 HP .12 under pressure without a candidate, 16655 six close HP .39, 16686 five HP .30, 16691 down, 16792 dead. 16910-39 two block starts and a heavy_1/light_2/light_1 proposal only. 16961 HP .10, two close, 16974 down. Focus lost 07:59:28.468, back 43.934, lost 46.344 until 08:01:14.450. Six close at 17058, switch 1.7 to 2.2 m at 17062, net, downs 07:59:58 and 08:00:31, death 08:01:11. Total downs 8 / 15, deaths 0 / 3. Physical idle boundaries cannot be determined.
+
+## Blocker decisions
+
+Keep A for native legality, actual risk, focus, authorization and deliberate physical control. Use B to rank or re-evaluate. C is observation only. Idle input never requires a key to unlock an enabled action. Distinguish rejected legal opportunities, ineffective executions, no legal reaction and insufficient evidence. No second controller.
+
+* SmartCombatManualOverrides observes the cache before _sa_parse_input, ahead of automatic attack injection. Raw buttons alone cannot prove automation. SmartAbilitiesActionCoordinator.base_snapshot checks the previous same-player physical delegation with current hold, configured melee mode, no new edge or guard latch. SmartAbilitiesPolicy.candidate retains real overrides (A), permits delegated gaps, moves Faith time estimates to ranking (B), and the coordinator admits a fresh legal idle window after sweep. Native incompatibility still yields to the next window. No inference that all MANUAL_OWNER samples were wrong.
+* SmartCombatAbilityCompatibility.equipment_transition12 originally treated the Syringe kind as an unknown graph. Recognize only the selected dedicated item and template in either slot. Keep unknown graph rejection and current handler validation (A). Whip previously lost the ordinary cone when PlayerUnitTalentExtension returned nil for an absent rule. Use the native flat direction, displaced sphere and strict hit dot of ActionDauntlessWhip, including a single immediate or full-resource opportunity. Preserve LOS, shared pool, payment and active state. For Syringe an injured or downed sighted ally must match the close/lunge target finder again before select_lunge_or_use. Existing InputRuntime and NativeSettlement observe native use and return. No self-target fallback. Unit tests cover slots, opportunity and staged inputs, not network healing, full rotations or every talent.
+
 # SmartTide OFFLINE-142 - system walki
 
 Bazę OFF142 (`aeffb684`) zaktualizowano do [Darktide 1.14.3](https://github.com/Aussiemon/Darktide-Source-Code/commit/185d23f0469d9e90bf3db0f91dae99052ff35935). Katalog dotyczy tych źródeł. Dostępność przedmiotów na koncie, mapowanie po stronie serwera i powodzenie akcji w grze pozostają do sprawdzenia.

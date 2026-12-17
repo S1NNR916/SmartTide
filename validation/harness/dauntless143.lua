@@ -73,6 +73,23 @@ for _,slot in ipairs({"grenade_ability","combat_ability"}) do
     assert(#P.candidates(s,{})==1)
     s.enemies[1].visible=false;assert(#P.candidates(s,{})==0)
     s.enemies[1].visible=true;s.enemies[1].distance=6;assert(#P.candidates(s,{})==0)
+    local e=s.enemies[1];s.enemies={e}
+    e.dot=-.2;e.whip_dot=1;e.whip_forward=.03;e.distance=.03;e.elite=false
+    s.attack_hold=true;s.smart_melee_lmb=true;s.tti=.5
+    assert(#P.candidates(s,{})==1)
+    s.smart_melee_lmb=false;assert(#P.candidates(s,{})==0)
+    s.attack_hold=false;s.block_hold=true;assert(#P.candidates(s,{})==0)
+    s.block_hold=false;e.whip_forward=-.01;assert(#P.candidates(s,{})==0)
+    local C=assert(loadfile(arg[1].."/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatAbilityCompatibility.lua"))()
+    local t=assert(loadfile(arg[2].."/scripts/settings/ability/ability_templates/dauntless_syringe_ability.lua"))()
+    local item={name="dauntless_syringe",ability_template="dauntless_syringe_ability",
+        inventory_item_name="content/items/weapons/player/dauntless_syringe_p1_m1"}
+    local api=C.new({dauntless_syringe=item},{dauntless_syringe_ability=t})
+    local ae={_abilities={[slot.."_action"]={ability=item,ability_template=t}},
+        equipped_abilities=function()return {[slot]=item} end,ability_name=function()return item.name end,
+        get_slot_name=function()return "slot_"..slot end}
+    assert(api:equipment_transition12(item.name,slot,ae)=="slot_"..slot)
+    item.inventory_item_name="wrong";assert(not api:equipment_transition12(item.name,slot,ae))
 end
 print("PASS native Whip automatic left chain, focused cone, distance and no repeated hold")
 for _,slot in ipairs({"grenade_ability","combat_ability"}) do

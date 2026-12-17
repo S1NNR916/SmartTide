@@ -613,8 +613,8 @@ function M.install(mod, h)
                     local tpl=WT and WT[d.weapon]
                     local swing=tpl and tpl.actions and tpl.actions.action_whip_left
                     local focused=call(ext(ctx.unit,"talent_system"),"has_special_rule","dauntless_ability_whip_focused_attacks")
-                    if swing and focused==true then whip143=swing.focused_attack
-                    elseif focused==false then whip143=swing end
+                    -- Native has_special_rule returns nil for an absent talent.
+                    whip143=swing and (focused and swing.focused_attack or swing)
                 end
                 if d.dynamic_slot then
                     -- Preserve the shared active guard for Prayer and unknown
@@ -841,6 +841,10 @@ function M.install(mod, h)
             structural_manual = manual, attack_edge = edge,
             quiet = mod._sa_manual_t and math.max(0, t - mod._sa_manual_t) or 999, attack_hold = attack, block_hold = block,
             smart_melee_lmb = ws.melee == true and attack == true and block ~= true
+                and not manual and not edge and mod._physical_lmb_held==true and mod._physical_rmb_t==t
+                and mod._smart_melee_rmb_mode==true and mod._smart_melee_aim_source33
+                and mod._smart_melee_aim_source33.unit==ctx.unit and mod._smart_melee_aim_source33.physical==true
+                and t>=mod._smart_melee_aim_source33.t and t-mod._smart_melee_aim_source33.t<=.18
                 and option("smart_melee_lmb_combo", true) == true
                 and mod._smart_melee_manual_guard_latch ~= true,
             forward_move = mod._move_input and mod._move_input.y or 0,
@@ -1530,7 +1534,18 @@ function M.install(mod, h)
                     and prior21.x==p.x and prior21.y==p.y and prior21.z==p.z
                     and prior21.daemonhost_active==item.daemonhost_active
                     and native_alive(item.unit)
+                local whip_dot,whip_forward
+                if s.abilities.dauntless_whip then
+                    local flat=Vector3.flat(facing)
+                    local offset=Vector3.flat(p-feet)
+                    local f,l=Vector3.length(flat),Vector3.length(offset)
+                    if f>0 then
+                        whip_forward=Vector3.dot(flat/f,offset)
+                        whip_dot=l>0 and whip_forward/l or 1
+                    end
+                end
                 local e = {
+                    whip_dot=whip_dot,whip_forward=whip_forward,
                     unit = item.unit, name = name, alive = true, engaged = true,
                     visible = reused21 and prior21.visible or (not reused21 and los(pw, eye, target)) or false,
                     beast_rescue = beast_rescues[item.unit]~=nil,
@@ -4945,7 +4960,7 @@ function M.install(mod, h)
                 -- sweep gate, and critical Defense F is a separate owner.
                 local compatible={}
                 for _,candidate in ipairs(plans) do
-                    if s.ability_parallel[candidate.id] == true then
+                    if s.ability_parallel[candidate.id] == true or (not s.weapon_busy and s.native_start_allowed[candidate.id]==true) then
                         compatible[#compatible+1]=candidate
                     end
                 end
@@ -5086,7 +5101,7 @@ function M.install(mod, h)
                                 for bi,c in ipairs(baseline_plans17) do
                                     if bi>3 or stop() then return nil,false end
                                     if c==plan then return c,true end
-                                    if not sweep_defer or s.ability_parallel[c.id]==true then
+                                    if not sweep_defer or s.ability_parallel[c.id]==true or (not s.weapon_busy and s.native_start_allowed[c.id]==true) then
                                         local clone={};for k,v in pairs(c) do clone[k]=v end
                                         if schema(cache,lookup,index,c.def,s.abilities[c.id],c.throw_mode,ws,c.strategy)
                                             and geometry(ctx,s,clone,ws,pw,false,nil,stop) then return c,true end
