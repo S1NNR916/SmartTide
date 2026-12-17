@@ -1,3 +1,8 @@
+# offline-142 - REV2 obrona przy broni dystansowej
+
+- Brak bloku przy broni dystansowej to ograniczenie natywne (żaden szablon dystansowy 1.14.3 nie ma akcji bloku); licznik pozostaje, ścieżka przechodzi do pchnięcia i uniku. Bez automatycznej zmiany broni (REV2 6.1).
+- Dostępny unik nie blokuje już natywnego pchnięcia bronią dystansową przy zwykłej hordzie i Houndzie atakującym gracza. Elity, bossy i pełne przeładowanie bez zmian. Bez testów i weryfikacji w grze.
+
 # offline-142 - REV2 pomiar InformationOverload zamknięty
 
 - Istniejące podsumowania misji obejmują wszystkie kategorie z 8.1. Zamiast dublującego wiersza `docs/COMBAT142.md` zawiera mapę linii logu dla każdej kategorii. Następny krok: osłona przy broni dystansowej.

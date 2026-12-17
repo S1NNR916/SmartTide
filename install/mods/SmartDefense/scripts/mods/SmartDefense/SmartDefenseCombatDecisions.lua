@@ -4436,7 +4436,11 @@ parts[14] = function(shared)
                 and ((rec.family == "hound" and rec.target_me) or rec.family == "melee"
                     or rec.family == "burster" or rec.hard_disabler)
             if not last_resort then return false end
-        elseif not scarce and dodge_ok then
+        elseif not scarce and dodge_ok and not ordinary and not (rec.family == "hound" and rec.target_me) then
+            -- REV2 0.2: an available dodge ranks against push; it is not a
+            -- veto for an ordinary horde swing or a Hound on the local player,
+            -- where a native ranged push/bash is the direct legal answer and a
+            -- horde dodge is otherwise held to the final window.
             return false
         end
 
