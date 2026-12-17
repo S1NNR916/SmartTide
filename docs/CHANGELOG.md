@@ -1,3 +1,7 @@
+# offline-142 - P1 Horde Awareness: wspólny kontekst hordy
+
+- SmartCombatCore odczytuje natywne zapowiedzi hordy (pre-stinger i stinger z HordePacing, host i klient) i udostępnia fazy: zapowiedź, zbliżanie, obecność, koniec, wygaśnięcie. Nowa linia `SMARTHORDE_REV2` na koniec misji. SmartAbilities używa kontekstu tylko do rozstrzygania remisów między zdolnościami grupowymi, które już mają bieżący powód; nic nie jest blokowane ani odkładane. Nic nie jest potwierdzone w grze.
+
 # offline-142 - REV2 Siostra: Banner bez wymogu sojusznika
 
 - Na polecenie użytkownika prace idą dalej bez logu z gry. Banner Siostry może być użyty przy dużej lokalnej presji także bez sojusznika w pobliżu, bo natywny bonus wytrzymałości obejmuje właściciela. Pozostałe zdolności Siostry przejrzane bez zmian. Nic nie jest potwierdzone w grze.

@@ -1626,6 +1626,19 @@ function M.install(mod, h)
             end
         end
         if stop19 and stop19() then return false end
+        -- P1 REV2 9: presence evidence for the shared horde context and its
+        -- current phase for ranking only (HORDE_CONTEXT_ONLY, never a veto).
+        local horde_api_rev2=mod.smart_api
+        if horde_api_rev2 and horde_api_rev2.horde_note_pressure_rev2 then
+            local near_rev2=0
+            for i=1,#s.enemies do
+                local d=s.enemies[i].distance
+                if type(d)=="number" and d<=10 then near_rev2=near_rev2+1 end
+            end
+            pcall(horde_api_rev2.horde_note_pressure_rev2,horde_api_rev2,s.now,near_rev2)
+            local ok_rev2,phase_rev2=pcall(horde_api_rev2.horde_phase_rev2,horde_api_rev2,s.now)
+            s.horde_rev2=ok_rev2 and phase_rev2 or nil
+        end
         if mod.beast_policy then mod.beast_policy:decorate(s) end
         return true,shared21
     end

@@ -36,6 +36,7 @@ Updated 2026-12-17. Active command: `validation/NEXT_ACTION.md` (P0 AUTONOMOUS C
 | (this commit) | P0-G: pet command target shortlist gets the same starvation guard; Gauntlet contact offer kept optional (ordinary shot remains) |
 | (this commit) | 10.1: live scenario list for the next session written at the top of `validation/LIVE_TEST_PLAN.md`; P1 confirmed blocked until live P0 confirmation (REV2 9, 11.6) |
 | (this commit) | User amendment: continue without a live log. P0-B 11.7 Sister: Banner no longer needs an ally near (native buff includes the owner); Prayer, Holy Grenade, Whip, Syringe, Buff Drone reviewed; F/G RMB fallback confirmed physical-only |
+| (this commit) | P1 Horde Awareness (9), source-only: native pre-stinger / stinger hooks, shared horde context in Core, `SMARTHORDE_REV2` mission line, SmartAbilities ranking-only consumer |
 
 ## REV2 - remaining
 
@@ -47,10 +48,10 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 4. P0-G 8, 8.1: budget starvation of basic actions done (F/G, pet command; aiming, Gauntlet and melee planner have non-optional fallbacks). Stalls only where a Smart-mod cause is shown in a live log; SmartRecoil only on a concrete problem.
 5. Documentation (0.2, 10.1, 11.2-11.4): blocker audit and "REV2 changes by area" exist in `docs/COMBAT142.md`; keep both updated with every change. Live scenario list (10.1) is in `validation/LIVE_TEST_PLAN.md`; update it with every change.
 6. 11.5-11.6: installation package, Smart checkpoint identifier and manifest only on explicit user command (see amendments); then hand over for a live session (check in that log: dodge local-rejection reasons in `SMARTDODGE58`, `ranged_push_requests`, zero hard-retry / 360 / parry / counter paths; rear360 refusal reasons and `SMARTCLOSE146` for aiming) measured with InformationOverload and mark `P0_IMPLEMENTED_OFFLINE` / `LIVE_ACCEPTANCE_PENDING` only if true.
-7. Unblocked by the user amendment (continue without a log): P1 Horde Awareness (section 9), then the archived queue (11.8).
+7. P1 Horde Awareness: context, telemetry and SmartAbilities consumer done (source-only); open: SmartMelee cost-free special preparation (needs per-family drain data), live check with scenario 13. Then (section 9), then the archived queue (11.8).
 
 ## Next step
 
-P1 Horde Awareness (REV2 9): find the native client-visible horde announcement (Pre-Stinger / Horde Pacing / Wwise event trigger) in native source, then add a light shared context in SmartCombatCore (announced, approaching, confirmed present, ended/expired) and consume it only as `HORDE_CONTEXT_ONLY` ranking. Then the archived queue (11.8). Live log items stay open.
+Archived queue (REV2 11.8): read `validation/requirements_b18/IMPLEMENTATION_STATE.json` and `IMPLEMENTATION_WORK_QUEUE.json` (targeted keys only) for the next unit not completed, in dependency order, and implement it. Live log items stay open; scenario 13 (horde) is now testable.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).

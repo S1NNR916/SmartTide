@@ -20,8 +20,9 @@ For the user's next live session after an explicitly requested package. Nothing 
 | 12 | High pressure at low frame rate | Current key decisions still reach legal execution; optional work does not starve them | `SMARTDECISION141 SUMMARY`, `SMARTMELEE BUDGET42`, `ordinary_budget_guard_rev2` / `_capped_rev2`, pet shortlist guard |
 | - | Rear and side shooters, before and while firing | Preventive ranking; turning beyond the cone only under `rear360_*` settings | rear360 refusal reasons, `SMARTCLOSE146` |
 | - | Manual override in every scenario | Physical input always wins and is released cleanly | `SMARTMANUAL146` |
+| 13 | Horde announced, then arriving; also a safe moment and an announcement that expires | No F/G or special held back or wasted because of the announcement; group abilities preferred only when already useful | `SMARTHORDE_REV2`, `SMARTABILITY NEXT27` |
 
-Scenario 13 (Horde Awareness) waits for P1 after live confirmation of P0. Requirements excluded on purpose (REV2 10.1): no "100% hits", "zero damage", "zero engine stalls" or "every ready scan casts F/G". Report the mission summaries plus an anonymized log; never commit raw logs.
+Scenario 13 is source-only P1 work. Requirements excluded on purpose (REV2 10.1): no "100% hits", "zero damage", "zero engine stalls" or "every ready scan casts F/G". Report the mission summaries plus an anonymized log; never commit raw logs.
 
 # Pending LIVE acceptance
 

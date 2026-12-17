@@ -20,6 +20,11 @@ function M.install(core)
     local events=core._smart_shared_events or load(core,'SmartCombatEventBus').new()
     core._smart_shared_events=events
     local context=load(core,'SmartCombatContextProvider').new(core)
+    -- P1 REV2 9: shared horde context (announced/approaching/present/ended/expired).
+    local horde_mod=core:io_dofile('SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatHordeContext')
+    local horde=type(horde_mod)=='table' and type(horde_mod.new)=='function' and horde_mod.new() or nil
+    core._smart_horde_context=horde
+    if horde and not pcall(horde_mod.install_hooks,core,horde,now) then core._smart_horde_hooks_rev2=false end
     local stats={reads=0,publishes=0,invalidations=0}
     local last_scan=-100
     local api={VERSION='1.2.0-NEXT49',source='SmartCombatCore'}
@@ -58,6 +63,10 @@ function M.install(core)
     function api:learning() return core.smart_learning end
     function api:learning_impact() return core._smart_learning_impact end
     function api:context(t) return context:get(t) end
+    -- HORDE_CONTEXT_ONLY: context for ranking comparable options, never a veto.
+    function api:horde_context_rev2(t) return horde and horde:get(t or now()) or nil end
+    function api:horde_phase_rev2(t) return horde and horde:phase(t or now()) or 'none' end
+    function api:horde_note_pressure_rev2(t,near) if horde then horde:note_pressure(t or now(),near) end end
     -- Fresh native commitment query for existing automatic writers. Unknown
     -- is a conservative new-start veto, never a modification of manual input.
     function api:reload_protection19(unit,cache,lookup,index,raw_pressed,source20)
@@ -240,6 +249,7 @@ function M.install(core)
     end
     function api:reset(reason)
         state:reset();events:reset();context:reset();last_scan=-100
+        if horde then horde:reset() end
         stats.invalidations=stats.invalidations+1
         if core._smart_action_lifecycle and core._smart_action_lifecycle.reset then
             core._smart_action_lifecycle:reset()

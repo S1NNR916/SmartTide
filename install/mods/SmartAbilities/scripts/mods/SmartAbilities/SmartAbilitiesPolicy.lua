@@ -1812,6 +1812,13 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)
     end
     if not reason then return nil, "no-useful-opportunity" end
+    -- P1 REV2 9 HORDE_CONTEXT_ONLY: a confirmed or arriving horde only breaks
+    -- ties between options that already have a current reason. It never
+    -- creates a reason, delays an emergency or vetoes anything.
+    if (s.horde_rev2=="approaching" or s.horde_rev2=="present") and (def.kind=="shout"
+        or def.kind=="stance" or def.kind=="drone" or def.kind=="field" or def.kind=="dauntless_whip"
+        or def.kind=="dauntless_banner" or def.kind=="dauntless_buff_drone" or def.kind=="dauntless_prayer"
+        or def.kind=="holy") then score=score+3 end
     local focus_id, focus_bonus, confirmable = penance_candidate(s, id, def, opts, target)
     -- The 10-second Chordclaw window requires an identified elite target;
     -- ordinary auto-Claw attempts must not be reported as penance evidence.

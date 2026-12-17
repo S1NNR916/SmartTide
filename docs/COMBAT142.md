@@ -89,6 +89,18 @@ Per-mission log lines at gameplay exit, read together with InformationOverload. 
 | `SmartAbilitiesPolicy.lua` `faith_opportunity143` Banner | Sister F/G Banner proposal | Banner only with an ally near | Native 1.14.3 `DauntlessBannerSystem` gives the toughness bonus to every allied player in line of sight, owner included (`dauntless_banner_extension.lua` relation `allied`) | B used as A | Fixed: heavy local fight (5+ unstaggered, boss, 2+ elites, or toughness < .5 with pressure) also proposes it without allies (`banner-self-pressure-rev2`); team rule unchanged | Banner usable solo under real pressure |
 | `SmartAbilitiesActionCoordinator.lua:802-803` RMB fallback -> `SmartAbilitiesPolicy.lua` `MANUAL_OWNER` | F/G candidate | Fallback to cached `action_two_hold` | `_sa_parse_input` runs at `SmartCombatManualOverrides.lua:765`, before synthetic block writes the cache (842, 1185+) | A (physical input) | Kept: an automatic block does not veto F/G | None |
 
+## P1 Horde Awareness (REV2 9) - source-only, not confirmed in game
+
+Native signal: `HordePacing._trigger_pre_stinger` / `_trigger_stinger` -> `FxSystem.trigger_wwise_event` (host) and `FxSystem.rpc_trigger_wwise_event` (client). Pre-stinger events `*_2d` (ambisonics) mark the announcement; stinger events `*_3d` carry the horde position. Native `PRE_STINGER_DELAYS` is 7 s for ambush and far-vector hordes; it is only a hint.
+
+| Part | File | Behaviour |
+|---|---|---|
+| Context | `SmartCombatHordeContext.lua`, `SmartCombatFeatureBridge.lua` | Phases `announced` (TTL 15 s), `approaching` (TTL 30 s), `present` (6+ enemies within 10 m reported by a consumer; ends after 6 s without evidence), `ended` / `expired` (readable 5 s). API `horde_context_rev2`, `horde_phase_rev2`, `horde_note_pressure_rev2`. Reset on scene exit |
+| Telemetry | `SmartCombatCore.lua` | `SMARTHORDE_REV2 hooks= announced= approached= present= ended= expired=` per mission |
+| SmartAbilities | `SmartAbilitiesActionCoordinator.lua` scan, `SmartAbilitiesPolicy.lua` `candidate` | Reports near count; +3 ranking for group abilities that already have a current reason while a horde approaches or is present. No new reason, no delay, no veto (`HORDE_CONTEXT_ONLY`, `EMERGENCY_OVERRIDE`) |
+| Not used | SmartRecoil (by rule), SmartDefense, SmartAiming, SmartPetCommander | Current threat decides; no horde input needed |
+| Open | SmartMelee special | Cost-free preparation of a holdable special before an approaching horde needs per-family drain data; not done |
+
 # SmartTide OFFLINE-142 - system walki
 
 Bazę OFF142 (`aeffb684`) zaktualizowano do [Darktide 1.14.3](https://github.com/Aussiemon/Darktide-Source-Code/commit/185d23f0469d9e90bf3db0f91dae99052ff35935). Katalog dotyczy tych źródeł. Dostępność przedmiotów na koncie, mapowanie po stronie serwera i powodzenie akcji w grze pozostają do sprawdzenia.

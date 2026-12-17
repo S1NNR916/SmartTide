@@ -162,6 +162,13 @@ mod.on_game_state_changed=function(status,state_name,...)
     -- The substring matcher reset these counters hundreds of times during loading.
     if status=='exit' and state_name=='StateGameplay' then
         show_elite141('gameplay_exit')
+        local horde_rev2=mod._smart_horde_context
+        if horde_rev2 and horde_rev2.summary then
+            local h=horde_rev2:summary()
+            mod:info('SMARTHORDE_REV2 hooks=%s announced=%d approached=%d present=%d ended=%d expired=%d',
+                tostring(mod._smart_horde_hooks_rev2),h.announced or 0,h.approaching or 0,h.present or 0,h.ended or 0,h.expired or 0)
+            horde_rev2:reset_stats()
+        end
         if mod.smart_damage44 then
             local q=mod.smart_damage44:summary();local c=q.counters
             local shots13=mod._smart_native_shots13 and mod._smart_native_shots13.stats or {}
