@@ -52,6 +52,6 @@ Section numbers refer to `validation/NEXT_ACTION.md` section 2. Verify each agai
 
 ## Next step
 
-Archived queue (REV2 11.8): read `validation/requirements_b18/IMPLEMENTATION_STATE.json` and `IMPLEMENTATION_WORK_QUEUE.json` (targeted keys only) for the next unit not completed, in dependency order, and implement it. Live log items stay open; scenario 13 (horde) is now testable.
+Archived queue (REV2 11.8). Queue state: 31 units `IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION`, 31 `PENDING_LATEST_SOURCE_RECONCILIATION`, 1 `EXTERNAL_EVIDENCE_PENDING`; current work `DEV_27` / `R01-CONTACT` (P2, DEV27 5/29; spec `validation/requirements_b18/units/R01-CONTACT.json`, 176 KB - read `implementation_checklist_deduplicated` (26 items) and the `additive_contracts[*].contract.assigned_identities` only). Already in source: hip comparison for ten direct sweeps and three P3 variants, Gauntlet owner. Next concrete slice: checklist items 15 (Flamer push, inner/outer kept separate, price only real positive effect) and 16 (four Staffs and Lasgun P2 held start, light/heavy false-hold timing) in `SmartDefenseCombatDecisions.lua` `_ranged_special_timing25` / `_ranged_push_worthwhile` and the SmartAiming `smartdefense_enemy_hint` scalar offer; verify each native route in `native_source` first. Do not raise the 31/63 and 29/60 counters without real completion. Live log items stay open.
 
 Note: production Lua changed after the last `OFFLINE142_INSTALLATION_MANIFEST_SHA256.txt`; the manifest is regenerated only on explicit user command (packaging, item 9).
