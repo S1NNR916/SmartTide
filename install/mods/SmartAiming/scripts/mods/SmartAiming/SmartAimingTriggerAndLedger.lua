@@ -746,6 +746,38 @@ return function(shared)
                         return nil,"single-alignment17"
                     end
                     mod._stats.single_aligned17=(mod._stats.single_aligned17 or 0)+1
+                elseif unit==selected.unit and not selected.tracking_only146 then
+                    -- R5 live feedback: hip (and ADS) shots left as soon as the
+                    -- centre ray touched ANY part of the selected unit, before
+                    -- the guide reached the chosen point, so they flew past or
+                    -- hit a leg. Pull first: wait for the chosen zone region or
+                    -- point, bounded to 0.30 s, then fire anyway (the current
+                    -- situation wins). Continuous full-auto, streams, pellets
+                    -- and projectiles keep their own spread / intercept gates.
+                    local mode=c.profile.mode or {}
+                    if mode.cadence~="auto" and mode.family~="projectile" and mode.family~="stream"
+                        and mode.family~="pellets" and mode.family~="single-shell" then
+                        local breed=_breed(unit)
+                        local region=mod._fire_cycle.zone_ok(selected.hit_zone,zone,
+                            _natural_weakspot(breed,selected.hit_zone),_natural_weakspot(breed,zone))
+                        local point=_candidate_point(selected)
+                        local tol=math.max(.35,tonumber(_safe_setting("auto_fire_fov",.35)) or .35)*RAD
+                        if region or point and _angle(fwd,point-pos)<=tol then
+                            mod._hip_pull_r5=nil
+                            mod._stats.pull_aligned_r5=(mod._stats.pull_aligned_r5 or 0)+1
+                        else
+                            local w=mod._hip_pull_r5
+                            if not w or w.unit~=unit or c.now<w.since then
+                                w={unit=unit,since=c.now};mod._hip_pull_r5=w
+                            end
+                            if c.now-w.since<=.30 then
+                                mod._stats.pull_wait_r5=(mod._stats.pull_wait_r5 or 0)+1
+                                return nil,"pull-before-shot-r5"
+                            end
+                            mod._hip_pull_r5=nil
+                            mod._stats.pull_timeout_r5=(mod._stats.pull_timeout_r5 or 0)+1
+                        end
+                    end
                 end
             end
             if c.penance_offer then

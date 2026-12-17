@@ -6,6 +6,14 @@ Structure: (1) binding amendments that take precedence, (2) the full original RE
 
 ## 1. Amendments (newest first, take precedence over section 2 where they conflict)
 
+### 2026-12-17 - R5 user follow-up
+
+- The Whip must have no artificial blocker: decide from native mechanics (and public player knowledge) when and on what it pays off.
+- The Syringe is an important skill: make it work.
+- "Pull before the shot without RMB" means: before an automatic hip shot, bring the aim onto the chosen point so the shot hits instead of passing by.
+- Once a target is acquired, aim at its best point (e.g. head for a one-shot) even when that point lies beyond the FOV edge; FOV only governs acquisition.
+- Check every skill of every class for similar wrong rules (artificial blockers like the Whip's).
+
 ### 2026-12-17 - live log feedback (R4)
 
 User feedback with the first live log after REV2 (cm_raid, client, Sister with crossbow_p1_m1 + chainsword_2h_p2_m1, Whip F + Syringe G):

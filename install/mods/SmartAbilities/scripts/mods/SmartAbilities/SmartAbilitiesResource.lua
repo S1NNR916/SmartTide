@@ -304,7 +304,8 @@ function M.assess(def, ability, s, near, mid, id)
             and not (s.until_death and s.until_death.status=="active" and not s.ally_danger)
     elseif kind=="item_stimm" then
         value=high*7+total*1.5+math.min(allies,3)*4
-        eligible=allies>=1 and (high>=1 or total>=4)
+        -- R5 audit: the native stimm field also buffs its owner.
+        eligible=(allies>=1 and (high>=1 or total>=4)) or high>=1 and total>=3 or total>=6
     elseif kind=="drone" then
         value=high*7+total*1.5+math.min(allies,3)*4
         eligible=(allies>=1 and (high>=1 or total>=4)) or high>=2 and total>=3

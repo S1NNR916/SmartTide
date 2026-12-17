@@ -921,52 +921,65 @@ function M.faith_opportunity143(s,def,a,near,mid)
         local ally=s.syringe_ally143
         if not ally or not ally.unit or ally.unit==s.unit then return end
         if ally.down then return "syringe-revive",135,ally end
-        if finite(ally.hp) and ally.hp<.65 and (ally.hp<=.3 or mid.high>0 or near.unstaggered>=2) then
+        -- R5: native Syringe (75 Faith) grants the ally 100 golden health
+        -- (talent_settings dauntless.abilities.syringe) plus a 25% self heal.
+        -- It was held back until the ally fell under 65% hp WITH extra
+        -- pressure; a missing half, a real fight, or Faith at the cap (regen
+        -- wasted) are each a native-useful moment.
+        local capped=finite(a.max_resource) and a.resource>=a.max_resource-.5
+        if finite(ally.hp) and (ally.hp<.5
+            or ally.hp<.8 and (mid.high>0 or near.unstaggered>=2 or s.ally_danger)
+            or capped and ally.hp<.95) then
             return "syringe-support",86+(1-ally.hp)*10,ally
         end
     elseif def.kind=="dauntless_whip" then
         if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
         -- ActionDauntlessWhip queries a sphere half a range ahead and then
         -- counts only strict flat-cone hits, even inside CLOSE_RANGE.
-        -- R4 live feedback 2026-12-17: the Whip is a group tool. One
-        -- ordinary enemy never justifies it, and the same single priority
-        -- target (e.g. a Hound) is not whipped again within 6 s; the native
-        -- settlement can miss the start, so repeated requests spent Faith
-        -- three times on one Hound. Groups and real danger still use it.
-        local recent=M.whip_recent_r4
-        if not recent then recent=setmetatable({},{__mode="k"});M.whip_recent_r4=recent end
-        local now=finite(s.now) and s.now or nil
-        local hits,priority,fresh_priority,close=0,0,{},0
+        -- R5 (user: no artificial blocker, price it from the game): the Whip
+        -- is a cheap (20 Faith, 1 Faith/s regen) stagger + 2 s electrocution
+        -- in a cone. Native damage profile ignores stagger reduction and
+        -- lengthens stagger x1.5; power falls with distance as
+        -- lerp(1/4, 1, easeInCubic) beyond 15% of the range. The
+        -- electrocution buff has max_stacks_cap 1 without refresh, so an
+        -- enemy that is still electrocuted gains only the stagger again.
+        -- Value of every enemy the swing reaches is weighed against Faith:
+        -- no per-target timer and no fixed "group only" rule.
+        local range=a.whip_range143
+        local min_range=.15*range
+        local value,hits,priority=0,0,0
         for _,e in ipairs(s.enemies or {}) do
             local dot=e.whip_dot or e.dot
             local along=e.whip_forward or (finite(dot) and finite(e.distance) and dot*e.distance)
             if usable(e) and finite(along) and finite(dot) and dot>a.whip_dot143
-                and e.distance>=0 and e.distance<=a.whip_range143
-                and e.distance*e.distance<=a.whip_range143*along and not e.controlled then
+                and e.distance>=0 and e.distance<=range
+                and e.distance*e.distance<=range*along and not e.controlled then
+                local sf=range>min_range and 1-(math.max(e.distance,min_range)-min_range)/(range-min_range) or 1
+                local power=.25+.75*sf*sf*sf
+                local w=e.monster and 1.5 or high(e) and 2.5 or 1
+                if e.target_me or e.committed or e.pouncing or e.preparing_pounce or e.hard then w=w+1 end
+                if e.electrocuted==true then w=w*.35 end
+                value=value+w*(.5+.5*power)
                 hits=hits+1
-                if e.distance<3 or e.target_me or e.committed then close=close+1 end
-                if high(e) then
-                    priority=priority+1
-                    local last=e.unit~=nil and recent[e.unit] or nil
-                    -- The same decision is re-checked while its press is
-                    -- pending: a record younger than 1.5 s is that decision.
-                    if e.unit~=nil and (not now or not last or now<last or now-last>=6 or now-last<=1.5) then
-                        fresh_priority[#fresh_priority+1]=e.unit
-                    end
-                end
+                if high(e) then priority=priority+1 end
             end
         end
+        if hits==0 then return end
+        -- Faith at the cap is regeneration being wasted; danger lowers the
+        -- bar. Otherwise the swing must buy about three close enemies or one
+        -- threatening elite/special.
         local danger=s.ally_danger or (s.toughness or 1)<.5
-        local group=hits>=3 or hits>=2 and (#fresh_priority>0 or close>=2 or danger or near.unstaggered>=4)
-        local single=#fresh_priority>0 and (priority>=2 or close>=1 or danger)
-        if group or single then
-            if now then
-                for i=1,#fresh_priority do
-                    local u=fresh_priority[i];local last=recent[u]
-                    if not last or now<last or now-last>=6 then recent[u]=now end
-                end
-            end
-            return group and "whip-group-r4" or "whip-priority-r4",66+hits+priority*3
+        local capped=finite(a.max_resource) and a.resource>=a.max_resource-.5
+        local need=danger and 1.4 or capped and 1.5 or 2.6
+        -- Faith is shared with the 75-Faith Syringe: when a hurt or downed
+        -- ally could use it and this swing would leave too little, only a
+        -- clearly valuable swing goes first (no reserve when in danger).
+        local ally=s.syringe_ally143
+        if not danger and ally and (ally.down or finite(ally.hp) and ally.hp<.8)
+            and s.abilities and s.abilities.dauntless_syringe
+            and a.resource-a.resource_payment<75 then need=need+1.5 end
+        if value>=need then
+            return priority>0 and "whip-priority-r5" or "whip-group-r5",60+math.min(30,value*6)
         end
     elseif def.kind=="dauntless_banner" then
         if a.banner_active143~=false then return end
@@ -983,7 +996,10 @@ function M.faith_opportunity143(s,def,a,near,mid)
         end
     elseif def.kind=="dauntless_buff_drone" then
         local group=count(s,a.drone_radius143 or 0,-1)
-        if group.boss>0 or group.unstaggered>=3 or group.high>0 and allies>0 then
+        -- R5 audit: ProximityDauntlessAreaBuffDrone buffs every allied
+        -- player in range (owner included) and burns / embrittles enemies,
+        -- so an elite in range is worth it without an ally near.
+        if group.boss>0 or group.unstaggered>=3 or group.high>0 then
             return "drone-pulse-group",71+group.high+allies
         end
     end
@@ -1373,9 +1389,16 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
             reason, score = "syringe-renewable-combat-effect", 72 + math.min(near.high,4)
         end
     elseif def.kind == "item_stimm" then
-        if (s.ally_danger and num(s.allies_near,0) >= 1 and near.high >= 1)
-            or (num(s.allies_near,0) >= 1 and near.total >= 6 and near.high >= 2)
-            or (opportunity54(def) and num(s.allies_near,0)>=1 and near.total>=5 and near.high>=1) then
+        -- R5 audit: ProximityBrokerStimmField buffs every allied player in
+        -- the field, the owner included; an ally near was an artificial
+        -- requirement. Team pressure keeps its earlier, lower bars.
+        local allies_near=num(s.allies_near,0)
+        if (s.ally_danger and allies_near >= 1 and near.high >= 1)
+            or (allies_near >= 1 and near.total >= 6 and near.high >= 2)
+            or (opportunity54(def) and allies_near>=1 and near.total>=5 and near.high>=1)
+            or (near.high >= 1 and near.total >= 3)
+            or (near.total >= 6)
+            or (tough <= .6 and near.total >= 2) then
             reason, score = "stimm-team-pressure", 102 + near.high
         end
     elseif def.kind == "item_assail" then

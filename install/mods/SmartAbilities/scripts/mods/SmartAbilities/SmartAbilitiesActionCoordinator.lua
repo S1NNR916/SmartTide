@@ -1596,6 +1596,14 @@ function M.install(mod, h)
                         "broker_tox_grenade_in_liquid_buff")
                     if type(covered)=="boolean" then e.tox_covered11=covered end
                 end
+                -- R5: the Whip's electrocution (dauntless_whip_electrocution,
+                -- keyword electrocuted, max_stacks_cap 1, no refresh) cannot be
+                -- reapplied while active; the policy prices it from this read.
+                if not defer21 and s.abilities and s.abilities.dauntless_whip
+                    and type(e.distance)=="number" and e.distance<=8 then
+                    local shocked=call(ext(item.unit,"buff_system"),"has_keyword","electrocuted")
+                    if type(shocked)=="boolean" then e.electrocuted=shocked end
+                end
                 if not defer21 then e._extra21=true end
                 if not reused21 and e.monster then
                     e.boss_shield_state=native_boss_shield96(item.unit)

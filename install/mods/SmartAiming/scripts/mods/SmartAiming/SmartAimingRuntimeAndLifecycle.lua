@@ -256,6 +256,8 @@ return function(shared)
         mod:info("SMARTSINGLE17 [%s] locks=%d align_wait=%d aligned=%d owned_emissions=%d preempted=%d",
             tostring(label),a17.single_locks17 or 0,a17.single_wait17 or 0,a17.single_aligned17 or 0,
             a17.single_emitted17 or 0,a17.pressure17 or 0)
+        mod:info("SMARTPULL_R5 [%s] aligned=%d wait=%d timeout=%d note=pull-to-chosen-point-before-auto-shot max_wait=0.30s",
+            tostring(label),a17.pull_aligned_r5 or 0,a17.pull_wait_r5 or 0,a17.pull_timeout_r5 or 0)
         local stats, reasons = mod._stats, mod._stats.ray_reasons
         local cs, cams = stats.context_sources, stats.camera_sources
         mod:info("SMARTAIM CONTEXT P0 [%s] direct_ok=%d fallback_ok=%d connection_gate=%d no_manager=%d no_player=%d player_mismatch=%d no_unit=%d dead_unit=%d no_health=%d weapon_not_ready=%d no_system=%d no_ext=%d registration_mismatch=%d ext_not_local=%d ext_player_mismatch=%d ext_unit_mismatch=%d no_world=%d world_mismatch=%d no_physics=%d physics_mismatch=%d retired_object=%d retirements=%d orientation_player_mismatch=%d orientation_ext_mismatch=%d legacy_physics=%s",

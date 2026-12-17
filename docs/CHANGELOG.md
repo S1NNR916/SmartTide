@@ -1,3 +1,11 @@
+# offline-142 - R5: bicz bez sztucznych reguł, Strzykawka, dociąganie strzału, najlepszy punkt celu, przegląd zdolności
+
+- Bicz: decyzja z wartości wyliczonej z mechaniki gry (20 Wiary, stagger ignorujący odporność i dłuższy x1.5, porażenie 2 s, siła maleje z odległością). Każdy wróg w stożku ma wagę: elita lub specjal więcej, atakujący gracza więcej; wróg nadal porażony biczem liczy się słabo, bo gra nie nakłada porażenia ponownie. Usunięte: licznik 6 s i reguła "tylko grupa". Przy pełnej Wierze próg jest niższy (regeneracja się marnuje), przy zagrożeniu też.
+- Strzykawka (75 Wiary, 100 złotego zdrowia dla sojusznika): używana przy połowie zdrowia sojusznika, przy niższym zdrowiu w walce albo przy pełnej Wierze. Bicz nie zjada Wiary potrzebnej na Strzykawkę, gdy ranny sojusznik jest pod celownikiem. Strzykawka w grze celuje precyzyjnie w sojusznika pod celownikiem - automatyczny obrót na sojusznika jest następnym krokiem.
+- Celowanie: przed automatycznym strzałem (z biodra i z ADS, poza ogniem ciągłym, śrutem, strumieniem i pociskami) celownik jest najpierw dociągany do wybranej strefy, najwyżej 0.30 s, potem strzał pada. Nowa linia `SMARTPULL_R5`.
+- Celowanie: po przechwyceniu celu najlepszy punkt (np. głowa) jest szukany w obrębie sylwetki tego celu, a nie tylko w FOV - koniec ze strzałami w nogę, bo głowa była poza krawędzią FOV.
+- Przegląd zdolności wszystkich klas: dron Siostry i pole stymulantów Brokera nie wymagają już sojusznika obok (gra buffuje też właściciela). Pozostałe reguły sprawdzone, opis w `docs/COMBAT142.md`. Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT: przegląd kandydatów kontaktu i profili ciężkich
 
 - Każdy kandydat kontaktu z `docs/special_routes143.csv` ma porównanie bezpośrednie, ofertę Gauntleta, trasę Staffa, powód tylko-obrona (dopisany Shotgun P2: raniące uderzenie, ale śrutowy zwykły strzał) albo jest czystym natywnym pchnięciem (Flamer, Meltagun, Laspistol). Wartość kontaktu czyta własny natywny profil akcji (ciężkie uderzenie i specjal Bolt pistola nie są wyprowadzane z lekkiego). Bez zmian w kodzie, DEV27 9/29.

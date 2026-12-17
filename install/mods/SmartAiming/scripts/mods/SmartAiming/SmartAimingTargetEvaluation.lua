@@ -1356,6 +1356,15 @@ return function(shared)
         end
     end
 
+    -- R5: angular reach of an already admitted ranged unit, from its admission
+    -- angle (anchor, previous seed or root) plus its own silhouette, capped.
+    function ranged_unit_span_r5(r,anchor,old,r_fov)
+        local base=anchor and anchor.error or old and old.guide_seed or r.root_err or r_fov
+        if type(base)~='number' or base~=base then base=r_fov end
+        base=math.min(base,r_fov*CFG.TARGET_FOV_GRACE)
+        local span=math.atan2(0.95,math.max(0.5,r.dist or 2))+3*RAD
+        return math.min(40*RAD,base+span)
+    end
     function _evaluate_enemy(cam_pos, cam_fwd, fov_rad, max_distance, player_unit, opts)
         opts = type(opts) == "table" and opts or nil
         if not (opts and opts.fast_melee) then mod._shotgun_scene18=nil end
@@ -1619,6 +1628,16 @@ return function(shared)
                     if continuing and not shield_witness14624 then
                         limit = math.min(limit, old.guide_limit or limit)
                     end
+                    if not fast_melee and wp.attack_type~='melee' then
+                        -- R5 live feedback: once THIS unit is admitted, its best
+                        -- point counts, not whether that point is inside the
+                        -- acquisition cone. A unit caught by its legs at the
+                        -- FOV edge has its head farther out than the absolute
+                        -- 18 deg cap. Bound the search by the admitted unit's
+                        -- own silhouette measured from the admission angle;
+                        -- still never a new unit or an off-cone limb search.
+                        limit=math.max(limit,ranged_unit_span_r5(r,anchor,continuing and old,r_fov))
+                    end
                     if eligible and not entry.checked and (fast_melee and entry.distance>0 or entry.distance>=CFG.MIN_RAY_DISTANCE)
                         and entry.distance <= max_distance and entry.error <= limit then
                         -- A bounded center destination cannot become a generic far-away fallback.
@@ -1652,6 +1671,9 @@ return function(shared)
                         local silhouette=math.atan2(0.85,math.max(0.5,r.dist or 2))
                         same_unit_limit=math.max(same_unit_limit,
                             math.min(40*RAD,silhouette+5*RAD))
+                    end
+                    if not fast_melee and wp.attack_type~='melee' then
+                        same_unit_limit=math.max(same_unit_limit,ranged_unit_span_r5(r,anchor,continuing and old,r_fov))
                     end
                     candidate.guide_limit = math.min(same_unit_limit,
                         math.max(r_fov * CFG.TARGET_FOV_GRACE, candidate.error + 0.30 * RAD,
