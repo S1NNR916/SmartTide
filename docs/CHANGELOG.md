@@ -1,3 +1,10 @@
+# offline-142 - DEV27 R01-CONTACT pozycja 4: kontrakty kontaktu dla każdego wariantu broni
+
+- Wszystkie 29 kontraktów `per_mark_native_contracts` ma decyzję (`IMPLEMENTATION_STATE.json` `partial_source.per_mark27`): 14 wariantów w porównaniu bezpośrednim (Autogun P2 / P3, Bolter, Bolt pistol, Galvanic, Heavy stubber), 13 tylko-obrona, bo ich zwykły strzał nie ma wyceny na strzał (Arc rifle, Flamer, Lasgun P2, Ripper, Thumper, Shotgun P2 - kontrakt: nie wybierać, gdy nieznane), 2 Laspistol bez zmian.
+- Filtr tras bezpośrednich nie używa już nazw akcji (`action_bash_start`, `action_bash`, `action_bash_heavy`). Rozpoznaje trasę po natywnej strukturze: bezpośrednie wciśnięcie Extra, którego startem jest sam zamach, albo windup na przytrzymaniu, którego natywna gałąź puszczenia (lekka lub czasowa ciężka) kończy się zamachem. Dla obecnych szablonów to ten sam zbiór tras.
+- Korekta: pchnięcie Flamera i Meltaguna (`weapon_special_push`) rani (atak wewnętrzny 30 / zewnętrzny 10), a nie jest czystą kontrolą. Zostają tylko-obrona, bo zwykły strzał (strumień ognia / ładowana wiązka) nie ma wyceny.
+- DEV27 11/29 (tylko źródło). Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycja 3: kontakt bez obejść i bez detonacji Poxburstera
 
 - Przegląd kodu: jedyna ofensywna ścieżka kontaktu (`_sd_contact_offer49` -> `_sd_request_contact49`) używa wspólnego żądania specjala Core (jeden właściciel wejścia: request / HOLD / release) i admisji Defense `_sd_contact_safe49`, sprawdzanej ponownie przy zapisie i podczas HOLD. Natywny timing i admisja pochodzą z `_ranged_special_timing25` / `native_admission146`. Zaangażowany twardy disabler i cel-disabler blokują kontakt (bez zmian).

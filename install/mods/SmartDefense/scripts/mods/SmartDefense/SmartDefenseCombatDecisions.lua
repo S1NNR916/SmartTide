@@ -2536,11 +2536,18 @@ parts[4] = function(shared)
             local function evaluate(timing)
                 if not timing or not timing.route or not positive49(timing.recovery49) or stop() then return nil end
                 if direct then
+                    -- DEV27 R01-CONTACT 4: per-mark routes are told apart by
+                    -- the native route structure from native_special_routes25,
+                    -- not by action names: a direct extra press whose start
+                    -- is the sweep itself, or a HOLD windup whose native false
+                    -- HOLD branch (light release or the timed heavy parser)
+                    -- ends in a sweep. The template identity list in
+                    -- direct_contact143 is the per-mark contract.
                     local r=timing.route
                     if r.source_action56~="none" or not (r.kind=="sweep" and r.start_action==r.contact_action
-                        and timing.raw_input=="weapon_extra_pressed" or r.kind=="windup" and r.start_action=="action_bash_start"
+                        and timing.raw_input=="weapon_extra_pressed" or r.kind=="windup" and r.effect_kind=="sweep"
                         and r.raw_input=="weapon_extra_hold" and r.follow_raw_input==r.raw_input
-                        and (r.contact_action=="action_bash" or r.contact_action=="action_bash_heavy")) then return end
+                        and r.follow_raw_value==false) then return end
                 elseif not timing.route.offense_only49 then return end
                 local reach=mod._sms.reach20:action(timing.settings,ws.template)
                 if not positive49(reach) or not pos or not fwd then return nil end

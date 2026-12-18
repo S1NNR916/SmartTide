@@ -129,6 +129,7 @@
         "completed_ordinals": [
           2,
           3,
+          4,
           8,
           9,
           13,
@@ -138,10 +139,9 @@
           19,
           23
         ],
-        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_3_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_3_4_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
         "partial_ordinals": [
           1,
-          4,
           5,
           7,
           10,
@@ -156,7 +156,7 @@
           27
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
-        "remaining": "DEV27 10/29 (2,3,8,9,13,15,16,17,19,23); 3: offensive contact reuses the one Core ranged special request/HOLD/release owner (_ranged_push_context25, scope OFFENSIVE_CONTACT) and the Defense admission _sd_contact_safe49, re-checked by the Core writer at write time and by the offer during HOLD; native timing and admission via _ranged_special_timing25 / native_admission146; a committed hard disabler or a disabler target refuses; a poxburster target, or a live burster inside the native Gauntlet blast bound and inside its own poxwalker_bomber radius of us, refuses (_sd_contact_burster_risk27, SMARTCONTACT_BURSTER27); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a pure native push (Flamer, Meltagun, Laspistol); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
+        "remaining": "DEV27 11/29 (2,3,4,8,9,13,15,16,17,19,23); 4: all 29 per_mark_native_contracts marks mapped (partial_source.per_mark27); the direct filter tells routes apart by native route structure (direct extra press sweep, or HOLD windup whose false-HOLD branch ends in a sweep), not by action names; 3: offensive contact reuses the one Core ranged special request/HOLD/release owner (_ranged_push_context25, scope OFFENSIVE_CONTACT) and the Defense admission _sd_contact_safe49, re-checked by the Core writer at write time and by the offer during HOLD; native timing and admission via _ranged_special_timing25 / native_admission146; a committed hard disabler or a disabler target refuses; a poxburster target, or a live burster inside the native Gauntlet blast bound and inside its own poxwalker_bomber radius of us, refuses (_sd_contact_burster_risk27, SMARTCONTACT_BURSTER27); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a push without a priced comparison (Flamer and Meltagun weapon_special_push damages, inner attack 30 / outer 10, but the ordinary flame stream / charged beam has no per-shot estimate, so defense-only as unknown; Laspistol default/psyker push attack 0, pure control); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
         "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
         "gauntlet_delayed_debit": {
           "status": "PARTIAL_SOURCE",
@@ -200,6 +200,44 @@
           "state": "SOURCE_IMPLEMENTATION_ONLY",
           "implemented": "Source review: the only offensive contact path (SmartDefense _sd_contact_offer49 -> _sd_request_contact49) publishes the shared Core ranged special request (_ranged_push_request / _ranged_push_context25) that the Core writer owns alone; the writer re-checks _sd_contact_safe49 on expiry and the offer during HOLD; native route timing and admission come from _ranged_special_timing25 and native_admission146; committed hard disablers and disabler targets refuse. Missing guard added: native 1.14.3 BtChaosPoxwalkerExplodeAction detonates the full poxwalker_bomber template (radius up to 6, close radius 3, override_friendly_fire on heroes) when a damage profile kills the burster, which is always inside contact reach. The offer now refuses a burster target, and for the Gauntlet melee_explosive special a live burster inside the native blast bound (largest radius entry times explosion_radius_modifier and radius_stat_buffs, plus the burster broadphase radius) that is also inside its own blast radius of us; missing native data with a burster present refuses. Defense-only burster push is unchanged.",
           "log": "SMARTCONTACT_BURSTER27 per mission (target / near-blast / unknown refusals, evaluation frames)",
+          "external_acceptance": "NOT_ATTEMPTED"
+        },
+        "per_mark27": {
+          "ordinal": 4,
+          "state": "SOURCE_IMPLEMENTATION_ONLY",
+          "marks": {
+            "autogun_p2_m1": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "autogun_p2_m2": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "autogun_p2_m3": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "autogun_p3_m1": "DIRECT_COMPARISON (HOLD windup; light false-HOLD release and timed heavy parser are separate routes; C01 HOLD)",
+            "autogun_p3_m2": "DIRECT_COMPARISON (HOLD windup; light false-HOLD release and timed heavy parser are separate routes; C01 HOLD)",
+            "autogun_p3_m3": "DIRECT_COMPARISON (HOLD windup; light false-HOLD release and timed heavy parser are separate routes; C01 HOLD)",
+            "bolter_p1_m1": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale); bolt-shell arming guard",
+            "bolter_p1_m2": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale); bolt-shell arming guard",
+            "boltpistol_p1_m1": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale); bolt-shell arming guard",
+            "boltpistol_p1_m2": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale); bolt-shell arming guard",
+            "galvanic_rifle_p1_m1": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale); flashlight toggle is not a contact route",
+            "ogryn_heavystubber_p1_m1": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "ogryn_heavystubber_p1_m2": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "ogryn_heavystubber_p1_m3": "DIRECT_COMPARISON (direct_contact143, native route structure, own contact profile, live time scale)",
+            "arc_rifle_p1_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): charged chain-lightning ordinary shot",
+            "flamer_p1_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): flame stream ordinary; push inner/outer radial profiles not interchangeable",
+            "lasgun_p2_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): charged ordinary shot",
+            "lasgun_p2_m2": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): charged ordinary shot",
+            "lasgun_p2_m3": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): charged ordinary shot",
+            "ogryn_rippergun_p1_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): pellet ordinary shot",
+            "ogryn_rippergun_p1_m2": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): pellet ordinary shot",
+            "ogryn_rippergun_p1_m3": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): pellet ordinary shot",
+            "ogryn_thumper_p1_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): explosive grenade ordinary shot",
+            "ogryn_thumper_p1_m2": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): explosive grenade ordinary shot",
+            "ogryn_thumper_p1_m3": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): explosive grenade ordinary shot",
+            "shotgun_p2_m1": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): pellet ordinary shot",
+            "shotgun_p2_m3": "DEFENSE_ONLY_UNKNOWN_ORDINARY (contract: do not select if unknown): pellet ordinary shot",
+            "laspistol_p1_m1": "REVIEWED_NO_CHANGE: push attack 0, defensive control only",
+            "laspistol_p1_m3": "REVIEWED_NO_CHANGE: push attack 0, defensive control only"
+          },
+          "outside_list": "stubrevolver_p1_m1/m2 and dual_autopistols_p1_m1 pistol-whip sweeps are also in the direct comparison; Gauntlet has its own offer (ordinal 1).",
+          "implemented": "Every per-mark contract has its decision; the direct route filter no longer names action_bash_start / action_bash / action_bash_heavy and admits a route by native structure only (kind, effect_kind, raw input and follow false-HOLD value from native_special_routes25); for the listed direct templates this is the same route set. Pricing the unknown ordinary shots is ordinals 5 / 24 / 27.",
           "external_acceptance": "NOT_ATTEMPTED"
         }
       },
@@ -4398,7 +4436,7 @@
     "completed_batches": 29,
     "total_units": 63,
     "total_batches": 60,
-    "DEV27": "10/29",
+    "DEV27": "11/29",
     "Novitiate": "0/6",
     "scope": "Original source completion counts retained. Novitiate counts closed contracts, not selectable routes. All acceptance fields remain historical."
   },
