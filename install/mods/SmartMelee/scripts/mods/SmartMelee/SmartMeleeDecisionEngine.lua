@@ -655,7 +655,17 @@ end
 -- A first native damage WINDOW is a timeline forecast, not a confirmed hit.
 -- Use it only as a bounded ranking guard against a known incoming action.
 -- Eligibility, reach, first-contact and input remain with the native executor.
-function Engine.precontact_threat_multiplier146(first_impact, full_duration, ctx)
+-- R11 4: a minion's native behavior tree evaluates its `stagger` node
+-- (condition is_staggered) BEFORE `melee_combat`, so a stagger applied before
+-- the attack's damage frame cancels the running melee attack. Melee attack
+-- actions carry no `stagger_immune` (only climb/jump_across/open_door do).
+-- interrupt_t is the projected time of a hit on the incoming attacker that
+-- natively staggers or kills it; no_interrupt marks a verified hit on that
+-- attacker whose native stagger projection found no stagger type.
+local INTERRUPT_MARGIN_R11 = 0.10
+local INTERRUPT_CREDIT_R11 = {kill=1.10, heavy=1.10, explosion=1.10, medium=1.08}
+function Engine.precontact_threat_multiplier146(first_impact, full_duration, ctx,
+        interrupt_t, interrupt_kind, no_interrupt)
     ctx = ctx or {}
     local tti = number(ctx.imminent_tti, nil)
     if not tti or tti <= 0 or tti > 1.25 then return 1, 'none' end
@@ -670,6 +680,13 @@ function Engine.precontact_threat_multiplier146(first_impact, full_duration, ctx
     local total = number(full_duration, nil)
     if not first or first < 0 or not total or total < first then
         return .88, 'unverified-first-timing'
+    end
+    local cut = number(interrupt_t, nil)
+    if cut and cut >= first and cut + INTERRUPT_MARGIN_R11 < tti then
+        -- The incoming hit is cancelled natively: no defense pause, and the
+        -- stagger duration is free combo time. Bounded ranking credit only.
+        return INTERRUPT_CREDIT_R11[interrupt_kind] or 1.05,
+            'native-interrupt-before-incoming-r11'
     end
     if first >= tti then
         local lateness = clamp((first - tti) / math.max(.15, tti), 0, 1)
@@ -715,9 +732,41 @@ function Engine.precontact_threat_multiplier146(first_impact, full_duration, ctx
     end
     if total > tti then
         -- An early projected sweep does NOT prove interruption of an enemy.
+        -- R11 4: hitting the attacker first without a native stagger leaves
+        -- its attack running into this combo.
+        if no_interrupt == true then
+            return ctx.incoming_proven == true and 0.88 or 0.92,
+                'first-hit-no-native-stagger-r11'
+        end
         return 0.94, 'incoming-during-combo-recovery'
     end
     return 1, 'attack-finishes-before-tti'
+end
+
+-- R11 4: record, once per path, the first projected hit that lands on the
+-- committed incoming attacker before its native damage frame. Index-1 victim
+-- only: the native stagger projection uses target_settings index 1, and a
+-- secondary cleave victim receives a smaller power share.
+function Engine.interrupt_step_r11(state, next_state, ctx, api, action, powered, td, end_t, pred)
+    next_state.interrupt_t_r11 = state.interrupt_t_r11
+    next_state.interrupt_kind_r11 = state.interrupt_kind_r11
+    next_state.no_interrupt_r11 = state.no_interrupt_r11
+    if next_state.interrupt_t_r11 then return end
+    local unit = ctx.incoming_unit
+    local tti = number(ctx.imminent_tti, nil)
+    local target = type(ctx.targets) == 'table' and ctx.targets[1] or nil
+    if not unit or not tti or end_t >= tti or not target or target.unit ~= unit
+        or number(td and td[1], 0) <= 0 then return end
+    if next_state.kill_times_next10[1] then
+        next_state.interrupt_t_r11, next_state.interrupt_kind_r11 = end_t, 'kill'
+        return
+    end
+    local kind = api.interrupt_stagger_r11 and api.interrupt_stagger_r11(action, powered, pred)
+    if kind then
+        next_state.interrupt_t_r11, next_state.interrupt_kind_r11 = end_t, kind
+    elseif kind == false then
+        next_state.no_interrupt_r11 = true
+    end
 end
 
 -- NEXT7: rank estimated quick finishes and multi-target eliminations in
@@ -1592,6 +1641,7 @@ function Engine.choose(actions, root, ctx, api)
                                     -- its mean after such a transition.
                                     next_state.outcome_path65=false
                                 end
+                                Engine.interrupt_step_r11(state,next_state,ctx,api,action,powered,td,end_t,pred)
                                 for j=1,#state.path do next_state.path[j]=state.path[j] end
                                 next_state.path[#next_state.path+1]=edge
                                 local sticky=pred.sticky_contact22
@@ -1716,7 +1766,9 @@ function Engine.choose(actions, root, ctx, api)
                                 end
                                 local survival_multiplier,risk_reason=
                                     Engine.precontact_threat_multiplier146(
-                                        next_state.first_impact_t141,duration,ctx)
+                                        next_state.first_impact_t141,duration,ctx,
+                                        next_state.interrupt_t_r11,next_state.interrupt_kind_r11,
+                                        next_state.no_interrupt_r11)
                                 next_state.score=next_state.score*survival_multiplier
                                 next_state.precontact_risk146=risk_reason
                                 -- Never convert a score to a synthetic dodge,

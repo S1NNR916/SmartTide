@@ -396,6 +396,25 @@ return function(shared)
             sticky_contact22 = mod._sms.sticky_contact22,
             forced_primary_abort22 = mod._sms.forced_primary_abort22,
         }
+        -- R11 4: native stagger of the committed incoming attacker by the
+        -- first-damage profile of a sweep. Memoized per action/variant within
+        -- this decision only; the attacker and its running action are fixed.
+        local interrupt_memo_r11={}
+        api.interrupt_stagger_r11=function(action,powered,pred)
+            local abort=pred and pred.forced_abort22==true or false
+            local by_action=interrupt_memo_r11[action]
+            if not by_action then by_action={};interrupt_memo_r11[action]=by_action end
+            local key=(powered==true and 2 or 1)+(abort and 2 or 0)
+            local known=by_action[key]
+            if known==nil then
+                local defense=mod._summary and mod._summary.melee
+                known=mod._sms.interrupt_stagger_r11(action,powered,abort,ctx.incoming_unit,defense)
+                if known==nil then known=0 end
+                by_action[key]=known
+            end
+            if known==0 then return nil end
+            return known
+        end
         -- MELEE02: source proof for a direct special sweep, memoized per
         -- action within this decision. Block/parry, toggle, special windup,
         -- projectile, utility, activation-during-sweep (owned by the shock

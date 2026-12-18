@@ -1070,6 +1070,87 @@ return function(shared)
         return 0
     end
 
+    -- R11 4: deterministic native stagger projection of one sweep hit (index 1,
+    -- torso, no crit/weakspot) on the committed incoming attacker, through the
+    -- existing SmartBeastPolicy M:impact (no RNG). Native Stagger replaces the
+    -- breed stagger_reduction with the RUNNING action's stagger_type_reduction
+    -- [category] or stagger_reduction (e.g. Rager attacks: 50). Returns a native
+    -- stagger type, false for a verified no-stagger, or nil when unknown.
+    function mod._sms.interrupt_stagger_r11(action, powered, abort, unit, rec)
+        local policy = mod.beast_policy
+        if not policy or type(policy.impact) ~= "function" or not unit
+            or not HEALTH_ALIVE[unit] or type(action) ~= "table" or action.kind ~= "sweep" then return nil end
+        local breed = _breed(unit)
+        local profile, _, power = mod._sms.sweep_profile22(action, powered == true, 1, abort == true, 1)
+        power = tonumber(power)
+        if not breed or type(profile) ~= "table" or not power then return nil end
+        local buffs = ScriptUnit.has_extension(unit, "buff_system")
+        if buffs and buffs.has_keyword then
+            local ok, v = pcall(buffs.has_keyword, buffs, "no_stagger")
+            if not ok then return nil end
+            if v then return false end
+        end
+        local toughness = ScriptUnit.has_extension(unit, "toughness_system")
+        if toughness and toughness.is_stagger_immune then
+            local ok, v = pcall(toughness.is_stagger_immune, toughness)
+            if not ok then return nil end
+            if v then return false end
+        end
+        local category = profile.stagger_category
+        local exact = type(rec) == "table" and rec.unit == unit and rec.action_known == true
+            and type(rec.action_data) == "table"
+        local reduction
+        if exact then
+            local data = rec.action_data
+            if data.stagger_immune then return false end
+            reduction = data.stagger_type_reduction and data.stagger_type_reduction[category]
+                or data.stagger_reduction
+        else
+            -- Online client: the running action is not replicated. Take the
+            -- largest override among the breed's native attack actions, so a
+            -- positive result holds for any of them.
+            local all = mod._sms._breed_actions_r11
+            if all == nil then
+                local ok, v = pcall(require, "scripts/settings/breed/breed_actions")
+                all = ok and type(v) == "table" and v or false
+                mod._sms._breed_actions_r11 = all
+            end
+            local list = all and all[breed.name]
+            if type(list) ~= "table" then return nil end
+            local base = tonumber(breed.stagger_reduction) or 0
+            for name, data in pairs(list) do
+                if type(name) == "string" and type(data) == "table"
+                    and string.find(name, "attack", 1, true) then
+                    local r = tonumber(data.stagger_type_reduction and data.stagger_type_reduction[category]
+                        or data.stagger_reduction) or base
+                    if not reduction or r > reduction then reduction = r end
+                end
+            end
+            if not reduction then return nil end
+        end
+        local player = _local_player_ctx_raw()
+        local owner = player and player.unit
+        if not owner then return nil end
+        local ok, kind, sum = pcall(policy.impact, policy, profile, power, "melee", owner, unit, nil, tonumber(reduction))
+        if not ok then return nil end
+        local blackboards = rawget(_G, "BLACKBOARDS")
+        local bb = blackboards and blackboards[unit]
+        local component = bb and bb.stagger
+        local count = component and tonumber(component.count)
+        if kind then
+            -- reverse_stagger_count breeds lose strength per recent stagger;
+            -- the projection assumes count 0.
+            if breed.reverse_stagger_count and count ~= 0 then return nil end
+            return kind
+        end
+        -- The stagger count multiplier and the strength pool can only add
+        -- strength: a no-stagger is verified only from the exact running
+        -- action with a readable empty pool and count.
+        if not exact or type(sum) ~= "number" or count ~= 0
+            or tonumber(component.stagger_strength_pool) ~= 0 then return nil end
+        return false
+    end
+
     -- DEV22: exact scalar profile/type selection from ActionSweep._damage_profile
     -- and _process_hit. A forced breed abort is conditional on a live contact;
     -- unresolved armor/mass aborts keep the ordinary estimate, not an ACK.

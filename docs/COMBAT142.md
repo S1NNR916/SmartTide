@@ -182,6 +182,23 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 4 - real TTK: interrupting the incoming attack (source-only, not confirmed in game)
+
+Native facts (1.14.3):
+- Minion behavior trees list `stagger` (condition `is_staggered`) before `melee_combat`, so a stagger landed before the attack's damage frame cancels the running melee attack. Melee attack actions have no `stagger_immune` (only climb, jump_across, open_door).
+- A stagger is blocked by an active `immune_time` (poxwalker light/medium 0.2 s, heavy 2.25 s), the `no_stagger` buff keyword, `MinionToughnessExtension.is_stagger_immune`, or `random_stagger_immunity_chance`.
+- The running action replaces the breed `stagger_reduction` with `stagger_type_reduction[stagger_category] or stagger_reduction`. Poxwalker and renegade melee have no melee override; Rager attacks have 50, so most light hits cannot stagger a Rager mid-attack.
+- `StaggerCalculation.calculate` calls `math.random` for duration, so the projection uses the deterministic `SmartBeastPolicy M:impact`. Stagger count (x1 to x2.5, reverse for Rager, Bulwark and Vanguard) and the strength pool only add strength for normal breeds.
+
+| Gap | Change |
+|---|---|
+| `precontact_threat_multiplier146` gave no credit for a hit that cancels the incoming attack, and full credit (1.0 / 0.94) to a first hit that does not stagger the attacker | The Engine records the first projected hit on the committed incoming attacker (index-1 victim, damaging contact) before its tti. A native stagger or projected kill with 0.10 s margin before tti gets a bounded credit: 1.05 for light, 1.08 for medium, 1.10 for heavy, explosion or kill (`native-interrupt-before-incoming-r11`). A verified no-stagger with the attack still running past tti gets 0.88 proven / 0.92 predicted (`first-hit-no-native-stagger-r11`). The light-versus-heavy choice follows from this real outcome, not from nominal damage or speed |
+| `M:impact` ignored the running-action stagger reduction | Optional `reduction_override` argument (existing callers unchanged). `SmartBeastRules.stagger_type` returns the strength sum for the reduction-above-strength case, marking an evaluated no-stagger |
+| Online client: running action not replicated | Positive stagger is projected against the largest override among the breed's `*attack*` actions. A verified no-stagger needs the exact running action (local host `rec.action_data`) and a readable zero stagger count and pool. Reverse-count breeds need a readable zero count for a positive result |
+| No log field for the decision | `CHOICE_NEXT15 ... risk=<precontact reason>` |
+
+Not covered: secondary cleave victims (target_settings index 1 only), weakspot or crit staggers, and stagger pool accumulation, so these hits are not credited. Log check: an ENGINE heavy-only decision with `candidates=1` for a 4 HP target (05:31:31) points to a replan after the 0.35 s light window; to verify with a new log.
+
 ## R11 3 - no waiting between attacks (source-only, not confirmed in game)
 
 | Gate (log 2026-12-18 05.27.10) | Native mechanic | Change |

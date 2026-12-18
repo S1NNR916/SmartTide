@@ -1,3 +1,11 @@
+# offline-142 - R11 4: realny TTK, przerwanie ataku wroga natywnym staggerem
+
+- Natywnie węzeł `stagger` w drzewie zachowań miniona stoi przed `melee_combat`, a ataki melee nie mają `stagger_immune`. Stagger zadany przed klatką obrażeń anuluje więc atak wroga. Akcja wroga może zastąpić redukcję staggera rasy (Rager w ataku: 50).
+- Silnik combo zapisuje pierwsze przewidywane trafienie w atakującego przed jego tti. Natywny stagger lub zabicie z marginesem 0,10 s daje ograniczony bonus: 1,05 (light), 1,08 (medium), 1,10 (heavy, explosion, zabicie). Sprawdzony brak staggera, gdy atak wroga trwa dalej, daje karę 0,88 / 0,92. Wybór light czy heavy wynika z realnego efektu, nie z nominalnych obrażeń czy szybkości.
+- Projekcja korzysta z istniejącej deterministycznej `SmartBeastPolicy:impact` (bez RNG). Dodany opcjonalny argument nadpisania redukcji z akcji wroga. Online, gdy akcja nie jest znana, liczona jest najostrzejsza redukcja spośród ataków rasy.
+- Log: pole `risk=` w `CHOICE_NEXT15`.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 3: lista celów melee aktualna podczas automatycznego uniku
 
 - Natywny kierunek uniku podąża za widokiem, więc SmartAiming nie obraca kamery podczas automatycznego uniku. Dotąd zatrzymywał też czujnik melee, a lista celów (TTL 0,18 s, związana z bieżącą akcją) wygasała, więc trigger puszczał trzymany atak.

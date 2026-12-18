@@ -130,7 +130,9 @@ return function(core)
     end
     -- Deterministic part of StaggerCalculation. No duration/extents/RNG and no
     -- fictional weakspot, crit, accumulation or repeated-stagger bonus.
-    function M:impact(profile,power,attack_type,owner,target,dropoff)
+    -- R11 4: reduction_override is the target's running-action override
+    -- (Stagger _get_action_data_overrides); it replaces breed stagger_reduction.
+    function M:impact(profile,power,attack_type,owner,target,dropoff,reduction_override)
         if not (profile and DP and PL and PS and ST) then return nil end
         local b=breed(target);if not b then return nil end
         local target_settings=DP.target_settings(profile,1)
@@ -163,7 +165,8 @@ return function(core)
         local output=PS.stagger_strength_output[armor]
         if not output then return nil end
         local strength=output.min+(output.max-output.min)*PL.power_level_percentage(impact*multiplier)
-        local reduction=profile.ignore_stagger_reduction and 0 or (b.stagger_reduction or 0)
+        local override=type(reduction_override)=="number" and reduction_override or nil
+        local reduction=profile.ignore_stagger_reduction and 0 or (override or b.stagger_reduction or 0)
         if profile.is_push and not profile.ignore_stagger_reduction then reduction=reduction*.5 end
         local am=DP.armor_damage_modifier("impact",profile,target_settings,lerps,armor,false,dropoff)
         local thresholds={}

@@ -24,6 +24,7 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R12 3: guide text supplied by the user; rules checked natively and applied (Peril band for Warp Rider / Unstable Power, EK single-target LMB, Disrupt Destiny mark priority, FGS single-target middle/high wave); table in `docs/COMBAT142.md` R12 3.
 - R11 items 5, 6: held sprint key no longer a hard trigger override (bounded verified sprint exit kept); started swing guided to contact, only a decisive turn yields (`_melee_decisive_move_r11`).
 - R11 item 3: offense continues in native dodging/sliding/jumping/falling (trigger, executor, batch writer, sprint ready-up); automatic dodge no longer owns offense input or cancels the native route; dodge/jump not hard overrides, a physical melee dodge keeps plan/epoch/hold and replaces only automatic defense for 0.12 s; `no-target-in-reach-r11` split from the off-FOV reason; melee lane runs sensor-only (no camera writes) during an automatic dodge.
+- R11 item 4 (part 1): combo Engine credits a hit that natively staggers or kills the committed incoming attacker before its tti and penalizes a verified no-stagger first hit; native projection via `SmartBeastPolicy:impact` with the running-action stagger reduction; `risk=` in CHOICE_NEXT15.
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
 
@@ -35,4 +36,4 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 
 ## Continuation point
 
-R11 stage 2: items 8 and 3 done in source (need a live log). Item 3 done in source (sensor-only melee lane during an automatic dodge added). Next: items 4, 7. Item 3 findings: INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle from no target in reach, user hard overrides, dodge/state gates (fixed). SmartAbilities wall placement deferred (guide follow-up).
+R11 stage 2: items 8, 3 and 4 part 1 done in source (need a live log). Next: item 4 remainder (verify the heavy-only `candidates=1` replan after the 0.35 s light window with a new log; secondary-victim stagger), then item 7. Item 3 findings: INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle from no target in reach, user hard overrides, dodge/state gates (fixed). SmartAbilities wall placement deferred (guide follow-up).

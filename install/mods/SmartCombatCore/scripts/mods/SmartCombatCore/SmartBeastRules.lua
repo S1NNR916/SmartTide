@@ -6,7 +6,9 @@ function M.release_type(kind,phase)
 end
 function M.stagger_type(strength,reduction,armor,category,thresholds,categories,resistance,override)
     if not finite(strength) or not finite(reduction) or not finite(armor) then return nil end
-    if reduction>strength then return nil end
+    -- Native StaggerCalculation also returns no type here; the second value
+    -- marks an evaluated no-stagger (R11 4), not a missing input.
+    if reduction>strength then return nil,strength*armor-0.5*reduction end
     local sum=strength*armor-0.5*reduction
     local chosen,threshold=nil,0
     for _,kind in ipairs(categories[category] or {}) do
