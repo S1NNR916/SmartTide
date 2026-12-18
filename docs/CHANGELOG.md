@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_38 czas zwolnienia bracea plazmy (część)
+
+- Plan plazmy rozważa teraz także najwcześniejszy natywnie legalny strzał z bracea (po 0,75 s) z ładunkiem osiągniętym do tej chwili, obok 35/65/100 procent.
+- W trakcie ładowania, gdy już osiągnięty ładunek natywnie zabija pojedynczy cel, strzał pada od razu zamiast czekać na wyższy cel ładowania (mniej ciepła i czasu). Plany na grupę i ręczne RMB bez zmian.
+- Ocena geometrii grupy dla każdej opcji i grupy dla M1 nie są jeszcze zrobione.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_37 backblast i podpalenie pistoletu fosforowego
 
 - Pistolet fosforowy (M1) przy trafieniu wroga natywnie wywołuje jeden mały wybuch (1,1 m). Wybuch nie zadaje obrażeń, tylko lekko ogłusza i podpala wszystkich w promieniu. Trafiony cel też dostaje podpalenie (tik co 0,55 s).

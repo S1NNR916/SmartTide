@@ -109,7 +109,7 @@ function M.plan_native28(wt,c,e)
         or c.live~=true or c.aligned~=true or c.visible~=true or (c.cluster or 1)>1
         or not finite(c.heat) or c.heat<0 or not finite(c.ammo) or c.ammo<0 then return nil end
     local options={}
-    for i=1,math.min(4,#(e.options or {})) do
+    for i=1,math.min(5,#(e.options or {})) do -- DEV38: quick + legal floor + 3 brace fractions
         local a=e.options[i]
         if a and finite(a.damage) and a.damage>0 and finite(a.cost) and a.cost>=0
             and finite(a.lead) and a.lead>=0 and finite(a.recovery) and a.recovery>=0 and finite(a.cast_start) and a.cast_start>=0

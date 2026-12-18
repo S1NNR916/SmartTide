@@ -310,7 +310,10 @@ function M.new(shared,cache_value)
         local lethal_first=primary and hp and primary.damage>=hp
             and primary.lead<=link.chain_time
         if c.allow_secondary==true and not lethal_first then
-            for _,fraction in ipairs({.35,.65,1}) do
+            -- DEV38: requested 0 resolves to the earliest legal brace release
+            -- (native chain_time floor) at its actual charge fraction; equal
+            -- fractions are deduplicated by add().
+            for _,fraction in ipairs({0,.35,.65,1}) do
                 add('secondary',charged,'action_shoot_charged',cc,sf,fraction,link.chain_time,'brace','action_charge')
             end
         end
@@ -959,10 +962,33 @@ function M.new(shared,cache_value)
                     reject('target_reacquisition_expired');return true
                 end
             end
+            -- DEV38: a legal release at the CURRENT native charge that already
+            -- kills the single planned target is the same outcome as the later
+            -- goal for less heat and time. One native forecast per 0.05 charge
+            -- step; group/cluster plans keep their goal.
+            local lethal38=false
+            if not rmb_assist and brace and ready and ctx.live and safe_now and current_resource
+                and fraction<goal and (tonumber(ctx.cluster) or 1)<=1
+                and type(shared._plasma_damage_forecast28)=='function' then
+                do
+                    local target=mod._target
+                    local step=math.floor(fraction*20)
+                    if target and target.unit==ctx.target04
+                        and (brace.lethal_step38~=step or brace.lethal_unit38~=target.unit) then
+                        brace.lethal_step38=step;brace.lethal_unit38=target.unit
+                        local okf,damage,health=pcall(shared._plasma_damage_forecast28,unit,target.unit,wt,
+                            'action_shoot_charged',fraction,{visible=true,hit_zone=target.hit_zone,distance=target.distance})
+                        brace.lethal38=okf and finite_clock25(damage) and finite_clock25(health)
+                            and health>0 and damage>=health*1.05 or false
+                    end
+                end
+                lethal38=brace.lethal38==true and brace.lethal_unit38==ctx.target04
+                if lethal38 then self.goal=fraction;self.early_release38=(self.early_release38 or 0)+1 end
+            end
             -- If the previous goal is unaffordable but a current legal shot
             -- is safe, prefer that partial charge over accumulating more heat.
             local commit=ready and ctx.live and safe_now and current_resource
-                and (fraction>=goal or not safe_wait or not wait_resource)
+                and (fraction>=goal or lethal38 or not safe_wait or not wait_resource)
                 and (not rmb_assist or Policy.manual_secondary(ctx))
             if commit then
                 local lhold,lknown=shared._physical_hold(service,'action_one_hold')
@@ -1135,6 +1161,8 @@ function M.new(shared,cache_value)
             tostring(reason),self.primary_in,self.primary_ack,self.primary_missed,
             self.charged_in,self.charged_ack,self.charged_aborted,self.requested_vents,
             self.completed_vents,self.refused_vents,self.veto,self.manual,tostring(self.reason))
+        mod:info('SMARTPLASMA_DEV38 reason=%s native_plans=%d native_damage_calls=%d early_lethal_release=%d',
+            tostring(reason),self.native_forecasts28 or 0,self.native_damage_calls28 or 0,self.early_release38 or 0)
     end
     return self
 end

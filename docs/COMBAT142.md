@@ -182,6 +182,14 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Plasma brace release timing (archived queue DEV_38 `R03-PLASMA-PLAN`, partial; source-only, not confirmed in game)
+
+Native facts: `plasmagun_p1_m1` and `_m2` `action_charge` is `overload_charge` (inverted time scale kind), `shoot_braced` -> `action_shoot_charged` at chain_time 0.75; `ActionHandler._validate_single_chain_action` divides chain_time by the running time scale (multiplies for an inverted kind below 1). `action_charge` has no `time_scale_stat_buffs`, so its scale is the handling template scale (1). `native_plan28` already uses the native shot time scale (additive stat buffs minus (n - 1), network and gameplay clamps; values below 1 accepted). The live brace readiness is the native validator (`native_valid(..., 'shoot_braced', ...)`).
+
+Changes: `native_plan28` adds the earliest legal brace release (requested 0 resolves to the fraction reached at the chain_time floor) next to 0.35 / 0.65 / 1, deduplicated; `Policy.plan_native28` considers quick + 4 brace options. In the brace tick, a legal release at the current native charge that already kills the single planned target (native `_plasma_damage_forecast28`, one call per 0.05 charge step) commits now and sets the goal to that fraction; cluster plans keep their goal, manual RMB assist is untouched. `SMARTPLASMA_DEV38` counts plans, damage calls and early releases.
+
+Not done: per-option group geometry in `plan_native28` (cluster and moving targets still fall back to the existing policy), M1 group exclusion (kept, because M1 clusters would lose the native single-target plan without per-option geometry).
+
 ## Phosphor pistol backblast and burn (archived queue DEV_37 `R03-PHOSPHOR-VALUE`; source-only, not confirmed in game)
 
 `phosphor_pistol_p1_m1` M1 hitscan (`phosphor_pistol_p1_m1_hitscan`, range 75, dynamics sphere 0.075, arming distance 0) has `explode_on_minion_hit` and `explode_once`: one `phosphor_pistol_backblast` per shot at the first minion hit (radius 1.1, villains only, static power 500, profile `phosphor_pistol_backblast_explosion` with attack 0 and impact 1, so control and no damage). `WeaponSystem._handle_explosion_on_hit_buffs` adds `phosphor_burn` to every living unit the blast hits. On equip, `phosphor_burn_on_ranged` and `phosphor_rending_on_ranged` proc on a damaging ranged hit with the wielded item (1 stack each). `phosphor_burn`: interval 0.55 s, duration 20 s refreshed per stack, max 1 stack, tick `phosphor_burning` at power 500, damage type burning, no hit zone; `phosphor_rending_debuff`: +15 percent rending for 20 s.
