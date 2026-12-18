@@ -1,3 +1,13 @@
+# offline-142 - R12 2: strategia staffów Psykera według natywnych mechanik (Inferno DoT, Voidstrike pancerz)
+
+- Inferno: nowa natywna projekcja DoT warp_fire z bieżących stacków (tick 0,75 s, moc smoothstep(stacks/31)*500, czas 8 s plus zanik jednego stacka na tick; jedno natywne `DamageCalculation` na rasę/pancerz przy mocy 500, skalowanie liniowe). Jeśli bieżące stacki zabiją cel w ciągu 4 s (`DOT_LETHAL`), kolejne stacki i strumień na nim są marnowane: inkumbent ustępuje (kara -1,0, chyba że atakuje teraz lub jest disablerem), strategia przesuwa się z focus na spread, pojedynczy cel nie dostaje płatnego strumienia.
+- Inferno: talent `psyker_spread_warpfire_on_kill` (dzieli do 4 stacków przy śmierci) - inkumbent poniżej 4 stacków dostaje +0,25 przed przełączeniem spread.
+- Voidstrike: LMB zadaje 0,1 vs carapace i 0,6 vs resistant, ładowany strzał 0,75 / 1,0 z cleave 10 i ignore_shield. Pojedynczy cel z breakpointem LMB 3+ strzały dostaje ładowany strzał (wcześniej weto `pierce_low_value`) z pełniejszym ładowaniem (+0,20).
+- Naprawa: `_armor_type` odrzucał strefę nil, choć natywne `Armor.armor_type` ją przyjmuje. Prognozy obrażeń burst i strumienia Inferno, tick podpalenia flamera i pancerz śrutu zwracały przez to zawsze nil.
+- Pomiar: `SOULBLAZE_SUMMARY ... dot_projected_r12= dot_lethal_r12= spread_switches=`. Opis strategii per laska: `docs/COMBAT142.md` sekcja R12.
+- R12 3: poradnik Havoc 40 niedostępny (Cloudflare JavaScript challenge dla sesji); porównanie wymaga tekstu poradnika.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R12: wymagania dopisane do planu; rozpoczęty zamach prowadzony także przy dużym ruchu myszy
 
 - `validation/ACTIVE_REQUIREMENTS.md`: nowa sekcja R12 (dosłownie): follow-through przy dużych ruchach, analiza staffów Psykera, poradnik Havoc 40. `NEXT_ACTION.md` włącza R12 do kolejności R11.

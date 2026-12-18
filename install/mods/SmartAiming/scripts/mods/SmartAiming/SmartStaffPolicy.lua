@@ -283,10 +283,18 @@ function M.inferno_strategy146(context)
     local remaining=tonumber(soul.remaining)
     local expiring=observed and finite(cap) and cap>0 and stacks>0 and stacks==cap
         and finite(remaining) and remaining>0 and remaining<1.5
+    -- R12: native warp_fire projection says current stacks kill this target
+    -- within 4 s; more stacks or a paid stream on it add no kill value.
+    local dot_lethal=observed and soul.dot_lethal_r12==true
     local burn_value=(at_cap and -1.6 or 0)
         +(headroom and 0.9*headroom or 0)
         +(marginal and math.min(0.65,marginal*12) or 0)
         +(expiring and 0.48 or 0)
+        -(dot_lethal and 0.9 or 0)
+    if dot_lethal and n>=2 and not urgent then
+        spread=spread+0.9
+        focus=focus-0.6
+    end
     -- Peril-aware opportunity cost affects the CHOICE, never native input
     -- permission. Source/native guard still checks costs for every pulse.
     local peril=tonumber(c.peril)
@@ -315,7 +323,7 @@ function M.inferno_strategy146(context)
     if finite(c.focus_deadline14609) and c.focus_deadline14609>0 and c.focus_deadline14609<=0.45
         and not c.manual_attack and c.primary_aligned and c.primary_visible then
         strategy='LPM_FOCUS'
-    elseif n==1 and at_cap and not boss and not tough then
+    elseif n==1 and (at_cap or dot_lethal) and not boss and not tough then
         strategy='LPM_FOCUS'
     end
     local fast_primary=strategy=='LPM_FOCUS' or strategy=='LPM_SPREAD'
@@ -329,7 +337,7 @@ function M.inferno_strategy146(context)
         -- Individual diagnostic scores allocate only on explicit request.
         scores=c.report_scores146 and {focus=focus,spread=spread,
             stream=stream,hybrid=hybrid} or nil,
-        group=n,headroom=headroom,marginal=marginal,
+        group=n,headroom=headroom,marginal=marginal,dot_lethal=dot_lethal or nil,
         observation=observed and 'CLIENT_BUFF_OBSERVED' or 'STACKS_UNKNOWN'}
 end
 -- Select a preferred *future aim target* from already native-ray-admitted
@@ -344,6 +352,9 @@ function M.inferno_spread_value36(soul)
     local stacks,cap,global=soul.stacks,soul.weapon_cap,soul.buff_cap
     if not finite(stacks) or not finite(cap) or not finite(global)
         or stacks<0 or cap<=0 or global<=0 or stacks>global then return nil end
+    -- R12: current stacks already kill this unit within 4 s (native warp_fire
+    -- tick projection); another stack or a refresh adds no kill value here.
+    if soul.dot_lethal_r12==true then return 0,'DOT_LETHAL' end
     if stacks<cap and stacks<global then
         -- Nominal one-stack application, not a confirmed native recipient.
         local gain=M.soulblaze_marginal146(stacks,global,1)
@@ -355,8 +366,11 @@ function M.inferno_spread_value36(soul)
     end
     return 0,'NO_ADDITIONAL_STACK'
 end
-function M.inferno_spread_next146(candidates,current_unit,recent,t,stop20)
+function M.inferno_spread_next146(candidates,current_unit,recent,t,stop20,build)
     if type(candidates)~='table' or not finite(t) then return nil,'no_live_candidates' end
+    -- R12: psyker_spread_warpfire_on_kill (offensive_2_2) shares up to 4
+    -- stacks from a burning death; bring the incumbent to 4 before moving on.
+    local share=type(build)=='table' and build.spread_soulblaze==true
     local best,best_value,incumbent=nil,-math.huge,nil
     for i=1,math.min(#candidates,20) do
         if stop20 and stop20() then return nil,'optional-budget-expired20' end
@@ -373,6 +387,16 @@ function M.inferno_spread_next146(candidates,current_unit,recent,t,stop20)
                     -- An aim-anchor receipt is not a burn receipt. A small tie
                     -- preference must never outweigh missing native evidence.
                     score=score-0.15*(1-(t-last)/0.8)
+                end
+                local stacks=c.soulblaze.stacks
+                if share and c.unit==current_unit and kind=='OPEN' and stacks>0 and stacks<4 then
+                    score=score+0.25
+                end
+                -- A fresh target's first stack is worth little (smoothstep is
+                -- convex), so a dying, non-attacking incumbent must yield.
+                if kind=='DOT_LETHAL' and c.unit==current_unit
+                    and c.urgent~=true and c.disabler~=true then
+                    score=score-1.0
                 end
                 if c.unit==current_unit then incumbent=score end
                 if c.unit~=current_unit and (kind=='OPEN' or kind=='REFRESH') and score>best_value then
@@ -482,8 +506,14 @@ function M.tactic(name,context)
             stream_seconds=seconds,native_stop_time=native_stop,cluster=group}
     else -- Voidstrike, projectile flight is costly on distant moving targets.
         if c.moving==true and dist>27 then return {use=false,reason='slow_projectile_moving_target'} end
-        if not high and not boss and group<2 then return {use=false,reason='pierce_low_value'} end
-        return {use=true,reason='penetration_or_boss',fraction=clamp(0.44+0.12*math.min(group-1,3)+0.11*priority,0.50,0.98),
+        -- R12: native force_staff_ball (LMB) deals 0.1 vs super_armor and 0.6
+        -- vs resistant; charged default_force_staff_bfg deals 0.75 / 1.0 with
+        -- cleave 10 and ignore_shield, power scaled by charge level. A heavy
+        -- primary breakpoint is the charged shot's job and earns a fuller charge.
+        local armored=c.heavy_breakpoint==true
+        if not high and not boss and group<2 and not armored then return {use=false,reason='pierce_low_value'} end
+        return {use=true,reason=armored and 'charged_armor_breakpoint' or 'penetration_or_boss',
+            fraction=clamp(0.44+0.12*math.min(group-1,3)+0.11*priority+(armored and 0.20 or 0),0.50,0.98),
             stream_seconds=0,cluster=group}
     end
 end

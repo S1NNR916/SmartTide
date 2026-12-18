@@ -147,6 +147,25 @@ Native signal: `HordePacing._trigger_pre_stinger` / `_trigger_stinger` -> `FxSys
 | Not used | SmartRecoil (by rule), SmartDefense, SmartAiming, SmartPetCommander | Current threat decides; no horde input needed |
 | Open | SmartMelee special | Cost-free preparation of a holdable special before an approaching horde needs per-family drain data; not done |
 
+## R12 Psyker staff strategy (SmartStaffPolicy / SmartStaffController) - source-only, not confirmed in game
+
+Native data used (1.14.3): `weapon_buff_templates.warp_fire`, `DamageProfileTemplates.warpfire`, `weapon_burninating_templates.forcestaff_p2_m1`, `force_staff_damage_profile_templates`, `force_staff_p4_demolition`, `talent_settings_psyker.offensive_2_2`. Charge times and Peril costs are read live through `_weapon_tweak_template('charge', ...)`; the static STAFF values are only fallbacks.
+
+| Staff | Native mechanic that decides | Strategy in source |
+|---|---|---|
+| p1 Voidblast | Charged `use_aoe` stagger/damage scales with charge; LMB is cheap and fast | Charge for 3+ visible enemies, a 2+ pack with heavy breakpoint, or a verified Bulwark shield; LMB for hounds/mobile disablers and small groups |
+| p2 Inferno | warp_fire: 0.75 s tick, 8 s refreshed per stack, decay one stack per tick after expiry, tick power smoothstep(stacks/31)*500 (convex up to ~15 stacks), weapon cap 4-20, cap reached means refresh only | Keep stacking the incumbent while stacks < weapon cap (convexity makes the next stack worth more than a fresh target's first one); spread only when the incumbent is at cap, expiring, or (R12) already DoT-lethal; group stream for packs, elites, bosses; high Peril favours LMB spread |
+| p2 R12 DoT-lethal | Projected DoT from current stacks: one native `DamageCalculation` at power 500 per breed/armor (linear: attack diff ratio 1, damage_output.min 0) times smoothstep, over remaining duration plus decay, against replicated current health | Kill within 4 s = `DOT_LETHAL`: no more stacks or stream on it, incumbent score -1.0 unless attacking now or a disabler, focus -0.6 / spread +0.9 for 2+ targets; monsters/captains excluded |
+| p2 R12 talent | `psyker_spread_warpfire_on_kill` shares min(stacks, 4) stacks from a burning death (`stacks_to_share` 4) | Incumbent below 4 stacks gets +0.25 before a spread switch |
+| p3 Electrokinetic | Chain lightning: low damage, electrocution stun on chained units, charge 1.4-0.7 s | Chain for 2+ enemies, any elite/special/boss or shield; LMB for a lone common enemy |
+| p4 Voidstrike | LMB `force_staff_ball`: 0.1 vs super_armor, 0.6 vs resistant; charged `default_force_staff_bfg`: 0.75 / 1.0, cleave 10, ignore_shield, power and explosion radius (2-4 m) scale with charge | Charge for groups, elites, bosses and (R12) any single target whose LMB breakpoint is 3+ shots, with +0.20 charge fraction for that armor case; no charge for a moving target beyond 27 m |
+
+R12 fix with wider effect: `_armor_type` rejected a nil hit zone although native `Armor.armor_type` takes `hit_zone_name_or_nil`. Inferno burst and flame-tick damage forecasts, the flamer-special burn tick and pellet armor lookups returned nil because of this and now resolve.
+
+Measurement: `SMARTSTAFF146 event=SOULBLAZE_SUMMARY ... dot_projected_r12= dot_lethal_r12= spread_switches=`; `SMARTDAMAGE122 ... action=warp_fire_dot_r12` reports a failed projection. IO damage/kill events stay the primary source for real TTK.
+
+Havoc 40 melee Psyker guide (gameslantern): not read; the host serves a Cloudflare JavaScript challenge to the session. The comparison needs the guide text from the user.
+
 # SmartTide OFFLINE-142 - system walki
 
 Bazę OFF142 (`aeffb684`) zaktualizowano do [Darktide 1.14.3](https://github.com/Aussiemon/Darktide-Source-Code/commit/185d23f0469d9e90bf3db0f91dae99052ff35935). Katalog dotyczy tych źródeł. Dostępność przedmiotów na koncie, mapowanie po stronie serwera i powodzenie akcji w grze pozostają do sprawdzenia.

@@ -143,7 +143,9 @@ return function(shared)
     end
 
     function _armor_type(unit, breed, zone, attack_type)
-        if not unit or type(breed)~="table" or type(zone)~="string"
+        -- R12: native Armor.armor_type takes hit_zone_name_or_nil; a nil zone
+        -- (flame burst, flame tick, warp_fire/burning DoT) is a valid query.
+        if not unit or type(breed)~="table" or (zone~=nil and type(zone)~="string")
             or type(Armor)~="table" or type(Armor.armor_type)~="function" then return nil end
         local ok, value = pcall(Armor.armor_type, unit, breed, zone, attack_type or "ranged")
         return ok and value or nil
@@ -482,6 +484,63 @@ return function(shared)
             or lower<=0 or upper<lower or upper==math.huge then return nil end
         return {damage_min=lower,damage_max=upper,hp=_current_health(target_unit),
             source=source,target_index=index,charge=fraction,effect='UNOBSERVED'}
+    end
+
+    -- R12: projected remaining native warp_fire DoT from CURRENT stacks only.
+    -- weapon_buff_templates.warp_fire: interval 0.75 s, duration 8 s refreshed
+    -- per stack, one stack removed per interval after expiry, tick power
+    -- smoothstep(stacks/31)*500 with DamageProfileTemplates.warpfire, attack
+    -- type buff, no hit zone. PowerLevel attack diff ratio is 1 and
+    -- damage_output.min is 0, so one native calculation at power 500 per
+    -- breed/armor scales linearly with smoothstep. Monsters/captains excluded
+    -- (diminishing returns). Returns total, hp, seconds until DoT kills or nil.
+    local warpfire_tick_r12,warpfire_tick_at_r12={},-math.huge
+    local function smooth_r12(s)
+        local x=s/31
+        return x*x*(3-2*x)
+    end
+    function _warpfire_dot_r12(player_unit,target_unit,stacks,remaining)
+        if not player_unit or not target_unit or type(stacks)~='number' or stacks~=stacks
+            or stacks<1 or stacks>31 then return nil end
+        local breed=_breed(target_unit)
+        local tags=type(breed)=='table' and breed.tags
+        if type(breed)~='table' or (type(tags)=='table' and (tags.monster or tags.captain)) then return nil end
+        local hp=_current_health(target_unit)
+        if not hp then return nil end
+        local armor=_armor_type(target_unit,breed,nil,'buff')
+        if not armor then return nil end
+        local now=_now()
+        if now-warpfire_tick_at_r12>2 or now<warpfire_tick_at_r12 then
+            warpfire_tick_r12={};warpfire_tick_at_r12=now
+        end
+        local key=tostring(breed.name)..'|'..tostring(armor)
+        local tick=warpfire_tick_r12[key]
+        if tick==nil then
+            local ok,profiles=pcall(require,'scripts/settings/damage/damage_profile_templates')
+            local dp=ok and type(profiles)=='table' and profiles.warpfire
+            if type(dp)~='table' then return nil end
+            local value=_estimate_noncrit_damage(player_unit,target_unit,breed,
+                {hit_zone='torso',native_nil_zone28=true,armor_type=armor,damage_profile=dp},
+                {template_name='forcestaff_p2_m1',attack_type='buff',damage_action_name='warp_fire_dot_r12',
+                    damage_action={power_level=500,damage_type=dp.damage_type}})
+            tick=(type(value)=='number' and value>0 and value<math.huge) and value or false
+            warpfire_tick_r12[key]=tick
+        end
+        if not tick then return nil end
+        local n=math.floor(stacks)
+        local r=(type(remaining)=='number' and remaining==remaining and remaining>=0
+            and remaining<=8) and remaining or 8
+        local full=math.max(1,math.floor(r/0.75))
+        local total,ttk,step=0,nil,0
+        for _=1,full do
+            step=step+1;total=total+tick*smooth_r12(n)
+            if not ttk and total>=hp then ttk=step*0.75 end
+        end
+        for k=n-1,1,-1 do
+            step=step+1;total=total+tick*smooth_r12(k)
+            if not ttk and total>=hp then ttk=step*0.75 end
+        end
+        return total,hp,ttk
     end
 
     -- Explicit forecast API: prospective charge is never written into the live

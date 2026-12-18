@@ -104,7 +104,7 @@ function M.new(shared, cache_value)
         spread_last_ack=0,spread_hints=0,spread_target_switches=0,
         spread_native_starts=0,spread_candidates=nil,spread_candidate_at=0,
         spread_recent=setmetatable({},{__mode='k'}),
-        soul_reads=0,soul_cache_hits=0,soul_unknown=0}
+        soul_reads=0,soul_cache_hits=0,soul_unknown=0,dot_projected_r12=0,dot_lethal_r12=0}
     self.handler25=nil;self.native_handler25=nil
     self.last_main25=nil;self.last_fixed25=nil
     local marker17
@@ -253,7 +253,7 @@ function M.new(shared, cache_value)
         -- Unknown runtime scalars cannot be certified by static policy defaults.
         return nil,reason
     end
-    local function read_soulblaze146(enemy,t)
+    local function read_soulblaze146(enemy,t,owner_r12)
         if not enemy then return {status='STACKS_UNKNOWN',burning=nil} end
         local previous=self.soul_unit_cache[enemy]
         if previous and t>=previous.read_t and t-previous.read_t<=0.20 then
@@ -290,6 +290,20 @@ function M.new(shared, cache_value)
             if ok and type(progress)=='number' and progress==progress
                 and progress>0 and progress<=1 then
                 result.remaining=duration*progress
+            end
+        end
+        -- R12: native warp_fire DoT already applied by current stacks; lethal
+        -- within 4 s means more stacks on this unit add no kill value.
+        if owner_r12 and result.stacks and result.stacks>0
+            and type(shared._warpfire_dot_r12)=='function' then
+            local ok,total,hp,ttk=pcall(shared._warpfire_dot_r12,owner_r12,enemy,
+                result.stacks,result.remaining)
+            if ok and type(total)=='number' and type(hp)=='number' and hp>0 then
+                result.dot_ratio_r12=total/hp
+                result.dot_ttk_r12=ttk
+                result.dot_lethal_r12=type(ttk)=='number' and ttk<=4 or nil
+                self.dot_projected_r12=(self.dot_projected_r12 or 0)+1
+                if result.dot_lethal_r12 then self.dot_lethal_r12=(self.dot_lethal_r12 or 0)+1 end
             end
         end
         self.soul_reads=self.soul_reads+1
@@ -431,7 +445,7 @@ function M.new(shared, cache_value)
         local soul_summary=nil
         local group_candidates=nil
         if s.name=='inferno' then
-            local target_soul=read_soulblaze146(target.unit,t)
+            local target_soul=read_soulblaze146(target.unit,t,player)
             target_soul.weapon_cap=self.current_inferno_weapon_cap
             local _,_,target_tags=breed(target.unit)
             target_tags=type(target_tags)=='table' and target_tags or {}
@@ -498,7 +512,7 @@ function M.new(shared, cache_value)
                                     -- Only current native-ray-verified collateral;
                                     -- bounded to ten snapshots per group scan.
                                     if group<=10 then
-                                        buff=read_soulblaze146(u,t)
+                                        buff=read_soulblaze146(u,t,player)
                                         if buff.status=='CLIENT_BUFF_OBSERVED' then
                                             soul_summary.observed=soul_summary.observed+1
                                             if buff.stacks==0 then
@@ -686,7 +700,7 @@ function M.new(shared, cache_value)
         local aligned=aim_error<=secondary_fov*math.pi/180
         local secondary=weapon_template and weapon_template.actions
             and weapon_template.actions[s.fire_action]
-        local soul146=s.name=='inferno' and read_soulblaze146(target.unit,now()) or nil
+        local soul146=s.name=='inferno' and read_soulblaze146(target.unit,now(),unit) or nil
         if soul146 then soul146.weapon_cap=self.current_inferno_weapon_cap end
         local pack={distance=d,aligned=aligned,primary_aligned=primary_aligned,
             target_burning=soul146 and soul146.burning or nil,
@@ -2052,7 +2066,7 @@ function M.new(shared, cache_value)
             if api20 and api20.run_family_optional then
                 chosen=api20:run_family_optional("SmartStaff.InfernoSpread20",.003,function(stop)
                     return Policy.inferno_spread_next146(self.spread_candidates,
-                        d.target_unit,self.spread_recent,t,stop)
+                        d.target_unit,self.spread_recent,t,stop,d.build or self.active_build)
                 end)
             end
             if chosen and chosen.unit~=d.target_unit then
@@ -2740,9 +2754,10 @@ function M.new(shared, cache_value)
             self.fallback_scans,self.fallback_hits,self.primary_to_secondary,self.secondary_to_primary,
             self.weave_requests,self.weave_skips,
             self.charge_hold_frames,self.charge_recovered,self.charge_lost_cancels)
-        mod:info('SMARTSTAFF146 event=SOULBLAZE_SUMMARY reason=%s native_reads=%d cached_reads=%d unknown_reads=%d peril_vetted_extensions=%d status=CLIENT_OBSERVATION_ONLY',
+        mod:info('SMARTSTAFF146 event=SOULBLAZE_SUMMARY reason=%s native_reads=%d cached_reads=%d unknown_reads=%d peril_vetted_extensions=%d dot_projected_r12=%d dot_lethal_r12=%d spread_switches=%d status=CLIENT_OBSERVATION_ONLY',
             tostring(reason),self.soul_reads or 0,self.soul_cache_hits or 0,
-            self.soul_unknown or 0,self.stream_extensions or 0)
+            self.soul_unknown or 0,self.stream_extensions or 0,self.dot_projected_r12 or 0,
+            self.dot_lethal_r12 or 0,self.spread_target_switches or 0)
         mod:info('SMARTSTAFF_RECEIPTS reason=%s primary_emitted=%d local_projectile_release=%d secondary_delivered=%d warp_payments=%d flame_pulses=%d terminal=%d terminal_unknown=%d',
             tostring(reason),self.primary_emitted,self.primary_local_release,self.success_observed,self.native_warp_payments or 0,
             self.native_flame_pulses or 0,self.native_terminals or 0,self.native_terminal_unknown or 0)

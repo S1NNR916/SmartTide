@@ -18,8 +18,8 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 8. Offense-defense cooperation (R11 8): Hound 05:31:06.562 expired dodge, 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint. Online attack start from replicated animation event done in source.
 R12 (amendment, `ACTIVE_REQUIREMENTS.md` section R12), merged into this order:
 - R12 1 -> item 5: a started swing keeps guiding on LARGE mouse moves too: retarget to the enemy nearest the new view inside the current action reach, reach contact, keep the combo; no wait or reset because of mouse movement; the feature toggle stays the deliberate off switch.
-- R12 2 -> after item 8: per-family Psyker staff strategy (all force staff families and Mk, primary / charged / partial / continuous), e.g. Inferno focus vs spread for DoT; real TTK, group damage, stacking, stagger, charge time, Peril, armor, priorities, talent synergies; IO as the measurement source.
-- R12 3 -> with R12 2: Havoc 40 melee Psyker guide rules (combo, talents, Peril, priorities, offense/defense), checked against native mechanics, no build dependency. Host darktide.gameslantern.com is blocked by the session network.
+- R12 2 -> Done in source (see COMBAT142 R12 section); IO/live log pending. Was: after item 8: per-family Psyker staff strategy (all force staff families and Mk, primary / charged / partial / continuous), e.g. Inferno focus vs spread for DoT; real TTK, group damage, stacking, stagger, charge time, Peril, armor, priorities, talent synergies; IO as the measurement source.
+- R12 3 -> blocked (Cloudflare challenge; needs the guide text from the user). Was: with R12 2: Havoc 40 melee Psyker guide rules (combo, talents, Peril, priorities, offense/defense), checked against native mechanics, no build dependency. Host darktide.gameslantern.com is blocked by the session network.
 
 9. Remaining blockers and owner conflicts (R11 9), IO correlation (R11 13), smoothness (R11 14), then remaining REV2 (section D), then the archived queue (REV2 11.8, `requirements_b18/IMPLEMENTATION_STATE.json`).
 
