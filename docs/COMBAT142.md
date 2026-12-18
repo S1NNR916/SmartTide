@@ -182,6 +182,35 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R16 - boss void shields: what to use on the shield, what after it drops (source-only, not confirmed in game)
+
+Native facts (1.14.3; captains, twin captains, spillway wizard; `minion_toughness_templates`, `MinionToughnessExtension`, `DamageTakenCalculation`):
+- **Armor:** while toughness is above zero, the hit uses `breed.toughness_armor_type` = `void_shield` for every hit zone. Each damage profile has its own `void_shield` modifier.
+- **Per-hit cap:** each hit on the shield is clamped to `max * max_hit_percent`. Renegade/cultist captain: max 6500/6500/8500/11000/13500 and share 0.10/0.10/0.07/0.07/0.06, so the cap is 650/650/595/770/810 per hit. The overflow is lost (`remaining_damage = 0`), and health takes nothing while the shield is up.
+- **Rending:** does not apply to `void_shield` (`rending_armor_type_multiplier` has no entry), so rending and brittleness are worth nothing on the shield.
+- **Stagger:** the shield is stagger immune while active (`stagger_immune_while_active`). Captains also have `stagger_reduction` 500. Stagger, electrocution and push tools do nothing to a shielded captain.
+- **Regeneration:** 100/s after 6 s without a hit (the delay restarts on every hit). After a break, the shield fully restores after 25/20/18/15/15 s, or as soon as health falls `max_health_loss_percent` (0.30/0.30/0.28/0.25/0.20 of max health) below its value at the break.
+- **Break:** forces a `shield_broken` stagger of 7/7/6/5/4 s and sets `stagger_strength_multiplier` 10, plus a depletion explosion. The explosion does 0 damage to players and impact 2 to players (pushes them).
+- **Shield bypass:** `skip_minion_toughness` profiles damage health even with the shield up: `bleeding` and the Cryptic `arc_damage_on_melee_hit`.
+- **DoT modifiers on `void_shield`:** liquid fire (`flame_grenade_liquid_area_fire_burning`, power 50) 1, toxin 0.1, Voidstrike charged (`default_force_staff_bfg`) 2.0-2.35, Voidstrike primary ball 0.6-0.8.
+
+| Use | On the shield | After the break (exposed window) |
+|---|---|---|
+| Melee | Fast hits near the cap. Chainsword and Eviscerator sticky ticks, lights and multi-tick specials (Agni shock maul p1 five ticks) keep almost all their damage. A heavy above the cap loses the overflow | Biggest burst (heavies, charged specials). Stagger works again (x10 strength) |
+| Shock maul electrocution, shouts, stun/shock grenades, shock mine, arc grenade, flash, smoke | No effect (stagger immune) | The captain is already staggered 4-7 s; low value |
+| Krak, frag, Ogryn rock and big frag, Psyker smite, missile launcher, Zealot dash, Chordclaw | Overflow lost, and rending is useless on the shield | Use here (SmartAbilities `boss_open` / `Shield96.blocked`) |
+| Chordclaw (rending 0.5, +30% melee) | Rending does not apply, hits are clamped | Raw health: confirmed by native data |
+| Fire grenade | Ticks far below the cap and each restarts the 6 s regeneration delay | Keeps burning |
+| Toxin (tox grenade) | 0.1 modifier: near zero | Use on health |
+| Bleed (e.g. Ogryn charge bleed, bleed blessings and talents) | Bypasses the shield: health damage | Same |
+| Assail, throwing knives, chain lightning | Many small hits below the cap (not vetoed) | Same |
+| Voidstrike charged | Best ranged shield damage (modifier 2.0-2.35), but each shot is clamped: the shortest charge that reaches the cap is optimal | Full charge |
+
+Changes:
+- **SmartMelee (all melee weapons through native damage):** an active shield gives the planner victim health = remaining shield and a per-hit clamp to the native cap (sweep, head, weakspot and sticky ticks). The projected "kill" is the break; it counts as an attack interrupt only where the template forces a break stagger (captains, not twins). Control credit is 0 while stagger immune. A replicated invulnerable shield takes nothing. `interrupt_stagger_r11` reads the immunity from the template, because the client husk has no `is_stagger_immune`.
+- **SmartAbilities:** the HOTFIX96 shield veto on throwables, quick items, claw, dash, missile and smite is kept. The native data above justifies it for big hits and stagger tools. The fire grenade is exempt (`Shield96.shield_efficient`).
+- **Open:** Voidstrike minimal charge to reach the cap needs a native charge-damage projection. Shock maul P2 primer electrocution on a shielded captain is unverified (buff path not traced). Ranged charged shots in general follow the same per-hit rule.
+
 ## R11 4 - real TTK: interrupting the incoming attack (source-only, not confirmed in game)
 
 Native facts (1.14.3):

@@ -519,6 +519,18 @@ return function(shared)
             local predicted,reason=tracker:predict(candidate.unit,candidate.distance,now,.26)
             candidate.future_distance73=predicted
             candidate.motion_quality73=reason
+            -- R16: an active native void shield takes every hit (clamped per
+            -- hit) and leaves health untouched; the planner's victim health
+            -- is the remaining shield, and a projected "kill" is the break.
+            local cap,remaining,template=mod._sms.void_shield_r16(candidate.unit)
+            if cap then
+                candidate.hp=remaining
+                candidate.shield_cap_r16=cap
+                candidate.stagger_immune_r16=template.stagger_immune_while_active==true
+                local depleted=template.depleted_settings
+                candidate.shield_break_stagger_r16=template.break_shield_when_depleted==true
+                    and type(depleted)=='table' and depleted.stagger_duration~=nil
+            end
         end
         return items
     end

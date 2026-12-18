@@ -284,6 +284,14 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
                 reason='native-armor-zero-no-verified-damaging-zone-next17',head_p=head_p}
         end
     end
+    -- R16: an active native void shield clamps EVERY hit to its per-hit cap
+    -- (overflow lost); the victim health here is the remaining shield.
+    local cap16 = number(target.shield_cap_r16, nil)
+    if cap16 then
+        body = min(body, cap16)
+        if head then head = min(head, cap16) end
+        if weak_damage then weak_damage = min(weak_damage, cap16) end
+    end
     local mean = body * (1 - head_p - weak_p) + number(head, body) * head_p +
         number(weak_damage, body) * weak_p
     local hp = number(target.hp, primary and ctx.target_health or nil)
@@ -353,6 +361,8 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
             if descriptor.count>1 then normal=number(api.damage(action,powered,descriptor.zone,primary_target,opts),nil) end
             opts.contact_phase22='sticky_last'
             local last=number(api.damage(action,powered,descriptor.zone,primary_target,opts),nil)
+            local cap16=number(primary_target and primary_target.shield_cap_r16,nil)
+            if cap16 and normal and last then normal,last=min(normal,cap16),min(last,cap16) end
             if normal and last then
                 local events={}
                 for i=1,descriptor.count do
@@ -402,6 +412,8 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
         -- No fictitious percentage-based cleave multiplier is permitted.
     end
     local control = clamp((number(f.impact,0) + number(f.stagger,0)*2)/35, 0, 1)
+    -- R16: a void shield with toughness left is natively stagger immune.
+    if primary_target and primary_target.stagger_immune_r16 then control = 0 end
     -- Separate sweeps have independent hit lists in native ActionSweep. Their
     -- combined damage is not all delivered at damage_window_start. Without
     -- collision matrices, credit their sum only at the end of that window.
@@ -757,7 +769,10 @@ function Engine.interrupt_step_r11(state, next_state, ctx, api, action, powered,
     local target = type(ctx.targets) == 'table' and ctx.targets[1] or nil
     if not unit or not tti or end_t >= tti or not target or target.unit ~= unit
         or number(td and td[1], 0) <= 0 then return end
-    if next_state.kill_times_next10[1] then
+    -- R16: on a void shield the projected "kill" is the shield break; it
+    -- interrupts only where the native break forces a shield_broken stagger.
+    if next_state.kill_times_next10[1]
+        and (not target.shield_cap_r16 or target.shield_break_stagger_r16) then
         next_state.interrupt_t_r11, next_state.interrupt_kind_r11 = end_t, 'kill'
         return
     end

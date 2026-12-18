@@ -2,6 +2,7 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R16. 2026-12-18 - attacks and abilities against boss shields, then continue R11 4 and later items without a log (verbatim). Referenced as "R16".
 - R15. 2026-12-18 - sprint never blocks a needed dodge; movement into disablers blocked (verbatim). Referenced as "R15".
 - R14. 2026-12-18 - enable block counter and horde push (verbatim). Referenced as "R14".
 - R13. 2026-12-18 - native source over guides (verbatim). Referenced as "R13".
@@ -10,6 +11,12 @@ Binding requirement text for the current work. The start documents (`AGENTS.md`,
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R16. 2026-12-18 - boss shields, then continue without a log (verbatim)
+
+Sent after R11 4 part 1 (native stagger interrupt credit).
+
+I jeszcze ataki w tarcze bossów sprawdź, np shock maul, chainswordy, ogólnie wszystkie bronie i abilities. Blitzy też. Kiedy warto coś użyć na tarcze a kiedy jak zejdzie. Np chordclaw warto użyć na raw hp. Po tym kontynuuj bez loga następne paczki czyli r11 4 i kolejne
 
 ## R15. 2026-12-18 - sprint and dodge, movement into disablers (verbatim)
 

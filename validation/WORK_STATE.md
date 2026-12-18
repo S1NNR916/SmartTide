@@ -25,6 +25,7 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R11 items 5, 6: held sprint key no longer a hard trigger override (bounded verified sprint exit kept); started swing guided to contact, only a decisive turn yields (`_melee_decisive_move_r11`).
 - R11 item 3: offense continues in native dodging/sliding/jumping/falling (trigger, executor, batch writer, sprint ready-up); automatic dodge no longer owns offense input or cancels the native route; dodge/jump not hard overrides, a physical melee dodge keeps plan/epoch/hold and replaces only automatic defense for 0.12 s; `no-target-in-reach-r11` split from the off-FOV reason; melee lane runs sensor-only (no camera writes) during an automatic dodge.
 - R11 item 4 (part 1): combo Engine credits a hit that natively staggers or kills the committed incoming attacker before its tti and penalizes a verified no-stagger first hit; native projection via `SmartBeastPolicy:impact` with the running-action stagger reduction; `risk=` in CHOICE_NEXT15.
+- R16: boss void shield modeled natively in SmartMelee (victim health = remaining shield, per-hit cap, no control while stagger immune, break stagger only for captains); SmartAbilities shield veto kept except the fire grenade; rules table in `docs/COMBAT142.md` R16.
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
 

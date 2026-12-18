@@ -22,6 +22,16 @@ end
 function M.blocked(state)
     return state == "shielded" or state == "invulnerable" or state == "unknown"
 end
+-- R16: a native void shield clamps every hit to max * max_hit_percent and
+-- drops the overflow (_calculate_toughness_damage_minion), and it is stagger
+-- immune; big single hits and stagger tools stay reserved for the exposed
+-- window. Liquid fire ticks (flame_grenade_liquid_area_fire_burning:
+-- void_shield 1, power 50) stay far below the cap and each hit restarts the
+-- 6 s shield regeneration delay, so the fire grenade keeps value on a shield.
+local shield_efficient = { fire = true }
+function M.shield_efficient(def)
+    return type(def) == "table" and shield_efficient[def.kind] == true
+end
 function M.emergency_claw(talent, toughness, pressure, charges, boss_engaged, health, tti)
     if talent ~= true or not finite(toughness) or toughness > 0.24
         or not finite(charges) or charges < 1 or boss_engaged == true then return false end

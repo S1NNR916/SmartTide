@@ -1070,6 +1070,45 @@ return function(shared)
         return 0
     end
 
+    -- R16: native minion void shield (captains, twins, wizard). While its
+    -- toughness is above zero every hit goes to the shield, clamped per hit to
+    -- max * max_hit_percent (_calculate_toughness_damage_minion); overflow is
+    -- lost and health is untouched. Armor is breed.toughness_armor_type
+    -- (void_shield): rending does not apply to it. A replicated invulnerable
+    -- shield takes nothing (cap 0); an unreadable flag keeps the normal cap.
+    -- Returns cap, remaining, template or nil.
+    function mod._sms.void_shield_r16(unit)
+        local toughness = unit and HEALTH_ALIVE[unit] and ScriptUnit.has_extension(unit, "toughness_system")
+        if not toughness or type(toughness.current_toughness_percent) ~= "function" then return nil end
+        local breed = _breed(unit)
+        local template = breed and breed.toughness_template
+        local state = Managers.state
+        local difficulty = state and state.difficulty
+        if type(template) ~= "table" or type(template.max) ~= "table" or not difficulty then return nil end
+        local ok, percent = pcall(toughness.current_toughness_percent, toughness)
+        percent = ok and tonumber(percent) or nil
+        if not percent or percent ~= percent or percent <= 0 then return nil end
+        local ok_max, max = pcall(difficulty.get_table_entry_by_challenge, difficulty, template.max)
+        max = ok_max and tonumber(max) or nil
+        if not max or max <= 0 or max == math.huge then return nil end
+        local remaining = max * math.min(1, percent)
+        local cap = max
+        if type(template.max_hit_percent) == "table" then
+            local ok_share, share = pcall(difficulty.get_table_entry_by_challenge, difficulty, template.max_hit_percent)
+            share = ok_share and tonumber(share) or nil
+            if share and share > 0 then cap = math.floor(max * share + 0.5) end
+        end
+        if breed.can_have_invulnerable_toughness == true then
+            local ok_inv, invulnerable = pcall(function()
+                local session = state.game_session and state.game_session:game_session()
+                local id = state.unit_spawner and state.unit_spawner:game_object_id(unit)
+                return session and id and GameSession.game_object_field(session, id, "is_toughness_invulnerable")
+            end)
+            if ok_inv and invulnerable == true then cap = 0 end
+        end
+        return cap, remaining, template
+    end
+
     -- R11 4: deterministic native stagger projection of one sweep hit (index 1,
     -- torso, no crit/weakspot) on the committed incoming attacker, through the
     -- existing SmartBeastPolicy M:impact (no RNG). Native Stagger replaces the
@@ -1090,12 +1129,10 @@ return function(shared)
             if not ok then return nil end
             if v then return false end
         end
-        local toughness = ScriptUnit.has_extension(unit, "toughness_system")
-        if toughness and toughness.is_stagger_immune then
-            local ok, v = pcall(toughness.is_stagger_immune, toughness)
-            if not ok then return nil end
-            if v then return false end
-        end
+        -- The client husk has no is_stagger_immune(): read the same native
+        -- condition (stagger_immune_while_active with toughness left).
+        local _, _, shield = mod._sms.void_shield_r16(unit)
+        if shield and shield.stagger_immune_while_active then return false end
         local category = profile.stagger_category
         local exact = type(rec) == "table" and rec.unit == unit and rec.action_known == true
             and type(rec.action_data) == "table"

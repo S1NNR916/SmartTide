@@ -2165,7 +2165,7 @@ function M.install(mod, h)
                 or plan.def.kind=="target_dash" or plan.def.kind=="item_missile"
                 or plan.def.kind=="item_brain") then
             local victim=target_present(s,plan.target)
-            if victim and victim.monster and
+            if victim and victim.monster and not Shield96.shield_efficient(plan.def) and
                 (Shield96.blocked(victim.boss_shield_state)
                 or Shield96.blocked(native_boss_shield96(victim.unit))) then
                 return false
@@ -5307,6 +5307,7 @@ function M.install(mod, h)
                 local plan_snapshot = plan._penance_snapshot or s
                 local guarded_boss=plan.target and target_present(plan_snapshot,plan.target)
                 local shield_veto96=guarded_boss and guarded_boss.monster and
+                    not Shield96.shield_efficient(plan.def) and
                     (Shield96.blocked(guarded_boss.boss_shield_state)
                         or Shield96.blocked(native_boss_shield96(guarded_boss.unit))) and
                     (plan.def.throwable or plan.def.quick or plan.def.kind=="claw"
@@ -5966,7 +5967,7 @@ function M.install(mod, h)
                 or tx.def.kind=="target_dash" or tx.def.kind=="item_brain"
                 or tx.def.kind=="item_missile") then
                 local enemy=target_present(s,tx.target)
-                if enemy and enemy.monster and
+                if enemy and enemy.monster and not Shield96.shield_efficient(tx.def) and
                     Shield96.blocked(native_boss_shield96(enemy.unit)) then
                     o.opportunity=false
                     parse_helpers18.sa_reason("boss-shield-before-native-input96",tx.id)

@@ -1,3 +1,11 @@
+# offline-142 - R16: tarcze bossów (void shield) - co na tarczę, co po jej zejściu
+
+- Natywnie każde trafienie w aktywną tarczę kapitana jest przycinane do 6-10% jej maksimum (Damnation 770, Auric 810). Nadwyżka przepada, a HP stoi. Rending nie działa na `void_shield`, a tarcza daje odporność na stagger.
+- Po pęknięciu kapitan dostaje stagger na 4-7 s i może stracić tylko 20-30% max HP, zanim tarcza wróci. Krwawienie i łuk Cryptica omijają tarczę.
+- SmartMelee: dla celu z tarczą planer używa pozostałej tarczy jako HP i natywnego limitu na trafienie (również ticki sticky). Dzięki temu na tarczę wybiera szybkie trafienia, a ciężkie zostawia na odsłonięcie. Kontrola przy odporności wynosi 0. Pęknięcie liczy się jako przerwanie ataku tylko u kapitanów.
+- SmartAbilities: weto na krak, frag, rock, smite, pocisk, claw i dash na tarczę zostaje (natywnie uzasadnione). Wyjątek: granat ogniowy (ticki poniżej limitu, każdy restartuje regenerację tarczy). Chordclaw na gołe HP potwierdzony natywnie.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 4: realny TTK, przerwanie ataku wroga natywnym staggerem
 
 - Natywnie węzeł `stagger` w drzewie zachowań miniona stoi przed `melee_combat`, a ataki melee nie mają `stagger_immune`. Stagger zadany przed klatką obrażeń anuluje więc atak wroga. Akcja wroga może zastąpić redukcję staggera rasy (Rager w ataku: 50).
