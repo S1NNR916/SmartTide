@@ -1093,7 +1093,12 @@
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "acceptance": "NOT_ATTEMPTED",
       "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
-      "source_1143": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified."
+      "source_1143": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified.",
+      "reconciliation_dev40": {
+        "state": "RECONCILED_NO_CODE_CHANGE",
+        "batch": "DEV_40",
+        "note": "The contract's only required change forbids a universal economy rewrite and delegates to the concrete Assail, delegated discharge and settlement units; F02-ASSAIL, F03-SETTLE and F04-DISCHARGE are IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION. Cited Resource.observe, renewable_throw_payment, priority_bonus and the stance windows exist unchanged. Live evidence pending."
+      }
     },
     "N02-ACCURACY": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -1722,7 +1727,14 @@
     "R01-ARC-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "acceptance": "NOT_ATTEMPTED",
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_41",
+        "done": "Checklist 1-3 in source: _weapon_aim_profile reads the exact action's weapon_chain_lightning tweak (hip arc_rifle_p1_arc / braced arc_rifle_p1_arc_braced) and stat buffs through read-only ChainLightning.targeting_parameters into scalar arc_chain41 (angle, effective z limit = third return per native argument order, jumps, radius, chain_damage_settings profile/type/attack); SmartAoEValue arc-chain41 profile and choose_arc41/arc_score41 forecast the native chain over admitted rows: root link when the direct shot leaves the target alive, else the dead-target fallback root within radius, then single-child jumps in the native flat cone with radius and z limit, worst eligible candidate, 0.6 confidence, unknown link = zero credit; _arc_link41 prices link damage per node depth (target_index41, DEFAULT power, center_mass, 2 s memo); redirect needs 2+ covered and margin, urgent/forbidden never displaced, existing disabler/threat gates after choose unchanged; no ray, no native chain execution.",
+        "remaining": "LOS from each source, broadphase radius and in-cover exception not modeled; depth > 3 (default_target) not priced; live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "R01-BOLT-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2484,9 +2496,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_39",
-    "unit": "R04-SHELL-STATE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_40 F01-ECONOMY. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_41",
+    "unit": "R01-ARC-VALUE",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE source slices done, DEV_40 F01-ECONOMY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_42 R01-BOLT-VALUE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

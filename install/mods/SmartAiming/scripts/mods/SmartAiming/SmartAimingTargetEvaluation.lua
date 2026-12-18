@@ -1903,6 +1903,12 @@ return function(shared)
                             local okb,tick,burning=pcall(_phosphor_tick37,player_unit,entry.unit)
                             if okb then entry.burn_tick37=tick;entry.burning37=burning end
                         end
+                        -- DEV41: Arc chain link damage per native node depth (scalars).
+                        if aoe_profile.kind=='arc-chain41' then
+                            local okl,l1,l2,l3=pcall(_arc_link41,player_unit,entry.unit,aoe_profile.arc41,
+                                entry.anchor and entry.anchor.distance)
+                            if okl then entry.arc_link41_1,entry.arc_link41_2,entry.arc_link41_3=l1,l2,l3 end
+                        end
                     end
                 end
             end

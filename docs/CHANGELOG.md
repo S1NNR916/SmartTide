@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_40 uzgodnione, DEV_41 łańcuch Arc Rifle
+
+- DEV_40 (ekonomia zasobów F/G): kontrakt sam zabrania ogólnej przebudowy i wskazuje konkretne jednostki (Assail, rozładowanie, rozliczenie), które są już zrobione. Bez zmian w kodzie.
+- Arc Rifle po trafieniu natywnie puszcza łańcuch błyskawic: z bioder 1 przeskok, z bracea 2, do wrogów za celem w stożku. Przeskoki zadają dużo więcej obrażeń niż sam korzeń łańcucha.
+- SmartAiming wcześniej ignorował łańcuch. Teraz liczy go przy wyborze celu z natywnych parametrów broni (promień, kąt, liczba przeskoków, ostrożnie przyjmując najgorszy możliwy przeskok) i może wybrać cel, za którym stoją inni wrogowie.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_39 podwójny strzał dubeltówki (część)
 
 - Dubeltówka (P2) w celowaniu natywnie strzela z obu luf, gdy w broni są co najmniej 2 naboje. Gra sama włącza wtedy tryb specjalny na starcie strzału.

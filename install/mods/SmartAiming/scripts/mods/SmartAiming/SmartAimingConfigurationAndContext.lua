@@ -938,6 +938,32 @@ return function(shared)
             prospective39=ok39 and type(clip)=='number' and need~=nil and need>0 and clip>=need
         end
         out.prospective_special39=prospective39 or nil
+        -- DEV41: Arc Rifle hitscan chain. Exact action tweak (hip or braced),
+        -- never the currently active chain of another action; scalars from the
+        -- read-only native ChainLightning.targeting_parameters. Its third
+        -- return (vertical angle, pi * 0.33) is what the native jump receives
+        -- as max_z_diff (argument order in chain_lightning_action).
+        if out.template_name=='arc_rifle_p1_m1' and type(action)=='table' and action.kind=='shoot_hit_scan'
+            and type(action.weapon_chain_lightning_template)=='string' and type(action.chain_damage_settings)=='table'
+            and we and type(we._weapon_tweak_template)=='function' then
+            pcall(function()
+                local tpl=we:_weapon_tweak_template('weapon_chain_lightning',action.weapon_chain_lightning_template)
+                local CL=require('scripts/utilities/action/chain_lightning')
+                local be=ScriptUnit.has_extension(unit,'buff_system')
+                local stats=be and be:stat_buffs()
+                if type(tpl)~='table' or type(CL)~='table' or type(CL.targeting_parameters)~='function'
+                    or type(stats)~='table' then return end
+                local angle,_,zlim,_,jumps,radius=CL.targeting_parameters(0,tpl,stats)
+                local cds=action.chain_damage_settings
+                local function ok41(x,lo,hi) return type(x)=='number' and x==x and x>=lo and x<=hi end
+                if ok41(angle,0,3.2) and ok41(zlim,0,10) and ok41(jumps,0,8) and ok41(radius,.1,20)
+                    and type(cds.damage_profile)=='table' and type(cds.damage_type)=='string' then
+                    out.arc_chain41={angle=angle,z=zlim,jumps=math.min(4,math.floor(jumps)),radius=radius,
+                        profile=cds.damage_profile,damage_type=cds.damage_type,attack_type=cds.attack_type,
+                        template=action.weapon_chain_lightning_template}
+                end
+            end)
+        end
         out.damage_action=mod._fire_cycle.effective_action(action,out.special_active or prospective39)
         out.damage_action_name=name;out.mode_reason=reason
         if charge_route146 and wa.current_action_name~=charge_route146.charge_name

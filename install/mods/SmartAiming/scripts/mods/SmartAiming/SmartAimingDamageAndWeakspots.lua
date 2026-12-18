@@ -357,7 +357,8 @@ return function(shared)
         local critical_forecast30=candidate.critical_forecast30==true and wp.twirl_forecast30==true
             and wp.template_name=='dual_stubpistols_p1_m1' and type(candidate.damage_profile)=='table'
             and (candidate.damage_profile.name=='dual_stub_pistols_base' or candidate.damage_profile.name=='dual_stub_pistols_special')
-        local target_index = effect_forecast28 and candidate.target_index28 or 1
+        -- DEV41: an Arc chain link passes its native node depth as target_index.
+        local target_index = effect_forecast28 and candidate.target_index28 or candidate.target_index41 or 1
         -- DEV36: gas armor comes from the native nil-zone query, not the aim zone.
         local armor36=candidate.armor_type
         if gas36 then
@@ -596,6 +597,40 @@ return function(shared)
             phosphor_tick37[key]=tick
         end
         return tick or nil,burning
+    end
+
+    -- DEV41: native Arc Rifle chain link damage per node depth. ChainLightning
+    -- .execute_attack: chain_damage_settings profile, DEFAULT power 500, no
+    -- charge, hit zone center_mass, target_index = node depth (1 root, 2 and 3
+    -- jumps), the action's chain damage and attack type. Returns depth 1..3
+    -- values (nil when unknown); a forecast, never a receipt.
+    local arc_link41,arc_link_at41={},-math.huge
+    function _arc_link41(player_unit,target_unit,arc,distance)
+        if not player_unit or not target_unit or type(arc)~='table' or type(arc.profile)~='table'
+            or type(arc.damage_type)~='string' then return nil end
+        local breed=_breed(target_unit)
+        if type(breed)~='table' then return nil end
+        local attack=type(arc.attack_type)=='string' and arc.attack_type or 'ranged'
+        local armor=_armor_type(target_unit,breed,'center_mass',attack)
+        if not armor then return nil end
+        local d=tonumber(distance)
+        if not d or d~=d or d<0 or d>100 then return nil end
+        local now=_now()
+        if now-arc_link_at41>2 or now<arc_link_at41 then arc_link41={};arc_link_at41=now end
+        local key=tostring(breed.name)..'|'..tostring(armor)..'|'..tostring(arc.profile.name or arc.template)..'|'..math.floor(d)
+        local row=arc_link41[key]
+        if row==nil then
+            row={}
+            for depth=1,3 do
+                local value=_estimate_noncrit_damage(player_unit,target_unit,breed,
+                    {hit_zone='center_mass',armor_type=armor,distance=d,damage_profile=arc.profile,target_index41=depth},
+                    {template_name='arc_rifle_p1_m1',attack_type=attack,damage_action_name='arc_chain_link_dev41',
+                        damage_action={power_level=500,damage_type=arc.damage_type}})
+                row[depth]=(type(value)=='number' and value>0 and value<math.huge) and value or false
+            end
+            arc_link41[key]=row
+        end
+        return row[1] or nil,row[2] or nil,row[3] or nil
     end
 
     -- Explicit forecast API: prospective charge is never written into the live

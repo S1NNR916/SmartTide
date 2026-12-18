@@ -94,6 +94,16 @@ local function native_profile(wp)
             minimum=2,limit=8,configuration=cfg,
             evidence='native-current-selected-contact-forecast29'}
     end
+    -- DEV41: Arc Rifle chain from the exact action's resolved native tweak.
+    local arc=wp.arc_chain41
+    if mode.family=='chain' and name=='arc_rifle_p1_m1' and type(arc)=='table' then
+        local cached=M._arc41
+        if cached and cached.arc41==arc then return cached end
+        cached={kind='arc-chain41',arc41=arc,radius=arc.radius,angle=arc.angle,zlim=arc.z,jumps=arc.jumps,
+            minimum=2,limit=6,evidence='native-arc-chain-forecast41'} -- limit = damage sample budget
+        M._arc41=cached
+        return cached
+    end
     -- DEV36: ordinary ammo flamer. Native ActionShootFlamerGas[Burst] casts
     -- rays out to size_of_flame_template().range with per-ray spread_angle
     -- (degrees); every living contact takes DEFAULT power (gas
@@ -401,9 +411,129 @@ local function choose_contacts29(items,original,profile,stop,query)
         conditional_effect_targets37=bw.backblast37,
         baseline_coverage=bc,selected_action=bw.action}
 end
+-- DEV41: native Arc Rifle chain (ActionShootHitScan._try_make_chain_from_shoot,
+-- ChainLightning.jump / is_valid_target). Root = the hit minion if it survives
+-- the direct shot (it takes link depth 1), else an enemy within radius of the
+-- dead one (any direction). Then up to `jumps` single-child jumps from each
+-- source: within radius, |dz| <= zlim, flat angle between the travel
+-- direction (toward the player, later toward the parent) and source - target
+-- <= angle. Each node electrocutes itself, so jumps need no prior effect.
+-- Broadphase order is unknown: the WORST eligible candidate is taken. Links
+-- are 0.6-confidence forecasts; no LOS ray, never a receipt.
+local ARC41={a={},t={},o={}}
+local LINK_KEYS41={'arc_link41_1','arc_link41_2','arc_link41_3'}
+local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
+    local anchor=items[idx]
+    local A=anchor and allowed[anchor.unit]
+    local hp=A and A.health
+    local direct=A and tonumber(A.damage_estimate)
+    local pa=A and M.xyz(A.position,ARC41.a)
+    local po=M.xyz(origin,ARC41.o)
+    if not pa or not po or not finite(hp) or hp<=0 or not finite(direct) or direct<=0 then return nil end
+    local w=weight(A)
+    local kills=direct>=hp*1.05 and .92 or 0
+    local benefit=min(hp,direct)/hp*w
+    local value,count,damage,links=kills*100+benefit*9+w,1,benefit,0
+    local visited={[A.unit]=true}
+    local radius,zlim,angle=profile.radius,profile.zlim,profile.angle
+    local r2=radius*radius
+    local cos_limit=math.cos(angle)
+    -- Unknown link damage still consumes the jump (zero credit): conservative.
+    local function credit(item,depth,left)
+        local key=LINK_KEYS41[depth]
+        local l=key and tonumber(item[key])
+        if not finite(l) or l<=0 or left<=0 then return 0,0 end
+        return min(left,l)/item.health*weight(item)*.6,(l>=left*1.05 and .6*.92 or 0)
+    end
+    local sx,sy,sz
+    local tx,ty -- flat travel direction
+    if direct<hp then
+        local b,k=credit(A,1,hp-direct)
+        if b>0 then value=value+k*100+b*9;kills=kills+k;damage=damage+b;links=links+1 end
+        sx,sy,sz=pa.x,pa.y,pa.z
+    else
+        -- Native fallback root: an enemy within radius of the dead target.
+        local worst,wb,wk,wx,wy,wz
+        for i=1,limit do
+            if stop() then return nil end
+            local it=allowed[items[i].unit]
+            local p=it and not visited[it.unit] and finite(it.health) and it.health>0 and M.xyz(it.position,ARC41.t)
+            if p and (p.x-pa.x)^2+(p.y-pa.y)^2+(p.z-pa.z)^2<=r2 then
+                local b,k=credit(it,1,it.health)
+                if not worst or b<wb then worst,wb,wk,wx,wy,wz=it,b,k,p.x,p.y,p.z end
+            end
+        end
+        if not worst then return value,count,damage,kills,links end
+        value=value+wk*100+wb*9+weight(worst)*.25;kills=kills+wk;damage=damage+wb
+        count=count+1;links=links+1;visited[worst.unit]=true
+        sx,sy,sz=wx,wy,wz
+    end
+    tx,ty=po.x-sx,po.y-sy
+    local tl=sqrt(tx*tx+ty*ty)
+    if tl<.1 then return value,count,damage,kills,links end
+    tx,ty=tx/tl,ty/tl
+    for depth=2,1+(profile.jumps or 0) do
+        local worst,wb,wk,wx,wy,wz
+        for i=1,limit do
+            if stop() then return nil end
+            local it=allowed[items[i].unit]
+            local p=it and not visited[it.unit] and finite(it.health) and it.health>0 and M.xyz(it.position,ARC41.t)
+            if p and abs(p.z-sz)<=zlim then
+                local dx,dy=sx-p.x,sy-p.y
+                local fl=sqrt(dx*dx+dy*dy)
+                if fl>=.1 and dx*dx+dy*dy+(sz-p.z)^2<=r2 and (dx*tx+dy*ty)/fl>=cos_limit then
+                    local b,k=credit(it,depth,it.health)
+                    if not worst or b<wb then worst,wb,wk,wx,wy,wz=it,b,k,p.x,p.y,p.z end
+                end
+            end
+        end
+        if not worst then break end
+        value=value+wk*100+wb*9+weight(worst)*.25;kills=kills+wk;damage=damage+wb
+        count=count+1;links=links+1;visited[worst.unit]=true
+        local nx,ny=sx-wx,sy-wy
+        local nl=sqrt(nx*nx+ny*ny)
+        if nl<.1 then break end
+        tx,ty=nx/nl,ny/nl
+        sx,sy,sz=wx,wy,wz
+    end
+    return value,count,damage,kills,links
+end
+local function choose_arc41(items,original,origin,profile,stop)
+    if type(stop)~='function' then stop=function() return false end end
+    local limit=min(#items,profile.limit or 8)
+    local allowed={}
+    for i=1,limit do
+        local item=items[i]
+        if not item.forbidden and not item.urgent then allowed[item.unit]=item end
+    end
+    local oi
+    for i=1,limit do if items[i].unit==original then oi=i;break end end
+    if not oi or not allowed[original] then return nil end
+    local bv,bc=arc_score41(items,limit,oi,origin,profile,allowed,stop)
+    if not bv then return nil end
+    local best,v2,c2,d2,k2,l2
+    for i=1,limit do
+        if stop() then return nil end
+        if i~=oi and allowed[items[i].unit] then
+            local v,c,d,k,l=arc_score41(items,limit,i,origin,profile,allowed,stop)
+            if v and c>=2 and v-bv>=max(2.3,abs(bv)*.20) and (not v2 or v>v2) then
+                best,v2,c2,d2,k2,l2=items[i],v,c,d,k,l
+            end
+        end
+    end
+    if stop() or not best then return nil end
+    return best,v2,c2,{confidence='CURRENT_GEOMETRY_NONCRIT_FORECAST_NOT_NATIVE_HIT',
+        predicted_kills_proxy=k2,expected_damage_proxy=d2,coverage=c2,known_damage_targets=c2,
+        geometry_source=profile.evidence,chain_links41=l2,server_damage='NOT_OBSERVED',
+        confirmed_kills='NOT_OBSERVED',baseline_coverage=bc}
+end
 function M.choose(items,original,origin,profile,original_only,stop18,query29)
     if stop18 and stop18() then return nil end
     if not profile or type(items)~='table' or #items<2 then return nil end
+    if profile.kind=='arc-chain41' then
+        if original_only then return nil end
+        return choose_arc41(items,original,origin,profile,stop18)
+    end
     if profile.native_contacts29 then
         if original_only then return nil end
         return choose_contacts29(items,original,profile,stop18,query29)
