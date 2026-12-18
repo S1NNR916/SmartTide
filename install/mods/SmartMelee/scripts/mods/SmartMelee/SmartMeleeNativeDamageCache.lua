@@ -277,5 +277,59 @@ return function(shared)
         return result
     end
 
+    -- MELEE02 (checklist 6): native on-hit debuff of an equipped weapon proc.
+    -- Ogryn pickaxe `ogryn_pick_axe_weapon_special_debuff` (proc_buff, on_hit,
+    -- check on_item_match + on_melee_weapon_special_hit) adds
+    -- `increase_damage_taken` stacks to the hit unit, capped by its
+    -- target_buff_data.max_stacks (1); at the cap the proc only refreshes.
+    -- DamageCalculation adds damage_taken_modifier to the target's additive
+    -- modifiers (damage_taken + melee_damage_taken - 1), so later melee hits
+    -- on that unit scale by (D + added) / D. Values are read from the native
+    -- templates and the live target buff extension; unknown means no credit.
+    local debuff_procs_m02={ogryn_pick_axe_weapon_special_debuff=true}
+    local buff_templates_m02
+    function mod._sms.special_debuff_m02(ctx)
+        local template=ctx and ctx.weapon_template
+        local equip=template and template.buffs and template.buffs.on_equip
+        if type(equip)~='table' then return nil end
+        if buff_templates_m02==nil then
+            local ok,templates=pcall(require,"scripts/settings/buff/buff_templates")
+            buff_templates_m02=ok and type(templates)=='table' and templates or false
+        end
+        local templates=buff_templates_m02
+        if not templates then return nil end
+        for _,name in ipairs(equip) do
+            local proc=debuff_procs_m02[name] and templates[name]
+            local data=type(proc)=='table' and proc.class_name=='proc_buff' and proc.target_buff_data
+            local internal=type(data)=='table' and data.internal_buff_name
+            local debuff=internal and templates[internal]
+            local add=type(debuff)=='table' and type(debuff.stat_buffs)=='table'
+                and debuff.stat_buffs.damage_taken_modifier
+            local duration=type(debuff)=='table' and debuff.duration
+            local cap,per_proc=data and data.max_stacks,data and data.num_stacks_on_proc
+            if type(add)=='number' and add>0 and add<1 and type(duration)=='number' and duration>0
+                and duration<math.huge and type(cap)=='number' and cap>=1
+                and type(per_proc)=='number' and per_proc>=1 then
+                return {name=name,internal=internal,duration=duration,
+                    factor=function(unit)
+                        local ext=unit and HEALTH_ALIVE[unit] and ScriptUnit.has_extension(unit,'buff_system')
+                        if not ext or type(ext.current_stacks)~='function'
+                            or type(ext.stat_buffs)~='function' then return nil end
+                        local ok_stacks,stacks=pcall(ext.current_stacks,ext,internal)
+                        local ok_stats,stats=pcall(ext.stat_buffs,ext)
+                        if not ok_stacks or type(stacks)~='number' or not ok_stats
+                            or type(stats)~='table' then return nil end
+                        local added=math.min(per_proc,math.max(cap-stacks,0))
+                        if added<=0 then return nil end
+                        local modifier=(tonumber(stats.damage_taken_modifier) or 1)
+                            +(tonumber(stats.melee_damage_taken_modifier) or 1)-1
+                        if modifier~=modifier or modifier<=0 or modifier==math.huge then return nil end
+                        return (modifier+add*added)/modifier
+                    end}
+            end
+        end
+        return nil
+    end
+
 
 end

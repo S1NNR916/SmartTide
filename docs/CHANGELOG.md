@@ -1,3 +1,10 @@
+# offline-142 - MELEE02 punkt 6: debuff specjala kilofa w wycenie
+
+- Kod gry 1.14.3: kilof Ogryna ma założony proc `ogryn_pick_axe_weapon_special_debuff`. Każde trafienie specjalem (profil z `weapon_special`: M1 `ogryn_pickaxe_blunt`, M2 / M3 `special_pull`) nakłada na trafionego wroga stos `increase_damage_taken`: +0,1 do `damage_taken_modifier` na 5 s, maksymalnie 1 stos z tego procu (przy limicie tylko odświeża czas).
+- `DamageCalculation` dodaje ten modyfikator do sumy addytywnej (`damage_taken + melee_damage_taken - 1`), więc kolejne trafienia rosną o (D + 0,1) / D. Silnik melee mnoży teraz o tyle późniejsze przewidywane trafienia w tego samego wroga w czasie trwania debuffa. Wartości pochodzą z `BuffTemplates` i z bieżących buffów celu.
+- Bez kredytu dla samego trafienia specjalem (proc działa po nim), bez kredytu, gdy cel już ma ten stos, i bez podwójnego liczenia z innymi modyfikatorami.
+- Diagnostyka: `CHOICE_NEXT15 debuff_credit_m02`. Debuff miecza P2 (`rending_debuff_medium`, zależny od pancerza) nie jest wyceniany. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - MELEE02: bezpośrednie ataki specjalne w porównaniu z L/H
 
 - Silnik decyzji melee (`SmartMeleeDecisionEngine`) porównywał tylko lekki, ciężki i push follow-up. Ataki specjalne, które natywnie są zwykłym zamachem z obrażeniami (jab noża, uppercut ostrza Ogryna / miecza P2 / łopaty M1, uderzenia maczugi P2, specjal kilofa), nigdy nie trafiały do dokładnego porównania obrażeń i czasu.

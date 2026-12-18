@@ -410,6 +410,25 @@ return function(shared)
             end
             return known
         end
+        -- MELEE02 (checklist 6): a melee weapon-special hit applies the
+        -- equipped native on-hit debuff (pickaxe). The Engine credits only
+        -- LATER hits on the same unit inside the native duration; factors
+        -- come from the live target buffs, memoized per unit for this call.
+        local debuff_m02=mod._sms.special_debuff_m02 and mod._sms.special_debuff_m02(ctx)
+        if debuff_m02 then
+            local unit_factor_m02={}
+            api.special_debuff_m02=function(edge,action,index)
+                local profile=type(action)=='table' and action.kind=='sweep' and action.damage_profile
+                local row=type(profile)=='table' and profile.weapon_special==true
+                    and type(edge)=='table' and ctx.targets and ctx.targets[index]
+                local unit=row and row.unit
+                if not unit then return nil end
+                local factor=unit_factor_m02[unit]
+                if factor==nil then factor=debuff_m02.factor(unit) or false;unit_factor_m02[unit]=factor end
+                if not factor then return nil end
+                return factor,debuff_m02.duration
+            end
+        end
         local timing146=mod._sms.action_timing
         if timing146 and timing146.native_condition146 then
             local pc146=_local_player_ctx_raw()

@@ -265,7 +265,7 @@ return function(shared)
                 local families=details and details.family_comparison_next15
                 if families and (families.light or families.heavy or families.special) then
                     local l,h,sp=families.light,families.heavy,families.special
-                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s special_m02=%s special_score=%s special_ttk=%s evaluated=%s limit_hit=%s evidence=PROJECTED_NOT_LIVE',
+                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s special_m02=%s special_score=%s special_ttk=%s debuff_credit_m02=%s evaluated=%s limit_hit=%s evidence=PROJECTED_NOT_LIVE',
                         tostring(details.winner_kind_next15 or '-'),
                         tostring(first and first.action_name or '-'),
                         l and string.format('%.2f',l.score) or '-',
@@ -277,6 +277,7 @@ return function(shared)
                         sp and tostring(sp.action) or '-',
                         sp and string.format('%.2f',sp.score) or '-',
                         sp and tostring(sp.lethal_t or '-') or '-',
+                        tostring(details.debuff_credit_m02 or 0),
                         tostring(details.evaluated or '-'),
                         tostring(details.evaluation_budget_hit_next15==true))
                 end

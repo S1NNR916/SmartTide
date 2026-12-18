@@ -1385,25 +1385,27 @@
           1,
           2,
           5,
+          6,
           7
         ],
-        "completed_checklist_scope": "SOURCE_IMPLEMENTATION_ONLY_1_2_5_7; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "completed_checklist_scope": "SOURCE_IMPLEMENTATION_ONLY_1_2_5_6_7; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
         "partial_checklist": [
           3,
-          4,
-          6
+          4
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
         "implemented": "Engine.eligible admits kind=special only via planner proof api.direct_special_m02 (actual sweep, native_special_class146 direct, special_behavior direct; excludes block/parry, toggle, special windup, projectile, utility, activate_special_during_sweep shock path, use_charge, unknown, committed special lane, suppress_special, force_normal_attack). native_root_direct_special_m02 adds the idle base special sweep only with no running native action, live action_input_is_currently_valid for the parser raw special_action and _valid_action_from_action_input resolving a damaging sweep; wield keeps only the native chain. Root condition: native_admission146 for the exact special; same-target native volume via direct_root_geometry_m02 (A, B only without any A move). decision_edges applies the final damage-window floor to chained direct special sweeps. Plan-owned copies labeled _sms_special_behavior=direct; existing special_input / note_special_injected / direct_post146 ownership unchanged.",
         "files": [
-          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
-          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
           "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
-          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTargetGeometry.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
           "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
-          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua"
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeDamageCache.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTargetGeometry.lua"
         ],
-        "remaining": "3: Engine prices native damage plus bounded control utility; the name-based control_only_special / direct_special_penalty stays in the heuristic ChainSearch path only (it misclassifies uppercuts). 4: continuations come from decision_edges and existing combo timing; no live evidence. 6: pickaxe on-hit damage_taken_modifier +0.1 for 5 s not projected; club activation_cooldown is enforced by the native validator only. Live log must show SMARTMELEE SPECIAL plan source=engine-m02 / engine-m02-idle and CHOICE_NEXT15 special_m02."
+        "remaining": "3: Engine prices native damage plus bounded control utility; the name-based control_only_special / direct_special_penalty stays in the heuristic ChainSearch path only (it misclassifies uppercuts). 4: continuations come from decision_edges and existing combo timing; no live evidence. Not priced: combatsword_p2_weapon_special_debuff (rending_debuff_medium, armor-dependent). Live log must show SMARTMELEE SPECIAL plan source=engine-m02 / engine-m02-idle, CHOICE_NEXT15 special_m02 and, with a pickaxe, debuff_credit_m02 > 0.",
+        "debuff_m02": "Native ogryn_pick_axe_weapon_special_debuff (proc_buff on_hit, on_item_match + on_melee_weapon_special_hit) adds increase_damage_taken (damage_taken_modifier +0.1, duration 5, proc max_stacks 1) to each unit hit by a weapon_special melee profile. special_debuff_m02 reads these values from BuffTemplates; the Engine scales later projected hits on the same unit inside the duration by (D+0.1)/D, D = live damage_taken_modifier + melee_damage_taken_modifier - 1; no credit to the proc hit itself or when the unit already holds the stack. CHOICE_NEXT15 debuff_credit_m02."
       }
     },
     "MELEE02-HIT-MASS": {
@@ -2361,7 +2363,7 @@
   "current_work": {
     "batch": "DEV_29",
     "unit": "MELEE02-DIRECT-COMPARISON",
-    "next_step": "DEV_29 MELEE02-DIRECT-COMPARISON source slice done (checklist 1, 2, 5, 7; partial 3, 4, 6). Next: pickaxe on-hit damage_taken proc as bounded follow-up benefit, then live evidence. DEV_27 R01-CONTACT paused at 21/29 (partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value). Preserve separate formal acceptance.",
+    "next_step": "DEV_29 MELEE02-DIRECT-COMPARISON source slice done (checklist 1, 2, 5, 6, 7; partial 3, 4 need live evidence). DEV_27 R01-CONTACT paused at 21/29 (partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value). Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

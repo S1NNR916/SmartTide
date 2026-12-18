@@ -1505,7 +1505,8 @@ function Engine.choose(actions, root, ctx, api)
                                     prediction=pred,prev_hit_delay=impact_delay/impact_scale,
                                     action_scale18=impact_scale,
                                     first_impact_t141=state.first_impact_t141 or end_t,
-                                    first_prediction141=state.first_prediction141 or pred}
+                                    first_prediction141=state.first_prediction141 or pred,
+                                    debuff_m02=state.debuff_m02}
                                 if slot24 then next_state.powered=api.contact_slot_power24(slot24) end
                                 if ctx.ordered_native27 and action.kind~='sweep' and api.route_input28 then
                                     api.route_input28(next_state,ctx,edge)
@@ -1518,13 +1519,35 @@ function Engine.choose(actions, root, ctx, api)
                                     next_state.second_prediction146=state.second_prediction146
                                 end
                                 local td=pred.target_damage or {pred.expected}
+                                -- MELEE02: a native on-hit debuff applied by an
+                                -- earlier weapon-special hit scales THIS later hit
+                                -- on the same unit while its duration lasts. The
+                                -- proc fires after its own hit: never credited to it.
+                                local debuffs_m02=state.debuff_m02
+                                local debuffed1_m02=false
                                 for target_index,amount in pairs(td) do
                                     if type(target_index)=="number" then
-                                        next_state.damage[target_index]=number(next_state.damage[target_index],0)+number(amount,0)
+                                        local scale_m02=1
+                                        local entry_m02=debuffs_m02 and debuffs_m02[target_index]
+                                        if entry_m02 and end_t<entry_m02.expiry then
+                                            scale_m02=entry_m02.factor
+                                            if target_index==1 then debuffed1_m02=true end
+                                            stats.debuff_credit_m02=(stats.debuff_credit_m02 or 0)+1
+                                        end
+                                        next_state.damage[target_index]=number(next_state.damage[target_index],0)+number(amount,0)*scale_m02
+                                        if api.special_debuff_m02 and number(amount,0)>0 then
+                                            local factor,duration=api.special_debuff_m02(edge,action,target_index)
+                                            if factor then
+                                                if next_state.debuff_m02==debuffs_m02 then
+                                                    next_state.debuff_m02=caps_copy(debuffs_m02 or {})
+                                                end
+                                                next_state.debuff_m02[target_index]={expiry=end_t+duration,factor=factor}
+                                            end
+                                        end
                                         -- Approximate independent swing uncertainty
                                         -- for tie/risk comparison ONLY, not a kill ACK.
                                         local v=number(pred.target_variance_next18 and
-                                            pred.target_variance_next18[target_index],0)
+                                            pred.target_variance_next18[target_index],0)*scale_m02*scale_m02
                                         next_state.damage_variance_next18[target_index]=
                                             number(next_state.damage_variance_next18[target_index],0)+max(0,v)
                                         local hp=number(health[target_index],math.huge)
@@ -1537,7 +1560,7 @@ function Engine.choose(actions, root, ctx, api)
                                 -- Cumulative outcome evaluation is needed only when the
                                 -- modeled path contains uncertainty. Deterministic paths
                                 -- retain the original allocation-free progression.
-                                if probability65 and not powered and not edge._sms_special_lane
+                                if probability65 and not powered and not edge._sms_special_lane and not debuffed1_m02
                                     and (state.outcome_path65~=nil or
                                         number(next_state.damage_variance_next18[1],0)>0) then
                                     local outcome=Engine.advance_outcomes65(state.outcome_path65,
