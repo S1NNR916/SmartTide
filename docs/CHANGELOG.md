@@ -1,3 +1,9 @@
+# offline-142 - DEV27 R01-CONTACT pozycje 5 i 7: dane porównania i jeden właściciel wejścia
+
+- Przegląd kodu, bez zmian w Lua. Pozycja 5: porównanie używa bieżącej wyceny zwykłego strzału (ten sam cel, najlepsza osiągalna strefa) i obrażeń z własnego profilu akcji kontaktu przy pancerzu trafionej strefy, w natywnym oknie startu, obrażeń i powrotu do strzału. Kontrola (stagger) nie jest zamieniana na obrażenia; gdy ktoś atakuje gracza, kontakt przejmuje obronne pchnięcie. Pchnięcie Flamera zostaje tylko-obrona, latarka nie jest trasą, pchnięcia Laspistola nie są oferowane.
+- Pozycja 7: SmartAiming tylko dostarcza cel, wycenę, geometrię i trasy natywne; żaden kod SmartAiming / SmartMelee nie wciska Extra dla kontaktu z broni dystansowej. Jedynym właścicielem wejścia jest writer specjala w Core.
+- DEV27 13/29 (tylko źródło). Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycja 4: kontrakty kontaktu dla każdego wariantu broni
 
 - Wszystkie 29 kontraktów `per_mark_native_contracts` ma decyzję (`IMPLEMENTATION_STATE.json` `partial_source.per_mark27`): 14 wariantów w porównaniu bezpośrednim (Autogun P2 / P3, Bolter, Bolt pistol, Galvanic, Heavy stubber), 13 tylko-obrona, bo ich zwykły strzał nie ma wyceny na strzał (Arc rifle, Flamer, Lasgun P2, Ripper, Thumper, Shotgun P2 - kontrakt: nie wybierać, gdy nieznane), 2 Laspistol bez zmian.
