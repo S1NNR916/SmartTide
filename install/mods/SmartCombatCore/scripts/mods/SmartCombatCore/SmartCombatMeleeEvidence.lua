@@ -314,6 +314,11 @@ return function(shared)
                         end
                         local hint = mod._event_hint[e]
                         if hint and (hint.until_t or 0) < t then mod._event_hint[e] = nil; hint = nil end
+                        -- R11 8: replicated attack animation names the native
+                        -- melee leaf the client cannot read (no behavior tree).
+                        local anim_r11 = hint and hint.attack_r11 and not action_known
+                            and type(hint.action) == 'string' and hint or nil
+                        if anim_r11 then action = anim_r11.action end
                         -- HOTFIX146_13: classify the network target once when this is
                         -- a ranged specialist; fail closed for teammates on missing IDs.
                         local candidate_ranged=(SNIPERS and SNIPERS[name])
@@ -412,6 +417,17 @@ return function(shared)
                             candidate_tti, timing_source = _tti(name, action, distance, closing, hard_started, scratchpad, t, e, native_t)
                         elseif preemptive then
                             candidate_tti, timing_source = preempt_tti, preempt_source
+                        end
+                        if anim_r11 and danger_active and timing_source ~= 'scratchpad-sweep'
+                            and timing_source ~= 'scratchpad-attack' then
+                            local left = (tonumber(anim_r11.damage_t) or t) - t
+                            if left < -0.12 then
+                                danger_active, runtime_committed, preemptive = false, false, false
+                                candidate_tti = nil
+                            else
+                                candidate_tti, timing_source = math.max(0.01, left), 'anim-event-r11'
+                                if not anim_r11.counted then anim_r11.counted = true; mod._sd_bump('anim_attack_threats_r11') end
+                            end
                         end
                         if burster_fuse136 then
                             -- The 1.13.4 native blackboard stores an ABSOLUTE gameplay
@@ -768,6 +784,7 @@ return function(shared)
                         local main_duration=type(timing_source)=='string' and
                             (timing_source=='heuristic' or timing_source:sub(1,10)=='heuristic-'
                             or timing_source:sub(1,10)=='precommit-' or timing_source=='proximity-horde-pulse'
+                            or timing_source=='anim-event-r11'
                             or timing_source=='kinematic-hound' or timing_source=='kinematic-mutant'
                             or timing_source=='kinematic-burster' or timing_source=='sniper-lock-latch'
                             or timing_source=='beast-observed-consume' or timing_source=='beast-native-dash'

@@ -1,3 +1,12 @@
+# offline-142 - R11 8: obrona online widzi start zwykłego ataku wręcz (zdarzenie animacji + natywny czas)
+
+- Przyczyna (log 05:32:14, HP 0,345 -> 0,065 bez zagrożenia i bloku): klient online nie ma drzewa zachowań minionów, a zwykły atak hordy był widoczny tylko przez impuls zbliżenia (raz na podejście). Kolejne zamachy przylegającego wroga były niewidoczne.
+- Serwer wysyła każdy start animacji ataku jako indeks zdarzenia (`MinionAnimationExtension.anim_event` -> `rpc_minion_anim_event`). Core (`SmartCombatRuntimeHooks`) obserwuje ten RPC i tłumaczy indeks na nazwę przez tabelę `anim_db` moda enemies_improved (tylko odczyt, zbudowana tym samym natywnym `Unit.animation_event`).
+- Nazwa liczy się tylko wtedy, gdy żywe `BreedActions` gry mają ją w akcji ataku z natywnym czasem (`attack_sweep_damage_timings` dla typu sweep, inaczej `attack_anim_damage_timings`). Podpowiedź niesie akcję natywną i czas trafienia (minus jedna droga sieci). Stagger, stun, blocked i śmierć tego wroga kasują podpowiedź.
+- Skan zagrożeń: akcja z podpowiedzi (gdy klient nie zna akcji), TTI = natywny czas trafienia minus upływ, źródło `anim-event-r11`, pewność `predicted`, zegar main. Dalej działają istniejące reguły zasięgu, celu, bloku, pushu i uniku. Bez Hound, Trapper, Mutant, Poxburster, snajper, miotacz, granatnik, potwory i Daemonhost.
+- Brak enemies_improved lub brak nazwy = dotychczasowe zachowanie. Licznik w logu: `SMARTDEFENSE ANIM_ATTACK_R11`.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 5/6: atak w podejściu sprintem, rozpoczęty zamach prowadzony mimo małego ruchu myszy
 
 - Core (`SmartCombatManualOverrides`): trzymany klawisz sprintu nie jest już twardym nadpisaniem wyzwalacza melee (osobny znacznik `sprint_r11`). Dalej działa istniejący sprint preflight wyzwalacza: atak tylko na sprawdzony cel w natywnym zasięgu wybranego ciosu i ograniczone w czasie wyjście ze sprintu (deadline, epoka, właściciel). Fizyczny sprint nie kasuje już tego wyjścia; obrona przy sprincie bez zmian.

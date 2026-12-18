@@ -15,7 +15,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg). Done in source.
 6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).
 7. Autonomous 360 group fight, no minimum distance (R11 7).
-8. Offense-defense cooperation (R11 8): Hound 05:31:06.562 expired dodge, 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint.
+8. Offense-defense cooperation (R11 8): Hound 05:31:06.562 expired dodge, 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint. Online attack start from replicated animation event done in source.
 9. Remaining blockers and owner conflicts (R11 9), IO correlation (R11 13), smoothness (R11 14), then remaining REV2 (section D), then the archived queue (REV2 11.8, `requirements_b18/IMPLEMENTATION_STATE.json`).
 
 ## Constraints (details in AGENTS.md)

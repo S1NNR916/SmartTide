@@ -140,6 +140,105 @@ return function(shared)
         else mod:warning("NET17 native event definitions unavailable") end
     end
 
+    -- R11 8: an online client has no minion behavior tree, so an ordinary
+    -- swing was visible only to the one-per-approach proximity pulse. The
+    -- server replicates every attack start as an animation event INDEX
+    -- (MinionAnimationExtension.anim_event -> rpc_minion_anim_event).
+    -- enemies_improved ships the per-breed index->name table built with the
+    -- same native Unit.animation_event; it is read only. A name is used only
+    -- when the LIVE BreedActions list it with a native damage/sweep timing,
+    -- and the hint carries that timing. Observation only: no RPC, no write
+    -- to animation, behavior or input. Missing table = previous behavior.
+    do
+        local loaded,actions=pcall(require,"scripts/settings/breed/breed_actions")
+        local attack_cache={}
+        local function first_number(v)
+            if type(v)=='number' then return v end
+            if type(v)=='table' then
+                local a=v[1]
+                if type(a)=='number' then return a end
+                if type(a)=='table' and type(a[1])=='number' then return a[1] end
+            end
+        end
+        local function attacks_r11(breed_name)
+            local cached=attack_cache[breed_name]
+            if cached~=nil then return cached end
+            cached=false
+            local list=loaded and type(actions)=='table' and actions[breed_name]
+            if type(list)=='table' then
+                for action_name,data in pairs(list) do
+                    if type(action_name)=='string' and type(data)=='table' and data.attack_anim_events
+                        and not action_name:find('obstacle',1,true) and not action_name:find('smash',1,true) then
+                        local damage=type(data.attack_anim_damage_timings)=='table' and data.attack_anim_damage_timings or {}
+                        local sweep=type(data.attack_sweep_damage_timings)=='table' and data.attack_sweep_damage_timings or {}
+                        local kinds=data.attack_type
+                        local function add(event)
+                            if type(event)~='string' or cached and cached[event] then return end
+                            local kind=type(kinds)=='table' and kinds[event] or kinds
+                            local timing=kind=='sweep' and first_number(sweep[event]) or first_number(damage[event])
+                                or first_number(sweep[event])
+                            if type(timing)~='number' or timing~=timing or timing<=0 or timing>4 then return end
+                            local durations=data.attack_anim_durations
+                            cached=cached or {}
+                            cached[event]={action=action_name,timing=timing,reach=tonumber(data.weapon_reach),
+                                duration=type(durations)=='table' and first_number(durations[event]) or nil}
+                        end
+                        for event in pairs(damage) do add(event) end
+                        for event in pairs(sweep) do add(event) end
+                    end
+                end
+            end
+            attack_cache[breed_name]=cached
+            return cached
+        end
+        local function interrupt_r11(event)
+            return event:find('stagger',1,true) or event:find('stun',1,true) or event:find('blocked',1,true)
+                or event:find('death',1,true) or event:find('knock',1,true)
+        end
+        local ok,why=pcall(function()
+            mod:hook_safe('AnimationSystem','rpc_minion_anim_event',function(_,_,unit_id,event_index)
+                if not mod._active or not mod._smart_feature_enabled('SmartDefense') then return end
+                local spawner=Managers.state and Managers.state.unit_spawner
+                local u=spawner and spawner:unit(unit_id)
+                if not u or not HEALTH_ALIVE[u] then return end
+                local _,name,tags=_breed(u)
+                if not name or HOUNDS[name] or TRAPPERS[name] or MUTANTS[name] or BURSTERS[name]
+                    or SNIPERS[name] or FLAMERS[name] or BOMBERS[name]
+                    or tags and (tags.monster or tags.witch) then return end
+                local ei=get_mod('enemies_improved')
+                local db=ei and type(ei.anim_db)=='table' and ei.anim_db[name]
+                local event=type(db)=='table' and type(db.id_to_name)=='table' and db.id_to_name[event_index]
+                if type(event)~='string' then return end
+                local h=mod._event_hint[u]
+                local info=attacks_r11(name)
+                info=info and info[event]
+                if not info then
+                    if h and h.attack_r11 and interrupt_r11(event) then
+                        mod._event_hint[u]=nil
+                        mod._force_scan=true
+                        mod._sd_bump('anim_attack_interrupted_r11')
+                    end
+                    return
+                end
+                local ctx=_local_player_ctx()
+                local ppos=ctx and _unit_position(ctx.unit)
+                local epos=_unit_position(u)
+                local distance=ppos and epos and Vector3.distance(ppos,epos)
+                local reach=info.reach or 3.5
+                if type(distance)~='number' or distance>reach+4
+                    or distance>2.4 and not _target_is_local(u,ctx.unit) then return end
+                local now=_now()
+                mod.threat_notify_event(u,event)
+                h=mod._event_hint[u]
+                -- The event arrives one network leg after the server start.
+                h.attack_r11,h.action,h.damage_t=true,info.action,now+info.timing-.05
+                h.until_t=h.damage_t+.20
+                mod._sd_bump('anim_attack_events_r11')
+            end)
+        end)
+        if not ok then mod:warning('R11 minion attack observer unavailable: %s',tostring(why)) end
+    end
+
     -- One Core registration, with the existing optional settlement scope
     -- composed into it. DMF cannot install a safe and normal hook for the
     -- same original method under one mod owner.
