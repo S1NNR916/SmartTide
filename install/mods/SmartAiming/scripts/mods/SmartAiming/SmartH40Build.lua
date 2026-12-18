@@ -17,6 +17,11 @@ local function get_wielded(ext)
     local ok,w=pcall(ext._wielded_weapon,ext,ext._inventory_component,ext._weapons)
     return ok and type(w)=='table' and w or nil
 end
+local function has_buff(buff,name)
+    if not buff or type(buff.has_buff_using_buff_template)~='function' then return false end
+    local ok,value=pcall(buff.has_buff_using_buff_template,buff,name)
+    return ok and value==true
+end
 local function talent_flag(ext,name)
     if not ext or type(ext.has_special_rule)~='function' then return false end
     local ok,value=pcall(ext.has_special_rule,ext,name)
@@ -100,6 +105,16 @@ function M.new()
                     and stats.ranged_power_level_modifier or 0
             end
         end
+        -- R12 (Havoc 40 guide, native psyker_buff_templates / force sword
+        -- traits): live passive buffs whose value rises with Peril. Warp
+        -- Rider lerps damage by warp charge, Unstable Power (on_equip, kept
+        -- while carried) lerps force sword power, One with the Warp lerps
+        -- toughness damage taken; Kinetic Deflection works below 0.97 Peril.
+        p.peril_damage=has_buff(buff,'psyker_warp_charge_increase_force_weapon_damage')
+            or has_buff(buff,'weapon_trait_bespoke_forcesword_2h_p1_warp_charge_power_bonus')
+            or has_buff(buff,'weapon_trait_bespoke_forcesword_p1_warp_charge_power_bonus')
+        p.peril_toughness=has_buff(buff,'psyker_warp_charge_reduces_toughness_damage_taken')
+        p.block_peril=has_buff(buff,'psyker_block_costs_warp_charge')
         self.value=p
         return p
     end

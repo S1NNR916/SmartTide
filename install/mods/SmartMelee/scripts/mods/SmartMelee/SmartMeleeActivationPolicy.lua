@@ -209,7 +209,15 @@ return function(shared)
             return nil,"wave-tier-contract-unknown"
         end
         ctx.wave_tier146=tier
-        if not primary_confirmed or eligible<2 then return nil,"wave-opportunity-unavailable" end
+        -- R12 (Havoc 40 guide, native forcesword_force_slash_*): a middle/high
+        -- wave (attack 450/850 vs low 100, armored 0.9, super_armor 0.7, 30 m
+        -- range) is also the single-target tool against a confirmed elite,
+        -- special, disabler or boss; a low wave stays a multi-target action.
+        local st=ctx.status
+        local single_r12=primary_confirmed and eligible==1 and tier~='low'
+            and (st.elite==true or st.special==true or st.disabler==true
+                or st.monster==true or st.captain==true)
+        if not primary_confirmed or (eligible<2 and not single_r12) then return nil,"wave-opportunity-unavailable" end
         return {tier=tier,targets=eligible,charges=charges,
             score=math.min(8,3.3+eligible*0.7+(tier=='high' and 1.2 or tier=='middle' and 0.7 or 0)),
             projected_balance=0,active_from=active_from,expires=active_from+resource.active_duration,

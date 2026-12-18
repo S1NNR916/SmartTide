@@ -141,6 +141,9 @@ function M.evaluate(c)
         if tier==4 and native_tti_known then finisher=finisher*.04 end
         score=score+finisher
     end
+    -- R12: a native Disrupt Destiny mark is a soft preference inside the
+    -- same tier; it never outranks a protection or imminent-threat tier.
+    if c.psyker_marked_r12==true then score=score+10 end
     -- Small source-backed angle-to-turn cost for candidates within existing
     -- acquisition cone. Unknown weapon damage/TTK remains UNKNOWN; never
     -- invent a kill probability or authorize a shot using these hints.

@@ -17,7 +17,8 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R11 item 2: SmartAbilities nil template fixed at the source (rawget over the strict native table).
 - R11 item 8 (part): online ordinary/elite melee attack start from the replicated animation event (enemies_improved `anim_db`, live native timing) feeds the existing threat scan.
 - R12 1: started swing retargets to the enemy nearest the new view on large mouse moves (`contact142` steer mode).
-- R12 2: per-staff strategy recorded in `docs/COMBAT142.md` (R12 section); Inferno DoT-lethal spread rule from a native warp_fire projection, spread-on-kill talent threshold, Voidstrike charged shot for armored single targets, `_armor_type` nil-zone fix. R12 3 blocked: guide host serves a Cloudflare challenge; needs the guide text from the user.
+- R12 2: per-staff strategy recorded in `docs/COMBAT142.md` (R12 section); Inferno DoT-lethal spread rule from a native warp_fire projection, spread-on-kill talent threshold, Voidstrike charged shot for armored single targets, `_armor_type` nil-zone fix.
+- R12 3: guide text supplied by the user; rules checked natively and applied (Peril band for Warp Rider / Unstable Power, EK single-target LMB, Disrupt Destiny mark priority, FGS single-target middle/high wave); table in `docs/COMBAT142.md` R12 3.
 - R11 items 5, 6: held sprint key no longer a hard trigger override (bounded verified sprint exit kept); started swing guided to contact, only a decisive turn yields (`_melee_decisive_move_r11`).
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
@@ -30,4 +31,4 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 
 ## Continuation point
 
-R11 stage 2: item 8 rest (Hound 05:31:06 expired dodge, push_follow_up 05:31:42.515 not started), then items 3, 4, 7. Item 3 finding: AUTO_INPUT_ACCEPTED counts press+hold phases, INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle comes from no in-FOV target (360 shell = reach+0.8 m) and sprint frames (fixed). R12 3 resumes when the user supplies the guide text.
+R11 stage 2: item 8 rest (Hound 05:31:06 expired dodge, push_follow_up 05:31:42.515 not started), then items 3, 4, 7. Item 3 finding: AUTO_INPUT_ACCEPTED counts press+hold phases, INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle comes from no in-FOV target (360 shell = reach+0.8 m) and sprint frames (fixed). Guide follow-ups bound to item 8: force push use (overhead interrupt, Bulwark, specials) and Push,L follow-up; SmartAbilities wall placement deferred.

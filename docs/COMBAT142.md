@@ -164,7 +164,24 @@ R12 fix with wider effect: `_armor_type` rejected a nil hit zone although native
 
 Measurement: `SMARTSTAFF146 event=SOULBLAZE_SUMMARY ... dot_projected_r12= dot_lethal_r12= spread_switches=`; `SMARTDAMAGE122 ... action=warp_fire_dot_r12` reports a failed projection. IO damage/kill events stay the primary source for real TTK.
 
-Havoc 40 melee Psyker guide (gameslantern): not read; the host serves a Cloudflare JavaScript challenge to the session. The comparison needs the guide text from the user.
+### R12 3 - Havoc 40 melee Psyker guide (text supplied by the user) vs SmartTide
+
+Rules are applied only through live native detection (buffs, outlines, weapon resources), never by assuming the guide's build.
+
+| Guide rule | Native check | SmartTide state |
+|---|---|---|
+| Keep Peril 80-90% with Warp Rider / Unstable Power; keep a buffer for Just a Dream and Kinetic Deflection | `psyker_warp_charge_increase_force_weapon_damage` and `weapon_trait_bespoke_forcesword(_2h)_p1_warp_charge_power_bonus` lerp by `warp_charge.current_percentage`; `psyker_block_costs_warp_charge` off at >= 0.97 | Applied: `SmartH40Build` live flags `peril_damage`, `peril_toughness`, `block_peril`; `keep_high_goal_r12` quell goal 0.94-cost-0.05 (0.66-0.86), staff weave and out-of-combat reserve keep 0.82 |
+| Quell in downtime, `LMB, LMB, quell` | Native vent action | Already present: `native_gap_quell` weave, `out_of_combat_reserve`; SmartOverloads handles the Scrier's Gaze stance |
+| EK primary as single-target "revolver" for ranged elites, specials, ragers; chain for fast movers | p3 LMB `force_staff_ball` 29 m; `chain_lightning` auto-targets in its cone | Applied: single elite/special without shield, not a mobile disabler and not attacking within 5 m -> LMB (`ek_primary_single_target`) |
+| "Hit blue things" (Disrupt Destiny) | Mark = outline `psyker_marked_target` sent to the owner's client | Applied: aim priority +10 (`SmartAimPriority`), melee frontal turn preview -0.6 m tie (`SmartMeleeThreatContext`) |
+| FGS: count warp slice charges; 2 charges kill or weaken elites/specials | `forcesword_force_slash_low/middle/high` attack 100/450/850, armored 0.9, super_armor 0.7, range 30 | Applied: middle/high wave allowed on one confirmed elite/special/disabler/boss; low wave stays multi-target (2+ in the native dot cone) |
+| FGS combos (L,L,L,H trash; Push,L safe clear; H,H / L,H,block-cancel single target) | Native action graph per weapon | Combo choice stays with the native-graph TTK planner (no hardcoded build sequences). Push,L ties to the open push_follow_up gap (R11 item 8) |
+| Force push ~10 m: interrupt overheads, open Bulwarks, stop specials | Force sword push template | Deferred to R11 item 8 (push follow-up, Hound case) |
+| Do not waste dodges on overheads that will miss | Exact timing / intersects | Already in SmartDefense (exact/predicted timing, intersect test) |
+| Always be hitting things | - | R11 item 3 (continuous offense), in progress |
+| Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
+| Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
+
 
 # SmartTide OFFLINE-142 - system walki
 

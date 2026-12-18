@@ -499,6 +499,16 @@ function M.tactic(name,context)
         if not high and not boss and group<2 and c.shielded_target~=true then
             return {use=false,reason='lightning_no_cc_value'}
         end
+        -- R12 (Havoc 40 guide, native forcestaff_p3_m1): LMB force_staff_ball
+        -- (29 m, critical bonus) is the single-target kill tool for ranged
+        -- elites, specials and ragers; chain lightning auto-targets inside its
+        -- native cone and keeps groups, fast movers, shields and an attacker
+        -- at close range.
+        if group<2 and high and not boss and c.shielded_target~=true
+            and c.mobile_disabler~=true
+            and not (c.imminent146==true and finite(dist) and dist<=5) then
+            return {use=false,reason='ek_primary_single_target'}
+        end
         local requested=clamp(0.55+0.10*math.min(group,4)+0.08*priority,0.55,1.15)
         local seconds,native_stop=M.native_stream_window(name,requested,c.native_stop_time)
         if seconds<0.05 then return {use=false,reason='native_channel_window_unavailable'} end
@@ -548,7 +558,7 @@ function M.adapt(name, tactic, peril)
     local s=STAFF[name]
     if not s then return tactic end
     local build=tactic.build or {}
-    local onset=build.peril_crit and 0.56 or 0.35
+    local onset=(build.peril_crit or build.peril_damage) and 0.56 or 0.35
     local danger=clamp(((tonumber(peril) or 0)-onset)/0.40,0,1)
     local result={}
     for k,v in pairs(tactic) do result[k]=v end
@@ -558,7 +568,7 @@ function M.adapt(name, tactic, peril)
         result.fraction=clamp((tonumber(tactic.fraction) or 0.74)-0.06*danger,0.70,0.90)
     else
         result.fraction=clamp((tonumber(tactic.fraction) or 0.60)
-            -(build.peril_crit and 0.13 or 0.22)*danger,
+            -((build.peril_crit or build.peril_damage) and 0.13 or 0.22)*danger,
             LOW_FRACTION[name] or 0.50,1)
     end
     if s.stream then
@@ -570,6 +580,15 @@ function M.adapt(name, tactic, peril)
     result.adaptive=danger>0.01
     return result
 end
+-- R12 (Havoc 40 guide, native): a live Peril-scaled damage buff (Warp Rider,
+-- Unstable Power) is worth a 0.80-0.90 band; the next paid action still lands
+-- below 0.94, under Kinetic Deflection's 0.97 limit and the native overload.
+function M.keep_high_goal_r12(build,cost,floor)
+    if type(build)~='table' or not finite(cost) then return nil end
+    if build.peril_damage then return clamp(0.94-cost-0.05,0.66,0.86) end
+    if build.peril_crit or build.shriek_vent then return clamp(0.94-cost-0.075,floor,0.84) end
+    return nil
+end
 -- End-of-cycle target with enough room for charge, shot, network latency and
 -- a new native decision. This is a recovery target, never an overload cap.
 function M.recovery_target(name, budget, peril, build)
@@ -577,9 +596,8 @@ function M.recovery_target(name, budget, peril, build)
     local cost=budget and tonumber(budget.total) or 0.30
     if not finite(cost) or cost<0 then cost=0.30 end
     local goal=clamp(0.94-cost-0.12,0.32,0.58)
-    if build and (build.peril_crit or build.shriek_vent) then
-        return clamp(0.94-cost-0.075,0.54,0.84)
-    end
+    local high=M.keep_high_goal_r12(build,cost,0.54)
+    if high then return high end
     if finite(peril) and peril>=0.85 then goal=math.min(goal,0.52) end
     return goal
 end
@@ -1054,9 +1072,8 @@ end
 function M.primary_quell_goal(name,cost,peril,build)
     if not STAFF[name] then return nil end
     local effective=finite(cost) and math.max(0,cost) or 0.10
-    if build and (build.peril_crit or build.shriek_vent) then
-        return clamp(0.94-effective-0.075,0.60,0.84)
-    end
+    local high=M.keep_high_goal_r12(build,effective,0.60)
+    if high then return high end
     return clamp(0.94-2*effective-0.09,0.44,0.66)
 end
 return M

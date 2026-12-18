@@ -1,3 +1,12 @@
+# offline-142 - R12 3: reguły poradnika Havoc 40 (Psyker melee) sprawdzone natywnie i wdrożone
+
+- Peril: na żywo wykrywane bufory, których wartość rośnie z Peril: Warp Rider, Unstable Power na mieczu (on_equip, aktywne także z laską), One with the Warp i Kinetic Deflection. Gdy działa Warp Rider lub Unstable Power, quell kończy się w paśmie ok. 0,80-0,90 (`keep_high_goal_r12`), a następny płatny atak zostaje poniżej 0,94, czyli poniżej limitu 0,97 Kinetic Deflection.
+- Electrokinetic: na pojedynczą elitę lub speciala (bez tarczy, nie szybki disabler, nie atakujący z bliska) system używa LMB jako głównego narzędzia do zabijania. Łańcuch zostaje dla grup, szybkich celów, tarcz i bliskiego ataku.
+- Disrupt Destiny („hit blue things”): wróg oznaczony natywnym outline `psyker_marked_target` dostaje +10 priorytetu celowania i wygrywa remis 0,6 m w podglądzie frontowego celu melee.
+- Force Greatsword: warp slice middle/high (atak 450/850, zasięg 30 m) jest dozwolony na jedną potwierdzoną elitę, speciala, disablera lub bossa. Low wymaga nadal 2+ celów.
+- Zestawienie wszystkich reguł poradnika ze statusem: `docs/COMBAT142.md`, sekcja R12 3.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R12 2: strategia staffów Psykera według natywnych mechanik (Inferno DoT, Voidstrike pancerz)
 
 - Inferno: nowa natywna projekcja DoT warp_fire z bieżących stacków (tick 0,75 s, moc smoothstep(stacks/31)*500, czas 8 s plus zanik jednego stacka na tick; jedno natywne `DamageCalculation` na rasę/pancerz przy mocy 500, skalowanie liniowe). Jeśli bieżące stacki zabiją cel w ciągu 4 s (`DOT_LETHAL`), kolejne stacki i strumień na nim są marnowane: inkumbent ustępuje (kara -1,0, chyba że atakuje teraz lub jest disablerem), strategia przesuwa się z focus na spread, pojedynczy cel nie dostaje płatnego strumienia.

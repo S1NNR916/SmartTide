@@ -242,7 +242,7 @@ function M.weave_goal(c)
         return nil,'valuable_attack_or_emergency'
     end
     if count<2 or peril<.73 then return nil,'not_enough_pressure' end
-    local keep_high=c.peril_crit==true or c.shriek_vent==true
+    local keep_high=c.peril_crit==true or c.shriek_vent==true or c.peril_damage==true
     local needed=keep_high and 1 or 2
     if peril+needed*cost+.075<.94 then return nil,'shots_still_affordable' end
     local target=clamp(.94-needed*cost-.075,

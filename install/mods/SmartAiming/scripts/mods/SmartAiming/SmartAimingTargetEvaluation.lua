@@ -820,7 +820,20 @@ return function(shared)
                 if got and type(value)=='number' then health_ratio=value end
             end
         end
-        local condition={name=name,tags=tags,distance=distance,
+        -- R12 (Havoc 40 guide "hit blue things"): Disrupt Destiny marks one
+        -- enemy with the native outline psyker_marked_target (sent to the
+        -- owner's client); its kill restores toughness and grants stacks.
+        local marked_r12=false
+        local es=Managers and Managers.state and Managers.state.extension
+        if es and type(es.system)=='function' then
+            local okm,outline=pcall(es.system,es,'outline_system')
+            local data=okm and type(outline)=='table' and outline._unit_extension_data
+            if type(data)=='table' and data[unit] and type(outline.has_outline)=='function' then
+                local okh,has=pcall(outline.has_outline,outline,unit,'psyker_marked_target')
+                marked_r12=okh and has==true
+            end
+        end
+        local condition={name=name,tags=tags,distance=distance,psyker_marked_r12=marked_r12,
             preventive17=protection_context22 and protection_context22.weapon
                 and protection_context22.weapon.attack_type=="ranged" and not (live and rec.recovering),
             health_ratio=health_ratio,safe_burster=safe_burster,

@@ -132,6 +132,15 @@ return function(shared)
         scene.scan_source=nearby and 'NATIVE_BROADPHASE' or 'BOUNDED_CYCLIC_FALLBACK'
         local best=math.huge
         local best_tier=math.huge
+        -- R12 (Havoc 40 guide "hit blue things"): native Disrupt Destiny mark
+        -- outline psyker_marked_target, sent to the owner's client.
+        local outline_r12=nil
+        local es_r12=Managers and Managers.state and Managers.state.extension
+        if es_r12 and type(es_r12.system)=='function' then
+            local ok_o,o=pcall(es_r12.system,es_r12,'outline_system')
+            if ok_o and type(o)=='table' and type(o._unit_extension_data)=='table'
+                and type(o.has_outline)=='function' then outline_r12=o end
+        end
         for i = 1, inspect_count do
             local unit = enemies[((cursor+i-2)%total)+1]
             if HEALTH_ALIVE[unit] then
@@ -176,6 +185,11 @@ return function(shared)
                             local tier=(urgent and 0) or (bearing>=.57 and 1) or nil
                             if tier then
                                 local score=d+(1-math.max(-1,math.min(1,bearing)))*.08
+                                -- A marked frontal enemy wins a near tie (0.6 m).
+                                if outline_r12 and outline_r12._unit_extension_data[unit] then
+                                    local ok_m,m=pcall(outline_r12.has_outline,outline_r12,unit,'psyker_marked_target')
+                                    if ok_m and m==true then score=score-.6 end
+                                end
                                 if tier<best_tier or (tier==best_tier and score<best) then
                                     best_tier=tier;best=score
                                     scene.priority_unit=unit;scene.priority_score=score

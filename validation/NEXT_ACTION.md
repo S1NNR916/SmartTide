@@ -19,7 +19,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 R12 (amendment, `ACTIVE_REQUIREMENTS.md` section R12), merged into this order:
 - R12 1 -> item 5: a started swing keeps guiding on LARGE mouse moves too: retarget to the enemy nearest the new view inside the current action reach, reach contact, keep the combo; no wait or reset because of mouse movement; the feature toggle stays the deliberate off switch.
 - R12 2 -> Done in source (see COMBAT142 R12 section); IO/live log pending. Was: after item 8: per-family Psyker staff strategy (all force staff families and Mk, primary / charged / partial / continuous), e.g. Inferno focus vs spread for DoT; real TTK, group damage, stacking, stagger, charge time, Peril, armor, priorities, talent synergies; IO as the measurement source.
-- R12 3 -> blocked (Cloudflare challenge; needs the guide text from the user). Was: with R12 2: Havoc 40 melee Psyker guide rules (combo, talents, Peril, priorities, offense/defense), checked against native mechanics, no build dependency. Host darktide.gameslantern.com is blocked by the session network.
+- R12 3 -> Done in source (COMBAT142 R12 3 table); force push and Push,L follow-ups join item 8, wall placement deferred. Was: with R12 2: Havoc 40 melee Psyker guide rules (combo, talents, Peril, priorities, offense/defense), checked against native mechanics, no build dependency. Host darktide.gameslantern.com is blocked by the session network.
 
 9. Remaining blockers and owner conflicts (R11 9), IO correlation (R11 13), smoothness (R11 14), then remaining REV2 (section D), then the archived queue (REV2 11.8, `requirements_b18/IMPLEMENTATION_STATE.json`).
 

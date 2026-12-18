@@ -2558,7 +2558,7 @@ function M.new(shared, cache_value)
                 ack_since_weave=self.primary_emitted+self.primary_local_release-self.weave_acks_at,
                 primary_cost=p_cost,urgent=d.disabler,committed=false,
                 secondary_value=planned=='secondary' and secondary_enabled,
-                peril_crit=b.peril_crit,shriek_vent=b.shriek_vent})
+                peril_crit=b.peril_crit,shriek_vent=b.shriek_vent,peril_damage=b.peril_damage})
             if goal and request_cooling(s,peril,nil,why,t,goal) then
                 self.weave_requests=self.weave_requests+1
                 self.weave_acks_at=self.primary_emitted+self.primary_local_release
@@ -2582,7 +2582,7 @@ function M.new(shared, cache_value)
             if type(peril)=='number' and peril>=0.84
                 and t>=self.cool_exit_until then
                 local b=self.active_build or {}
-                local retain=(b.peril_crit or b.shriek_vent) and .82 or nil
+                local retain=(b.peril_crit or b.shriek_vent or b.peril_damage) and .82 or nil
                 if request_cooling(s,peril,nil,'out_of_combat_reserve',t,retain) then return true end
             end
             return false -- preserve the standard objective / primary router
