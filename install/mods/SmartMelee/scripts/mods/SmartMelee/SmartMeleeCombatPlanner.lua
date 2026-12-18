@@ -390,6 +390,26 @@ return function(shared)
             sticky_contact22 = mod._sms.sticky_contact22,
             forced_primary_abort22 = mod._sms.forced_primary_abort22,
         }
+        -- MELEE02: source proof for a direct special sweep, memoized per
+        -- action within this decision. Block/parry, toggle, special windup,
+        -- projectile, utility, activation-during-sweep (owned by the shock
+        -- special path) and unknown classes stay outside the Engine.
+        local direct_m02={}
+        api.direct_special_m02=function(edge,action)
+            if type(edge)~='table' or edge.kind~='special' or type(action)~='table'
+                or action.kind~='sweep' or ctx.special_lane_committed then return false end
+            local known=direct_m02[action]
+            if known==nil then
+                local rules=mod._sms.weapon_exceptions
+                known=not action.activate_special_during_sweep and not action.use_charge
+                    and rules and type(rules.native_special_class146)=='function'
+                    and rules.native_special_class146(action)=='direct'
+                    and mod._sms.special_behavior(edge,action,actions,ctx)=='direct'
+                    and not mod._sms.is_shock_maul_direct_special(action,edge,ctx) or false
+                direct_m02[action]=known
+            end
+            return known
+        end
         local timing146=mod._sms.action_timing
         if timing146 and timing146.native_condition146 then
             local pc146=_local_player_ctx_raw()
@@ -416,6 +436,13 @@ return function(shared)
                             -- missing instrumentation as an invented rejection.
                             if admitted==false then return false end
                         end
+                        -- MELEE02: the exact special sweep at the input boundary
+                        -- (idle base hierarchy, or the running wield chain).
+                        if edge.kind=='special' and not edge.start_action then
+                            local admitted=timing146.native_admission146(ws146,pc146,
+                                edge.chain_key or 'special_action',edge.action_name,fixed_t)
+                            if admitted==false then return false end
+                        end
                     end
                     -- An intermediate windup may change the scalar condition of
                     -- its eventual sweep; the ordered resolver handles it there.
@@ -430,10 +457,24 @@ return function(shared)
         local root_geometry22=ctx.status and ctx.status.action_geometry22
         if type(root_geometry22)=='table' then
             local native_root_condition22=api.root_condition
+            local special_geometry_m02={}
             api.root_condition=function(edge,action)
                 if (edge.kind=='light' or edge.kind=='heavy') and not edge._sms_special_lane then
                     local proof=root_geometry22[edge.action_name]
                     if not proof or proof.action~=action then return false end
+                elseif edge.kind=='special' then
+                    -- MELEE02: the direct special root must cover the same
+                    -- selected primary; no wider reach, no second selector.
+                    local known=special_geometry_m02[action]
+                    if known==nil then
+                        local pc=_local_player_ctx_raw()
+                        local ws=pc and _weapon_state and _weapon_state(pc)
+                        known=ws and type(mod._sms.direct_root_geometry_m02)=='function'
+                            and mod._sms.direct_root_geometry_m02(ctx.status,ws,pc,ctx.now,action,edge.action_name)~=nil
+                            or false
+                        special_geometry_m02[action]=known
+                    end
+                    if not known then return false end
                 end
                 if native_root_condition22 then return native_root_condition22(edge,action) end
                 return true
@@ -720,6 +761,16 @@ return function(shared)
                     tonumber(choice.expected_dps) or 0,
                     tostring(choice.target_ttk and string.format('%.3f',choice.target_ttk) or '-'),
                     tostring(choice.target_ttk_lethal))
+            end
+        end
+        -- MELEE02: label Engine-compared direct specials on plan-owned copies
+        -- so the executor routes them as direct without re-deriving behavior.
+        for i,e in ipairs(choice.sequence or {}) do
+            if e.kind=='special' and api.direct_special_m02(e,actions[e.action_name]) then
+                local c={};for k,v in pairs(e) do c[k]=v end
+                c._sms_special_behavior='direct';c._sms_direct_m02=true
+                if choice.first==e then choice.first=c end
+                choice.sequence[i]=c
             end
         end
         return finish45({

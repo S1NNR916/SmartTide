@@ -425,7 +425,15 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
         first_hit_unverified146=p.first_hit_unverified146}
 end
 
-local function eligible(e, ctx)
+local function eligible(e, ctx, action, api)
+    -- MELEE02: a source-proven direct special sweep is compared with L/H by
+    -- the same native damage/time projection. The planner owns the proof
+    -- (native class, special behavior, sweep kind); no name heuristics here.
+    if e and e.kind=="special" then
+        return type(api)=="table" and type(api.direct_special_m02)=="function"
+            and not ctx.suppress_special and not ctx.force_normal_attack
+            and type(action)=="table" and api.direct_special_m02(e,action,ctx)==true
+    end
     if not e or (e.kind~="light" and e.kind~="heavy" and e.kind~="push_follow_up") then return false end
     if e._sms_special_lane == true and (ctx.suppress_special or ctx.force_normal_attack or
         ctx.special_lane_spend_ok == false or (ctx.special_ready == false and not ctx.special_lane_committed)) then
@@ -853,7 +861,7 @@ function Engine.root_jobs35(edges,actions,ctx,api,state,variant_reader)
     for _,source in ipairs(Engine.root_fair_edges_next10(edges) or {}) do
         if api.stop45 and api.stop45() then break end
         local action=actions[source.action_name]
-        if eligible(source,ctx) and type(action)=='table' and
+        if eligible(source,ctx,action,api) and type(action)=='table' and
             (type(api.root_condition)~='function' or api.root_condition(source,action,ctx)~=false) then
             local read=variant_reader or api.variants
             local variants=type(read)=='function' and read(source,action,ctx,state) or nil
@@ -1162,7 +1170,7 @@ function Engine.choose(actions, root, ctx, api)
             for i=1,#(edges or {}) do
                 if expanded>=max_expanded or stats.evaluation_budget_hit_next15 or stopped45() then break end
                 local source=root_jobs and edges[i].source or edges[i]
-                if root_jobs or (eligible(source,ctx) and type(actions[source.action_name])=="table") then
+                if root_jobs or (eligible(source,ctx,actions[source.action_name],api) and type(actions[source.action_name])=="table") then
                     local alternatives
                     if not root_jobs and type(variants_read)=='function' then
                         alternatives=variants_read(source,actions[source.action_name],ctx,state)
@@ -1854,7 +1862,7 @@ function Engine.choose(actions, root, ctx, api)
         local kind=e and e.kind
         local v=number(candidate.score,nil)
         if candidate.allowed19~=false and v and
-            (kind=='light' or kind=='heavy' or kind=='push_follow_up') then
+            (kind=='light' or kind=='heavy' or kind=='push_follow_up' or kind=='special') then
             local previous=by_kind[kind]
             if not previous or v>previous.score then
                 by_kind[kind]={score=v,action=e.action_name,

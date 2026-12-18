@@ -227,6 +227,26 @@ return function(shared)
         if class=='A' or class=='B' then return true end
         return nil
     end
+    -- MELEE02: same-target native volume for a direct special ROOT. The
+    -- first-root map holds only the bounded normal probe sweeps; classify
+    -- the exact special sweep against the same selected primary and camera,
+    -- not a second target scan. B (turn) is legal only when this target has
+    -- no A move, which is the ordinary first-root rule.
+    function mod._sms.direct_root_geometry_m02(status,ws,ctx,now,action,name)
+        if not status or status.source_generation22==nil or not ws or not ctx
+            or not mod._sms.primary_context_valid_next22(status,ws,ctx,now)
+            or not ws.template or not ws.template.actions or ws.template.actions[name]~=action
+            or not status.unit or not HEALTH_ALIVE[status.unit] then return nil end
+        local aim=get_mod('SmartAiming');local pos,fwd=_camera(ctx)
+        if not aim or type(aim.smartmelee_geometry_next22)~='function' or not pos or not fwd then return nil end
+        local has_a=false
+        for _,geometry in pairs(status.action_geometry22 or {}) do
+            if geometry.class=='A' then has_a=true;break end
+        end
+        local class=aim.smartmelee_geometry_next22(ctx.unit,status,action,ws.template,pos,fwd,not has_a)
+        if class=='A' or (class=='B' and not has_a) then return class end
+        return nil
+    end
     function mod._sms.bind_primary_action_next22(status,ws,ctx,now,action,name,plan_generation)
         if not status or status.source_generation22==nil then return status end
         if not mod._sms.primary_context_valid_next22(status,ws,ctx,now) then return nil,'stale-primary-source-context' end

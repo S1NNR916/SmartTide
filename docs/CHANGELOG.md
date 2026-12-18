@@ -1,3 +1,12 @@
+# offline-142 - MELEE02: bezpośrednie ataki specjalne w porównaniu z L/H
+
+- Silnik decyzji melee (`SmartMeleeDecisionEngine`) porównywał tylko lekki, ciężki i push follow-up. Ataki specjalne, które natywnie są zwykłym zamachem z obrażeniami (jab noża, uppercut ostrza Ogryna / miecza P2 / łopaty M1, uderzenia maczugi P2, specjal kilofa), nigdy nie trafiały do dokładnego porównania obrażeń i czasu.
+- Teraz trafiają, ale tylko z dowodem planera: rzeczywisty `kind=sweep`, natywna klasa `direct` i zachowanie `direct`. Blok / parowanie, przełączniki trybu, windupy specjala, rzuty, akcje użytkowe, ścieżka shock maula, `use_charge`, nieznane klasy, zaangażowany tor specjala oraz `suppress_special` / `force_normal_attack` pozostają poza silnikiem.
+- Korzeń z bezczynności: gdy żadna akcja nie trwa, natywny walidator przyjmuje `special_action`, a handler rozwiązuje go na zamach z obrażeniami, silnik dostaje ten atak jako pierwszy ruch (ostrze Ogryna nie ma linku specjala w `action_wield`). Podczas dobywania broni legalny jest tylko natywny łańcuch.
+- Na korzeniu: dokładna admisja natywna specjala i ta sama objętość trafienia na wybranym celu (klasa A, a B tylko gdy cel nie ma żadnego ruchu A); bez szerszego zasięgu i bez drugiego selektora celu. Specjal łańcuchowany z zamachu ma tę samą podłogę końca okna obrażeń co L/H.
+- Wykonanie bez nowego właściciela: istniejące `special_input`, `note_special_injected` i `direct_post146`; plan oznacza specjal jako `direct`. Diagnostyka: `CHOICE_NEXT15 special_m02 / special_score / special_ttk`, `SMARTMELEE SPECIAL plan ... source=engine-m02`.
+- Częściowo: efekt trafienia kilofa (+0,1 `damage_taken` na 5 s) nie jest jeszcze wyceniany. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT: przegląd pozycji 6, 11, 14, 18, 20, 21, 25, 26, 28, 29
 
 - Przegląd kodu, bez zmian w Lua. Ofensywny kontakt to pole `scope49` w istniejącym rekordzie żądania (bez drugiego właściciela). Obrona zachowuje swoją bramkę TTI / Poxburster, ofensywa ma `_sd_contact_safe49`. Trasa trzymana jest ponownie oceniana podczas HOLD, prawdziwa obrona ma pierwszeństwo, a dane z SmartAiming są tylko do odczytu. Deskryptor Gauntleta zgadza się z grą (wciśnięcie, dwustopniowe wykonanie w 2,8 s, chain 0,5 s, bez LPM). Przewidywany kontakt nigdy nie jest dowodem trafienia.

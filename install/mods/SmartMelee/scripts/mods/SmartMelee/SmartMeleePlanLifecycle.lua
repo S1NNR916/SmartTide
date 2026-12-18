@@ -263,9 +263,9 @@ return function(shared)
                 -- contacts and damage remain separately reported by Core.
                 local details=plan.decision_engine and plan.decision_engine.stats
                 local families=details and details.family_comparison_next15
-                if families and (families.light or families.heavy) then
-                    local l,h=families.light,families.heavy
-                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s evaluated=%s limit_hit=%s evidence=PROJECTED_NOT_LIVE',
+                if families and (families.light or families.heavy or families.special) then
+                    local l,h,sp=families.light,families.heavy,families.special
+                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s special_m02=%s special_score=%s special_ttk=%s evaluated=%s limit_hit=%s evidence=PROJECTED_NOT_LIVE',
                         tostring(details.winner_kind_next15 or '-'),
                         tostring(first and first.action_name or '-'),
                         l and string.format('%.2f',l.score) or '-',
@@ -274,6 +274,9 @@ return function(shared)
                         h and string.format('%.2f',h.score) or '-',
                         h and tostring(h.lethal_t or '-') or '-',
                         h and tostring(h.first_hit or '-') or '-',
+                        sp and tostring(sp.action) or '-',
+                        sp and string.format('%.2f',sp.score) or '-',
+                        sp and tostring(sp.lethal_t or '-') or '-',
                         tostring(details.evaluated or '-'),
                         tostring(details.evaluation_budget_hit_next15==true))
                 end
@@ -289,8 +292,10 @@ return function(shared)
                         tonumber(d.utility_gain) or 0, tostring(d.committed == true))
                 elseif first and (first.kind == "special" or first.kind == "special_hold") then
                     local behavior = first._sms_special_behavior or "unknown"
-                    mod:info("SMARTMELEE SPECIAL plan template=%s behavior=%s action=%s score=%.2f charges=%s required=%s",
+                    mod:info("SMARTMELEE SPECIAL plan template=%s behavior=%s source=%s action=%s score=%.2f charges=%s required=%s",
                         tostring(plan.context and plan.context.template_name or ""), tostring(behavior),
+                        first._sms_direct_m02 and (first._sms_idle_direct_m02 and "engine-m02-idle" or "engine-m02")
+                            or "heuristic",
                         tostring(first.action_name or "-"), tonumber(plan.score) or 0,
                         tostring(plan.context and plan.context.special_charges or "-"),
                         tostring(plan.context and plan.context.special_charge_required or "-"))

@@ -948,8 +948,15 @@ return function(shared)
             local link=edge.start_entry or edge.entry
             local native=native_prep146(link,edge.start_entry and edge.start_chain_key or edge.chain_key)
             local finish=tonumber(settings.damage_window_end)
+            -- MELEE02: ActionSweep locks every non-guard chain until its
+            -- final damage window ends; a chained direct special sweep has
+            -- the same floor as L/H, never an earlier release.
+            local destination=edge.kind=='special' and actions[edge.action_name]
+            local rules=destination and mod._sms.weapon_exceptions
+            local direct_special=rules and type(rules.native_special_class146)=='function'
+                and destination.kind=='sweep' and rules.native_special_class146(destination)=='direct'
             if settings.kind=='sweep' and native and finish and native<finish
-                and (edge.kind=='light' or edge.kind=='heavy' or edge.kind=='push_follow_up') then
+                and (edge.kind=='light' or edge.kind=='heavy' or edge.kind=='push_follow_up' or direct_special) then
                 edge.prep_time=edge.prep_time+finish-native
                 edge._sms_window_floor=finish
             end

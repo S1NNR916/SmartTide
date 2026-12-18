@@ -599,6 +599,53 @@ function M.native_root_windup146(ws,player_ctx,key,fixed_t)
     if kind~='windup' and kind~='block_windup' then return nil,'native-root-not-windup' end
     return name,'native-handler-selected'
 end
+-- MELEE02: idle direct special root. ActionHandler._check_start_actions
+-- resolves special_action by start_input when no action runs, so a blade
+-- whose action_wield omits special_action still starts its base special
+-- sweep. Observation only: no running action, the live validator accepts
+-- the actual parser raw input and the handler resolves a damaging sweep.
+function M.native_root_direct_special_m02(ws,player_ctx,fixed_t)
+    local actions=ws and ws.template and ws.template.actions
+    if type(actions)~='table' then return nil,'native-actions-unavailable' end
+    local ext,handler,params=native_context146(player_ctx,ws)
+    if not ext or type(ext.action_input_is_currently_valid)~='function'
+        or type(handler)~='table' or type(handler._valid_action_from_action_input)~='function'
+        or not params then return nil,'native-root-unavailable' end
+    local t=finite(fixed_t)
+    if not t then return nil,'native-clock-unavailable' end
+    local used=M.parser_raw(ws.template,'special_action')
+    if not used then return nil,'native-raw-unavailable' end
+    local registered=rawget(handler,'_registered_components')
+    local lane=registered and registered.weapon_action
+    if not lane then return nil,'native-lane-unobservable' end
+    if lane.running_action then return nil,'native-action-already-running' end
+    local ok_input,valid_input=pcall(ext.action_input_is_currently_valid,ext,'weapon_action','special_action',used,t)
+    if not ok_input or valid_input~=true then return nil,'native-root-input-rejected' end
+    local ok_name,name=pcall(handler._valid_action_from_action_input,handler,
+        actions,'special_action',t,0,params,used)
+    local action=ok_name and type(name)=='string' and actions[name]
+    if type(action)~='table' or action.kind~='sweep'
+        or not (action.damage_profile or action.damage_profiles or action.sweeps) then
+        return nil,'native-root-not-direct-sweep' end
+    return name,'native-handler-selected'
+end
+local function with_idle_direct_m02(edges,actions,root,ws,player_ctx,fixed_t)
+    if root~='action_wield' or not ws or (ws.action_name~='none' and ws.action_name~='action_wield'
+        and ws.action_name~=nil) then return edges end
+    local name=M.native_root_direct_special_m02(ws,player_ctx,fixed_t)
+    if not name then return edges end
+    for i=1,#edges do
+        local edge=edges[i]
+        if edge.kind=='special' and edge.action_name==name then return edges end
+    end
+    local out={}
+    for i=1,#edges do out[i]=edges[i] end
+    -- Not an invented action_wield link: the identity is the native
+    -- handler's own idle resolution for the actual special input.
+    out[#out+1]={kind='special',chain_key='special_action',action_name=name,source_action=root,
+        prep_time=0,entry={action_name=name},_sms_native_idle_root146=true,_sms_idle_direct_m02=true}
+    return out
+end
 -- Keep all source-backed candidates for the actual root action and exclude
 -- incompatible windup paths before the tactical scorer runs. Other lanes
 -- remain subject to their own root-condition and native admission gates.
@@ -609,7 +656,7 @@ function M.native_root_edges146(actions,root,ws,player_ctx,fixed_t,edges_fn)
         (ws.action_name~='none' and ws.action_name~='action_wield' and ws.action_name~=nil)
         or root~='action_wield' or not ws.template or ws.template.actions~=actions then return edges end
     local selected=M.native_root_windup146(ws,player_ctx,'start_attack',fixed_t)
-    if not selected then return edges end
+    if not selected then return with_idle_direct_m02(edges,actions,root,ws,player_ctx,fixed_t) end
     local filtered={}
     local selected_seen=false
     for i=1,#edges do
@@ -656,7 +703,7 @@ function M.native_root_edges146(actions,root,ws,player_ctx,fixed_t,edges_fn)
             end
         end
     end
-    return filtered
+    return with_idle_direct_m02(filtered,actions,root,ws,player_ctx,fixed_t)
 end
 function M.native_admission146(ws,player_ctx,key,expected,fixed_t,parser_raw,forecast)
     local ext,handler,params=native_context146(player_ctx,ws)
