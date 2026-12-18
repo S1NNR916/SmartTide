@@ -15,7 +15,9 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg). Done in source.
 6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).
 7. Autonomous 360 group fight, no minimum distance (R11 7).
-8. Offense-defense cooperation (R11 8): Hound 05:31:06.562 expired dodge, 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint. Online attack start from replicated animation event done in source.
+8. Offense-defense cooperation (R11 8): 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint. Done in source: online attack start from the replicated animation event, hound leap native tti and cone-free push, push_follow_up LMB hold.
+R13: guides are input only; every rule is decided by native source data for the best result (R12 3 rules re-checked against native numbers).
+
 R12 (amendment, `ACTIVE_REQUIREMENTS.md` section R12), merged into this order:
 - R12 1 -> item 5: a started swing keeps guiding on LARGE mouse moves too: retarget to the enemy nearest the new view inside the current action reach, reach contact, keep the combo; no wait or reset because of mouse movement; the feature toggle stays the deliberate off switch.
 - R12 2 -> Done in source (see COMBAT142 R12 section); IO/live log pending. Was: after item 8: per-family Psyker staff strategy (all force staff families and Mk, primary / charged / partial / continuous), e.g. Inferno focus vs spread for DoT; real TTK, group damage, stacking, stagger, charge time, Peril, armor, priorities, talent synergies; IO as the measurement source.

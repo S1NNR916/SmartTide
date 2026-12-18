@@ -164,8 +164,19 @@ return function(shared)
         if not rec or rec.family ~= "hound" or not rec.target_me or not ws or not ws.melee then return false end
         if mod._auto_push_done_unit == rec.unit and _now() < (mod._auto_push_done_until or 0) then return false end
         local timing = _push_timing(ws)
-        if not timing or not _target_in_push_cone(ctx, timing, rec.unit, 1.2) then return false end
-        return rec.tti and (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN < rec.tti
+        if not timing then return false end
+        local impact = (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN
+        -- R11 8: BtChaosHoundLeapAction pushes the leaping hound whenever the
+        -- target's action_push.has_pushed is true (damage_time until the push
+        -- action ends) and the hound is within 5 m; no facing or cone test.
+        -- At 21 m/s the hound covers the last 5 m in 0.24 s.
+        if rec.hound_leap_r11 and rec.tti then
+            local settings = timing.settings
+            local push_end = (timing.start_wait or 0) + (tonumber(settings and settings.total_time) or 0.5)
+            return impact < rec.tti and rec.tti - 0.24 <= push_end
+        end
+        if not _target_in_push_cone(ctx, timing, rec.unit, 1.2) then return false end
+        return rec.tti and impact < rec.tti
     end
 
     function _push_benefit_count(benefits, family)

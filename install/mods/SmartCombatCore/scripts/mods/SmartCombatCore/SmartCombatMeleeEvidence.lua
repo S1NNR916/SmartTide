@@ -361,6 +361,7 @@ return function(shared)
                         local runtime_committed = raw_committed
                         local hard_started = false
                         local hound_prelaunch = false
+                        local hound_leap_r11 = false
                         if HOUNDS[name] and action == "leap" then
                             local started, known = _hound_started_leap(e)
                             if known then
@@ -578,6 +579,25 @@ return function(shared)
                                 spatial_confidence="none"
                             end
                         end
+                        -- R11 8: online hound leap start from the replicated
+                        -- animation event. BtChaosHoundLeapAction: start state
+                        -- (0.667 s / short 0.8 s) moving at 12 m/s, then 21 m/s
+                        -- flight, player collision radius 0.8 m.
+                        if family == "hound" and hint and hint.hound_leap_r11 and target_me then
+                            local age=t-(tonumber(hint.leap_start_t) or t)
+                            local start=tonumber(hint.leap_start_duration) or 0.6667
+                            if age>=0 and age<=start+1.2 then
+                                local left=math.max(0,start-age)
+                                local flight=math.max(0,distance-0.8-12*left)/21
+                                danger_active,intersects,runtime_committed=true,true,true
+                                preemptive=false
+                                candidate_tti,timing_source=math.max(0.01,left+flight),'anim-event-r11-hound-leap'
+                                candidate_tti_domain='main'
+                                timing_confidence="predicted"
+                                spatial_confidence="anim-event-leap"
+                                hound_leap_r11=true
+                            end
+                        end
                         if family=="melee" and mod._melee49_enabled() and mod._melee49_controlled(e,action) then
                             danger_active=false;intersects=false;runtime_committed=false;preemptive=false
                             candidate_tti=nil
@@ -764,6 +784,7 @@ return function(shared)
                             end
                         end
                         rec.hard_disabler = family == "hound" or family == "trapper" or family == "mutant" or family == "beast_consume"
+                        rec.hound_leap_r11 = hound_leap_r11 or nil
                         rec.dodge_only = family == "beast_consume" or family == "beast_vomit"
                             or family == "torment_nova" or family == "shield_blast97"
                         rec.runtime_committed = relevant and runtime_committed or false

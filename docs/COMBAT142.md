@@ -172,15 +172,24 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 |---|---|---|
 | Keep Peril 80-90% with Warp Rider / Unstable Power; keep a buffer for Just a Dream and Kinetic Deflection | `psyker_warp_charge_increase_force_weapon_damage` and `weapon_trait_bespoke_forcesword(_2h)_p1_warp_charge_power_bonus` lerp by `warp_charge.current_percentage`; `psyker_block_costs_warp_charge` off at >= 0.97 | Applied: `SmartH40Build` live flags `peril_damage`, `peril_toughness`, `block_peril`; `keep_high_goal_r12` quell goal 0.94-cost-0.05 (0.66-0.86), staff weave and out-of-combat reserve keep 0.82 |
 | Quell in downtime, `LMB, LMB, quell` | Native vent action | Already present: `native_gap_quell` weave, `out_of_combat_reserve`; SmartOverloads handles the Scrier's Gaze stance |
-| EK primary as single-target "revolver" for ranged elites, specials, ragers; chain for fast movers | p3 LMB `force_staff_ball` 29 m; `chain_lightning` auto-targets in its cone | Applied: single elite/special without shield, not a mobile disabler and not attacking within 5 m -> LMB (`ek_primary_single_target`) |
+| EK primary as single-target "revolver" for ranged elites, specials, ragers; chain for fast movers | p3 LMB `force_staff_ball` 29 m; `chain_lightning` auto-targets in its cone | Applied, confirmed by native numbers (R13): LMB `force_staff_ball` attack 60-180 with finesse crit boost vs chain attack 1-2 plus interval 8; chain value is CC (impact 60, electrocution). Single elite/special without shield, not a mobile disabler and not attacking within 5 m -> LMB (`ek_primary_single_target`); `combat_mode` already keeps chain for 3+, 2+ with an elite, shields, disablers, bosses |
 | "Hit blue things" (Disrupt Destiny) | Mark = outline `psyker_marked_target` sent to the owner's client | Applied: aim priority +10 (`SmartAimPriority`), melee frontal turn preview -0.6 m tie (`SmartMeleeThreatContext`) |
 | FGS: count warp slice charges; 2 charges kill or weaken elites/specials | `forcesword_force_slash_low/middle/high` attack 100/450/850, armored 0.9, super_armor 0.7, range 30 | Applied: middle/high wave allowed on one confirmed elite/special/disabler/boss; low wave stays multi-target (2+ in the native dot cone) |
-| FGS combos (L,L,L,H trash; Push,L safe clear; H,H / L,H,block-cancel single target) | Native action graph per weapon | Combo choice stays with the native-graph TTK planner (no hardcoded build sequences). Push,L ties to the open push_follow_up gap (R11 item 8) |
-| Force push ~10 m: interrupt overheads, open Bulwarks, stop specials | Force sword push template | Deferred to R11 item 8 (push follow-up, Hound case) |
+| FGS combos (L,L,L,H trash; Push,L safe clear; H,H / L,H,block-cancel single target) | Native action graph per weapon | Combo choice stays with the native-graph TTK planner (no hardcoded build sequences). Push follow-up input fixed in R11 8 (LMB held through the native duration element) |
+| Force push ~10 m: interrupt overheads, open Bulwarks, stop specials | FGS `push` -> hold `push_follow_up` 0.25 s -> `action_find_target` (smart targeting max_range 10, total 0.15 s) -> automatic `action_fling_target` at action_end; LMB release during find_target is its stop_input (no fling) | R11 8: executor holds LMB from push start through find_target; use stays with the planner's TTK/utility choice |
 | Do not waste dodges on overheads that will miss | Exact timing / intersects | Already in SmartDefense (exact/predicted timing, intersect test) |
 | Always be hitting things | - | R11 item 3 (continuous offense), in progress |
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
+
+## R11 8 - offense-defense cooperation (source-only, not confirmed in game)
+
+| Case (log 2026-12-18 05.27.10) | Native mechanic | Change |
+|---|---|---|
+| Hound 05:31:06.562: block on a heuristic tti, dodge request expired, pounced | `BtChaosHoundLeapAction`: start anim `attack_leap_start` 0.667 s / `attack_leap_short` 0.8 s at 12 m/s, then leap 21 m/s, collision 0.8 m; online client gets the start via `rpc_minion_anim_event` | `SmartCombatRuntimeHooks` reads the leap start event (enemies_improved `anim_db`, live breed action timing); `SmartCombatMeleeEvidence` gives the hound a predicted tti = remaining start + (distance - 0.8 - 12 * remaining) / 21 (`anim-event-r11-hound-leap`) |
+| Push refused for a hound outside the push cone | Leap `run()`: a target with `action_push.has_pushed` within 5 m gives the hound `chaos_hound_push` (power 2000), no facing check | `_hound_push_possible`: for a confirmed leap, push is possible when its damage time lands before impact and the push is still running at impact (no cone) |
+| push_follow_up 05:31:42.515 confirmed, no hit | `push_follow_up` input is a duration element (0.3 s chainsword, 0.25 s FGS) started with the push input; one frame without `action_one_hold` stops the sequence (`_evaluate_element`) | Executor holds `action_one_hold` on every frame from push start (bounded by duration + buffer) instead of one frame at chain time; FGS target finder keeps the hold until its automatic fling |
+| Measurement | - | `ANIM_ATTACK_R11 ... hound_leaps= hound_leap_ended=` |
 
 
 # SmartTide OFFLINE-142 - system walki

@@ -191,6 +191,27 @@ return function(shared)
             attack_cache[breed_name]=cached
             return cached
         end
+        -- Hound leap start (BtChaosHoundLeapAction): live breed action names
+        -- and start durations, e.g. attack_leap_start 0.667 s / short 0.8 s.
+        local leap_cache={}
+        local function hound_leap_r11(breed_name)
+            local cached=leap_cache[breed_name]
+            if cached~=nil then return cached end
+            cached=false
+            local list=loaded and type(actions)=='table' and (actions[breed_name] or actions.chaos_hound)
+            local leap=type(list)=='table' and list.leap
+            if type(leap)=='table' then
+                local long,short=tonumber(leap.start_duration),tonumber(leap.start_duration_short)
+                if type(leap.start_leap_anim_event)=='string' and long and long>0 and long<3 then
+                    cached={[leap.start_leap_anim_event]=long}
+                    if type(leap.start_leap_anim_event_short)=='string' and short and short>0 and short<3 then
+                        cached[leap.start_leap_anim_event_short]=short
+                    end
+                end
+            end
+            leap_cache[breed_name]=cached
+            return cached
+        end
         local function interrupt_r11(event)
             return event:find('stagger',1,true) or event:find('stun',1,true) or event:find('blocked',1,true)
                 or event:find('death',1,true) or event:find('knock',1,true)
@@ -202,6 +223,37 @@ return function(shared)
                 local u=spawner and spawner:unit(unit_id)
                 if not u or not HEALTH_ALIVE[u] then return end
                 local _,name,tags=_breed(u)
+                if name and HOUNDS[name] then
+                    local ei=get_mod('enemies_improved')
+                    local db=ei and type(ei.anim_db)=='table' and ei.anim_db[name]
+                    local event=type(db)=='table' and type(db.id_to_name)=='table' and db.id_to_name[event_index]
+                    if type(event)~='string' then return end
+                    local h=mod._event_hint[u]
+                    local leap=hound_leap_r11(name)
+                    local start=leap and leap[event]
+                    if not start then
+                        if h and h.hound_leap_r11 and (interrupt_r11(event) or event=='leap_land'
+                            or event=='run_to_stop' or event:find('inair',1,true)) then
+                            mod._event_hint[u]=nil
+                            mod._force_scan=true
+                            mod._sd_bump('hound_leap_ended_r11')
+                        end
+                        return
+                    end
+                    local ctx=_local_player_ctx()
+                    local ppos=ctx and _unit_position(ctx.unit)
+                    local epos=_unit_position(u)
+                    local distance=ppos and epos and Vector3.distance(ppos,epos)
+                    if type(distance)~='number' or distance>25
+                        or distance>6 and not _target_is_local(u,ctx.unit) then return end
+                    mod.threat_notify_event(u,event)
+                    h=mod._event_hint[u]
+                    -- The event arrives one network leg after the server start.
+                    h.hound_leap_r11,h.leap_start_t,h.leap_start_duration=true,_now()-.05,start
+                    h.until_t=h.leap_start_t+start+1.3
+                    mod._sd_bump('hound_leap_events_r11')
+                    return
+                end
                 if not name or HOUNDS[name] or TRAPPERS[name] or MUTANTS[name] or BURSTERS[name]
                     or SNIPERS[name] or FLAMERS[name] or BOMBERS[name]
                     or tags and (tags.monster or tags.witch) then return end

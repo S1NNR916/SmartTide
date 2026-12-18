@@ -1,3 +1,13 @@
+# offline-142 - R11 8: Hound (natywny skok z animacji, push bez stożka), push_follow_up z trzymaniem LPM; R13
+
+- Hound (log 05:31:06.562): blok na heurystycznym tti, wygasły dodge, powalenie. Klient online odczytuje teraz start skoku z `rpc_minion_anim_event` (`attack_leap_start` 0,667 s / `attack_leap_short` 0,8 s z żywych ustawień akcji). Obrona dostaje przewidywane tti: pozostały start + (dystans - 0,8 - 12 x pozostały start) / 21 (`anim-event-r11-hound-leap`), a nie heurystykę.
+- Push na hounda: natywny `run()` skoku daje houndowi `chaos_hound_push` (moc 2000), gdy cel ma `has_pushed` w promieniu 5 m, bez sprawdzania kierunku. Dla potwierdzonego skoku `_hound_push_possible` nie wymaga już stożka push. Wystarczy, że damage_time pchnięcia wypada przed uderzeniem, a pchnięcie trwa jeszcze w chwili uderzenia.
+- push_follow_up (log 05:31:42.515, potwierdzone wejście bez trafienia): natywny `push_follow_up` to element z czasem trwania (0,3 s chainsword, 0,25 s FGS), liczonym od wejścia push. Jedna klatka bez `action_one_hold` przerywa sekwencję na stałe. Executor trzymał LPM tylko przez jedną klatkę w chwili łańcucha. Teraz trzyma LPM w każdej klatce od startu pchnięcia, do czasu trwania plus bufor.
+- FGS „force push ~10 m” (poradnik) to natywnie push -> push_follow_up -> `action_find_target` (zasięg 10 m, 0,15 s) -> automatyczny `action_fling_target`. Puszczenie LPM w find_target to stop_input (brak fling), więc trzymanie trwa aż do automatycznego fling.
+- Pomiar: `ANIM_ATTACK_R11 ... hound_leaps= hound_leap_ended=`. Tabela: `docs/COMBAT142.md`, sekcja R11 8.
+- R13 zapisane dosłownie: poradnik jest tylko wejściem, każdą regułę rozstrzyga natywne źródło. Reguła EK z R12 3 sprawdzona liczbami natywnymi (LMB 60-180 vs łańcuch 1-2 + interwał 8).
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R12 3: reguły poradnika Havoc 40 (Psyker melee) sprawdzone natywnie i wdrożone
 
 - Peril: na żywo wykrywane bufory, których wartość rośnie z Peril: Warp Rider, Unstable Power na mieczu (on_equip, aktywne także z laską), One with the Warp i Kinetic Deflection. Gdy działa Warp Rider lub Unstable Power, quell kończy się w paśmie ok. 0,80-0,90 (`keep_high_goal_r12`), a następny płatny atak zostaje poniżej 0,94, czyli poniżej limitu 0,97 Kinetic Deflection.

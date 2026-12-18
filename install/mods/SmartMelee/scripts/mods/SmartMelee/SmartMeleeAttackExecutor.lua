@@ -573,6 +573,19 @@ return function(shared)
             _sms_cancel_owned_input146(input_cache,lookup,index,'defense-or-support-owner',ctx,ws,now)
             return false
         end
+        -- R11 8: a push_follow_up into a native target finder (Force Greatsword) flings only at
+        -- action_end; releasing LMB earlier is its stop_input (hold_input_released, no fling).
+        do
+            local pf=mod._smart_melee_push_follow_r11
+            if pf and pf.action==ws.action_name and type(ws.action_start_t)=='number'
+                and ws.action_start_t>=pf.start and ws.action_start_t<=pf.start+1.2 and lookup.action_one_hold then
+                local actions=ws.template and ws.template.actions
+                local a=actions and actions[ws.action_name]
+                if a and a.kind=='target_finder' then
+                    return _cache_set(input_cache,lookup,'action_one_hold',index,true)==true
+                end
+            end
+        end
 
         if charge_owner and auto_charge138(charge_owner)
             and mod._sms.charge_phase139(charge_owner,ctx,ws,now)=='NATIVE_START_PENDING' then
@@ -1312,12 +1325,27 @@ return function(shared)
 
         if current.kind == "push" then
             if edge.kind == "push_follow_up" then
-                local wait,entry=_sms_chain_wait_next3(ws,'push_follow_up',now,edge.action_name)
-                if not entry or wait==nil or wait>_fixed_step()*.80+.006 then return false end
-                local reachable = mod._sms.follow_reachable(ws, edge.action_name, now)
+                -- R11 8: native push_follow_up is a duration element (0.25-0.3 s) that starts
+                -- with the push input; one frame without action_one_hold stops it for good.
+                -- Hold LMB on every frame from push start, not one frame at chain time.
+                local _,entry=_sms_chain_wait_next3(ws,'push_follow_up',now,edge.action_name)
+                if not entry then return false end
+                local timing=mod._sms.action_timing
+                local elapsed=timing and timing.native_elapsed21 and timing.native_elapsed21(ws,now)
+                local def=ws.template and ws.template.action_inputs and ws.template.action_inputs.push_follow_up
+                local el=def and def.input_sequence and def.input_sequence[1]
+                local duration=type(el)=='table' and tonumber(el.duration) or 0.3
+                local buffer=tonumber(def and def.buffer_time) or 0.3
+                if not elapsed or elapsed>duration+buffer+_fixed_step() then return false end
+                local pf=mod._smart_melee_push_follow_r11
+                local holding=pf and pf.start==ws.action_start_t
+                local reachable=holding or mod._sms.follow_reachable(ws, edge.action_name, now)
                 if reachable and lookup.action_one_hold and
                     _cache_set(input_cache, lookup, "action_one_hold", index, true)==true then
-                    _mark_injection("smart-melee-push-follow")
+                    if not holding then
+                        mod._smart_melee_push_follow_r11={start=ws.action_start_t,action=edge.action_name}
+                        _mark_injection("smart-melee-push-follow")
+                    end
                     return true
                 end
             end

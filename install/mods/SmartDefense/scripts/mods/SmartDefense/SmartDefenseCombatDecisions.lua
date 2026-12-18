@@ -289,7 +289,8 @@ parts[2] = function(shared)
         -- changes the real defensive decision lane without granting a dodge.
         -- R11 8: replicated attack-animation start + live native timing.
         if source == "scratchpad-sniper-shoot"
-            or source == "native-trapper-shoot-time" or source == "anim-event-r11" then return "predicted" end
+            or source == "native-trapper-shoot-time" or source == "anim-event-r11"
+            or source == "anim-event-r11-hound-leap" then return "predicted" end
         if source and source:find("kinematic", 1, true) then return "predicted" end
         return "heuristic"
     end
@@ -1019,10 +1020,11 @@ parts[2] = function(shared)
             tonumber(st.guard_release_threat_return) or 0, tonumber(st.guard_release_native_stale) or 0,
             tonumber(st.guard_release_scan_lost) or 0,tostring(mod._sd_block_cancel146 or "-")
         )
-        mod:info("SMARTDEFENSE ANIM_ATTACK_R11 [%s] events=%d interrupted=%d threats=%d dormant_suppressed_r10=%d source=anim_db+live_breed_actions",
+        mod:info("SMARTDEFENSE ANIM_ATTACK_R11 [%s] events=%d interrupted=%d threats=%d dormant_suppressed_r10=%d hound_leaps=%d hound_leap_ended=%d source=anim_db+live_breed_actions",
             tostring(reason or "mission-exit"),tonumber(st.anim_attack_events_r11) or 0,
             tonumber(st.anim_attack_interrupted_r11) or 0,tonumber(st.anim_attack_threats_r11) or 0,
-            tonumber(st.dormant_defense_suppressed_r10) or 0)
+            tonumber(st.dormant_defense_suppressed_r10) or 0,tonumber(st.hound_leap_events_r11) or 0,
+            tonumber(st.hound_leap_ended_r11) or 0)
         mod:info("SMARTPUSH_BRANCH27 [%s] ranged_push_req=%d inner=%d outer=%d weak=%d stamina_unknown=%d sweep_route=%d effect=UNKNOWN",
             tostring(reason or "mission-exit"),tonumber(st.ranged_push_requests) or 0,
             tonumber(st.ranged_push_branch27_inner) or 0,tonumber(st.ranged_push_branch27_outer) or 0,
