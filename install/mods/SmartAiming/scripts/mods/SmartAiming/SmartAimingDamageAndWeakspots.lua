@@ -560,6 +560,44 @@ return function(shared)
         return total,hp,ttk
     end
 
+    -- DEV37: one prospective native phosphor_burn interval. weapon_buff_templates
+    -- phosphor_burn: interval 0.55 s, max_stacks 1 (power smoothstep(1)*500),
+    -- DamageProfileTemplates.phosphor_burning, damage type burning, attack type
+    -- buff, no hit zone. Returns the tick (or nil) and whether the target
+    -- already carries phosphor_burn (a refresh starts no new interval).
+    local phosphor_tick37,phosphor_tick_at37={},-math.huge
+    function _phosphor_tick37(player_unit,target_unit)
+        if not player_unit or not target_unit then return nil end
+        local breed=_breed(target_unit)
+        if type(breed)~='table' then return nil end
+        local burning=false
+        local ext=ScriptUnit.has_extension(target_unit,'buff_system')
+        if ext and type(ext.has_buff_using_buff_template)=='function' then
+            local ok,value=pcall(ext.has_buff_using_buff_template,ext,'phosphor_burn')
+            burning=ok and value==true
+        end
+        local armor=_armor_type(target_unit,breed,nil,'buff')
+        if not armor then return nil,burning end
+        local now=_now()
+        if now-phosphor_tick_at37>2 or now<phosphor_tick_at37 then
+            phosphor_tick37={};phosphor_tick_at37=now
+        end
+        local key=tostring(breed.name)..'|'..tostring(armor)
+        local tick=phosphor_tick37[key]
+        if tick==nil then
+            local ok,profiles=pcall(require,'scripts/settings/damage/damage_profile_templates')
+            local dp=ok and type(profiles)=='table' and profiles.phosphor_burning
+            if type(dp)~='table' then return nil,burning end
+            local value=_estimate_noncrit_damage(player_unit,target_unit,breed,
+                {hit_zone='torso',native_nil_zone28=true,armor_type=armor,damage_profile=dp},
+                {template_name='phosphor_pistol_p1_m1',attack_type='buff',damage_action_name='phosphor_burn_dev37',
+                    damage_action={power_level=500,damage_type='burning'}})
+            tick=(type(value)=='number' and value>0 and value<math.huge) and value or false
+            phosphor_tick37[key]=tick
+        end
+        return tick or nil,burning
+    end
+
     -- Explicit forecast API: prospective charge is never written into the live
     -- aim-point damage cache or reported as observed native charge/contact.
     function _staff_damage_forecast28(player_unit,target_unit,wt,action_name,fraction,d)

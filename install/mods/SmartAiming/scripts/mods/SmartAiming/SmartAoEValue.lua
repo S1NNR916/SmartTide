@@ -72,10 +72,23 @@ local function native_profile(wp)
             end
             if not width then return nil end
         end
-        -- Phosphor effect evaluation belongs to DEV37. Transport its actual
-        -- geometry, but never award guessed splash or a new autonomous shot.
+        -- DEV37: Phosphor M1 inherent backblast. Only the exact selected
+        -- template with a once-only on-minion-hit explosion whose profile has
+        -- zero attack and applies phosphor_burn is valued, as control plus one
+        -- conditional burn interval; never as splash damage. Otherwise deferred.
+        local backblast
+        if phosphor and impact.explode_on_minion_hit==true and impact.explode_once==true then
+            local ex=impact.explosion_template
+            local r=type(ex)=='table' and tonumber(ex.radius)
+            local edp=type(ex)=='table' and ex.damage_profile
+            local pd=type(edp)=='table' and edp.power_distribution
+            if finite(r) and r>0 and r<=3 and ex.on_hit_buff_template_name=='phosphor_burn'
+                and type(pd)=='table' and pd.attack==0 then
+                backblast={template=ex,radius=r,buff='phosphor_burn'}
+            end
+        end
         return {kind=plasma and 'plasma-conditional' or 'line',native_contacts29=true,
-            effect_deferred29=phosphor,reach=scan.range,width=width,
+            effect_deferred29=phosphor and not backblast,backblast37=backblast,reach=scan.range,width=width,
             depth=type(pen)=='table' and pen.depth or nil,
             native_target_index_step=type(pen)=='table' and pen.target_index_increase or nil,
             minimum=2,limit=8,configuration=cfg,
@@ -285,6 +298,7 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
 end
 -- Current contact rows are supplied by the existing ray owner within the
 -- shared optional deadline. They are never stored in the reusable scratch arena.
+local XYZ37={}
 local function choose_contacts29(items,original,profile,stop,query)
     if type(stop)~='function' or type(query)~='function' or profile.effect_deferred29 then return nil end
     local allowed={}
@@ -303,6 +317,8 @@ local function choose_contacts29(items,original,profile,stop,query)
         local first=witness.rows[1]
         if first.unit~=item.unit or first.zone~=item.anchor.hit_zone then return nil end
         local value,count,damage,kills=0,0,0,0
+        local bb=not primary_only and profile.backblast37 or nil
+        local dealt=bb and {} or nil
         for i,r in ipairs(witness.rows) do
             if stop() then return nil end
             if primary_only and i>1 then break end
@@ -316,8 +332,48 @@ local function choose_contacts29(items,original,profile,stop,query)
             damage=damage+benefit;count=count+1
             local k=r.damage>=hp*1.05 and fraction*.92 or 0
             kills=kills+k;value=value+k*100+benefit*9+w*fraction
+            if dealt then dealt[r.unit]=r.damage end
         end
         if count==0 then return nil end
+        -- DEV37: one native backblast at the first-hit point (explode_once).
+        -- Neighbors inside its radius get the zero-attack impact (control) and,
+        -- like the direct target (on-equip phosphor_burn_on_ranged, 1 stack),
+        -- one conditional burn interval when not already burning. The burn is
+        -- half-confidence and never a direct hit, receipt or full 20 s DoT.
+        local effect37=0
+        if bb then
+            local blast
+            local geo=type(witness.effect_geometry)=='table' and witness.effect_geometry or nil
+            for _,e in ipairs(geo or {}) do
+                if type(e)=='table' and e.kind=='impact-conditioned' and e.template==bb.template
+                    and e.unit==first.unit then blast=e;break end
+            end
+            if blast and finite(blast.x) and finite(blast.y) and finite(blast.z) then
+                local r2=bb.radius*bb.radius
+                for i=1,limit do
+                    if stop() then return nil end
+                    local target=allowed[items[i].unit]
+                    local hp=target and target.health
+                    local p=target and finite(hp) and hp>0 and M.xyz(target.position,XYZ37)
+                    local inside=p and ((p.x-blast.x)^2+(p.y-blast.y)^2+(p.z-blast.z)^2)<=r2
+                    local direct=target and dealt[target.unit]
+                    if inside or (direct and target.unit==first.unit) then
+                        local left=hp-(direct or 0)
+                        if left>0 then
+                            local w=weight(target)
+                            local tick=tonumber(target.burn_tick37)
+                            local burn=target.burning37~=true and finite(tick) and tick>0 and tick or 0
+                            local benefit=min(left,burn)/hp*w*.5
+                            local k=burn>0 and burn>=left*1.05 and .46 or 0
+                            kills=kills+k;damage=damage+benefit
+                            value=value+k*100+benefit*9+(direct and 0 or w*.25)
+                            if not direct then count=count+1;effect37=effect37+1 end
+                        end
+                    end
+                end
+            end
+        end
+        witness.backblast37=effect37
         return value,count,damage,kills,witness
     end
     -- Compare ordinary current best on its actual ray, including any
@@ -342,6 +398,7 @@ local function choose_contacts29(items,original,profile,stop,query)
         geometry_source=profile.evidence,native_collision='CURRENT_SELECTED_QUERY',
         server_damage='NOT_OBSERVED',confirmed_kills='NOT_OBSERVED',
         penetration_confidence=bw.exit_status,armor_abort='NATIVE_READ_ONLY_GUARDS',
+        conditional_effect_targets37=bw.backblast37,
         baseline_coverage=bc,selected_action=bw.action}
 end
 function M.choose(items,original,origin,profile,original_only,stop18,query29)

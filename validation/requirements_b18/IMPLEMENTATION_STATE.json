@@ -1742,7 +1742,14 @@
     },
     "R03-PHOSPHOR-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_37",
+        "done": "Checklist 1-3 in source: SmartAoEValue.native_profile adds backblast37 only for the exact selected Phosphor hitscan whose impact has explode_on_minion_hit, explode_once and an explosion template with radius <= 3, on_hit_buff_template_name phosphor_burn and a zero-attack profile (effect_deferred29 stays for anything else); choose_contacts29 keeps the direct row value from the existing native contact forecast, then uses its impact-conditioned effect at the first-hit point: admitted neighbors (not forbidden/urgent) inside the native radius get control credit and, with the direct target (on-equip phosphor_burn_on_ranged, 1 stack), one conditional burn interval at half confidence when not already burning; _phosphor_tick37 prices that interval natively (phosphor_burning, power 500, burning, buff attack type, nil zone; per breed/armor, 2 s memo) and reads phosphor_burn presence by has_buff_using_buff_template; TargetEvaluation samples it inside the existing damage budget; existing dot guard, first-surface gate, reload and manual control unchanged; no new hook, ray or writer.",
+        "remaining": "Rending (phosphor_rending_debuff +15 percent, 20 s) and the remaining burn duration are not priced; explosion broadphase radius and cover not modeled (neighbor center within radius only); live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "R03-PLASMA-PLAN": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2463,9 +2470,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_36",
-    "unit": "R02-FLAME-VALUE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION and DEV_36 R02-FLAME-VALUE source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_37 R03-PHOSPHOR-VALUE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_37",
+    "unit": "R03-PHOSPHOR-VALUE",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE and DEV_37 R03-PHOSPHOR-VALUE source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_38 R03-PLASMA-PLAN. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

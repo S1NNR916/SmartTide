@@ -1898,6 +1898,11 @@ return function(shared)
                             value>0 and value<math.huge then
                             entry.damage_estimate=value
                         end
+                        -- DEV37: Phosphor backblast inputs (scalar tick, burning flag).
+                        if aoe_profile.backblast37 then
+                            local okb,tick,burning=pcall(_phosphor_tick37,player_unit,entry.unit)
+                            if okb then entry.burn_tick37=tick;entry.burning37=burning end
+                        end
                     end
                 end
             end
