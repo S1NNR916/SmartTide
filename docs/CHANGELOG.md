@@ -1,3 +1,12 @@
+# offline-142 - R11 8 (część 3): presja w hordzie, kontra online, sprint bez bezużytecznego uniku
+
+- proximity_horde (25 odrzuceń): realne ataki online mają teraz czas z animacji (`anim-event-r11`), więc filtr dostaje tylko czyste impulsy heurystyczne. Impuls nadal nie zużywa uniku, gdy działa żywy blok na czas. Pod realną presją (trafienie w ostatniej sekundzie przy 2+ wrogach melee albo HP <= 0,30) i bez gotowego bloku unik jest dozwolony (`horde_pressure_dodge`).
+- Kontry: `counter-attack=0` i `melee-push=0` wynikają z ustawień. Jednorazowa migracja HOTFIX75 ustawiła `defense_counter_while_blocking=false` i `defense_auto_horde_push=false`, a log nie ma linii `MELEE COUNTER PROFILE`. Ustawień nie zmieniam (decyzja użytkownika).
+- Kod kontry: wymagał pewności „exact”, której online nigdy nie ma. Teraz akceptuje atak z replikowanej animacji (`anim-event-r11`). Follow-up kontry trzyma LPM od naciśnięcia push przez cały element czasu trwania. Osiągalność jest oceniana raz, przy wejściu w push, bez przełączania co klatkę (to natywnie przerywało push_follow_up).
+- Powalenia 05:31:14, 05:31:53 i 05:32:14: ataki zwykłych wrogów były online niewidoczne albo miały tylko czas heurystyczny. Pokrywa to część 1 (start ataku z animacji, natywny czas obrażeń).
+- Świadomy sprint: natywne `Dodge.check` zwraca false podczas sprintu, więc żądanie uniku tylko wygasało. Gałąź sprintu prosi o unik tylko wtedy, gdy natywny sprint nie trwa (`sprint_dodge_native_impossible_r11`).
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 8: Hound (natywny skok z animacji, push bez stożka), push_follow_up z trzymaniem LPM; R13
 
 - Hound (log 05:31:06.562): blok na heurystycznym tti, wygasły dodge, powalenie. Klient online odczytuje teraz start skoku z `rpc_minion_anim_event` (`attack_leap_start` 0,667 s / `attack_leap_short` 0,8 s z żywych ustawień akcji). Obrona dostaje przewidywane tti: pozostały start + (dystans - 0,8 - 12 x pozostały start) / 21 (`anim-event-r11-hound-leap`), a nie heurystykę.

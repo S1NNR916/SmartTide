@@ -1020,11 +1020,11 @@ parts[2] = function(shared)
             tonumber(st.guard_release_threat_return) or 0, tonumber(st.guard_release_native_stale) or 0,
             tonumber(st.guard_release_scan_lost) or 0,tostring(mod._sd_block_cancel146 or "-")
         )
-        mod:info("SMARTDEFENSE ANIM_ATTACK_R11 [%s] events=%d interrupted=%d threats=%d dormant_suppressed_r10=%d hound_leaps=%d hound_leap_ended=%d source=anim_db+live_breed_actions",
+        mod:info("SMARTDEFENSE ANIM_ATTACK_R11 [%s] events=%d interrupted=%d threats=%d dormant_suppressed_r10=%d hound_leaps=%d hound_leap_ended=%d horde_pressure_dodge=%d source=anim_db+live_breed_actions",
             tostring(reason or "mission-exit"),tonumber(st.anim_attack_events_r11) or 0,
             tonumber(st.anim_attack_interrupted_r11) or 0,tonumber(st.anim_attack_threats_r11) or 0,
             tonumber(st.dormant_defense_suppressed_r10) or 0,tonumber(st.hound_leap_events_r11) or 0,
-            tonumber(st.hound_leap_ended_r11) or 0)
+            tonumber(st.hound_leap_ended_r11) or 0,tonumber(st.horde_dodge_pressure_r11) or 0)
         mod:info("SMARTPUSH_BRANCH27 [%s] ranged_push_req=%d inner=%d outer=%d weak=%d stamina_unknown=%d sweep_route=%d effect=UNKNOWN",
             tostring(reason or "mission-exit"),tonumber(st.ranged_push_requests) or 0,
             tonumber(st.ranged_push_branch27_inner) or 0,tonumber(st.ranged_push_branch27_outer) or 0,
@@ -3944,8 +3944,25 @@ parts[6] = function(shared)
             and impact.t<=now and now-impact.t<=CFG.HORDE_DODGE_TTI and impact.attacker==rec.unit
             and (mod._summary.melee_count or 0)>=2 and impact.t>(mod._dodge_request_t or -100)
         if proximity_horde and not under_fire and reload_override <= CFG.HORDE_DODGE_TTI then
-            mod._sd_bump("horde_dodge_suppressed")
-            return mod._sd_dodge_no_request26(rec,'proximity_horde','reject-proximity-horde-dodge26',now,true)
+            -- R11 8: the heuristic pulse never spends dodge while a live block can still answer it.
+            -- Under real pressure (a hit in the last second with 2+ melee, or health <= 0.30) and
+            -- with no ready, timely block, the dodge is the remaining legal reaction.
+            local pressed_r11=impact and impact.owner==ctx.unit and impact.epoch==mod._intent_epoch
+                and impact.t<=now and now-impact.t<=1.0 and (mod._summary.melee_count or 0)>=2 or false
+            if not pressed_r11 and ScriptUnit then
+                local okh,he=pcall(ScriptUnit.has_extension,ctx.unit,'health_system')
+                if okh and he and type(he.current_health_percent)=='function' then
+                    local ok,hp=pcall(he.current_health_percent,he)
+                    pressed_r11=ok and type(hp)=='number' and hp<=0.30 or false
+                end
+            end
+            local ws_r11=pressed_r11 and _weapon_state(ctx) or nil
+            local guard_r11=ws_r11 and ws_r11.melee and _can_block_threat(ctx,ws_r11,rec)
+            if not pressed_r11 or guard_r11 then
+                mod._sd_bump("horde_dodge_suppressed")
+                return mod._sd_dodge_no_request26(rec,'proximity_horde','reject-proximity-horde-dodge26',now,true)
+            end
+            mod._sd_bump("horde_dodge_pressure_r11")
         end
 
         local ds = _dodge_state(ctx)
@@ -4593,9 +4610,13 @@ parts[12] = function(shared)
         -- HOTFIX70: do not manufacture a push-attack from a stale smart block
         -- or an ordinary proximity-only horde heuristic. Reserve these inputs
         -- for a CURRENT, targeted, geometrically intersecting real attack.
+        -- R11 8: online clients have no minion behavior tree, so "exact" never exists there.
+        -- A replicated attack animation with the native damage time is the same attack proof;
+        -- the counter starts from an active block and the native push keeps block_duration.
+        local anim_r11=rec and rec.timing_source=="anim-event-r11"
         if source=="smart" and (not rec or rec.committed~=true
             or rec.target_me~=true or rec.intersects~=true
-            or rec.timing_confidence~="exact" or rec.safety_veto_proven~=true) then
+            or not (anim_r11 or rec.timing_confidence=="exact" and rec.safety_veto_proven==true)) then
             return nil
         end
         if not rec or not _melee_counter_safe(ctx, ws, rec, profile, t, false) then return nil end

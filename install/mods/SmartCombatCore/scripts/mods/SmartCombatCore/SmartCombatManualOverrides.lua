@@ -1268,7 +1268,10 @@ return function(shared)
                         if source == "smart" and lookup.action_two_hold then
                             _cache_set(input_cache, lookup, "action_two_hold", index, true)
                         end
+                        -- R11 8: native push_follow_up is a duration element from the push input;
+                        -- one frame without LMB ends it. Decide once at push entry, then hold.
                         local reachable = mod._sms.follow_reachable(ws, follow_action, now)
+                        mod._auto_push_follow_hold_r11 = reachable == true
                         if lookup.action_one_hold then
                             _cache_set(input_cache, lookup, "action_one_hold", index, reachable == true)
                         end
@@ -1286,7 +1289,8 @@ return function(shared)
                                 _cache_set(input_cache, lookup, "action_two_hold", index, true)
                             end
                             if lookup.action_one_hold then
-                                _cache_set(input_cache, lookup, "action_one_hold", index, source == "manual")
+                                _cache_set(input_cache, lookup, "action_one_hold", index,
+                                    source == "manual" or mode == "push_attack")
                             end
                             return
                         end
@@ -1306,11 +1310,11 @@ return function(shared)
                         if source == "smart" and lookup.action_two_hold then
                             _cache_set(input_cache, lookup, "action_two_hold", index, true)
                         end
-                        local reachable = mod._sms.follow_reachable(ws, follow_action, now)
+                        local hold = mod._auto_push_follow_hold_r11 == true
                         if lookup.action_one_hold then
-                            _cache_set(input_cache, lookup, "action_one_hold", index, reachable == true)
+                            _cache_set(input_cache, lookup, "action_one_hold", index, hold)
                         end
-                        if not reachable then mod._sd_bump("melee_counter_follow_wait_retarget") end
+                        if not hold then mod._sd_bump("melee_counter_follow_wait_retarget") end
                         return
                     else
                         _clear_auto_push()

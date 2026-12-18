@@ -371,8 +371,18 @@ return function(shared)
 
         if mod.physical_sprint17 and mod.physical_sprint17(ctx.unit,t)
             and not (crossing and eta17 and eta17<=_dodge_tti_limit(crossing)) and not (top and (top.hard_disabler or top.dodge_only or top.family=="burster" or top.family=="sniper")) then
+            -- R11 8: native Dodge.check fails while sprinting (the sprinting state has no dodge
+            -- transition); such a request only expires. Dodge only when sprint is not native.
             if top and top.committed and top.intersects and top.target_me and top_tti and top_tti<=_dodge_tti_limit(top)
-                and not top.is_horde then _request_dodge(ctx,top) end
+                and not top.is_horde then
+                local ude=_unit_data and _unit_data(ctx.unit)
+                local sprint=ude and ude:read_component('sprint_character_state')
+                if sprint and not sprint.is_sprinting and not sprint.is_sprint_jumping then
+                    _request_dodge(ctx,top)
+                else
+                    mod._sd_bump("sprint_dodge_native_impossible_r11")
+                end
+            end
             return
         end
         if not top or not top.committed then

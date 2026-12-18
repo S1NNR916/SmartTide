@@ -15,7 +15,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg). Done in source.
 6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).
 7. Autonomous 360 group fight, no minimum distance (R11 7).
-8. Offense-defense cooperation (R11 8): 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint. Done in source: online attack start from the replicated animation event, hound leap native tti and cone-free push, push_follow_up LMB hold.
+8. Offense-defense cooperation (R11 8): done in source (online attack start from animation, hound leap tti and cone-free push, push_follow_up hold, proximity_horde pressure dodge, online counter admission, no dodge while natively sprinting); live log pending. Counter and horde push are off by user settings (HOTFIX75 migration).
 R13: guides are input only; every rule is decided by native source data for the best result (R12 3 rules re-checked against native numbers).
 
 R12 (amendment, `ACTIVE_REQUIREMENTS.md` section R12), merged into this order:
