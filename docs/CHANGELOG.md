@@ -1,3 +1,14 @@
+# offline-142 - R15: unik przerywa sprint mimo trzymanego klawisza, blokada ruchu w stronę disablera
+
+- Polecenie użytkownika zapisane dosłownie (`ACTIVE_REQUIREMENTS.md`, R15).
+- Natywnie: `Dodge.check` zwraca false podczas sprintu, a w stanie walking `Sprint.check` działa przed `Dodge.check`. Jedna klatka wejścia sprintu równego false daje `wanted_y=0`, czyli przejście sprinting -> walking.
+- Zapis uniku w Core maskuje sprint także przy trzymanym klawiszu (wcześniej tylko bez niego) i maskuje sprint w klatce uniku. Trzymany W to natywne weto uniku do przodu, więc unik dostaje wymuszony kierunek w bok lub w tył (`write_force_r15`). Po uniku trzymany klawisz sprintu (tryb hold) wznawia sprint natywnie. Przełącznik wyłączony przez unik jest włączany z powrotem.
+- Wymuszony kierunek uniku obowiązuje przy trzymanym sprincie oraz przy disablerach i zagrożeniach obszarowych. Wcześniejsza intencja dla mutanta i trappera była blokowana przez `manual-synthetic-conflict`.
+- Ruch w stronę aktywnego hounda, mutanta lub trappera: gdy celuje w gracza albo przecina jego tor z tti <= 1,5 s, składowa ruchu w jego stronę jest usuwana w każdej klatce. Ruch w bok i w tył zostaje.
+- Gałąź sprintu w arbitrażu znowu zleca unik (zmiana z R11 8 cofnięta, bo zapis uniku sam wychodzi ze sprintu).
+- Liczniki: `dodge_sprint_exit_held_r15`, `dodge_force_axes_r15`, `dodge_axes_forced_r15`, `disabler_move_block_r15`, `sprint_toggle_restored_r15`.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R14: kontra z bloku i automatyczny push na hordę włączone
 
 - Polecenie użytkownika „Włącz oba” zapisane dosłownie (`ACTIVE_REQUIREMENTS.md`, R14).

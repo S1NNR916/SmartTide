@@ -4185,9 +4185,16 @@ parts[6] = function(shared)
                 end
             end
         end
+        -- R15 (user command): a held sprint key must not block a needed dodge, and a planned
+        -- escape from a disabler or radial threat overrides held movement for the dodge frame.
+        local force_r15 = planned_axes~=nil and mod._dodge_force_move==true and (rec.hard_disabler==true
+            or rec.family=="burster" or rec.family=="shield_blast97" or rec.family=="torment_nova"
+            or rec.family=="mutant" or rec.family=="trapper"
+            or (mod.physical_sprint17 and mod.physical_sprint17(ctx.unit,now))) or false
+        local axes_r15 = force_r15 and {x=0,y=0,held14609=false} or manual_axes
         local allowed140, reason140=false,'adapter-unavailable'
         if adapter140 and type(adapter140.preflight)=='function' then
-            allowed140,reason140=adapter140.preflight(manual_axes,planned_axes)
+            allowed140,reason140=adapter140.preflight(axes_r15,planned_axes)
         end
         if allowed140 ~= true then
             mod._dodge_move_override = nil
@@ -4197,7 +4204,7 @@ parts[6] = function(shared)
             local bucket=mod._sd_dodge_reason58(reason140)
             return mod._sd_dodge_no_request26(rec,bucket,'reject-elite140-'..tostring(reason140),now,true)
         end
-        local safe57,why57=mod._sd_dodge_commit_geometry57(ctx,manual_axes,planned_axes)
+        local safe57,why57=mod._sd_dodge_commit_geometry57(ctx,axes_r15,planned_axes)
         if not safe57 then
             mod._dodge_move_override,mod._dodge_force_move=nil,false
             mod._dodge_move_until=0
@@ -4208,6 +4215,8 @@ parts[6] = function(shared)
             or rec.family == "sniper" or rec.family == "shield_blast97"
         mod._dodge_request = true
         mod._dodge_request_t = now
+        mod._dodge_force_r15 = force_r15
+        if force_r15 then mod._sd_bump("dodge_force_axes_r15") end
         local clock=mod.smart_time
         local attack=reservation_identity139(rec)
         mod._sd_dodge_sequence18=(mod._sd_dodge_sequence18 or 0)+1

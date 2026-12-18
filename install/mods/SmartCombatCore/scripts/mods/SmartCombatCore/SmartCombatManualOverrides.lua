@@ -6,6 +6,70 @@ return function(shared)
     mod._sd_dodge_axes138 = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes")
     assert(type(mod._sd_dodge_axes138) == "table" and
         type(mod._sd_dodge_axes138.apply_if_neutral) == "function", "HOTFIX138 dodge axis adapter")
+    -- R15 (user command): moving into an active disabler (hound leap, mutant charge,
+    -- trapper net) is blocked briefly. Only the movement component toward the attacker is
+    -- removed for this fixed frame; lateral/back movement and the dodge keep their owners.
+    function mod._sd_disabler_move_block_r15(ctx,input_cache,lookup,index,now,network_types)
+        local rec=mod._summary and mod._summary.hard
+        if not rec or not rec.unit or mod._dodge_request or rec.hard_disabler~=true then return false end
+        local family=rec.family
+        if family~='hound' and family~='mutant' and family~='trapper' then return false end
+        if HEALTH_ALIVE and HEALTH_ALIVE[rec.unit]==false then return false end
+        if rec.target_me~=true and rec.intersects~=true then return false end
+        if rec.committed~=true and rec.preemptive~=true and not rec.hound_leap_r11 then return false end
+        local seen=tonumber(rec.last_seen_t)
+        if not seen or now-seen<0 or now-seen>0.25 then return false end
+        local left=type(_remaining_defense_tti14617)=='function' and _remaining_defense_tti14617(rec,now)
+            or tonumber(rec.tti)
+        if not left or left<=0 or left>1.5 then return false end
+        local axes=mod._sd_dodge_axes138
+        if type(axes.write_force_r15)~='function' or type(_camera_basis)~='function' then return false end
+        local current=axes.read(input_cache,lookup,index)
+        if not current then return false end
+        local mx,my=tonumber(current.x) or 0,tonumber(current.y) or 0
+        if math.abs(mx)+math.abs(my)<0.05 then return false end
+        local f,r=_camera_basis(ctx)
+        local ppos,epos=_unit_position(ctx.unit),_unit_position(rec.unit)
+        if not f or not r or not ppos or not epos then return false end
+        local to=_safe_normalize(_horizontal(epos-ppos))
+        if not to then return false end
+        local lx,ly=Vector3.dot(to,r),Vector3.dot(to,f)
+        local c=mx*lx+my*ly
+        if c<=0.15 then return false end
+        local nx,ny=mx-c*lx,my-c*ly
+        if not axes.write_force_r15(input_cache,lookup,index,nx,ny,network_types) then return false end
+        mod._disabler_block_r15_t=now
+        -- A sprint toggle stopped by the block is switched back on afterwards.
+        local ude=_unit_data(ctx.unit)
+        local sprint=ude and ude:read_component('sprint_character_state')
+        if sprint and sprint.is_sprinting==true and ny<=0
+            and _cache_get(input_cache,lookup,'hold_to_sprint',index)==false then
+            mod._sprint_restore_r15={at=now,until_t=now+2.0}
+        end
+        mod._sd_bump('disabler_move_block_r15')
+        return true
+    end
+    -- R15: a sprint toggle switched off by a dodge or a disabler block is switched back on
+    -- once that has ended. Hold-to-sprint resumes natively while the key stays held.
+    function mod._sd_sprint_restore_r15(ctx,input_cache,lookup,index,now)
+        local r=mod._sprint_restore_r15
+        if not r then return end
+        if now>r.until_t or not lookup.sprint
+            or _cache_get(input_cache,lookup,'hold_to_sprint',index)~=false
+            or _cache_get(input_cache,lookup,'sprint',index)==true then
+            mod._sprint_restore_r15=nil;return
+        end
+        if mod._dodge_request or now-r.at<0.12
+            or now-(mod._disabler_block_r15_t or -100)<0.15 then return end
+        local ude=_unit_data(ctx.unit)
+        local state=ude and ude:read_component('character_state')
+        local sprint=ude and ude:read_component('sprint_character_state')
+        if not state or not sprint then return end
+        if sprint.is_sprinting==true or sprint.is_sprint_jumping==true then mod._sprint_restore_r15=nil;return end
+        if state.state_name~='walking' then return end
+        if _cache_set(input_cache,lookup,'sprint',index,true) then mod._sd_bump('sprint_toggle_restored_r15') end
+        mod._sprint_restore_r15=nil
+    end
     -- R11 5: a held sprint key is reported separately (second return). It is
     -- not a hard override of the melee trigger: the trigger's existing sprint
     -- preflight attacks only a verified target inside the selected native
@@ -666,6 +730,8 @@ return function(shared)
             mod._move_input, mod._move_input_t = nil, -100
         end
         _scan(now, false)
+        mod._sd_sprint_restore_r15(ctx,input_cache,lookup,index,now)
+        mod._sd_disabler_move_block_r15(ctx,input_cache,lookup,index,now,self._pack_unpack_action_to_network_type_index)
         local ws = _weapon_state(ctx)
         if not ws or ws.slot==nil or ws.slot=='none' then
             gauntlet_receipt50.retire_if_stale(ctx,nil)
@@ -1963,8 +2029,13 @@ return function(shared)
                 local axes=mod._sd_dodge_axes138
                 local planned=mod._dodge_move_override
                 local current=axes.read(input_cache,lookup,index)
-                local allowed,why=axes.preflight(current,planned)
-                if allowed and mod._dodge_manual_axes14615 then
+                -- R15: a forced escape (held sprint, disabler or radial threat) replaces held
+                -- movement for the dodge frame; it is checked as if the axes were neutral.
+                local force_r15=planned~=nil and mod._dodge_force_r15==true and mod._dodge_force_move==true
+                    and type(axes.write_force_r15)=='function'
+                local checked_r15=force_r15 and {x=0,y=0,held14609=false} or current
+                local allowed,why=axes.preflight(checked_r15,planned)
+                if allowed and mod._dodge_manual_axes14615 and not force_r15 then
                     allowed=axes.same_manual_direction14615(mod._dodge_manual_axes14615,current)
                     if not allowed then why='manual-direction-changed' end
                 end
@@ -1976,15 +2047,21 @@ return function(shared)
                 local sprint=sprint_ude and sprint_ude:read_component('sprint_character_state')
                 if not sprint then mod._sd_dodge_terrain_veto57(now,'native-unknown-sprint');return end
                 if sprint.is_sprinting==true or sprint.is_sprint_jumping==true then
-                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,current,planned,'preflight')
+                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,checked_r15,planned,'preflight')
                     if not safe then mod._sd_dodge_terrain_veto57(now,reason);return end
                     local hold=_cache_get(input_cache,lookup,'hold_to_sprint',index)
-                    if not sprint17 and sprint.is_sprint_jumping~=true and not mod._slide_request then
+                    -- R15: a held sprint key no longer blocks the exit. Native sprinting has
+                    -- no dodge transition; one masked frame gives wanted_y=0 -> walking. With
+                    -- hold-to-sprint the held key resumes sprint natively after the dodge;
+                    -- a toggle we switched off is switched back on (_sd_sprint_restore_r15).
+                    if sprint.is_sprint_jumping~=true and not mod._slide_request then
                         if hold==true then
                             if lookup.sprinting then _cache_set(input_cache,lookup,'sprinting',index,false) end
+                            if sprint17 then mod._sd_bump('dodge_sprint_exit_held_r15') end
                         elseif hold==false and mod._dodge_sprint_toggle135~=mod._dodge_request_t then
                             if lookup.sprint and _cache_set(input_cache,lookup,'sprint',index,true) then
                                 mod._dodge_sprint_toggle135=mod._dodge_request_t
+                                mod._sprint_restore_r15={at=now,until_t=now+1.5,request_t=mod._dodge_request_t}
                             end
                         end
                     end
@@ -1996,11 +2073,13 @@ return function(shared)
                 end
                 if now>=(mod._dodge_emergency_release_until96 or -100) and _dodge_edge_active(now) then
                     local prepared
-                    if planned then
+                    if planned and force_r15 then
+                        prepared={force_r15=true,direction={x=tonumber(planned.x) or 0,y=tonumber(planned.y) or 0}}
+                    elseif planned then
                         prepared,why=axes.prepare_if_neutral(input_cache,lookup,index,planned,self._pack_unpack_action_to_network_type_index)
                         if not prepared then mod._sd_dodge_terrain_veto57(now,why);return end
                     end
-                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,current,prepared and prepared.direction or nil,'commit')
+                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,checked_r15,prepared and prepared.direction or nil,'commit')
                     if not safe then mod._sd_dodge_terrain_veto57(now,reason);return end
                     if not _dodge_edge_active(_now()) or not mod._sd_dodge_request_current18(ctx) then
                         mod._sd_dodge_terrain_veto57(now,'deadline-at-commit');return
@@ -2017,14 +2096,21 @@ return function(shared)
                         mod._sd_dodge_terrain_veto57(now,'native-unknown-dodge-cache');return
                     end
                     if prepared then
-                        local committed,err=axes.commit_prepared(input_cache,lookup,index,prepared)
+                        local committed,err
+                        if prepared.force_r15 then
+                            committed,err=axes.write_force_r15(input_cache,lookup,index,prepared.direction.x,
+                                prepared.direction.y,self._pack_unpack_action_to_network_type_index)
+                            if committed then mod._sd_bump('dodge_axes_forced_r15') end
+                        else
+                            committed,err=axes.commit_prepared(input_cache,lookup,index,prepared)
+                        end
                         if not committed then
                             _cache_set(input_cache,lookup,'dodge',index,false)
                             mod._sd_dodge_terrain_veto57(now,err);return
                         end
                         mod._sd_bump('dodge_axes_committed138')
                     end
-                    if not sprint17 and not mod._slide_request then
+                    if not mod._slide_request then
                         for _,key in ipairs({'sprint','sprinting','sprint_pressed'}) do
                             if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
                         end

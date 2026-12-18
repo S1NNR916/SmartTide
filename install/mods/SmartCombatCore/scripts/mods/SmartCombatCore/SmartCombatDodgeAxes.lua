@@ -172,4 +172,39 @@ function M.apply_if_neutral(cache,lookup,index,direction,network_types)
     if not prepared then return false,why end
     return M.commit_prepared(cache,lookup,index,prepared)
 end
+-- R15 (user command): held sprint/movement must not block a needed dodge, and movement
+-- into an active disabler is blocked briefly. Only the existing Core fixed-frame owner
+-- calls this, for one frame at a time; physical input returns on the next frame.
+function M.write_force_r15(cache, lookup, index, x, y, network_types)
+    local s = slots(cache, lookup, index)
+    if not s then return false, "native-axes-unavailable" end
+    x, y = tonumber(x), tonumber(y)
+    if not x or not y or x ~= x or y ~= y or math.abs(x) > 1.5 or math.abs(y) > 1.5 then
+        return false, "invalid-direction"
+    end
+    local magnitude = math.sqrt(x*x + y*y)
+    if magnitude > 1 then x, y = x / magnitude, y / magnitude end
+    local values = { y > 0 and y or 0, y < 0 and -y or 0,
+        x < 0 and -x or 0, x > 0 and x or 0 }
+    if network_types ~= nil then
+        local network = rawget(_G, "Network")
+        if type(network_types) ~= "table" or not network
+            or type(network.pack_unpack) ~= "function" then
+            return false, "native-pack-unavailable"
+        end
+        for i = 1, 4 do
+            local native_idx = network_types[names[i]]
+            if not native_idx then return false, "native-pack-type-unavailable" end
+            local ok, packed = pcall(network.pack_unpack, native_idx, values[i])
+            if not ok or type(packed) ~= "number" or packed ~= packed
+                or packed == math.huge or packed == -math.huge
+                or packed < 0 or packed > 1 then
+                return false, "native-pack-failed"
+            end
+            values[i] = packed
+        end
+    end
+    for i = 1, 4 do s[i][index] = values[i] end
+    return true, "native-axes-forced", values[4] - values[3], values[1] - values[2]
+end
 return M
