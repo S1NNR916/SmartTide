@@ -186,6 +186,14 @@
           "receipt": "Sweep receipt names contact, damage window, terminal and clip debit; Gauntlet receipt names contacts, scheduled conditional explosion and debit. Neither certifies damage.",
           "log": "SMARTCONTACT_HOLD27 per mission",
           "acceptance": "NOT_ATTEMPTED; needs a live log with held Autogun P3 bash or Gauntlet special"
+        },
+        "gauntlet_blast27": {
+          "ordinal": 1,
+          "state": "PARTIAL_SOURCE",
+          "implemented": "Gauntlet ordinary-vs-contact comparison now prices the native conditional close blast of action_execute_special: the melee_explosive contact explodes only when its sweep aborts on the hit with ammunition in the clip (ActionMeleeExplosive._process_hit), explosion_delay later at the first-person look position plus the rotated explosion_offset. Credited only when the target's center-mass node lies inside the template min_close_radius of that point (native WeaponSystem close-hit test, breed.explosion_radius subtracted), estimated with the native close_damage_profile / close_damage_type, static_power_level, charge 1, no dropoff, torso zone and explosion armor (SmartMelee estimate_action_damage gauntlet_explosion27), at half weight like the SmartAiming conditional close effect. A blast-dependent completion lands explosion_delay after the contact. Far (falloff) blast, cover raycast and other units stay unpriced.",
+          "log": "SMARTCONTACT_BLAST27 per mission (gauntlet offers / blast-priced offers)",
+          "remaining": "Far-radius falloff value, broader reachable contexts, per-mark integration and external acceptance.",
+          "external_acceptance": "NOT_ATTEMPTED"
         }
       },
       "preparatory_source": {

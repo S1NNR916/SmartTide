@@ -1,3 +1,10 @@
+# offline-142 - DEV27 R01-CONTACT pozycja 1: wybuch uderzenia specjalnego Gauntleta w porównaniu
+
+- Porównanie "zwykły pocisk Gauntleta vs uderzenie specjalne" nie wyceniało warunkowego wybuchu uderzenia, więc pięść przegrywała z serią strzałów nawet tam, gdzie natywnie kończy cel szybciej.
+- Kod gry 1.14.3: `action_execute_special` (`melee_explosive`) wybucha tylko, gdy zamach zostaje przerwany na trafionym celu i w magazynku jest amunicja; wybuch następuje 0,3 s później w punkcie 2,25 m przed kamerą. Bliski profil obrażeń działa, gdy środek masy celu jest w promieniu bliskim.
+- Teraz bliski wybuch jest doliczany z wagą 0,5 (ta sama reguła co warunkowy efekt w SmartAiming), tylko przy przerwanym zamachu, amunicji i środku masy celu w minimalnym promieniu (1 m). Obrażenia liczone natywnym profilem `close_special_gauntlet_demolitions` (moc 500, charge 1, pancerz dla eksplozji). Dalszy wybuch, osłony i inne cele nadal bez wyceny.
+- Nowa linia `SMARTCONTACT_BLAST27`. Pozycja 1 pozostaje częściowa. Nic nie jest potwierdzone w grze.
+
 # offline-142 - R9 (audyt całej rodziny Smart), część 3: warunki skilli i okno F/G przy broni dystansowej
 
 - Każde twarde weto w `SmartAbilitiesPolicy.candidate` sprawdzone z kodem gry 1.14.3. Zostały tylko: natywne limity (ładunki, Faith, przedmiot, okno akcji, Peril), realne ryzyko (szarża przy HP <= 25% w grupę, aktywna tarcza bossa), ustawienie użytkownika "Zachowaj ostatni granat / minę poza sytuacją kryzysową" oraz reguły wartości (ostatni ładunek Chordclaw nie na grupę zwykłych wrogów poniżej 6 bez elity - i tak się natywnie odnawia).

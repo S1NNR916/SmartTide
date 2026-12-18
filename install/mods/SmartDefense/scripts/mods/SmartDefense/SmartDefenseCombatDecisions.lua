@@ -916,6 +916,11 @@ parts[2] = function(shared)
             tonumber(st.gauntlet_hold_deferred27) or 0,tonumber(st.gauntlet_cancel_native49) or 0,
             tonumber(st.gauntlet_cancel_observed49) or 0,tonumber(st.gauntlet_handoff_unqualified49) or 0,
             tonumber(st.gauntlet_contact_forced_start49) or 0)
+        -- DEV27 1: Gauntlet offers that needed the half-weight close blast
+        -- (aborting hit, ammunition, center mass in the minimum close radius).
+        mod:info("SMARTCONTACT_BLAST27 [%s] gauntlet_offers=%d blast_priced_offers=%d damage_outcome=UNKNOWN",
+            tostring(reason or "mission-exit"),tonumber(st.gauntlet_contact_offer49) or 0,
+            tonumber(st.gauntlet_blast_offer27) or 0)
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
@@ -2392,6 +2397,32 @@ parts[4] = function(shared)
             ordinary_rounds52=rounds*normal.cost,contact_rounds_upper52=remaining*normal.cost,
             ordinary_ready52=ordinary_ready,contact_ready52=ready,ordinary_hit52=ordinary_hit,contact_hit52=finish}
     end
+    -- DEV27 R01-CONTACT 1: native Gauntlet blast point (first-person look
+    -- position plus the rotated explosion_offset, ActionMeleeExplosive) and
+    -- the native WeaponSystem close-hit test (center-mass node distance minus
+    -- breed.explosion_radius below the close radius). The template's minimum
+    -- close radius is used as the conservative radius. Current pose only.
+    function mod._sd_gauntlet_close_blast27(ctx,unit,breed,action)
+        local ex=type(action)=="table" and action.explosion_template
+        local offset=type(action)=="table" and action.explosion_offset
+        local radius=ex and tonumber(ex.min_close_radius)
+        if not ctx or not unit or not breed or not offset or not radius or radius<=0 then return false end
+        local ok,inside=pcall(function()
+            local own=ScriptUnit.has_extension(ctx.unit,"unit_data_system")
+            local fp=own and own:read_component("first_person")
+            local rotation,look=fp and fp.rotation,fp and fp.position
+            if not rotation or not look then return false end
+            local center=look+Quaternion.rotate(rotation,offset:unbox())
+            local ud=ScriptUnit.has_extension(unit,"unit_data_system")
+            local names=ud and ud.hit_zone_actors and ud:hit_zone_actors("center_mass")
+            local actor=names and names[1] and Unit.actor(unit,names[1])
+            if not actor then return false end
+            local distance=Vector3.distance(center,Unit.world_position(unit,Actor.node(actor)))
+            if type(breed.explosion_radius)=="number" then distance=math.max(distance-breed.explosion_radius,0) end
+            return distance<radius
+        end)
+        return ok and inside==true
+    end
     function mod._sd_contact_offer49(ctx,ws,now,request,timing)
         mod._sd_contact_deferred49=nil
         local direct=ws and direct_contact143(ws,request)
@@ -2514,7 +2545,28 @@ parts[4] = function(shared)
                 or not positive49(contact_scale) then return nil end
             local interval=math.max(shot.total_time,repeat_time)/scale
             local ordinary_hits=math.max(1,math.ceil(hint.target_health/normal.damage))
-            local contact_follow=math.max(0,math.ceil((hint.target_health-contact)/normal.damage))
+            -- DEV27 R01-CONTACT 1: the native melee_explosive contact explodes
+            -- only when its sweep aborts on the hit with ammunition in the clip
+            -- (ActionMeleeExplosive._process_hit), explosion_delay later at the
+            -- look position plus explosion_offset. Price only the close blast
+            -- of such a hit on a target whose center mass is inside the minimum
+            -- close radius, at half weight (the SmartAiming conditional close
+            -- effect rule). Anything else stays unpriced.
+            local abort=mod._sms.sweep_abort23(timing.settings,false,hint.unit,breed,status.hit_zone,dmgctx)
+            if stop() then return nil end
+            local blast=0
+            local blast_state=abort and clip>=ammo_upper and "CONDITIONAL_ABORT_WITH_AMMO" or "UNPRICED_UNKNOWN"
+            if blast_state=="CONDITIONAL_ABORT_WITH_AMMO" and contact<hint.target_health
+                and mod._sd_gauntlet_close_blast27(ctx,hint.unit,breed,timing.settings) then
+                local close=mod._sms.estimate_action_damage(timing.settings,false,dmgctx,
+                    {gauntlet49=true,gauntlet_explosion27=true})
+                if stop() then return nil end
+                if positive49(close) then
+                    blast=math.min(hint.target_health-contact,close)*.5
+                    blast_state="PRICED_CLOSE_HALF_WEIGHT"
+                end
+            end
+            local contact_follow=math.max(0,math.ceil((hint.target_health-contact-blast)/normal.damage))
             -- Compare like-for-like completion and readiness, in the current
             -- clip only. Reload/interrupt behavior is not guessed. Reserve the
             -- full possible native effect debit even when abort is uncertain.
@@ -2533,15 +2585,17 @@ parts[4] = function(shared)
             local contact_hit=contact_start+timing.damage_time
             if contact_follow>0 then
                 contact_hit=contact_start+return_zoom+(contact_follow-1)*interval+shot.spawn_at_time/scale
+            elseif blast>0 and contact<hint.target_health then
+                -- Completion relies on the blast, which lands explosion_delay
+                -- (unscaled native seconds) after the contact.
+                contact_hit=contact_hit+(tonumber(timing.settings.explosion_delay) or 0)
             end
-            -- Unknown conditional effect stays unpriced. Both the same-target
-            -- completion and ordinary-ready window must favor the direct path.
+            -- Both the same-target completion and the ordinary-ready window
+            -- must favor the direct path.
             local gain=math.min(ordinary_ready-contact_ready,ordinary_hit-contact_hit)
             if not positive49(gain) then return nil end
-            local abort=mod._sms.sweep_abort23(timing.settings,false,hint.unit,breed,status.hit_zone,dmgctx)
-            if stop() then return nil end
             return {unit=hint.unit,normal=normal,timing=timing,gain=gain,contact=contact,
-                ordinary=normal.damage,conditional_explosion=abort and clip>=ammo_upper and "CONDITIONAL_ABORT_WITH_AMMO" or "UNPRICED_UNKNOWN",
+                ordinary=normal.damage,conditional_explosion=blast_state,blast_credit27=blast,
                 ammo_cost_upper=ammo_upper,ordinary_rounds52=ordinary_hits*shot.ammunition_usage,
                 contact_rounds_upper52=ammo_upper+contact_follow*shot.ammunition_usage,
                 ordinary_ready52=ordinary_ready,contact_ready52=contact_ready,
@@ -4676,6 +4730,7 @@ parts[14] = function(shared)
         mod._ranged_push_request=true;mod._ranged_push_request_t=now;mod._ranged_push_unit=offer.unit
         mod._sd_bump(offer.normal.direct143 and "sweep_contact_offer143" or "gauntlet_contact_offer49")
         mod._sd_bump("contact_offer_tpl27_"..tostring(ws.template_name or "unknown"))
+        if type(offer.blast_credit27)=="number" and offer.blast_credit27>0 then mod._sd_bump("gauntlet_blast_offer27") end
         return true
     end
 

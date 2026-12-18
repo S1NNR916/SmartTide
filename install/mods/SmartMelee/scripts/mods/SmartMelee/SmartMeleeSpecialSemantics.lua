@@ -1347,6 +1347,36 @@ return function(shared)
             if not ok_a or sticky_armor==nil then return nil end
             armor_type=sticky_armor
         end
+        if opts.gauntlet_explosion27 then
+            -- DEV27 R01-CONTACT 1: one native WeaponSystem close explosion
+            -- hit of the Gauntlet special (close_damage_profile and type,
+            -- static power level, charge 1, no dropoff, center-mass torso).
+            -- The caller owns the abort, ammunition and close-radius tests.
+            local ex=gauntlet49 and action.explosion_template or nil
+            local profile=ex and ex.close_damage_profile
+            local dtype=ex and ex.close_damage_type
+            local power=ex and tonumber(ex.static_power_level)
+            if type(profile)~='table' or not dtype or not power or power<=0 or phase22 then return nil end
+            if ex.boss_power_level_modifier and target_breed.is_boss then power=power*ex.boss_power_level_modifier end
+            local ex_type=AttackSettings.attack_types.explosion
+            local ok_a,ex_armor=pcall(Armor.armor_type,target_unit,target_breed,'torso',ex_type)
+            local ok_t,ex_settings=pcall(DamageProfile.target_settings,profile,1)
+            local ok_l,ex_lerps=pcall(DamageProfile.lerp_values,profile,player_unit,1)
+            if not ok_a or ex_armor==nil or not ok_t or not ex_settings or not ok_l or type(ex_lerps)~='table' then return nil end
+            local ex_weak=weak_types and weak_types.torso~=nil and weak_types.torso~='shield' or false
+            local ok_d,ex_damage=pcall(DamageCalculation.calculate,
+                profile, dtype, ex_settings, ex_lerps, 'torso',
+                power, 1, target_breed, nil, attacker_breed,
+                false, ex_weak, false, false, false, false,
+                ex_type, attacker_stats, target_stats,
+                attacker_buffs, target_buffs, false,
+                health_ext, toughness_ext, ex_armor,
+                stagger, 0, false, 0, target_unit,
+                nil, 0, 0, player_unit, nil, nil, 1)
+            ex_damage=ok_d and tonumber(ex_damage) or nil
+            if not ex_damage or ex_damage<0 then return nil end
+            return ex_damage
+        end
         local total, accounted = 0, 0
         for i=1,count do
             local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)

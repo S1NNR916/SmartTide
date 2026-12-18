@@ -60,7 +60,8 @@ Source changes only; none verified in game. Commit messages carry the details.
 | DEV27 R01-CONTACT ordinal 22, C01 HOLD | `fc6ed99` | Owned held windup kept over a budget-deferred contact comparison instead of a native wield cancel; held-route handoff counters per family; `SMARTCONTACT_HOLD27` |
 | R9 audit slice 1, F/G definitions and ability window | `9deeb4b` | Registry ids verified against native; busy weapon no longer ends the F/G scan; a worthwhile F/G blocked only by the weapon action gets a bounded melee yield (`ability-window-r9`, `SMARTWINDOW_R9`) |
 | R9 audit slice 2, IO integration and dead code | `22a10ba` | IO -> Core damage evidence verified as a decision input (defense incoming, attack-result learning, melee correlation, shot calibration); SmartSupport bus owner fixed; ~800 lines of provably unreferenced Smart code removed (list in `validation/WORK_STATE.md`) |
-| R9 audit slice 3, F/G conditions, ability window for ranged | (this commit) | Hard F/G refusals re-checked against native (all native limit, real risk, user setting or value rule); automatic fire pauses new synthetic shots during a fresh SmartAbilities window (`SMARTWINDOW_R9 AIM`) |
+| R9 audit slice 3, F/G conditions, ability window for ranged | `e1b94ef` | Hard F/G refusals re-checked against native (all native limit, real risk, user setting or value rule); automatic fire pauses new synthetic shots during a fresh SmartAbilities window (`SMARTWINDOW_R9 AIM`) |
+| DEV27 R01-CONTACT ordinal 1, Gauntlet close blast | (this commit) | Gauntlet special contact credited with the native conditional close blast (aborting hit, ammunition, center mass inside the minimum close radius of the blast point) at half weight; `SMARTCONTACT_BLAST27` |
 | P0-G / 8.1 measurement | `94cd4c6`, `b013cf1`, `d1c6007` | Client melee and ranged damage reports paired with recent exact local contacts; measurement map |
 
 ## Measurement map (REV2 8.1)
