@@ -10,7 +10,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 
 1. Context economy - start docs reorganized (R11 1). Done.
 2. SmartAbilities `Archetype ability "nil"` (R11 10): `sprint_conflict_r8` / `AbilityTemplates24[native.ability_template]`, definitions with `inventory_item_name` (Drone) and other classes. Done in source.
-3. No waiting between attacks (R11 3, 9): part 1 done in source (offense in native dodge/slide/jump/fall states, automatic and physical dodge keep the combo, `no-target-in-reach-r11` telemetry; push_follow_up fixed in item 8). Remainder: melee sensor frozen during an automatic dodge.
+3. No waiting between attacks (R11 3, 9): done in source (offense in native dodge/slide/jump/fall states, automatic and physical dodge keep the combo, sensor-only melee lane during an automatic dodge, `no-target-in-reach-r11` telemetry; push_follow_up fixed in item 8); live log pending.
 4. Continuous fast combos, real TTK incl. group TTK (R11 3, 4, 11).
 5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg). Done in source.
 6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).

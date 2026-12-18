@@ -607,13 +607,20 @@ return function(shared)
         mod._aim_manual_paused103=nil
         -- Native dodge direction follows live first-person rotation. Do not
         -- rotate the path we just approved; human look input remains untouched.
+        -- R11 3: the melee lane still runs SENSOR-ONLY during that dodge so the
+        -- candidate snapshot (0.18 s TTL, bound to the current native action)
+        -- stays fresh and the automatic combo keeps its owned hold. Every
+        -- camera writer below is skipped while sensor_only_r11 is set.
+        local sensor_only_r11=false
         if core and core._sd_automatic_dodge_view57 and core._sd_automatic_dodge_view57(unit) then
             mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
             if not mod._aim_dodge_paused57 then _suspend_aim(o) end
             mod._aim_dodge_paused57=true
-            return
+            if _weapon_is_ranged(unit) then return end
+            sensor_only_r11=true
+        else
+            mod._aim_dodge_paused57=nil
         end
-        mod._aim_dodge_paused57=nil
         -- Gate before rear/close melee camera writers as well as ranged aim.
         if _companion_owns_view() then
             _suspend_aim(o)
@@ -638,7 +645,7 @@ return function(shared)
         local sweep142=mod._melee_sweep43
         local owner142=live and native_manual or telemetry and telemetry.aim_sweep142
             and telemetry.aim_sweep142(unit,core._intent_epoch or 0,core.smart_time)
-        if owner142 and sweep142 and sweep142.contact142 then
+        if owner142 and sweep142 and sweep142.contact142 and not sensor_only_r11 then
             local pos,fwd=_hook_camera(self,player,unit,targeting_ext)
             sweep142:contact142(self,unit,owner142,pos,fwd,main_dt,t,rotation_constraints)
             -- This confirmed action owns this callback through recovery.
@@ -683,7 +690,7 @@ return function(shared)
         -- never synthesizes LMB/RMB and physical mouse movement keeps precedence.
         -- Continue only a previously eligible point on the exact current
         -- observed native sweep, before any new rear/close/target scan.
-        if mod._melee_follow98 and shared._melee_follow_through98 then
+        if mod._melee_follow98 and shared._melee_follow_through98 and not sensor_only_r11 then
             local position,forward=_hook_camera(self,player,unit,targeting_ext)
             if shared._melee_follow_through98(self,unit,position,forward,main_dt or .016,t,rotation_constraints) then
                 _stop_fire_simulation()
@@ -692,7 +699,7 @@ return function(shared)
             end
         end
         local rear_hint,turning
-        if shared._melee_rear_counter14616 then
+        if shared._melee_rear_counter14616 and not sensor_only_r11 then
             rear_hint,turning=shared._melee_rear_counter14616(self,player,unit,targeting_ext,input,t,main_dt,rotation_constraints)
         end
         if turning then
@@ -706,7 +713,7 @@ return function(shared)
         local selection_only143=counter_hint and counter_hint.stage=='smart-solver'
             and counter_hint.allow_select==true and not counter_hint.unit
         if not rear_hint and (not counter_hint or selection_only143)
-            and shared._melee_close360_turn14624 then
+            and shared._melee_close360_turn14624 and not sensor_only_r11 then
             close360_attempted143=true
             if shared._melee_close360_turn14624(self,player,unit,targeting_ext,input,
                 t,main_dt,rotation_constraints,counter_hint) then
@@ -862,7 +869,7 @@ return function(shared)
                 end
                 -- Broad read-only sensor still serves the legal attack planner. Optional
                 -- camera assistance keeps the independent configured cone/speed cap.
-                if shared._melee_aim19 then
+                if shared._melee_aim19 and not sensor_only_r11 then
                     local applied=shared._melee_aim19(self,target,wp,unit,cam_pos,cam_fwd,main_dt or .016,t,counter_hint,rotation_constraints)
                     -- This counter was logged but never incremented in HOTFIX32.
                     if applied then stats.melee_counter_assist_frames=(stats.melee_counter_assist_frames or 0)+1 end
@@ -873,7 +880,8 @@ return function(shared)
                 mod._target = nil
                 mod._target_sticky_until = 0
                 mod._melee_target_status = nil
-                if not close360_attempted143 and not rear_hint and shared._melee_close360_turn14624 then
+                if not close360_attempted143 and not rear_hint and shared._melee_close360_turn14624
+                    and not sensor_only_r11 then
                     shared._melee_close360_turn14624(self,player,unit,targeting_ext,input,
                         t,main_dt,rotation_constraints)
                 end
@@ -892,6 +900,7 @@ return function(shared)
         mod._melee_cached_target = nil
         mod._melee_cached_key = nil
         mod._melee_next_scan_t = 0
+        if sensor_only_r11 then return end
         if not _weapon_is_ranged(unit) then
             stats.reject_not_ranged = stats.reject_not_ranged + 1
             _suspend_aim(o); return

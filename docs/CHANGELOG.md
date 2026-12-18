@@ -1,3 +1,9 @@
+# offline-142 - R11 3: lista celów melee aktualna podczas automatycznego uniku
+
+- Natywny kierunek uniku podąża za widokiem, więc SmartAiming nie obraca kamery podczas automatycznego uniku. Dotąd zatrzymywał też czujnik melee, a lista celów (TTL 0,18 s, związana z bieżącą akcją) wygasała, więc trigger puszczał trzymany atak.
+- Teraz w tym czasie tor melee działa tylko jako czujnik: skanuje i publikuje cele, a contact142, follow-through, rear counter, obrót 360 i asysta kamery są pominięte. Broń dystansowa bez zmian.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 3: brak czekania między atakami (unik, ślizg, skok nie przerywają ofensywy)
 
 - Natywnie stany dodging, sliding, jumping i falling wywołują `update_weapon_actions`, a `ActionHandler._validate_action` nie sprawdza stanu postaci (tylko sprint, lunge, exploding). Trigger, executor, zapis wsadowy w Core i kontrola `sprint_ready_up_time` przyjmują teraz te stany. Wcześniej `not-normal-state` blokował nowy atak, a executor zwalniał trzymany atak (utrata ładowanego heavy przy uniku).
