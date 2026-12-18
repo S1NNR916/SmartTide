@@ -411,9 +411,9 @@ return function(shared)
             return known
         end
         -- MELEE02 (checklist 6): a melee weapon-special hit applies the
-        -- equipped native on-hit debuff (pickaxe). The Engine credits only
-        -- LATER hits on the same unit inside the native duration; factors
-        -- come from the live target buffs, memoized per unit for this call.
+        -- equipped native on-hit debuff (pickaxe, P2 sword). The Engine
+        -- credits only LATER hits on the same unit inside the native duration;
+        -- values come from the live target buffs, memoized for this call.
         local debuff_m02=mod._sms.special_debuff_m02 and mod._sms.special_debuff_m02(ctx)
         if debuff_m02 then
             local unit_factor_m02={}
@@ -423,10 +423,37 @@ return function(shared)
                     and type(edge)=='table' and ctx.targets and ctx.targets[index]
                 local unit=row and row.unit
                 if not unit then return nil end
+                if debuff_m02.per_action then return 'per_action',debuff_m02.duration end
                 local factor=unit_factor_m02[unit]
                 if factor==nil then factor=debuff_m02.factor(unit) or false;unit_factor_m02[unit]=factor end
                 if not factor then return nil end
                 return factor,debuff_m02.duration
+            end
+            if debuff_m02.per_action then
+                -- Two native damage evaluations per zone; bounded to eight
+                -- distinct (unit, action, powered) ratios per decision and
+                -- skipped when the shared planner budget is spent.
+                local scale_memo_m02,scale_count_m02={},0
+                api.debuff_scale_m02=function(action,powered,index)
+                    local row=ctx.targets and ctx.targets[index]
+                    local unit=row and row.unit
+                    if not unit or type(action)~='table' then return nil end
+                    local per=scale_memo_m02[unit]
+                    if not per then per={};scale_memo_m02[unit]=per end
+                    local slot=per[action]
+                    if not slot then slot={};per[action]=slot end
+                    local key=powered==true and 2 or 1
+                    local value=slot[key]
+                    if value==nil then
+                        value=false
+                        if scale_count_m02<8 and not budget45.stop() then
+                            scale_count_m02=scale_count_m02+1
+                            value=debuff_m02.action_scale(action,powered,unit,row,ctx) or false
+                        end
+                        slot[key]=value
+                    end
+                    return value or nil
+                end
             end
         end
         local timing146=mod._sms.action_timing

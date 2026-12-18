@@ -1287,6 +1287,9 @@ return function(shared)
             toughness_ext=ScriptUnit.has_extension(target_unit,"toughness_system")
             if witness then witness.targets[target_unit]={breed=target_breed,stats=target_stats,buffs=target_buffs,health=health_ext,toughness=toughness_ext} end
         end
+        -- MELEE02: a projected native target debuff is a planner-built COPY
+        -- of the live target stat table; the live table is never written.
+        if type(opts.target_stats_m02)=='table' then target_stats=opts.target_stats_m02 end
         -- Project resource-dependent buffs AFTER the native baseline read.
         if mod._sms.economy19 then attacker_stats=mod._sms.economy19.project_stats(attacker_stats,ctx,opts) end
         local ordered_index31=math.max(1, math.min(5, math.floor(tonumber(opts.target_index) or 1)))

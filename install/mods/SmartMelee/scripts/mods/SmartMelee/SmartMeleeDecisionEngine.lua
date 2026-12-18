@@ -1530,9 +1530,13 @@ function Engine.choose(actions, root, ctx, api)
                                         local scale_m02=1
                                         local entry_m02=debuffs_m02 and debuffs_m02[target_index]
                                         if entry_m02 and end_t<entry_m02.expiry then
-                                            scale_m02=entry_m02.factor
-                                            if target_index==1 then debuffed1_m02=true end
-                                            stats.debuff_credit_m02=(stats.debuff_credit_m02 or 0)+1
+                                            if entry_m02.factor=='per_action' then
+                                                scale_m02=api.debuff_scale_m02 and api.debuff_scale_m02(action,powered,target_index) or 1
+                                            else scale_m02=entry_m02.factor end
+                                            if scale_m02>1 then
+                                                if target_index==1 then debuffed1_m02=true end
+                                                stats.debuff_credit_m02=(stats.debuff_credit_m02 or 0)+1
+                                            end
                                         end
                                         next_state.damage[target_index]=number(next_state.damage[target_index],0)+number(amount,0)*scale_m02
                                         if api.special_debuff_m02 and number(amount,0)>0 then

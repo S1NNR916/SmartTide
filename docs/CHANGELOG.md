@@ -1,3 +1,10 @@
+# offline-142 - MELEE02 punkt 6: debuff specjala miecza P2 (rending) w wycenie
+
+- Kod gry 1.14.3: miecz energetyczny P2 (wszystkie trzy warianty) ma założony proc `combatsword_p2_weapon_special_debuff`. Trafienie specjalem (`light_combatsword_p2_special`, `weapon_special = true`) nakłada na trafionego wroga `rending_debuff_medium`: +0,1 do `rending_multiplier` na 5 s, maksymalnie 1 stos z tego procu.
+- Rending nie jest zwykłym mnożnikiem: działa tylko na pancerz (armored, super_armor, resistant, berserker), zależy od modyfikatora pancerza konkretnego późniejszego ciosu, ma limit sumy i osobną gałąź "overdamage". Dlatego późniejszy cios w tego wroga jest liczony natywnym `DamageCalculation` dwa razy: z kopią statystyk celu z dodanym stosem i bez niej (tułów i głowa, brana mniejsza proporcja).
+- Bez kredytu dla samego trafienia specjalem, dla wroga, który już ma ten stos, i dla celu bez pancerza. Najwyżej 8 takich przeliczeń na decyzję i tylko w ramach wspólnego budżetu planera. `debuff_credit_m02` liczy tylko faktyczne wzmocnienia.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - MELEE02 punkt 6: debuff specjala kilofa w wycenie
 
 - Kod gry 1.14.3: kilof Ogryna ma założony proc `ogryn_pick_axe_weapon_special_debuff`. Każde trafienie specjalem (profil z `weapon_special`: M1 `ogryn_pickaxe_blunt`, M2 / M3 `special_pull`) nakłada na trafionego wroga stos `increase_damage_taken`: +0,1 do `damage_taken_modifier` na 5 s, maksymalnie 1 stos z tego procu (przy limicie tylko odświeża czas).
