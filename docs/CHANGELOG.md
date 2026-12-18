@@ -1,3 +1,10 @@
+# offline-142 - DEV30: przełączenie Transonic i aktywacja power sworda blokują cios
+
+- Natywnie przełączenie trybu Transonic (w obie strony) i aktywacja specjala power sworda P2 / 2h to prawdziwy blok z oknem perfekcyjnego bloku: 0,75 s (Transonic) i 0,6 s (power sword), przeciw atakom melee.
+- Wcześniej SmartMelee odrzucał takie przełączenie właśnie wtedy, gdy cios atakującego wpadał w to okno, a całe przełączenie liczył jako utraconą ofensywę.
+- Teraz, jeśli blokowalny cios tego samego atakującego trafia w okno bloku, przełączenie jest dozwolone, a pokryty czas nie jest liczony jako strata. Log: `SMARTMELEE MODE32 ... block_credit=true`.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - REV2 D: plan testów na żywo uzupełniony, przygotowanie specjala przed hordą rozstrzygnięte natywnie
 
 - `validation/LIVE_TEST_PLAN.md`: nowe scenariusze 9v-9ac (piła, atak w uniku/ślizgu/skoku, przerwanie ataku elity, ataki online i skok hounda, walka grupowa, sprint i disablery, tarcze bossów, spójność raportów i płynność) z liniami logu do sprawdzenia.

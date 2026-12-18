@@ -657,6 +657,25 @@ return function(shared)
         return true
     end
 
+    -- DEV30: native toggle_special_with_block (Transonic activate and
+    -- deactivate) runs Block.start_block_action, perfect window included,
+    -- against melee for block_duration from its start. True when the
+    -- committed attacker's blockable hit lands inside that window for a
+    -- toggle starting `elapsed` planner seconds from now.
+    function mod._sms.toggle_block_covers_dev30(action,ctx,elapsed)
+        local window=type(action)=='table' and action.kind=='toggle_special_with_block'
+            and tonumber(action.block_duration)
+        local tti=type(ctx)=='table' and tonumber(ctx.imminent_tti)
+        if not window or window<=0 or not tti or not ctx.incoming_unit then return false end
+        local scale=math.max(.1,tonumber(ctx.time_scale27) or 1)
+        local start=math.max(0,tonumber(elapsed) or 0)
+        if tti<=start+.05 or tti+.05>=start+window/scale then return false end
+        local rec=mod._summary and mod._summary.melee
+        local pc=_local_player_ctx_raw()
+        local ws=pc and _weapon_state(pc)
+        return rec~=nil and rec.unit==ctx.incoming_unit and ws~=nil and ws.template==ctx.weapon_template
+            and type(_blockability_proven)=='function' and _blockability_proven(pc,ws,rec)==true
+    end
     function mod._sms.mode_switch_context_bonus(actions, current_action, next_action, special_active, ctx)
         if not mod._sms.is_transonic_mode_template(ctx) then return -6.0, nil, nil end
         local cache = ctx and ctx.mode_switch_cache or nil
@@ -720,6 +739,13 @@ return function(shared)
             if ctx.speed_remaining18 and ctx.speed_remaining18>0 then
                 -- Setup spends part of an observed temporary attack-speed window.
                 lost=lost+math.min(ctx.speed_remaining18,on/scale)/horizon*math.max(0,before_value)
+            end
+            -- DEV30: the switch itself guards a blockable hit of the
+            -- committed attacker, so its block window is not lost offense.
+            if mod._sms.toggle_block_covers_dev30(transition,ctx,0) then
+                local covered=math.min(tonumber(transition.block_duration),live and off or on)/scale
+                lost=math.max(0,lost-covered/horizon*math.max(0,before_value))
+                ctx.transonic_block_credit_dev30=true
             end
             gain=gain+math.max(0,after_value)*share-lost
         else

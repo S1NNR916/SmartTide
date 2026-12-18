@@ -182,6 +182,17 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Toggle with block: Transonic mode switch and power sword activation (MELEE02-CROWBAR-MODE, DEV30; source-only, not confirmed in game)
+
+Native `ActionToggleWeaponSpecialWithBlock.start` calls `Block.start_block_action` (perfect block window included) and keeps `is_blocking` for `block_duration`. Melee is blocked by default (`Block.is_blocking` default types), within the weapon's block angles and with a block cost.
+
+| Template | Actions | Block window | Total time |
+|---|---|---|---|
+| `transonic_sword_transonic_knife_p1_m1` | `action_special_activate`, `action_special_deactivate` | 0.75 s | 1.0 s each way |
+| `powersword_p2_*`, `powersword_2h_p1_*` | weapon special activation | 0.6 s | 1.5 s |
+
+Before, `edge_safety` refused such a toggle whenever the committed attacker's hit came before preparation + 0.2 s, i.e. exactly when the toggle itself would block it, and the Transonic switch counted its whole duration as lost offense. Now `toggle_block_covers_dev30` (blockable hit of the same committed attacker, same weapon, `_blockability_proven`, hit lands 0.05 s after the toggle start and 0.05 s before the window end) lets `edge_safety` pass the toggle, and `mode_switch_context_bonus` does not count the covered window as lost. `SMARTMELEE MODE32 ... block_credit=true` marks it.
+
 ## R11 14 - smoothness and decision starvation (source-only, not confirmed in game)
 
 No budget was raised and no working code was rewritten. Findings from source:

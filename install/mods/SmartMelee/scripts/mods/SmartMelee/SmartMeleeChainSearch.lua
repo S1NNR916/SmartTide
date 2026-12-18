@@ -157,12 +157,12 @@ return function(shared)
                         tostring(math.floor((tonumber(scene.dueller) or 0) * 2)) }, "|")
                     if diag_key ~= mod._smart_melee_special_gate_diag then
                         mod._smart_melee_special_gate_diag = diag_key
-                        mod:info("SMARTMELEE MODE32 scene template=%s action=%s gain=%.2f switch=%s edge_ok=%s reason=%s current=%s desired=%s slayer=%.2f dueller=%.2f total=%d graph=%s",
+                        mod:info("SMARTMELEE MODE32 scene template=%s action=%s gain=%.2f switch=%s edge_ok=%s reason=%s current=%s desired=%s slayer=%.2f dueller=%.2f total=%d graph=%s block_credit=%s",
                             tostring(ctx.template_name or ""), tostring(edge.action_name or "-"), tonumber(gain) or -99,
                             tostring(useful), tostring(edge_ok), tostring(ctx.stance_reason18 or "-"), tostring(ctx.transonic_current_mode or "-"),
                             tostring(ctx.transonic_desired_mode or "-"), tonumber(scene.slayer) or 0,
                             tonumber(scene.dueller) or 0, tonumber(scene.count) or 0,
-                            tostring(ctx.moveset_signature or "-"))
+                            tostring(ctx.moveset_signature or "-"), tostring(ctx.transonic_block_credit_dev30 == true))
                     end
                     if useful and mod._sms.edge_safety(edge, target,
                         mod._sms.action_features(target, false, ctx.armor_type), ctx, 0) then
@@ -202,6 +202,11 @@ return function(shared)
                 if approved then return true end
             end
             return hit_at + CFG.SMART_MELEE_RMB_HORDE_NEUTRALIZE_PAD < tti and not ctx.high
+        end
+        -- DEV30: a native toggle with block guards the committed attacker's
+        -- blockable hit inside its block window; that is not a spent window.
+        if mod._sms.toggle_block_covers_dev30 and mod._sms.toggle_block_covers_dev30(target,ctx,elapsed) then
+            return true
         end
         -- Never spend an imminent-hit window on charging/revving/resetting. If there is enough time,
         -- look-ahead may still choose setup because the later powered path can repay the setup cost.

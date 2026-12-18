@@ -1441,7 +1441,6 @@
           "switch only when the live mode needs at least 2 hits and saves >=2 hits, or 1 hit at >=4, or >=15% damage at >=3 hits; shared stance18 dwell/confirmation/attempt cooldown for both directions; preferred-only search flip; native toggle slot flip ACK"
         ],
         "remaining": [
-          "Transonic explicit transition block window (toggle_special_with_block block_duration 0.75) not credited as safety value",
           "Live evidence for both directions (LIVE_TEST_PLAN 9u)"
         ],
         "files": [
@@ -1453,7 +1452,10 @@
           "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
           "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua"
         ],
-        "acceptance": "NOT_ATTEMPTED"
+        "acceptance": "NOT_ATTEMPTED",
+        "transonic_block_done_dev30": [
+          "toggle_block_covers_dev30: native toggle_special_with_block (Transonic 0.75 s, P2/2h power sword 0.6 s) blocks a blockable melee hit of the committed attacker inside its window; edge_safety passes the toggle and mode_switch_context_bonus does not count the covered window as lost offense; MODE32 block_credit"
+        ]
       }
     },
     "MELEE02-ACCEPTANCE": {
@@ -2403,7 +2405,7 @@
   "current_work": {
     "batch": "DEV_30",
     "unit": "MELEE02-CROWBAR-MODE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Saw bidirectional coating comparison done in source (R17). Remaining: Transonic block window credit and live evidence, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Saw bidirectional coating comparison done in source (R17). Transonic block window credited in source (DEV30). Remaining: live evidence, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
