@@ -421,6 +421,20 @@ return function(shared)
         return ready == true
     end
 
+    -- R11 13: with no observed automatic native sweep inside the report
+    -- window (longest sweep plus the 1.5 s client RPC pairing) the report
+    -- cannot belong to the automation. It is labelled apart from unresolved
+    -- reports and never attributed.
+    local function auto_sweep_window_r11(t)
+        local ledger=mod._smart_melee_pending_intents_next14
+        if type(ledger)~='table' then return false end
+        for i=#ledger,1,-1 do
+            local intent=ledger[i]
+            local at=type(intent)=='table' and intent.observed==1 and tonumber(intent.observed_at_next13)
+            if at and t>=at and t-at<=4 then return true end
+        end
+        return false
+    end
     function mod._sms.record_melee_report(attacked_unit,attacking_unit,hit_weakspot,damage,attack_type,evidence)
         local intent=nil
         -- The melee hit arrives AFTER button release, so never require LMB to still be
@@ -477,6 +491,11 @@ return function(shared)
             if manager_role=='CLIENT_MANAGER' and reason=='native-contact-not-observed' then
                 reason='client-report-no-exact-native-contact143'
             end
+            -- Kept out of reasons_next11: those reasons add up to unmatched.
+            if not auto_sweep_window_r11(t) then
+                st.non_auto_r11=(st.non_auto_r11 or 0)+1
+                return
+            end
             unmatched(reason or 'no-verified-auto-native-start-or-target');return
         end
         -- Measure from the OBSERVED native sweep start, not its earlier
@@ -497,8 +516,10 @@ return function(shared)
         if not pc or pc.unit~=attacking_unit then unmatched('local-attacker-mismatch');return end
         if intent.input_source23~='melee_trigger' then
             -- Verified native but PHYSICAL LMB: never train auto outcomes.
+            -- R11 13: report it to Core as MANUAL, as the exact manual
+            -- contact path does, so SMARTDAMAGE44 melee_manual matches.
             st.manual_assist_next11=(st.manual_assist_next11 or 0)+1
-            return
+            return nil,nil,'MANUAL'
         end
         local function attributed21()
             intent.damage21=damage146

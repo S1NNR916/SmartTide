@@ -1,3 +1,10 @@
+# offline-142 - R11 13: spójne liczniki raportów IO i pomiar bezczynności między akcjami
+
+- `SMARTMELEE NATIVE_REPORT` rozbija raporty walki wręcz na składniki, które sumują się do `local_melee_damage`: auto (cel główny), auto (kolejne ofiary), ręczne, bez automatycznego zamachu w oknie 4 s, niejednoznaczne. Nic nowego nie jest przypisywane automatyce.
+- Ręczny cios z natywnym startem trafia teraz także do `SMARTDAMAGE44 melee_manual` w Core. `DAMAGE_ATTRIBUTION_NEXT11` pokazuje dodatkowe ofiary i okno bez automatu, a jego powody sumują się do `unmatched`.
+- Nowa linia `SMARTMELEE CHAIN_LATE_R11` (w ramach `PIPELINE_R3`) pokazuje, o ile zapis przejścia combo spóźnia się względem natywnego otwarcia okna. Do jednej klatki to limit gry, powyżej to czas stracony przez program.
+- Potwierdzone w źródle: żaden atak nie czeka na raport IO. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 9: weto obrony nie blokuje ataku, który natywnie przerywa atakującego
 
 - Łańcuch z logu 05.27.10 rozpisany w `docs/COMBAT142.md` (R11 9): 66 planów -> 24 żądania -> 23 akceptacje -> 12 startów natywnych. Wejście nie ginie w warstwie natywnej (INPUT_SENT 12 = NATIVE_START 12), a straty wynikały z bramek naprawionych w R11 3 i R11 8.

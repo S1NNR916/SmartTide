@@ -94,6 +94,14 @@ function M.native_chain_window146(ws,entry,used_input,elapsed)
     end
     return false,math.max(0,due-t),'native-chain-window-wait'
 end
+-- R11 13: seconds after the running action's start at which the native
+-- chain window of this entry opens (0 when the entry has no chain time).
+function M.chain_due_r11(ws,entry,used_input)
+    if type(entry)~='table' then return nil end
+    local from=M.chain_time(entry,used_input)
+    if from==nil and type(entry.chain_time)=='table' and not used_input then return nil end
+    return native_window_value146(ws,from) or 0
+end
 -- Native ActionInputParser checks the raw HOLD sequence clock, not the
 -- (possibly scaled) weapon animation clock. In particular a heavy attack
 -- cannot be released at an early ActionHandler chain window if its input

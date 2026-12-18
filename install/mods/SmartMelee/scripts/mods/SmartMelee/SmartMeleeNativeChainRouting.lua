@@ -144,9 +144,35 @@ return function(shared)
         return ok and enabled==true
     end
     local live_trace_counts_next4={captured=0,logged=0,evicted=0,stages21={}}
-    local pipeline_r3={stages={},rejections={},cancels={},reason_count=0}
+    local function late_bins_r11() return {n=0,on_frame=0,le100=0,gt100=0,sum=0,max=0} end
+    local pipeline_r3={stages={},rejections={},cancels={},reason_count=0,late_r11=late_bins_r11()}
     function mod._sms.reset_pipeline_r3()
-        pipeline_r3={stages={},rejections={},cancels={},reason_count=0}
+        pipeline_r3={stages={},rejections={},cancels={},reason_count=0,late_r11=late_bins_r11()}
+    end
+    -- R11 13: time between the native opening of a chain transition (chain
+    -- window, and for a release also the parser's minimum hold) and our
+    -- transition write. Up to one fixed frame is native-bound; more is time
+    -- the program left unused. Once per route step; idle roots excluded.
+    function mod._sms.note_chain_late_r11(tx,ws,step,fixed_t)
+        local timing=mod._sms.action_timing
+        if type(tx)~='table' or type(ws)~='table' or type(step)~='table' or not timing
+            or not timing.chain_due_r11 or tx.late_r11_step==tx.step then return end
+        tx.late_r11_step=tx.step
+        local start,at=tonumber(ws.action_start_t),tonumber(fixed_t)
+        local due=timing.chain_due_r11(ws,step.native_link,step.raw)
+        if not start or not at or not due then return end
+        local open=start+due
+        local hold_at,hold_min=tonumber(tx.hold_started_fixed21),tonumber(step.minimum_hold)
+        if step.release and hold_at and hold_min then open=math.max(open,hold_at+hold_min) end
+        local late=math.max(0,at-open)
+        if late~=late or late>3 then return end
+        local bins=pipeline_r3.late_r11
+        local frame=type(_fixed_step)=='function' and tonumber(_fixed_step()) or 1/30
+        bins.n=bins.n+1;bins.sum=bins.sum+late
+        if late>bins.max then bins.max=late end
+        if late<=frame+1e-4 then bins.on_frame=bins.on_frame+1
+        elseif late<=.1 then bins.le100=bins.le100+1
+        else bins.gt100=bins.gt100+1 end
     end
     local function bump_r3(t,key) t[key]=(t[key] or 0)+1 end
     function mod._sms.pipeline_cancel_r3(reason)
@@ -1282,6 +1308,7 @@ return function(shared)
         tx.pre_start=native_clock
         tx.step_deadline=now+math.min(1.7,math.max(.48,step.native_min+.55))
         record_route_step139(tx,step,ws,now)
+        mod._sms.note_chain_late_r11(tx,ws,step,fixed_t)
         trace_native_chain146('INPUT_WRITTEN',tx,ws,now,step,'native parser input written, not ACK')
         mod._sms.special_event146('CHAIN_NATIVE_INPUT_WRITTEN',ws,now,step.to)
         if tx.step==#tx.path and step.key=='special_action'

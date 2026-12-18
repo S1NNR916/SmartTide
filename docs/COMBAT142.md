@@ -182,6 +182,25 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 13 - InformationOverload correlation and idle measurement (source-only, not confirmed in game)
+
+Live decisions keep native state as their source; IO reports only measure. No new collector: Core `SmartDamageEvidence` feeds the IO adapter and calls SmartMelee `record_melee_report`, which writes the existing `_smart_melee_report_stats_next10`.
+
+| Term (`SMARTMELEE NATIVE_REPORT`) | Meaning | Attributed to automation |
+|---|---|---|
+| `local_melee_damage` | every positive local melee report from Core | - |
+| `matched_auto` | exact native sweep scope or client RPC pairing, primary target | yes (trains zone and damage) |
+| `auto_collateral` | same verified automatic sweep, other victim | yes (no zone sample) |
+| `manual` | exact manual contact, or a verified native start from a physical LMB | no; Core `SMARTDAMAGE44 melee_manual` now counts both paths |
+| `non_auto_window` | no observed automatic native sweep start in the last 4 s (sweep + 1 s sticky + 1.5 s client RPC pairing) | no |
+| `unmatched` | an automatic sweep was near but the report is ambiguous; reasons in `DAMAGE_ATTRIBUTION_NEXT11` add up to this term | no |
+
+The terms add up to `local_melee_damage`. Before, the physical-LMB native path counted as manual in SmartMelee but not in Core, `DAMAGE_ATTRIBUTION_NEXT11 auto=` showed only primary hits (8 of 13), and reports from periods with no automatic sweep were mixed into `unmatched`. The R11 baseline (62 reports, 13 attributed = 8 + 5, 8 learning samples, 5 variants) keeps its paths: nothing new is attributed.
+
+No attack waits for an IO report: the pending flags (`normal_pending146`, `special_pending136`) wait for the native start or the slot ACK only.
+
+Idle measurement: `SMARTMELEE CHAIN_LATE_R11` (from `PIPELINE_R3`) measures, once per route step, the time between the native opening of a chain transition (chain window of the running action, for a release also the parser's minimum hold) and our transition write. `on_native_frame` = within one fixed frame (native-bound); `late_le_100ms` / `late_gt_100ms` = time the program left unused. Idle roots (first attack from no action) are not measured.
+
 ## R11 9 - blockers and owner conflicts (source-only, not confirmed in game)
 
 Chain in the log of 2026-12-18 05.27.10 (counters are frames or events, not lost attacks):

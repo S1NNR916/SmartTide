@@ -192,8 +192,10 @@ return function(shared)
             compact42(mod._smart_melee_plan_reasons42),
             compact42(snapshot and snapshot.melee_reasons42),compact42(snapshot and snapshot.reasons42))
         local reports=mod._smart_melee_report_stats_next10 or {}
-        mod:info('SMARTMELEE NATIVE_REPORT next10 local_melee_damage=%d matched_auto=%d unmatched=%d attribution=observed-native-start+target+epoch server_effect=UNKNOWN',
-            reports.native_owned or 0,reports.matched_auto or 0,reports.unmatched or 0)
+        -- R11 13: the terms add up to local_melee_damage.
+        mod:info('SMARTMELEE NATIVE_REPORT next10 local_melee_damage=%d matched_auto=%d auto_collateral=%d manual=%d non_auto_window=%d unmatched=%d attribution=observed-native-start+target+epoch server_effect=UNKNOWN',
+            reports.native_owned or 0,reports.matched_auto or 0,reports.matched_auto_collateral_next13 or 0,
+            reports.manual_assist_next11 or 0,reports.non_auto_r11 or 0,reports.unmatched or 0)
         local roles=reports.manager_roles143 or {}
         mod:info('SMARTMELEE REPORT_SCOPE143 client_manager=%d host_manager=%d unknown_manager=%d client_rpc_auto=%d attribution=exact_scope+client_recent_exact_contact',
             roles.CLIENT_MANAGER or 0,roles.HOST_MANAGER or 0,roles.UNKNOWN or 0,reports.matched_auto_client143 or 0)
@@ -202,9 +204,9 @@ return function(shared)
         table.sort(keys)
         local details={}
         for _,reason in ipairs(keys) do details[#details+1]=reason..':'..tostring(reasons[reason]) end
-        mod:info('SMARTMELEE DAMAGE_ATTRIBUTION_NEXT11 observed_local_damage=%d auto=%d manual_assist=%d unmatched_reasons=%s',
-            reports.native_owned or 0,reports.matched_auto or 0,
-            reports.manual_assist_next11 or 0,table.concat(details,','))
+        mod:info('SMARTMELEE DAMAGE_ATTRIBUTION_NEXT11 observed_local_damage=%d auto=%d auto_collateral=%d manual_assist=%d non_auto_window=%d unmatched_reasons=%s',
+            reports.native_owned or 0,reports.matched_auto or 0,reports.matched_auto_collateral_next13 or 0,
+            reports.manual_assist_next11 or 0,reports.non_auto_r11 or 0,table.concat(details,','))
         local ledger=mod._smart_melee_pending_intents_next14
         local pending,observed=0,0
         if type(ledger)=='table' then
@@ -226,6 +228,12 @@ return function(shared)
             end
             mod:info('SMARTMELEE PIPELINE_R3 scope=CONTEXT_RESET_INTERVAL counts=EVENTS_NOT_UNIQUE_ACTIONS stages=%s rejected_reasons=%s owned_cancel_reasons=%s',
                 aggregate(pipeline.stages),aggregate(pipeline.rejections),aggregate(pipeline.cancels))
+            -- R11 13: chain transition writes after the native opening.
+            local late=pipeline.late_r11
+            if type(late)=='table' and late.n>0 then
+                mod:info('SMARTMELEE CHAIN_LATE_R11 writes=%d on_native_frame=%d late_le_100ms=%d late_gt_100ms=%d mean_late=%.3f max_late=%.3f scope=chain_transitions_idle_roots_excluded',
+                    late.n,late.on_frame,late.le100,late.gt100,late.sum/late.n,late.max)
+            end
         end
         local tele = mod._sms.swing_telemetry and mod._sms.swing_telemetry.summary()
         if tele then
