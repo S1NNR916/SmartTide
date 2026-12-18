@@ -1190,6 +1190,97 @@ return function(shared)
         return false
     end
 
+    -- R11 7: native cleave of one sweep over the modelled victims (slots 1-3).
+    -- Order: earliest exported sweep frame whose swept volume contains one of
+    -- the victim's body nodes (first_person space, current positions); the
+    -- primary counts as first when no node is contained, so its hit mass is
+    -- never left out. Each hit adds HitMass.target_hit_mass *
+    -- action_armor_hit_mass_mod[armor]; ActionSweep aborts and breaks after
+    -- the hit that reaches max_hit_mass (max of DamageProfile.max_hit_mass
+    -- attack/impact) or an armor/breed abort. Returns {[slot]=true|false} for
+    -- secondaries, or nil when native data is unavailable. Read-only.
+    local VICTIM_NODES_R11 = {"j_spine", "j_hips", "j_head"}
+    local BODY_HALF_WIDTH_R11 = 0.22
+    function mod._sms.sweep_victims_r11(action, powered, targets, template)
+        if type(action) ~= "table" or action.kind ~= "sweep" or type(targets) ~= "table"
+            or #targets < 2 or type(template) ~= "table" then return nil end
+        local reach = mod._sms.reach20
+        local player_ctx = _local_player_ctx_raw()
+        local player = player_ctx and player_ctx.unit
+        if not reach or type(reach.contact_t_r11) ~= "function" or not player
+            or not DamageProfile or type(DamageProfile.max_hit_mass) ~= "function" or not Armor then return nil end
+        local ok, result = pcall(function()
+            local ude = ScriptUnit.has_extension(player, "unit_data_system")
+            local fp = ude and ude:read_component("first_person")
+            if not fp or not fp.position or not fp.rotation then return nil end
+            local origin, inverse = fp.position, Quaternion.inverse(fp.rotation)
+            local profile, _, power = mod._sms.sweep_profile22(action, powered == true, 1, false, 1)
+            power = tonumber(power)
+            if type(profile) ~= "table" or not power then return nil end
+            local buffs = ScriptUnit.has_extension(player, "buff_system")
+            local max_mass
+            if buffs and buffs:has_keyword("melee_infinite_cleave") then
+                max_mass = math.huge
+            else
+                local weapon = ScriptUnit.has_extension(player, "weapon_system")
+                local raw = weapon and weapon.damage_profile_lerp_values
+                    and weapon:damage_profile_lerp_values(profile.name)
+                -- No write into the weapon's shared lerp table.
+                local lerps = setmetatable({current_target_settings_lerp_values = {}},
+                    {__index = type(raw) == "table" and raw or {}})
+                local attack, impact = DamageProfile.max_hit_mass(profile, power, 1, lerps, false, player, "melee")
+                attack, impact = tonumber(attack), tonumber(impact)
+                if not attack or not impact then return nil end
+                max_mass = math.max(attack, impact)
+            end
+            local HitMass = require("scripts/utilities/attack/hit_mass")
+            local ignore_armor = action.ignore_armor_aborts_attack
+                or (buffs and (buffs:has_keyword("ignore_armor_aborts_attack")
+                    or buffs:has_keyword("use_reduced_hit_mass")))
+            local order = {}
+            for slot = 1, math.min(#targets, 3) do
+                local target = targets[slot]
+                local unit = type(target) == "table" and target.unit
+                local first
+                if unit and HEALTH_ALIVE[unit] and target.visible ~= false and target.alive ~= false then
+                    for _, node in ipairs(VICTIM_NODES_R11) do
+                        if Unit.has_node(unit, node) then
+                            local p = Quaternion.rotate(inverse, Unit.world_position(unit, Unit.node(unit, node)) - origin)
+                            -- The native test is the swept box against the hit
+                            -- actors, not a point: sample the torso width too.
+                            for dx = -1, 1 do
+                                if dx == 0 or node == "j_spine" then
+                                    local t = reach:contact_t_r11(action, template, p.x + dx * BODY_HALF_WIDTH_R11, p.y, p.z)
+                                    if t and (not first or t < first) then first = t end
+                                end
+                            end
+                        end
+                    end
+                end
+                if slot == 1 and unit and not first then first = -math.huge end
+                if first then order[#order + 1] = {slot = slot, t = first, unit = unit} end
+            end
+            table.sort(order, function(a, b) return a.t < b.t end)
+            local out = {}
+            for slot = 2, math.min(#targets, 3) do out[slot] = false end
+            local mass = 0
+            for _, victim in ipairs(order) do
+                if victim.slot > 1 then out[victim.slot] = true end
+                local breed = _breed(victim.unit)
+                local armor = Armor.armor_type(victim.unit, breed, "torso", "melee")
+                local scale = action.action_armor_hit_mass_mod and action.action_armor_hit_mass_mod[armor] or 1
+                local hit_mass = tonumber(HitMass.target_hit_mass(player, victim.unit, false, false, "melee"))
+                if not hit_mass then return nil end
+                mass = mass + hit_mass * scale
+                if max_mass <= mass or (not ignore_armor and Armor.aborts_attack(victim.unit, breed, "torso"))
+                    or (breed and mod._sms.sweep_forced_abort22(action, powered == true, breed)) then break end
+            end
+            return out
+        end)
+        if ok then return result end
+        return nil
+    end
+
     -- DEV22: exact scalar profile/type selection from ActionSweep._damage_profile
     -- and _process_hit. A forced breed abort is conditional on a live contact;
     -- unresolved armor/mass aborts keep the ordinary estimate, not an ACK.

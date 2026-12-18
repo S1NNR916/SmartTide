@@ -225,6 +225,13 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
     local cleave = number(f.cleave_attack, 0)
     if not primary and cleave <= 0 then sight_p = 0 end
     if not primary then sight_p = sight_p * clamp(cleave / 10, 0, 1) end
+    -- R11 7: where the native sweep victim model is available it replaces
+    -- the forward-cone prior: inside the sweep volume and reached before the
+    -- native hit mass runs out (or an abort) is a hit, otherwise none.
+    if not primary and not rejected_contact146 and api.secondary_hit_r11 then
+        local native_hit = api.secondary_hit_r11(action, powered, index, ctx.targets)
+        if native_hit == true then sight_p = 1 elseif native_hit == false then sight_p = 0 end
+    end
     -- Native damage is an expensive Lua/weapon-model evaluation. When live
     -- visibility or the actual selected sweep geometry excludes this unit,
     -- there is no damage to score; do not spend scarce source-call budget on

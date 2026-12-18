@@ -182,6 +182,17 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 7 - group fight: native sweep victims (source-only, not confirmed in game)
+
+Native facts (1.14.3): `ActionSweep` processes the units its swept box overlaps frame by frame. Each hit adds `HitMass.target_hit_mass * action_armor_hit_mass_mod[armor]`; the hit that reaches `max_hit_mass` (`max(DamageProfile.max_hit_mass attack, impact)`, `math.huge` with `melee_infinite_cleave`), an armor abort (`Armor.aborts_attack` without ignore) or a breed abort aborts the sweep and breaks the hit loop. No artificial minimum enemy distance exists in the melee target path (only maxima: native reach, 3.65 m scene).
+
+| Gap | Change |
+|---|---|
+| Secondary cleave victims were priced by a forward-cone prior per shape (0.45 bearing cone, at most 0.55, times cleave/10), marked `LOS_ONLY_SWEEP_UNVERIFIED` | `mod._sms.sweep_victims_r11`: per action and powered state, each modelled victim's body nodes (spine with torso width, hips, head) in first_person space are tested against the exported native sweep frames (`reach20:contact_t_r11`, earliest frame time); victims are ordered by that time, hit mass accumulates and the sweep stops at max mass or an abort. A secondary inside the volume and reached gets hit probability 1, otherwise 0; the cone prior stays only where native sweep data is missing. Memoized per decision (16 native evaluations, shared budget) |
+| Close enemies beside the player (63-90 deg) were never cleave candidates | `decision_targets` and residual scenes admit the front half-plane; a side enemy only fills a cleave slot no forward enemy takes, and the victim model prices it |
+
+Not covered: enemy movement during the windup (current positions), hit order inside one frame, crit and headshot cleave keywords, and the primary's own mass order (the aimed primary always keeps its hit). Group TTK and light-versus-heavy choice in crowds now follow the native cleave.
+
 ## R16 - boss void shields: what to use on the shield, what after it drops (source-only, not confirmed in game)
 
 Native facts (1.14.3; captains, twin captains, spillway wizard; `minion_toughness_templates`, `MinionToughnessExtension`, `DamageTakenCalculation`):

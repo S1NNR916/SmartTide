@@ -377,14 +377,19 @@ return function(shared)
     function mod._sms.secondary_rank_next15(distance,bearing,tags,urgent)
         local d=tonumber(distance)
         local b=tonumber(bearing)
-        if not finite22(d) or d<0 or not finite22(b) or (b<.45 and d>0) then
+        if not finite22(d) or d<0 or not finite22(b) or (b<0 and d>0) then
             return -math.huge
         end
         tags=type(tags)=='table' and tags or {}
         local danger=(tags.monster and 3 or 0)+(tags.elite and 2 or 0)
             +(tags.special and 1.5 or 0)
-        return 2/math.max(.35,d)+.55*math.min(1,b)+.10*danger
+        local rank=2/math.max(.35,d)+.55*math.min(1,b)+.10*danger
             +(urgent==true and 3.5 or 0)
+        -- R11 7: a close enemy beside the player (63-90 deg) can be inside a
+        -- native horizontal sweep; the sweep victim model decides. It only
+        -- fills a cleave slot that no forward enemy takes.
+        if b<.45 and d>0 then rank=rank-10 end
+        return rank
     end
 
     function mod._sms.decision_targets(status,max_extra146)
@@ -449,7 +454,7 @@ return function(shared)
                             local bearing,lateral=_melee_flat_geometry146(origin,forward,pos)
                             bearing=bearing or (dist>0 and Vector3.dot(delta,forward)/dist or 0)
                             lateral=lateral or dist*math.sqrt(math.max(0,1-bearing*bearing))
-                            if dist==0 or bearing>=0.45 then
+                            if dist==0 or bearing>=0 then
                                 local b=_breed(u)
                                 local tags=b and b.tags or {}
                                 local priority=mod._sms.secondary_rank_next15(dist,bearing,tags,

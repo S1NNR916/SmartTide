@@ -416,6 +416,39 @@ return function(shared)
             if known==0 then return nil end
             return known
         end
+        -- R11 7: native sweep victims (volume order, hit mass, aborts) over the
+        -- decision's real scene (aimed primary first in slot 1), memoized per
+        -- action and powered state as unit -> hit; residual-HP scenes look up
+        -- their slot's unit. At most 16 native evaluations per decision and
+        -- none once the shared budget is spent.
+        local victims_r11,victims_count_r11={},0
+        api.secondary_hit_r11=function(action,powered,index,targets)
+            local row=type(targets)=='table' and targets[index]
+            local unit=type(row)=='table' and row.unit
+            if not unit or type(action)~='table' then return nil end
+            local by_action=victims_r11[action]
+            if not by_action then by_action={};victims_r11[action]=by_action end
+            local key=powered==true and 2 or 1
+            local known=by_action[key]
+            if known==nil then
+                known=false
+                local scene=ctx.targets
+                if type(scene)=='table' and victims_count_r11<16 and not budget45.stop() then
+                    victims_count_r11=victims_count_r11+1
+                    local slots=mod._sms.sweep_victims_r11(action,powered,scene,ctx.weapon_template)
+                    if slots then
+                        known={}
+                        for slot,hit in pairs(slots) do
+                            local victim=scene[slot]
+                            if type(victim)=='table' and victim.unit then known[victim.unit]=hit end
+                        end
+                    end
+                end
+                by_action[key]=known
+            end
+            if not known then return nil end
+            return known[unit]
+        end
         -- MELEE02: source proof for a direct special sweep, memoized per
         -- action within this decision. Block/parry, toggle, special windup,
         -- projectile, utility, activation-during-sweep (owned by the shock

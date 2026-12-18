@@ -1,3 +1,9 @@
+# offline-142 - R11 7: walka grupowa, natywne ofiary zamachu (cleave)
+
+- Cele poboczne zamachu były wyceniane stożkiem (0,45) z mnożnikiem cleave/10. Teraz dla każdej akcji planer sprawdza natywną objętość zamachu (eksportowane klatki) dla węzłów ciała wroga. Ustawia ofiary w kolejności kontaktu i sumuje natywną masę trafienia aż do `max_hit_mass` albo przerwania przez pancerz lub rasę. Wróg w objętości, do którego zamach dociera, ma trafienie 1, pozostali 0.
+- Bliscy wrogowie po bokach (63-90 stopni) mogą być celami pobocznymi, jeśli wolne miejsce nie jest zajęte przez wroga z przodu. Brak sztucznego minimalnego dystansu potwierdzony w ścieżce celowania melee.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 4 cz. 2: przerwanie ataku wroga trafionego jako drugi cel cięcia, diagnoza braku lekkiego
 
 - Natywnie `target_index` to kolejność trafienia w zamachu, a ustawienia celu i lerp idą z tego indeksu. Zaliczenie przerwania ataku obejmuje teraz atakującego jako dowolny modelowany cel cięcia (1-3), z ostrożnym indeksem trafienia (ostatni modelowany slot, gdy nie jest celem głównym).

@@ -194,6 +194,27 @@ function M.new(load_data, sweep_settings, clock)
         end
         return false,'outside-native-sweep'
     end
+    -- R11 7: earliest exported sweep frame time whose swept volume contains
+    -- the point (same native tracks and tests as contains24). Native
+    -- ActionSweep hits victims in this order; nil when outside or unknown.
+    function s:contact_t_r11(action,template,x,y,z)
+        if not finite(x) or not finite(y) or not finite(z) then return nil end
+        if not self:action(action,template) then return nil end
+        local data=self.cache[action]
+        local best
+        for _,track in ipairs(data.geometry or {}) do
+            for i,f in ipairs(track.frames) do
+                if best and f.t>=best then break end
+                local g=track.frames[i+1] or f
+                local inside
+                if positive(track.radius) then inside=swept_sphere(f,g,x,y,z,track.radius)
+                else inside=swept_box(f,g,f.b,x,y,z,track.hx,track.hy,track.hz)
+                    or swept_box(f,g,g.b,x,y,z,track.hx,track.hy,track.hz) end
+                if inside then best=f.t;break end
+            end
+        end
+        return best
+    end
     function s:acquisition_angle24(action,template)
         if not self:action(action,template) then return 18 end
         return math.max(18,math.min(80,(self.cache[action].acquisition or 18)+2))

@@ -72,10 +72,11 @@ function M.snapshot(ctx,state,health,need_text_key)
             end
         end
         -- Secondary candidates are a swept foreground group, not an
-        -- invitation to price back-facing or out-of-reach enemies. The
-        -- existing forward sensor is authoritative; do not widen it here.
+        -- invitation to price back-facing or out-of-reach enemies. R11 7:
+        -- the front half-plane matches decision_targets; the native sweep
+        -- victim model (or the shape cone prior) prices each one.
         local admitted=i==1 or (target and target.visible==true
-            and (finite(target.bearing) or -1)>=.45
+            and (finite(target.bearing) or -1)>=0
             and (finite(target.distance) or math.huge)<=3.65)
         if admitted and not duplicate and type(target)=='table'
             and target.alive~=false and target.visible~=false then
