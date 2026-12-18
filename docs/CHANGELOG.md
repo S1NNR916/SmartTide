@@ -1,3 +1,11 @@
+# offline-142 - R14: kontra z bloku i automatyczny push na hordę włączone
+
+- Polecenie użytkownika „Włącz oba” zapisane dosłownie (`ACTIVE_REQUIREMENTS.md`, R14).
+- Nowa jednorazowa migracja DMF (`_modpack_r11_counter_push_applied`) ustawia w SmartDefense `defense_counter_while_blocking=true` i `defense_auto_horde_push=true`. Działa po HOTFIX75, więc świeża instalacja też kończy z włączonymi opcjami. Późniejsze zmiany użytkownika zostają, bo znacznik zapisuje się raz. Log: `MODPACK R11 DMF one-time-settings-override changed=%d keys=2`.
+- Domyślne wartości: `ModpackDefaults` (obie true), `SmartDefense_data` (kontra true), fallback `_opt` kontry true.
+- Wszystkie natywne bramki zostają: kontra tylko z aktywnego bloku SmartDefense, jedna na impuls bloku, bezpieczeństwo push i stamina. Push na hordę wymaga 2 neutralizowalnych ciał w stożku, czasu przed trafieniem i korzystnej oceny bezpieczeństwa.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 8 (część 3): presja w hordzie, kontra online, sprint bez bezużytecznego uniku
 
 - proximity_horde (25 odrzuceń): realne ataki online mają teraz czas z animacji (`anim-event-r11`), więc filtr dostaje tylko czyste impulsy heurystyczne. Impuls nadal nie zużywa uniku, gdy działa żywy blok na czas. Pod realną presją (trafienie w ostatniej sekundzie przy 2+ wrogach melee albo HP <= 0,30) i bez gotowego bloku unik jest dozwolony (`horde_pressure_dodge`).

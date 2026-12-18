@@ -4585,9 +4585,9 @@ parts[12] = function(shared)
 
     function _melee_block_counter_possible(ctx, ws, now)
         -- Legacy setting id is retained so existing user configuration migrates without a reset.
-        -- Do not consume ANY manual guard for unrequested push/attack. Auto counter
-        -- is an explicit opt-in only, and even then only from our own pulse.
-        if not _opt("defense_counter_while_blocking", false) or not ws or not ws.melee then return nil end
+        -- Do not consume ANY manual guard for unrequested push/attack. Auto counter is
+        -- on by default since R11 8 (user command), and only from our own pulse.
+        if not _opt("defense_counter_while_blocking", true) or not ws or not ws.melee then return nil end
         local t = tonumber(now) or _now()
         if t < (mod._auto_push_next_t or 0) then return nil end
         local source = _melee_block_source(ws, t)

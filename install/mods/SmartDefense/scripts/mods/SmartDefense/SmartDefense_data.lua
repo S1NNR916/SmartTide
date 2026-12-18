@@ -24,7 +24,7 @@ return {
                 type = "group",
                 sub_widgets = {
                     { setting_id = "push_safety_veto", type = "checkbox", default_value = true },
-                    { setting_id = "defense_counter_while_blocking", type = "checkbox", default_value = false },
+                    { setting_id = "defense_counter_while_blocking", type = "checkbox", default_value = true },
                     -- HOTFIX138: native cone, two valid horde targets, timing and
                     -- safety checks still gate every actual push.
                     { setting_id = "defense_auto_horde_push", type = "checkbox", default_value = true },

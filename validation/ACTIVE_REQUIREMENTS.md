@@ -2,12 +2,19 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R14. 2026-12-18 - enable block counter and horde push (verbatim). Referenced as "R14".
 - R13. 2026-12-18 - native source over guides (verbatim). Referenced as "R13".
 - R12. 2026-12-18 - follow-through on large mouse moves, Psyker staff strategies, Havoc 40 Psyker guide (amends R11, verbatim). Referenced as "R12 n".
 - A. 2026-12-18 - P0 AUTONOMOUS COMBAT RECOVERY & CONTEXT ECONOMY (R11), verbatim. Referenced as "R11 n.m".
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R14. 2026-12-18 - enable block counter and horde push (verbatim)
+
+Answer to the question whether to enable by default the smart block counter (`defense_counter_while_blocking`) and the automatic horde push (`defense_auto_horde_push`), both set off by the HOTFIX75 one-time migration.
+
+Włącz oba
 
 ## R13. 2026-12-18 - native source over guides (verbatim)
 

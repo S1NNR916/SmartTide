@@ -17,7 +17,7 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R11 item 2: SmartAbilities nil template fixed at the source (rawget over the strict native table).
 - R11 item 8 (part): online ordinary/elite melee attack start from the replicated animation event (enemies_improved `anim_db`, live native timing) feeds the existing threat scan.
 - R11 item 8 (part 2): hound leap start from the replicated animation event with native leap tti; cone-free push for a confirmed leap (native extra push within 5 m); push_follow_up holds LMB through the native duration element (and FGS find_target until its automatic fling). R13 recorded.
-- R11 item 8 (part 3): proximity_horde dodge allowed under real pressure without a ready block; smart counter admits anim-event timing and holds the follow-up continuously; no dodge request while natively sprinting. Counter/horde push stay off by user settings (HOTFIX75 migration).
+- R11 item 8 (part 3): proximity_horde dodge allowed under real pressure without a ready block; smart counter admits anim-event timing and holds the follow-up continuously; no dodge request while natively sprinting. R14: counter and horde push enabled by a one-time settings migration.
 - R12 1: started swing retargets to the enemy nearest the new view on large mouse moves (`contact142` steer mode).
 - R12 2: per-staff strategy recorded in `docs/COMBAT142.md` (R12 section); Inferno DoT-lethal spread rule from a native warp_fire projection, spread-on-kill talent threshold, Voidstrike charged shot for armored single targets, `_armor_type` nil-zone fix.
 - R12 3: guide text supplied by the user; rules checked natively and applied (Peril band for Warp Rider / Unstable Power, EK single-target LMB, Disrupt Destiny mark priority, FGS single-target middle/high wave); table in `docs/COMBAT142.md` R12 3.
@@ -33,4 +33,4 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 
 ## Continuation point
 
-R11 stage 2: item 8 done in source (needs a live log; counter/horde-push settings are a user decision). Next items 3, 4, 7. Item 3 finding: AUTO_INPUT_ACCEPTED counts press+hold phases, INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle comes from no in-FOV target (360 shell = reach+0.8 m) and sprint frames (fixed). SmartAbilities wall placement deferred (guide follow-up).
+R11 stage 2: item 8 done in source (needs a live log; R14 counter and horde push enabled). Next items 3, 4, 7. Item 3 finding: AUTO_INPUT_ACCEPTED counts press+hold phases, INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle comes from no in-FOV target (360 shell = reach+0.8 m) and sprint frames (fixed). SmartAbilities wall placement deferred (guide follow-up).
