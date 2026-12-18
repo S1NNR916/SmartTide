@@ -1,3 +1,9 @@
+# offline-142 - R11 4 cz. 2: przerwanie ataku wroga trafionego jako drugi cel cięcia, diagnoza braku lekkiego
+
+- Natywnie `target_index` to kolejność trafienia w zamachu, a ustawienia celu i lerp idą z tego indeksu. Zaliczenie przerwania ataku obejmuje teraz atakującego jako dowolny modelowany cel cięcia (1-3), z ostrożnym indeksem trafienia (ostatni modelowany slot, gdy nie jest celem głównym).
+- `CHOICE_NEXT15` pokazuje `root=akcja@czas` i `light_geo`: windup po oknie 0,35 s, lekki poza zasięgiem albo lekki wymagający małego obrotu odrzucony, bo ciężki trafia od razu (`B-dropped`).
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R16: tarcze bossów (void shield) - co na tarczę, co po jej zejściu
 
 - Natywnie każde trafienie w aktywną tarczę kapitana jest przycinane do 6-10% jej maksimum (Damnation 770, Auric 810). Nadwyżka przepada, a HP stoi. Rending nie działa na `void_shield`, a tarcza daje odporność na stagger.

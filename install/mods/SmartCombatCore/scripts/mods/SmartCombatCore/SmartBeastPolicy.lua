@@ -132,10 +132,13 @@ return function(core)
     -- fictional weakspot, crit, accumulation or repeated-stagger bonus.
     -- R11 4: reduction_override is the target's running-action override
     -- (Stagger _get_action_data_overrides); it replaces breed stagger_reduction.
-    function M:impact(profile,power,attack_type,owner,target,dropoff,reduction_override)
+    function M:impact(profile,power,attack_type,owner,target,dropoff,reduction_override,target_index)
         if not (profile and DP and PL and PS and ST) then return nil end
         local b=breed(target);if not b then return nil end
-        local target_settings=DP.target_settings(profile,1)
+        -- Native Attack._execute: target_settings and current lerp values come
+        -- from the hit's target_index (sweep hit order); default 1.
+        local index=type(target_index)=="number" and target_index>=1 and math.floor(target_index) or 1
+        local target_settings=DP.target_settings(profile,index)
         -- Match the native lerp structure WITHOUT calling lerp_values(), which
         -- writes current_target_settings_lerp_values into the weapon's shared table.
         local lerps={current_target_settings_lerp_values={}}
@@ -143,7 +146,7 @@ return function(core)
         if type(raw)=="table" then
             for k,v in pairs(raw) do lerps[k]=v end
             local targets=raw.targets
-            lerps.current_target_settings_lerp_values=targets and (targets[1] or targets.default_target) or {}
+            lerps.current_target_settings_lerp_values=targets and (targets[index] or targets.default_target) or {}
         end
         if target_settings.power_level_multiplier then
             local v=target_settings.power_level_multiplier

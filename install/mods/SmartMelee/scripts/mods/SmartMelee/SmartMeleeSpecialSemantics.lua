@@ -1109,18 +1109,20 @@ return function(shared)
         return cap, remaining, template
     end
 
-    -- R11 4: deterministic native stagger projection of one sweep hit (index 1,
-    -- torso, no crit/weakspot) on the committed incoming attacker, through the
+    -- R11 4: deterministic native stagger projection of one sweep hit (native
+    -- target_index = hit order, default 1; torso, no crit/weakspot) on the
+    -- committed incoming attacker, through the
     -- existing SmartBeastPolicy M:impact (no RNG). Native Stagger replaces the
     -- breed stagger_reduction with the RUNNING action's stagger_type_reduction
     -- [category] or stagger_reduction (e.g. Rager attacks: 50). Returns a native
     -- stagger type, false for a verified no-stagger, or nil when unknown.
-    function mod._sms.interrupt_stagger_r11(action, powered, abort, unit, rec)
+    function mod._sms.interrupt_stagger_r11(action, powered, abort, unit, rec, index)
+        index = type(index) == "number" and index >= 1 and math.floor(index) or 1
         local policy = mod.beast_policy
         if not policy or type(policy.impact) ~= "function" or not unit
             or not HEALTH_ALIVE[unit] or type(action) ~= "table" or action.kind ~= "sweep" then return nil end
         local breed = _breed(unit)
-        local profile, _, power = mod._sms.sweep_profile22(action, powered == true, 1, abort == true, 1)
+        local profile, _, power = mod._sms.sweep_profile22(action, powered == true, 1, abort == true, index)
         power = tonumber(power)
         if not breed or type(profile) ~= "table" or not power then return nil end
         local buffs = ScriptUnit.has_extension(unit, "buff_system")
@@ -1168,7 +1170,7 @@ return function(shared)
         local player = _local_player_ctx_raw()
         local owner = player and player.unit
         if not owner then return nil end
-        local ok, kind, sum = pcall(policy.impact, policy, profile, power, "melee", owner, unit, nil, tonumber(reduction))
+        local ok, kind, sum = pcall(policy.impact, policy, profile, power, "melee", owner, unit, nil, tonumber(reduction), index)
         if not ok then return nil end
         local blackboards = rawget(_G, "BLACKBOARDS")
         local bb = blackboards and blackboards[unit]

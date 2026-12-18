@@ -756,9 +756,12 @@ function Engine.precontact_threat_multiplier146(first_impact, full_duration, ctx
 end
 
 -- R11 4: record, once per path, the first projected hit that lands on the
--- committed incoming attacker before its native damage frame. Index-1 victim
--- only: the native stagger projection uses target_settings index 1, and a
--- secondary cleave victim receives a smaller power share.
+-- committed incoming attacker before its native damage frame. The attacker
+-- may be the primary or a modelled cleave victim (slots 1-3). Native
+-- target_index is the sweep hit order: 1 when the attacker is this
+-- projection's primary, otherwise the last modelled cleave slot (the
+-- smallest modelled power share), so a secondary credit is never optimistic.
+-- A verified no-stagger is recorded for a hit-index-1 projection only.
 function Engine.interrupt_step_r11(state, next_state, ctx, api, action, powered, td, end_t, pred)
     next_state.interrupt_t_r11 = state.interrupt_t_r11
     next_state.interrupt_kind_r11 = state.interrupt_kind_r11
@@ -766,20 +769,29 @@ function Engine.interrupt_step_r11(state, next_state, ctx, api, action, powered,
     if next_state.interrupt_t_r11 then return end
     local unit = ctx.incoming_unit
     local tti = number(ctx.imminent_tti, nil)
-    local target = type(ctx.targets) == 'table' and ctx.targets[1] or nil
-    if not unit or not tti or end_t >= tti or not target or target.unit ~= unit
-        or number(td and td[1], 0) <= 0 then return end
+    local targets = ctx.targets
+    if not unit or not tti or end_t >= tti or type(targets) ~= 'table' then return end
+    local slots = min(#targets, 3)
+    local k
+    for i = 1, slots do
+        local t = targets[i]
+        if type(t) == 'table' and t.unit == unit then k = i; break end
+    end
+    local target = k and targets[k]
+    if not target or number(td and td[k], 0) <= 0 then return end
     -- R16: on a void shield the projected "kill" is the shield break; it
     -- interrupts only where the native break forces a shield_broken stagger.
-    if next_state.kill_times_next10[1]
+    if next_state.kill_times_next10[k]
         and (not target.shield_cap_r16 or target.shield_break_stagger_r16) then
         next_state.interrupt_t_r11, next_state.interrupt_kind_r11 = end_t, 'kill'
         return
     end
-    local kind = api.interrupt_stagger_r11 and api.interrupt_stagger_r11(action, powered, pred)
+    local primary = pred and pred.projected_target
+    local hit_index = (primary == unit or (primary == nil and k == 1)) and 1 or max(k, slots)
+    local kind = api.interrupt_stagger_r11 and api.interrupt_stagger_r11(action, powered, pred, hit_index)
     if kind then
         next_state.interrupt_t_r11, next_state.interrupt_kind_r11 = end_t, kind
-    elseif kind == false then
+    elseif kind == false and hit_index == 1 then
         next_state.no_interrupt_r11 = true
     end
 end

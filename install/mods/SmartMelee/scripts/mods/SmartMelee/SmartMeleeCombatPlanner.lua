@@ -400,15 +400,16 @@ return function(shared)
         -- first-damage profile of a sweep. Memoized per action/variant within
         -- this decision only; the attacker and its running action are fixed.
         local interrupt_memo_r11={}
-        api.interrupt_stagger_r11=function(action,powered,pred)
+        api.interrupt_stagger_r11=function(action,powered,pred,index)
             local abort=pred and pred.forced_abort22==true or false
             local by_action=interrupt_memo_r11[action]
             if not by_action then by_action={};interrupt_memo_r11[action]=by_action end
-            local key=(powered==true and 2 or 1)+(abort and 2 or 0)
+            index=index==2 and 2 or index==3 and 3 or 1
+            local key=(powered==true and 2 or 1)+(abort and 2 or 0)+4*(index-1)
             local known=by_action[key]
             if known==nil then
                 local defense=mod._summary and mod._summary.melee
-                known=mod._sms.interrupt_stagger_r11(action,powered,abort,ctx.incoming_unit,defense)
+                known=mod._sms.interrupt_stagger_r11(action,powered,abort,ctx.incoming_unit,defense,index)
                 if known==nil then known=0 end
                 by_action[key]=known
             end

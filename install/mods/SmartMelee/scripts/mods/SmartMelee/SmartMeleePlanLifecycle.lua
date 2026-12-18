@@ -267,7 +267,16 @@ return function(shared)
                 local families=details and details.family_comparison_next15
                 if families and (families.light or families.heavy or families.special) then
                     local l,h,sp=families.light,families.heavy,families.special
-                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s special_m02=%s special_score=%s special_ttk=%s debuff_credit_m02=%s evaluated=%s limit_hit=%s risk=%s evidence=PROJECTED_NOT_LIVE',
+                    -- R11 4: say why a Light root is absent (native windup past
+                    -- its release window, or no legal NEXT22 Light geometry).
+                    local light_geo='-'
+                    local root_status=plan.context and plan.context.status or status
+                    for _,g in pairs(root_status and root_status.action_geometry22 or {}) do
+                        if g.kind=='light' and (light_geo=='-' or g.class=='A') then light_geo=tostring(g.class) end
+                    end
+                    if light_geo=='-' and root_status and root_status.light_turn_r11 then light_geo='B-dropped' end
+                    local root_t=_sd_weapon_action_elapsed and _sd_weapon_action_elapsed(ws,now)
+                    mod:info('SMARTMELEE CHOICE_NEXT15 winner=%s action=%s light_score=%s light_ttk=%s light_hit=%s heavy_score=%s heavy_ttk=%s heavy_hit=%s special_m02=%s special_score=%s special_ttk=%s debuff_credit_m02=%s evaluated=%s limit_hit=%s risk=%s root=%s@%s light_geo=%s evidence=PROJECTED_NOT_LIVE',
                         tostring(details.winner_kind_next15 or '-'),
                         tostring(first and first.action_name or '-'),
                         l and string.format('%.2f',l.score) or '-',
@@ -282,7 +291,9 @@ return function(shared)
                         tostring(details.debuff_credit_m02 or 0),
                         tostring(details.evaluated or '-'),
                         tostring(details.evaluation_budget_hit_next15==true),
-                        tostring(plan.decision_engine.precontact_risk146 or '-'))
+                        tostring(plan.decision_engine.precontact_risk146 or '-'),
+                        tostring(ws and ws.action_name or 'none'),
+                        type(root_t)=='number' and string.format('%.2f',root_t) or '-',light_geo)
                 end
                 if first and first._sms_special_lane then
                     local d = first._sms_special_lane_diag or {}

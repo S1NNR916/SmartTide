@@ -159,12 +159,17 @@ return function(shared)
                     -- A cheaper Light requiring a turn must not replace it in
                     -- the first-root planner and recreate the single-hint trap.
                     -- B remains available only when this target has no A move.
+                    local light_turn_r11
                     if preferred.class=='A' then
                         for name,g in pairs(geometries) do
-                            if g.class~='A' and name~=committed_name then geometries[name]=nil end
+                            if g.class~='A' and name~=committed_name then
+                                if g.kind=='light' then light_turn_r11=true end
+                                geometries[name]=nil
+                            end
                         end
                     end
-                    local candidate={item=item,geometry=preferred,geometries=geometries,value=preferred.value}
+                    local candidate={item=item,geometry=preferred,geometries=geometries,value=preferred.value,
+                        light_turn_r11=light_turn_r11}
                     if better(candidate,best) then best=candidate end
                     if previous and previous.unit==unit then retained=candidate end
                     local committed=committed_name and geometries[committed_name]
@@ -184,6 +189,7 @@ return function(shared)
         local status={};for k,v in pairs(best.item) do status[k]=v end
         local g=best.geometry
         status.geometry22=g.class;status.action_geometry22=best.geometries
+        status.light_turn_r11=best.light_turn_r11
         status.selected_action22=g.action_name;status.native_reach22=g.reach
         status.offensive_value22=best.value;status.value_kind22='LEGAL_CONTACT_OPPORTUNITY_PROXY'
         status.needs_turn22=g.class=='B';status.turn_yaw22=g.yaw;status.reason22=reason

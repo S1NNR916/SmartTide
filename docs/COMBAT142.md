@@ -226,7 +226,18 @@ Native facts (1.14.3):
 | Online client: running action not replicated | Positive stagger is projected against the largest override among the breed's `*attack*` actions. A verified no-stagger needs the exact running action (local host `rec.action_data`) and a readable zero stagger count and pool. Reverse-count breeds need a readable zero count for a positive result |
 | No log field for the decision | `CHOICE_NEXT15 ... risk=<precontact reason>` |
 
-Not covered: secondary cleave victims (target_settings index 1 only), weakspot or crit staggers, and stagger pool accumulation, so these hits are not credited. Log check: an ENGINE heavy-only decision with `candidates=1` for a 4 HP target (05:31:31) points to a replan after the 0.35 s light window; to verify with a new log.
+Not covered: weakspot or crit staggers and stagger pool accumulation, so these hits are not credited.
+
+### Part 2 - cleave victims, Light root diagnosis
+
+Native facts (1.14.3): `ActionSweep._process_hit` increments `target_index` per hit, and `Attack.execute` takes `target_settings` and the current lerp values from that index (`targets[i] or default_target`); `StaggerCalculation` keeps the power multiplier lerp path at `targets, 1`. Chainsword 2h `light_attack` is a release within `time_window` 0.35 s and `heavy_attack` needs a 0.35 s hold, so after 0.35 s in the windup only the heavy is legal.
+
+| Gap | Change |
+|---|---|
+| The interrupt credit covered only the attacker as index-1 victim | The attacker can be any modelled cleave slot (1-3) with projected damage. Hit index is 1 when it is the projection's primary, otherwise the last modelled slot (smallest modelled power share), so a secondary credit is never optimistic. A verified no-stagger penalty stays limited to a hit-index-1 projection. `M:impact` takes an optional `target_index` (default 1) |
+| A heavy-only `candidates=1` plan could not be explained from the log | `CHOICE_NEXT15 ... root=<native action>@<elapsed> light_geo=<A, B, B-dropped or ->`: a windup past 0.35 s, a Light outside the native volume (`-`), or a Light needing a small turn dropped because a Heavy covers the target now (`B-dropped`) |
+
+Source finding (not changed): NEXT22 removes a turn-requiring (B) Light root when a Heavy covers the target (A). The camera holds still during windup, sweep_prepare and impact, and a B root becomes startable only after an assist turn at idle; with no turn-time model in the Engine, keeping B would bring back the stalled-plan trap. Revisit with a log showing `light_geo=B-dropped` on decisions a Light would have won.
 
 ## R11 3 - no waiting between attacks (source-only, not confirmed in game)
 
