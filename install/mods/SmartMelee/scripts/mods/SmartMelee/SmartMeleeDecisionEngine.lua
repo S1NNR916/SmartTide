@@ -427,6 +427,35 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
         -- An anonymous enemy count cannot be evaluated as actual HP damage.
         -- No fictitious percentage-based cleave multiplier is permitted.
     end
+    -- DEV33: a powered ExplodeOnImpact[Cooldown] sweep blasts on its first
+    -- living contact (the planner spends the contact after this sweep, so
+    -- once per activation). Credited only when the primary hit lands, to
+    -- rows the native radius bound covers, capped at each row's health.
+    local blast33
+    if powered and action.kind == "sweep" and not finder32 and api.impact_explosion_dev33 and type(targets) == "table" then
+        blast33 = api.impact_explosion_dev33(action, action_name, targets)
+        if blast33 then
+            local landed = clamp(number(p.sight_p, 0), 0, 1)
+            local credited = 0
+            for i = 1, min(#targets, 3) do
+                local raw = number(blast33[i], 0)
+                local row = targets[i]
+                if raw > 0 and type(row) == "table" then
+                    local before = number(contributions[i], 0)
+                    local add = landed * raw
+                    local hp = number(row.hp, i == 1 and ctx.target_health or nil)
+                    if hp then add = min(add, max(0, hp - before)) end
+                    if add > 0 then
+                        contributions[i] = before + add
+                        variances_next18[i] = number(variances_next18[i], 0)
+                        sum = sum + add
+                        credited = credited + add
+                    end
+                end
+            end
+            blast33.credited33 = credited
+        end
+    end
     local control = clamp((number(f.impact,0) + number(f.stagger,0)*2)/35, 0, 1)
     -- R16: a void shield with toughness left is natively stagger immune.
     if primary_target and primary_target.stagger_immune_r16 then control = 0 end
@@ -454,7 +483,8 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
         weak_zone22=p.weak_zone22,weak_probability22=p.weak_p22,
         confidence="native-damage+estimated-geometry", features=f,
         first_hit_reticle146=p.first_hit_reticle146,
-        first_hit_unverified146=p.first_hit_unverified146}
+        first_hit_unverified146=p.first_hit_unverified146,
+        impact_blast33=blast33}
 end
 
 local function eligible(e, ctx, action, api)

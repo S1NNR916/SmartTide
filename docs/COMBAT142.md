@@ -182,6 +182,20 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Power maul impact blast (archived queue DEV_33 `MELEE03-IMPACT-EFFECT`; source-only, not confirmed in game)
+
+Native `WeaponSpecialExplodeOnImpact[Cooldown].process_hit`: with the special active, the first living hit of the sweep (`num_hit_enemies == 1`) creates one explosion at the hit point moved 0.5 m toward the player; one extra explosion on an armored / super_armor target with the keyword `weapon_special_extra_explosion_on_hit_armor`, once per activation. The template is the hitting action's `weapon_special_tweak_data` or the class tweak. Power is the template's static 500, charge 1. After the sweep with a hit the special turns off (`max_activations`).
+
+| Template | Class | Explosion (radius / close radius at charge 1) |
+|---|---|---|
+| `ogryn_powermaul_p1_m1` | ExplodeOnImpactCooldown (1 charge, cooldown 6 s) | `ogryn_powermaul_activated_impact` 4-8 / 2-3 m |
+| `powermaul_2h_p1_m1` | ExplodeOnImpact | ordinary `human_powermaul_activated_impact` 1-3 / 1-2 m; two heavies `human_heavy_powermaul_activated_impact` |
+| `powermaul_2h_p1_m2` | ExplodeOnImpactCooldown (1 charge, cooldown 8 s) | `human_powermaul_activated_impact_m2` 4-8 / 2-3 m |
+
+`WeaponSystem` damages each unit by its center-mass node: close profile inside `close_radius` (distance minus `breed.explosion_radius`), else the outer profile; cover raycast from the target to the blast.
+
+SmartMelee (`impact_explosion_dev33`, `Engine.project`): radii from native `Explosion.radii` with the item's lerp values for the hitting action (read-only getter). The hit point is unknown, so each distance is bounded from above by the primary's center + 0.5 m + its body extent; a row is credited only where that bound fits (close profile only inside the close radius). Damage is native `DamageCalculation` (torso, explosion armor), the same branch as the Gauntlet blast. Credit only on a powered sweep, weighted by the primary hit chance, capped at row health; secondaries need a positive LOS row. The existing contact counter keeps it once per activation, so the activation comparison (`activation_marginal`, cooldown projection) sees it. Not modeled: cover between blast and secondary, an extra triggered by a later armored secondary. Log: `SMARTMELEE IMPACT_BLAST_DEV33`.
+
 ## Force Sword push follow-up and hit mass (archived queue DEV_31, DEV_32; source-only, not confirmed in game)
 
 | Unit | Native mechanic | Source |

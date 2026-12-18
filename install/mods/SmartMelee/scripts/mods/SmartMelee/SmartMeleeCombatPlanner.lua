@@ -205,6 +205,7 @@ return function(shared)
         local api={features=mod._sms.action_features,calibration=mod._sms.decision_calibration,
             sticky_contact22=mod._sms.sticky_contact22,forced_primary_abort22=mod._sms.forced_primary_abort22,
             damage=function(a,p,z,t,o) return mod._sms.decision_native_damage(a,p,z,ctx,t,o) end,
+            impact_explosion_dev33=function(a,n,t) return mod._sms.impact_explosion_dev33(a,n,t,ctx) end,
             native_reach=function(a,template)
                 local reach=mod._sms.reach20
                 return reach and reach:action(a,template) or nil
@@ -396,6 +397,9 @@ return function(shared)
             sticky_contact22 = mod._sms.sticky_contact22,
             forced_primary_abort22 = mod._sms.forced_primary_abort22,
             fling_route_dev32 = mod._sms.fling_route_dev32,
+            impact_explosion_dev33 = function(action, action_name, targets)
+                return mod._sms.impact_explosion_dev33(action, action_name, targets, ctx)
+            end,
         }
         -- R11 4: native stagger of the committed incoming attacker by the
         -- first-damage profile of a sweep. Memoized per action/variant within

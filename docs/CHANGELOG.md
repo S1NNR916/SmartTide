@@ -1,3 +1,9 @@
+# offline-142 - Kolejka archiwalna: DEV_33 eksplozja power mauli przy pierwszym trafieniu
+
+- Natywnie aktywny specjał power mauli (ogryn P1, 2h M1, 2h M2) wybucha przy pierwszym trafieniu żywego wroga w zamachu, a z odpowiednim błogosławieństwem raz dodatkowo na opancerzonym celu. Wcześniej planer nie wliczał tej eksplozji, więc nie doceniał aktywacji specjała.
+- Teraz planer liczy natywne obrażenia eksplozji (natywne promienie przedmiotu, profil bliski lub dalszy, moc 500) dla celu głównego i znanych celów w zasięgu z widocznością. Robi to raz na aktywację i tylko wtedy, gdy zamach trafia. Porównanie aktywacji ze zwykłym atakiem widzi tę wartość.
+- Log: `SMARTMELEE IMPACT_BLAST_DEV33`. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_31 masa trafienia rozliczona, DEV_32 kontynuacja po pushu miecza mocy (Force Sword)
 
 - DEV_31 (P2 combat sword): natywny modyfikator masy trafienia per pancerz jest już liczony w modelu ofiar zamachu z R11 7. Bez nowej zmiany kodu; stan zapisany w `IMPLEMENTATION_STATE.json`.

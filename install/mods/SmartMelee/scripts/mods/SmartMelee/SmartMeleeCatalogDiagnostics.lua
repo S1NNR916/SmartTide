@@ -252,6 +252,12 @@ return function(shared)
                     late.n,late.on_frame,late.le100,late.gt100,late.sum/late.n,late.max)
             end
         end
+        -- DEV33: powered impact-class sweeps whose first-contact blast was priced.
+        local blast33=mod._smart_melee_impact_blast_dev33
+        if type(blast33)=='table' and blast33.decisions>0 then
+            mod:info('SMARTMELEE IMPACT_BLAST_DEV33 decisions=%d primary_close=%d primary_outer=%d secondary_rows=%d extra_armor=%d scope=priced_not_observed',
+                blast33.decisions,blast33.primary_close,blast33.primary_outer,blast33.secondary,blast33.extra)
+        end
         local tele = mod._sms.swing_telemetry and mod._sms.swing_telemetry.summary()
         if tele then
             mod:info("SMARTMELEE SWEEP native_local=%d contact_count=%d aborted=%d owner_unknown=%d state_waits=%d state_fallbacks=%d",

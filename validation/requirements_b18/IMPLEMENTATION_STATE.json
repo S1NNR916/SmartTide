@@ -1499,7 +1499,14 @@
     },
     "MELEE03-IMPACT-EFFECT": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_33",
+        "done": "Checklist 1-4 and additive delta in source: mod._sms.impact_explosion_dev33 resolves WeaponSpecialExplodeOnImpact[Cooldown] with action weapon_special_tweak_data or the template tweak (ogryn_powermaul_activated_impact, human_powermaul_activated_impact, human_heavy_powermaul_activated_impact on M1 heavies, human_powermaul_activated_impact_m2), radii via native Explosion.radii with the item lerp values for the hitting action (read-only getter), close/outer profile by an upper distance bound (primary center + 0.5 + body extent, minus breed.explosion_radius), static power 500, charge 1, native DamageCalculation through the estimate_action_damage explosion branch shared with the Gauntlet; one blast on the first living contact plus one keyword-gated armored/super_armor extra while unused; Engine.project credits it only on powered sweeps, weighted by the primary hit chance and capped at row health; the existing contact counter keeps it once per activation; activation_marginal and project_cooldown146 see it through the shared frontier; no mutation, no Explosion.create_explosion, no constant AoE bonus; IMPACT_BLAST_DEV33 log line.",
+        "remaining": "Live evidence (future_acceptance: first hit, armored extra with keyword, nonliving/no hit, once per activation, near/far/blocked geometry, observed explosion damage); secondary rows need a positive LOS row, native cover raycast from the blast stays unmodeled.",
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "MELEE03-UNMETERED-LANE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2434,9 +2441,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_32",
-    "unit": "MELEE03-FORCE-PUSH",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice done (crowbar, Transonic incl. block window, Saw); live evidence pending. DEV_31 MELEE02-HIT-MASS reconciled with R11 7 sweep victims (checklist 1-5 in source). DEV_32 MELEE03-FORCE-PUSH source slice done (finder -> fling composite forecast, precision-target reach, execution from R11 8); live evidence pending. Next: DEV_33 MELEE03-IMPACT-EFFECT. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_33",
+    "unit": "MELEE03-IMPACT-EFFECT",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH and DEV_33 MELEE03-IMPACT-EFFECT source slices done (DEV_33: native first-contact blast of ExplodeOnImpact[Cooldown] priced once per activation); DEV_31 reconciled; live evidence pending. Next: DEV_34 MELEE03-UNMETERED-LANE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

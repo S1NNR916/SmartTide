@@ -65,6 +65,149 @@ return function(shared)
     local function impact_class24(slot)
         return slot.class=='impact' or slot.class=='impact_cooldown'
     end
+    -- DEV33 MELEE03-IMPACT-EFFECT: native ExplodeOnImpact[Cooldown].process_hit
+    -- blasts once on the first living contact of a powered sweep, plus one
+    -- extra on an armored / super_armor target with the exact keyword while
+    -- unused in this activation, at the hit point moved 0.5 m toward the
+    -- player. Template: the hitting action's weapon_special_tweak_data or the
+    -- class tweak; power static 500, charge 1. Radii are native
+    -- Explosion.radii with the item's lerp values for this action; WeaponSystem
+    -- uses the close profile inside close_radius (distance to the center-mass
+    -- node minus breed.explosion_radius), else the outer one. The hit point is
+    -- unknown, so each distance is bounded from above (primary center + 0.5 +
+    -- the primary's body extent) and a target is credited only where that
+    -- bound fits; secondaries also need a positive LOS row. Nothing is mutated
+    -- and no explosion is created. Returns raw per-row damage of all blasts.
+    local Explosion33=require("scripts/utilities/attack/explosion")
+    local impact_classes33={WeaponSpecialExplodeOnImpact=true,WeaponSpecialExplodeOnImpactCooldown=true}
+    local function center33(unit)
+        local node=Unit.has_node(unit,'j_spine') and Unit.node(unit,'j_spine')
+        return node and Unit.world_position(unit,node) or nil
+    end
+    local function blast_damage33(ctx,memo,action,ex,close,row)
+        local unit=row.unit
+        local profile=close and ex.close_damage_profile or ex.damage_profile
+        local by_unit=memo.damage[profile]
+        if not by_unit then by_unit={};memo.damage[profile]=by_unit end
+        local known=by_unit[unit]
+        if known~=nil then return known or nil end
+        local budget=ctx._planner_budget45
+        if budget and budget.stop() then return nil end
+        local breed=_breed(unit)
+        local ok_a,armor=false,nil
+        if breed then ok_a,armor=pcall(Armor.armor_type,unit,breed,'torso',AttackSettings.attack_types.explosion) end
+        local value
+        if ok_a and armor~=nil then
+            local subctx={status={unit=unit,distance=tonumber(row.distance) or 0},rec=ctx.rec,
+                armor_type=armor,hit_zone='torso',target_health=row.hp,template_name=ctx.template_name,
+                power_live_stacks19=ctx.power_live_stacks19,special_charge_required=ctx.special_charge_required}
+            local ok,v=pcall(mod._sms.estimate_action_damage,action,true,subctx,{target_index=1,charge_level=1,
+                impact_explosion33={profile=profile,power=ex.static_power_level,boss=ex.boss_power_level_modifier,
+                    dtype=close and ex.close_damage_type or ex.damage_type}})
+            value=ok and scalar24(v) and v>=0 and v or nil
+        end
+        by_unit[unit]=value or false
+        return value
+    end
+    function mod._sms.impact_explosion_dev33(action,action_name,targets,ctx)
+        local template=type(ctx)=='table' and ctx.weapon_template
+        if type(action)~='table' or action.kind~='sweep' or type(targets)~='table' or type(template)~='table'
+            or not impact_classes33[template.weapon_special_class] then return nil end
+        local tweak=action.weapon_special_tweak_data or template.weapon_special_tweak_data
+        local ex=type(tweak)=='table' and tweak.explosion_template
+        if type(ex)~='table' or type(ex.close_damage_profile)~='table' or type(ex.damage_profile)~='table'
+            or ex.damage_falloff or not scalar24(ex.static_power_level) then return nil end
+        local memo=ctx._impact_blast_dev33
+        if not memo then memo={radii={},damage={},extra={}};ctx._impact_blast_dev33=memo end
+        local radii=memo.radii[action]
+        if radii==nil then
+            radii=false
+            local pc=_local_player_ctx_raw();local u=pc and pc.unit
+            local ws=pc and _weapon_state(pc)
+            local we=u and ScriptUnit.has_extension(u,'weapon_system')
+            local be=u and ScriptUnit.has_extension(u,'buff_system')
+            if ws and ws.template==template and we and be then
+                local ok,r,cr=pcall(function()
+                    local lerp=we:explosion_template_lerp_values(ex.name,action_name)
+                    return Explosion33.radii(ex,1,lerp,AttackSettings.attack_types.explosion,be:stat_buffs(),_breed(u))
+                end)
+                if ok and scalar24(r) and scalar24(cr) and r>0 and cr>=0 then radii={r=r,close=cr} end
+            end
+            memo.radii[action]=radii
+        end
+        if not radii then return nil end
+        local primary=targets[1]
+        local unit=type(primary)=='table' and primary.unit
+        if not unit or not HEALTH_ALIVE[unit] or primary.alive==false then return nil end
+        local extra=memo.extra[unit]
+        if extra==nil then
+            -- The keyword and the unused flag come from the captured live
+            -- slot; a new activation resets the flag natively. A live slot
+            -- without a known flag gets no extra.
+            local slot=ctx.contact_slot24
+            local impact=type(slot)=='table' and impact_class24(slot)
+            local keyword=impact and slot.extra_keyword
+            if type(keyword)~='boolean' then
+                local pc=_local_player_ctx_raw();local be=pc and pc.unit and ScriptUnit.has_extension(pc.unit,'buff_system')
+                local ok,v=pcall(function() return be and be:has_keyword('weapon_special_extra_explosion_on_hit_armor') end)
+                keyword=ok and v==true
+            end
+            local unused=ctx.runtime_special_active~=true or (impact and slot.extra_triggered==false)
+            local breed=_breed(unit)
+            local ok,armor=false,nil
+            if keyword and unused and breed then ok,armor=pcall(Armor.armor_type,unit,breed) end
+            extra=ok and (armor=='armored' or armor=='super_armor') or false
+            memo.extra[unit]=extra
+        end
+        local breed=_breed(unit)
+        local ok_g,c1,reach=pcall(function()
+            local c=breed and center33(unit)
+            if not c then return nil end
+            return c,.5+math.max(tonumber(breed.half_extent_right) or .3,(tonumber(Breed.height(unit,breed)) or 1.8)*.5)
+        end)
+        if not ok_g or not c1 or not scalar24(reach) then return nil end
+        local count=extra and 2 or 1
+        local out={count33=count,extra33=extra,close33={}}
+        local seen={}
+        for i=1,math.min(#targets,3) do
+            local row=targets[i]
+            local u=type(row)=='table' and row.unit
+            if u and not seen[u] and HEALTH_ALIVE[u] and row.alive~=false and (i==1 or row.visible==true) then
+                seen[u]=true
+                local b=i==1 and breed or _breed(u)
+                local c=c1
+                if i>1 then
+                    local ok_c,v=pcall(center33,u)
+                    c=b and ok_c and v or nil
+                end
+                if c then
+                    local d=Vector3.distance(c,c1)+reach-(tonumber(b and b.explosion_radius) or 0)
+                    if d<=radii.r then
+                        local close=radii.close>0 and d<radii.close
+                        local dmg=blast_damage33(ctx,memo,action,ex,close,row)
+                        if dmg and dmg>0 then out[i]=dmg*count;out.close33[i]=close end
+                    end
+                end
+            end
+        end
+        if not out[1] and not out[2] and not out[3] then return nil end
+        if not memo.noted33 then
+            -- One sample per decision for the IMPACT_BLAST_DEV33 log line.
+            memo.noted33=true
+            local st=mod._smart_melee_impact_blast_dev33
+            if not st then
+                st={decisions=0,primary_close=0,primary_outer=0,secondary=0,extra=0}
+                mod._smart_melee_impact_blast_dev33=st
+            end
+            st.decisions=st.decisions+1
+            if out[1] then
+                if out.close33[1] then st.primary_close=st.primary_close+1 else st.primary_outer=st.primary_outer+1 end
+            end
+            if out[2] or out[3] then st.secondary=st.secondary+1 end
+            if extra then st.extra=st.extra+1 end
+        end
+        return out
+    end
     -- Relative times share the current fixed clock. Unknown start phase is
     -- not promoted to exact native timing. Native window end is inclusive.
     function mod._sms.fixed_tick25(at,step,strict)
@@ -1578,17 +1721,22 @@ return function(shared)
             if not ok_a or sticky_armor==nil then return nil end
             armor_type=sticky_armor
         end
-        if opts.gauntlet_explosion27 then
+        local impact33=not gauntlet49 and sweep49 and type(opts.impact_explosion33)=='table' and opts.impact_explosion33 or nil
+        if opts.gauntlet_explosion27 or impact33 then
             -- DEV27 R01-CONTACT 1: one native WeaponSystem close explosion
             -- hit of the Gauntlet special (close_damage_profile and type,
             -- static power level, charge 1, no dropoff, center-mass torso).
             -- The caller owns the abort, ammunition and close-radius tests.
+            -- DEV33: the same native hit for one ExplodeOnImpact[Cooldown]
+            -- blast; the caller picks the close or outer profile by radius.
             local ex=gauntlet49 and action.explosion_template or nil
             local profile=ex and ex.close_damage_profile
             local dtype=ex and ex.close_damage_type
             local power=ex and tonumber(ex.static_power_level)
+            local boss=ex and ex.boss_power_level_modifier
+            if impact33 then profile,dtype,power,boss=impact33.profile,impact33.dtype,tonumber(impact33.power),impact33.boss end
             if type(profile)~='table' or not dtype or not power or power<=0 or phase22 then return nil end
-            if ex.boss_power_level_modifier and target_breed.is_boss then power=power*ex.boss_power_level_modifier end
+            if boss and target_breed.is_boss then power=power*boss end
             local ex_type=AttackSettings.attack_types.explosion
             local ok_a,ex_armor=pcall(Armor.armor_type,target_unit,target_breed,'torso',ex_type)
             local ok_t,ex_settings=pcall(DamageProfile.target_settings,profile,1)
