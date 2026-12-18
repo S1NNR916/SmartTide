@@ -226,6 +226,11 @@ return function(shared)
         -- root-distance advantage. Existing committed actions are gated below.
         local score=distance+math.min(.03,error*.01)
             -(candidate.native_ready and .04 or 0)-(candidate.intent_next6 and .02 or 0)
+        -- R11 7: current threat before future threat. Inside the same reach
+        -- tier, an enemy whose fresh native record is a committed attack on
+        -- this player outranks a nearer idle one (a hit can stagger or kill
+        -- it before its damage frame and removes a simultaneous threat).
+        if candidate.committed_me then score=score-10 end
         return tier,score
     end
 
@@ -459,6 +464,7 @@ return function(shared)
                             tags=tags or breed.tags or {}
                             local candidate={unit=hostile,distance=distance,error=error,
                                 in_range=distance<=attack_reach,
+                                committed_me=fresh and rec.committed==true and rec.target_me==true or false,
                                 turn360_authorized143=true,
                                 imminent=imminent==true,
                                 intent_next6=turn_intent_valid and hostile==intent.unit or false,

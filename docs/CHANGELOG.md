@@ -1,3 +1,8 @@
+# offline-142 - R11 7 cz. 2: obrót 360 najpierw do atakującego
+
+- W tym samym progu zasięgu obrót 360 wybiera najpierw wroga, który już wyprowadza atak na gracza (świeży rekord natywny), zamiast bliższego bezczynnego. Zagrożenia natychmiastowe i fazy stabilnej kamery bez zmian.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 7: walka grupowa, natywne ofiary zamachu (cleave)
 
 - Cele poboczne zamachu były wyceniane stożkiem (0,45) z mnożnikiem cleave/10. Teraz dla każdej akcji planer sprawdza natywną objętość zamachu (eksportowane klatki) dla węzłów ciała wroga. Ustawia ofiary w kolejności kontaktu i sumuje natywną masę trafienia aż do `max_hit_mass` albo przerwania przez pancerz lub rasę. Wróg w objętości, do którego zamach dociera, ma trafienie 1, pozostali 0.
