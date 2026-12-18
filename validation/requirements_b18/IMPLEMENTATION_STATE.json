@@ -131,32 +131,37 @@
           3,
           4,
           5,
+          6,
           7,
           8,
           9,
+          11,
           13,
+          14,
           15,
           16,
           17,
+          18,
           19,
-          23
+          20,
+          21,
+          23,
+          26,
+          28
         ],
-        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_3_4_5_7_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_3_4_5_6_7_8_9_11_13_14_15_16_17_18_19_20_21_23_26_28; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
         "partial_ordinals": [
           1,
           10,
-          11,
           12,
-          14,
-          18,
-          20,
-          21,
           22,
           24,
-          27
+          25,
+          27,
+          29
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
-        "remaining": "DEV27 13/29 (2,3,4,5,7,8,9,13,15,16,17,19,23); 5: the comparison uses the current SmartAiming ordinary estimate (_contact_ordinary72, best reachable hit zone on the same unit) against the contact action's own profile with hit-zone armor, first-surface geometry A (smartmelee_trigger_target23) and the native recovery / return-to-fire window; control is never converted into damage (a committed attack on us hands the contact to the defense push owner through _sd_contact_safe49, which prices push geometry); Flamer inner/outer push stays defense-only, flashlight is not a route, Laspistol pushes are not offered; 7: SmartAiming supplies target, ordinary estimate (smartdefense_enemy_hint / _contact_ordinary72), geometry (smartmelee_trigger_target23) and native routes (smartdefense_ranged_special_routes25 -> native_special_routes25) without writing input; no SmartAiming or SmartMelee code writes weapon_extra for a ranged contact; the Core ranged special writer is the sole input owner; 4: all 29 per_mark_native_contracts marks mapped (partial_source.per_mark27); the direct filter tells routes apart by native route structure (direct extra press sweep, or HOLD windup whose false-HOLD branch ends in a sweep), not by action names; 3: offensive contact reuses the one Core ranged special request/HOLD/release owner (_ranged_push_context25, scope OFFENSIVE_CONTACT) and the Defense admission _sd_contact_safe49, re-checked by the Core writer at write time and by the offer during HOLD; native timing and admission via _ranged_special_timing25 / native_admission146; a committed hard disabler or a disabler target refuses; a poxburster target, or a live burster inside the native Gauntlet blast bound and inside its own poxwalker_bomber radius of us, refuses (_sd_contact_burster_risk27, SMARTCONTACT_BURSTER27); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a push without a priced comparison (Flamer and Meltagun weapon_special_push damages, inner attack 30 / outer 10, but the ordinary flame stream / charged beam has no per-shot estimate, so defense-only as unknown; Laspistol default/psyker push attack 0, pure control); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
+        "remaining": "DEV27 21/29 (2,3,4,5,6,7,8,9,11,13,14,15,16,17,18,19,20,21,23,26,28); 6, 26, 28: no extra input owner; a predicted contact is never native hit evidence (receipts come from native ActionSweep / Gauntlet hooks); unknown contact or ordinary value returns no offer and keeps the previous behavior; SmartAiming exports routes and the ordinary profile read-only, Defense selects the live route, Core owns the parsed cache and commits once; contact damage uses the is_push profile armor modifiers, reach and threat admission; 25 and 29 partial: tied to the C01 HOLD and R01 receipt linkage of ordinal 22 (live log); Lasgun P2 and Shield contacts are defense-only, so their C01 cancel binding is the defensive one; 10 partial: the scalar offer (gain, contact / ordinary damage, first useful effect, recovery, ordinary availability / cost) exists alongside special_value137, but contact stagger / control is not credited; 11, 14, 20, 21: the existing request record carries scope49 OFFENSIVE_CONTACT (no second owner); defensive requests keep _ranged_push_attack_current25 and its TTI / burster gate; offensive ones need a fresh same-target comparison and _sd_contact_safe49, re-evaluated by the Core writer at expiry and during HOLD; genuine defense preempts; SmartAiming hint data feeds the Defense offer; heavy descriptor only in native_special_routes25; Core cancel path reads the same route; SmartMelee secondary hip melee untouched; 18: exact Gauntlet melee_explosive graph in native_special_routes25 (press start, two-step execute hold true 0 s then false auto-complete in 2.8 s, chain .5), no LMB execute, comparison with the conditional close blast (ordinal 1, far falloff still open there); 5: the comparison uses the current SmartAiming ordinary estimate (_contact_ordinary72, best reachable hit zone on the same unit) against the contact action's own profile with hit-zone armor, first-surface geometry A (smartmelee_trigger_target23) and the native recovery / return-to-fire window; control is never converted into damage (a committed attack on us hands the contact to the defense push owner through _sd_contact_safe49, which prices push geometry); Flamer inner/outer push stays defense-only, flashlight is not a route, Laspistol pushes are not offered; 7: SmartAiming supplies target, ordinary estimate (smartdefense_enemy_hint / _contact_ordinary72), geometry (smartmelee_trigger_target23) and native routes (smartdefense_ranged_special_routes25 -> native_special_routes25) without writing input; no SmartAiming or SmartMelee code writes weapon_extra for a ranged contact; the Core ranged special writer is the sole input owner; 4: all 29 per_mark_native_contracts marks mapped (partial_source.per_mark27); the direct filter tells routes apart by native route structure (direct extra press sweep, or HOLD windup whose false-HOLD branch ends in a sweep), not by action names; 3: offensive contact reuses the one Core ranged special request/HOLD/release owner (_ranged_push_context25, scope OFFENSIVE_CONTACT) and the Defense admission _sd_contact_safe49, re-checked by the Core writer at write time and by the offer during HOLD; native timing and admission via _ranged_special_timing25 / native_admission146; a committed hard disabler or a disabler target refuses; a poxburster target, or a live burster inside the native Gauntlet blast bound and inside its own poxwalker_bomber radius of us, refuses (_sd_contact_burster_risk27, SMARTCONTACT_BURSTER27); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a push without a priced comparison (Flamer and Meltagun weapon_special_push damages, inner attack 30 / outer 10, but the ordinary flame stream / charged beam has no per-shot estimate, so defense-only as unknown; Laspistol default/psyker push attack 0, pure control); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
         "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
         "gauntlet_delayed_debit": {
           "status": "PARTIAL_SOURCE",
@@ -248,6 +253,31 @@
           "state": "SOURCE_IMPLEMENTATION_ONLY",
           "implemented": "Closed by source review, no code change. Ordinal 5: _sd_direct_value143 and the Gauntlet offer compare the same-target ordinary estimate with the contact profile damage at the hit-zone armor, inside the native start wait, damage time and recovery / return chain; control has no damage-equivalent native value and is not credited, while a committed attacker routes the contact to the defensive push owner. Ordinal 7: SmartAiming helpers are read-only providers; the only contact input path is the Core ranged special writer.",
           "external_acceptance": "NOT_ATTEMPTED"
+        },
+        "review_11_14_18_20_21": {
+          "ordinals": [
+            11,
+            14,
+            18,
+            20,
+            21
+          ],
+          "state": "SOURCE_IMPLEMENTATION_ONLY",
+          "implemented": "Closed by source review, no code change: SmartCombatManualOverrides _ranged_push_input_due25 branches on scope49 (offense -> _sd_contact_safe49, defense -> _ranged_push_attack_current25); held offensive routes re-run _sd_contact_offer49 with the fixed request and timing; _sd_request_contact49 fills the shared _ranged_push_context25 with scope, target, ordinary snapshot, route, handler, epoch and clock generations; SmartAiming smartdefense_enemy_hint / _contact_ordinary72 / smartdefense_ranged_special_routes25 are read-only; the Gauntlet descriptor matches native 1.14.3 ogryn_gauntlet_p1_m1.",
+          "still_partial": "10 (contact stagger / control not credited), 1 (far blast falloff), 12 and 22 (live log), 25 and 29 (C01 / receipt linkage, with 22), 24 / 27 (unknown ordinary marks).",
+          "external_acceptance": "NOT_ATTEMPTED",
+          "ordinals_also_reviewed": {
+            "completed": [
+              6,
+              26,
+              28
+            ],
+            "partial_added": [
+              25,
+              29
+            ],
+            "note": "6, 25, 26, 28 and 29 were not tracked as completed or partial before; now every checklist ordinal is in one of the two lists."
+          }
         }
       },
       "preparatory_source": {
@@ -4445,7 +4475,7 @@
     "completed_batches": 29,
     "total_units": 63,
     "total_batches": 60,
-    "DEV27": "13/29",
+    "DEV27": "21/29",
     "Novitiate": "0/6",
     "scope": "Original source completion counts retained. Novitiate counts closed contracts, not selectable routes. All acceptance fields remain historical."
   },

@@ -1,3 +1,9 @@
+# offline-142 - DEV27 R01-CONTACT: przegląd pozycji 6, 11, 14, 18, 20, 21, 25, 26, 28, 29
+
+- Przegląd kodu, bez zmian w Lua. Ofensywny kontakt to pole `scope49` w istniejącym rekordzie żądania (bez drugiego właściciela). Obrona zachowuje swoją bramkę TTI / Poxburster, ofensywa ma `_sd_contact_safe49`. Trasa trzymana jest ponownie oceniana podczas HOLD, prawdziwa obrona ma pierwszeństwo, a dane z SmartAiming są tylko do odczytu. Deskryptor Gauntleta zgadza się z grą (wciśnięcie, dwustopniowe wykonanie w 2,8 s, chain 0,5 s, bez LPM). Przewidywany kontakt nigdy nie jest dowodem trafienia.
+- Pozycje 6, 25, 26, 28 i 29 nie były wcześniej w ogóle śledzone. 6, 26 i 28 są spełnione; 25 i 29 zależą od powiązania C01 / receipt z pozycji 22 (potrzebny log z gry).
+- Częściowe: 1, 10 (stagger / kontrola niewyceniane), 12, 22, 24, 25, 27, 29. DEV27 21/29 (tylko źródło). Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycje 5 i 7: dane porównania i jeden właściciel wejścia
 
 - Przegląd kodu, bez zmian w Lua. Pozycja 5: porównanie używa bieżącej wyceny zwykłego strzału (ten sam cel, najlepsza osiągalna strefa) i obrażeń z własnego profilu akcji kontaktu przy pancerzu trafionej strefy, w natywnym oknie startu, obrażeń i powrotu do strzału. Kontrola (stagger) nie jest zamieniana na obrażenia; gdy ktoś atakuje gracza, kontakt przejmuje obronne pchnięcie. Pchnięcie Flamera zostaje tylko-obrona, latarka nie jest trasą, pchnięcia Laspistola nie są oferowane.
