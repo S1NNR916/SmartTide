@@ -315,7 +315,8 @@ return function(shared)
                 if not mod._sms.is_transonic_mode_template(ctx) then next_special = not next_special end
             elseif special_setup then
                 if next_special or (ctx and ctx.special_ready == false) then skip = true else next_special = true end
-            elseif special_lane then
+            elseif special_lane and edge._sms_forces_special_active == true then
+                -- DEV34: an ordinary destination on the special lane stays unpowered.
                 next_special = true
             end
 

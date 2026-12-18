@@ -945,6 +945,17 @@ return function(shared)
         for i = 1, #out do
             local edge=out[i]
             edge.source_action=action_name
+            -- DEV34: the weapon_extra lane is an input identity, not a power
+            -- state. Native ActionSweep.start powers only a destination with
+            -- activate_special_during_sweep / toggle_special_on_during_sweep
+            -- (Ogryn 2h hammer special lights are ordinary action_light_1/4).
+            if edge._sms_special_lane then
+                local destination=actions[edge.action_name]
+                if type(destination)=='table' and destination.kind=='sweep' then
+                    edge._sms_forces_special_active=destination.activate_special_during_sweep==true
+                        or destination.toggle_special_on_during_sweep==true
+                end
+            end
             local link=edge.start_entry or edge.entry
             local native=native_prep146(link,edge.start_entry and edge.start_chain_key or edge.chain_key)
             local finish=tonumber(settings.damage_window_end)

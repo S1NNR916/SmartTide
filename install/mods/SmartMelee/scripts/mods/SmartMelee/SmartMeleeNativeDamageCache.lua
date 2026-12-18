@@ -184,6 +184,9 @@ return function(shared)
         local distance=target.distance
         local armor=ctx.armor_type
         local stacks=edge and edge._sms_future_stacks19
+        -- DEV34: projected windup power is part of the native input identity.
+        local windup34=edge and edge._sms_windup_power34
+        if windup34 then stacks=tostring(stacks)..'|w'..tostring(windup34) end
         local spend=edge and edge._sms_projected_spend19
         local power=ctx.power_live_stacks19
         local stagger=per_unit._stagger_value146

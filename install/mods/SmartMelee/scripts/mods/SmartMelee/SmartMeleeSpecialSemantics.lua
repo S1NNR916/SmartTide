@@ -1081,6 +1081,14 @@ return function(shared)
             only_abort=tweak.only_deactive_on_abort==true}
     end
 
+    -- DEV34: a template with no weapon special class and no special tweak
+    -- (Ogryn 2h hammer, Eviscerator chainsword_2h_p2_m1) has an unmetered
+    -- weapon_extra lane; the slot's default zero charges are not a budget.
+    function mod._sms.unmetered_lane_dev34(template)
+        return type(template)=='table' and template.weapon_special_class==nil
+            and template.weapon_special_tweak_data==nil and type(template.actions)=='table'
+    end
+
     function mod._sms.runtime_special_state(ws,project)
         local slot = ws and ws.slot_component or nil
         local template = ws and ws.template or nil
@@ -1663,6 +1671,15 @@ return function(shared)
         if type(opts.target_stats_m02)=='table' then target_stats=opts.target_stats_m02 end
         -- Project resource-dependent buffs AFTER the native baseline read.
         if mod._sms.economy19 then attacker_stats=mod._sms.economy19.project_stats(attacker_stats,ctx,opts) end
+        -- DEV34: projected native windup power stacks on a COPY of the live
+        -- stat table (melee_power_level_modifier is an additive multiplier).
+        local windup34=opts.edge and tonumber(opts.edge._sms_windup_power34)
+        if windup34 and windup34>0 and type(attacker_stats)=='table' and attack_type==AttackSettings.attack_types.melee then
+            local copy={}
+            for k,v in pairs(attacker_stats) do copy[k]=v end
+            copy.melee_power_level_modifier=(tonumber(copy.melee_power_level_modifier) or 1)+windup34
+            attacker_stats=copy
+        end
         local ordered_index31=math.max(1, math.min(5, math.floor(tonumber(opts.target_index) or 1)))
         local target_index=native_non_sweep31 and 0 or ordered_index31
         local distance = tonumber(status.distance) or tonumber(ctx.rec and ctx.rec.distance) or 0

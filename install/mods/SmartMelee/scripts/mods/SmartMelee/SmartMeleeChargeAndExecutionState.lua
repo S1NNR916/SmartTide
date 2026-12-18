@@ -3,6 +3,55 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    -- DEV34: native windup_increases_power_default_four_steps (Ogryn 2h
+    -- hammer on_equip). ActionWindup procs on_windup_trigger from the
+    -- windup's latest chain_time (input-specific, else default) every
+    -- proc_time_interval (0.25 s); the child adds +0.1
+    -- melee_power_level_modifier per effective stack (raw - 1, max 4) and is
+    -- cleared at sweep finish, a non-valid action start or wield. Returns the
+    -- proc schedule, the heavy's legal hold bound and the observed effective
+    -- stacks already inside live stat buffs, or nil without native evidence.
+    local windup_parent34='windup_increases_power_default_four_steps_parent'
+    local windup_child34='windup_increases_power_default_four_steps_child'
+    local function windup_steps34(edge,action,ctx)
+        local template=ctx and ctx.weapon_template
+        local equip=type(template)=='table' and type(template.buffs)=='table' and template.buffs.on_equip
+        if type(equip)~='table' or action.kind~='sweep' or action.use_charge then return nil end
+        local listed=false
+        for i=1,#equip do if equip[i]==windup_parent34 then listed=true;break end end
+        local windup=listed and type(template.actions)=='table' and template.actions[edge.start_action or edge.source_action]
+        if type(windup)~='table' or windup.kind~='windup' or type(windup.allowed_chain_actions)~='table' then return nil end
+        local used=edge.start_action and edge.start_chain_key or nil
+        local first=0
+        for _,link in pairs(windup.allowed_chain_actions) do
+            local c=type(link)=='table' and link.chain_time
+            if type(c)=='table' then c=(used and c[used]) or c.default end
+            c=tonumber(c)
+            if c and c>first then first=c end
+        end
+        local interval=tonumber(windup.proc_time_interval) or .25
+        local input=type(template.action_inputs)=='table' and template.action_inputs[edge.chain_key]
+        local sequence=type(input)=='table' and input.input_sequence
+        local hold_step=type(sequence)=='table' and sequence[1]
+        local release=type(sequence)=='table' and sequence[2]
+        local bound=type(hold_step)=='table' and type(release)=='table' and release.auto_complete==true
+            and tonumber(hold_step.duration) and tonumber(release.time_window)
+            and tonumber(hold_step.duration)+tonumber(release.time_window)
+        if first<=0 or interval<=0 or not bound then return nil end
+        bound=math.min(bound,tonumber(windup.total_time) or bound)
+        local observed=ctx._windup_observed34
+        if observed==nil then
+            observed=false
+            local pc=_local_player_ctx_raw();local be=pc and pc.unit and ScriptUnit.has_extension(pc.unit,'buff_system')
+            local ok,raw=pcall(function() return be and be:current_stacks(windup_child34) end)
+            raw=ok and tonumber(raw)
+            if raw and raw>=0 then observed=math.max(0,math.min(4,raw-1)) end
+            ctx._windup_observed34=observed
+        end
+        if observed==false then return nil end
+        return first,interval,bound,observed
+    end
+
     function mod._sms.decision_charge_variants(edge,action,ctx)
         if mod._sms.economy19 then
             local variants=mod._sms.economy19.variants(edge,action,ctx)
@@ -27,6 +76,19 @@ return function(shared)
                 levels[#levels+1]={math.min(1.48,baseline+0.68),1.0,true}
             end
         end
+        -- DEV34: holds at native windup power steps 2 and 4 (+0.2 / +0.4
+        -- over raw step 0), only inside the heavy input's legal hold.
+        local first34,interval34,bound34,observed34
+        if fixed_sweep_charge31 then first34,interval34,bound34,observed34=windup_steps34(edge,action,ctx) end
+        if first34 then
+            local margin=(_fixed_step and _fixed_step() or 1/30)
+            for _,k in ipairs({2,4}) do
+                local hold=first34+k*interval34+margin
+                if hold>baseline and hold<=bound34-margin and (not ctx.imminent_tti or ctx.imminent_tti>hold) then
+                    levels[#levels+1]={hold,1,false}
+                end
+            end
+        end
         local out={}
         for i=1,#levels do
             local t=levels[i]
@@ -38,6 +100,13 @@ return function(shared)
             -- Long-pressed does not mean auto-completed; this is a distinct runtime
             -- state and must not be fabricated in native DamageCalculation.
             e._sms_auto_completed=false
+            if first34 then
+                -- Procs at first + j * interval; stacks over the observed
+                -- ones only, never a prediction on top of live stat buffs.
+                local procs=t[1]>=first34 and math.floor((t[1]-first34)/interval34+1e-6)+1 or 0
+                local extra=math.max(0,math.min(4,procs-1)-observed34)
+                if extra>0 then e._sms_windup_power34=.1*extra end
+            end
             out[#out+1]=e
         end
         return out

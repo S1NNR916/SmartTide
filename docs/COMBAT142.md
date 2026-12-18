@@ -182,6 +182,17 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Unmetered weapon_extra lane: Ogryn 2h hammer and Eviscerator (archived queue DEV_34 `MELEE03-UNMETERED-LANE`; source-only, not confirmed in game)
+
+`ogryn_hammer_2h_p1_m1` and `chainsword_2h_p2_m1` have no `weapon_special_class` and no special tweak; their special L/H run on the `weapon_extra` input lane (hammer: `start_attack_special` -> `action_melee_start_1_special` / chain-only `action_melee_start_2_special`; Eviscerator: `special_action` -> `action_special_start_1/2`). The slot keeps the native default `num_special_charges = 0`.
+
+| Defect | Native fact | Fix |
+|---|---|---|
+| Default zero charges read as a finite budget: `special_lane_budget = 0`, `special_lane_spend_ok = false`, every lane L/H refused | No class, no charges, no cost | `unmetered_lane_dev34`: no budget, no lane spend count, no TTK shadow cost; P3 and every metered class unchanged |
+| Every lane edge forced powered | `ActionSweep.start` powers only `activate_special_during_sweep` / `toggle_special_on_during_sweep`; hammer special lights are ordinary `action_light_1` / `action_light_4` | Power from the destination sweep's fields (graph, chain search, `preferred_special_attack_edge`) |
+| Chain-only windup 2 never committed | `start_input = nil`, reachable only through `start_attack_special` | Committed only as the live native action of an unmetered template |
+| Windup power not valued | `windup_increases_power_default_four_steps`: proc from the windup's latest chain_time every 0.25 s, +0.1 `melee_power_level_modifier` per effective stack (raw - 1, max 4), cleared at sweep finish | Extra heavy holds at steps 2 and 4 inside the heavy input's legal hold (hold 0.35 + window 1.6 on the special lane); damage on a copy of the live stats, only stacks above the observed child |
+
 ## Power maul impact blast (archived queue DEV_33 `MELEE03-IMPACT-EFFECT`; source-only, not confirmed in game)
 
 Native `WeaponSpecialExplodeOnImpact[Cooldown].process_hit`: with the special active, the first living hit of the sweep (`num_hit_enemies == 1`) creates one explosion at the hit point moved 0.5 m toward the player; one extra explosion on an armored / super_armor target with the keyword `weapon_special_extra_explosion_on_hit_armor`, once per activation. The template is the hitting action's `weapon_special_tweak_data` or the class tweak. Power is the template's static 500, charge 1. After the sweep with a hit the special turns off (`max_activations`).

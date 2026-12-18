@@ -333,7 +333,8 @@ return function(shared)
         -- This is a RESOURCE rule, not an attack-choice whitelist.
         local charges = tonumber(ctx.special_charges)
         local required = math.max(1, tonumber(ctx.special_charge_required) or 1)
-        if charges ~= nil and not (wave and wave.class=="WeaponSpecialKillCountCharges") then
+        if charges ~= nil and not (wave and wave.class=="WeaponSpecialKillCountCharges")
+            and not ctx.unmetered_lane34 then
             local reserve = 0
             if mod._sms.is_mechanicus_power_sword_template(ctx) then
                 reserve=(mod._sms.economy19 or mod._sms.policy18).reserve(ctx)
@@ -1021,9 +1022,16 @@ return function(shared)
         end
         local root_settings = actions[action_name]
         ctx.cooldown_root_settings146=ws.action_name==action_name and root_settings or nil
+        ctx.unmetered_lane34 = mod._sms.unmetered_lane_dev34(ws.template)
         ctx.special_lane_committed = type(root_settings) == "table"
             and (root_settings.activate_special_during_windup == true
-                or tostring(root_settings.start_input or "") == "start_attack_special") or false
+                or tostring(root_settings.start_input or "") == "start_attack_special"
+                -- DEV34: a chain-only special windup (start_input nil, Ogryn
+                -- hammer windup 2) is committed only as the live native action.
+                or (ctx.unmetered_lane34 and ws.action_name == action_name and root_settings.kind == "windup"
+                    and type(root_settings.allowed_chain_actions) == "table"
+                    and (root_settings.allowed_chain_actions.light_attack_special ~= nil
+                        or root_settings.allowed_chain_actions.heavy_attack_special ~= nil))) or false
         local stable_moveset, stable_moveset_count, stable_moveset_entries = mod._sms.runtime_moveset_signature(ws)
         ctx.moveset_signature = stable_moveset
         ctx.moveset_count = stable_moveset_count

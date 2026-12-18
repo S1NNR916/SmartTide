@@ -1626,7 +1626,7 @@ function Engine.choose(actions, root, ctx, api)
                                     powered=retains_power and (state.powered or cooldown_resource and powered)
                                         and not ctx.powered_resource_unknown146
                                         and not (expired_at_contact23 and not cooldown_resource and not slot24),
-                                    spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
+                                    spent=(state.spent or 0)+(edge._sms_special_lane and not ctx.unmetered_lane34 and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),
                                     first_lethal_t=state.first_lethal_t,

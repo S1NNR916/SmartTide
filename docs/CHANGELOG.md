@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_34 specjalne ataki ogryńskiego młota 2h i Eviscera
+
+- Ogryński młot 2h i Eviscerator (`chainsword_2h_p2_m1`, broń z logu R11) nie mają natywnej klasy specjała ani ładunków. SmartMelee czytał domyślne 0 ładunków jako pusty budżet, więc nigdy nie używał ich specjalnych ataków L/H.
+- Teraz ten tor nie ma budżetu ani kosztu. Lekkie specjalne ataki młota liczone są jako zwykłe, bo natywnie takie są. Drugi windup specjalny (dostępny tylko z łańcucha) jest kontynuowany.
+- Ciężki atak młota może być przytrzymany dłużej, żeby zebrać natywny bufor mocy zamachu (+0,1 mocy za stos, do +0,4). Planer porównuje to z czasem i zagrożeniem, w granicach natywnego okna przytrzymania.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_33 eksplozja power mauli przy pierwszym trafieniu
 
 - Natywnie aktywny specjał power mauli (ogryn P1, 2h M1, 2h M2) wybucha przy pierwszym trafieniu żywego wroga w zamachu, a z odpowiednim błogosławieństwem raz dodatkowo na opancerzonym celu. Wcześniej planer nie wliczał tej eksplozji, więc nie doceniał aktywacji specjała.

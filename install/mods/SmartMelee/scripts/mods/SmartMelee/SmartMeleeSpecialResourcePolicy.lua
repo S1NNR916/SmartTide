@@ -259,7 +259,9 @@ return function(shared)
         for i = 1, #edges do
             local edge = edges[i]
             if edge._sms_special_lane and (edge.kind == "light" or edge.kind == "heavy") then
-                local value, features = mod._sms.attack_utility(actions[edge.action_name], true, ctx)
+                -- DEV34: value the destination with its native power state.
+                local value, features = mod._sms.attack_utility(actions[edge.action_name],
+                    edge._sms_forces_special_active == true, ctx)
                 value = tonumber(value) or -math.huge
                 if p3 and edge.kind == "heavy" then
                     -- Buff windup is not reflected in static sweep damage templates.
