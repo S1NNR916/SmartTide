@@ -924,7 +924,21 @@ return function(shared)
             out.normal_start137=wa.start_t
         end
         out.special_active=slot and slot.special_active==true or false
-        out.damage_action=mod._fire_cycle.effective_action(action,out.special_active)
+        -- DEV39: native ActionShoot.start activates the special itself for an
+        -- activate_special_on_required_ammo action (P2 double barrel) when
+        -- ammunition_usage <= current clip ammo; with less ammo the ordinary
+        -- shell fires (allow_shots_with_less_than_required_ammo). Prospective
+        -- view only, before that action starts; never a native write.
+        local prospective39=false
+        if not out.special_active and slot and type(action)=='table'
+            and action.activate_special_on_required_ammo==true and wa.current_action_name~=name
+            and Ammo and type(Ammo.current_ammo_in_clips)=='function' then
+            local need=tonumber(action.ammunition_usage)
+            local ok39,clip=pcall(Ammo.current_ammo_in_clips,slot)
+            prospective39=ok39 and type(clip)=='number' and need~=nil and need>0 and clip>=need
+        end
+        out.prospective_special39=prospective39 or nil
+        out.damage_action=mod._fire_cycle.effective_action(action,out.special_active or prospective39)
         out.damage_action_name=name;out.mode_reason=reason
         if charge_route146 and wa.current_action_name~=charge_route146.charge_name
             and wa.current_action_name~=charge_route146.shot_name then
@@ -989,7 +1003,7 @@ return function(shared)
             end
         end
         -- Special shell/configuration remains the authority for damage geometry.
-        if out.special_active and out.damage_action~=action then
+        if (out.special_active or out.prospective_special39) and out.damage_action~=action then
             out.mode=mod._fire_cycle.special_description66_1(out.damage_action,out.mode)
         end
         local resource_action=out.damage_action
@@ -1127,7 +1141,7 @@ return function(shared)
             and out.mode.native_lifecycle==true and name and action then
             fire_state143='ads'
         end
-        out.mode_key=table.concat({tostring(name),tostring(out.special_active),out.mode.family,out.mode.cadence,fire_state143,tostring(configuration_identity29)},":")
+        out.mode_key=table.concat({tostring(name),tostring(out.special_active)..(out.prospective_special39 and '+p39' or ''),out.mode.family,out.mode.cadence,fire_state143,tostring(configuration_identity29)},":")
         local profiles=_action_damage_profiles(out.damage_action)
         out.priority_damage_profile18=out.mode.shotshell and out.mode.shotshell.damage
             and out.mode.shotshell.damage.impact and out.mode.shotshell.damage.impact.damage_profile

@@ -182,6 +182,12 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Double-barrel prospective double shot (archived queue DEV_39 `R04-SHELL-STATE`, partial; source-only, not confirmed in game)
+
+`shotgun_p2_m1` `action_shoot_zoomed` has `activate_special_on_required_ammo`, `allow_shots_with_less_than_required_ammo` and `ammunition_usage` 2: `ActionShoot.start` sets the weapon special active itself when 2 <= current clip ammo (`Ammo.current_ammo_in_clips`), so the shot uses `shotshell_special` (`special_shotgun_shotshell_p2`); with 1 round the ordinary shell fires. Before, SmartAiming read only the already-active slot state, so the idle ADS forecast used the single-barrel shell. Now `_weapon_aim_profile` projects the special shell (damage action and mode, `prospective_special39`, own mode key) for that action before it starts when the clip holds enough; after start the observed slot state rules as before. No native write.
+
+Not done: shell loader admission and transaction snapshots (P1/P4), P4 stun/rending value, SmartShotgunValue cache keys.
+
 ## Plasma brace release timing (archived queue DEV_38 `R03-PLASMA-PLAN`, partial; source-only, not confirmed in game)
 
 Native facts: `plasmagun_p1_m1` and `_m2` `action_charge` is `overload_charge` (inverted time scale kind), `shoot_braced` -> `action_shoot_charged` at chain_time 0.75; `ActionHandler._validate_single_chain_action` divides chain_time by the running time scale (multiplies for an inverted kind below 1). `action_charge` has no `time_scale_stat_buffs`, so its scale is the handling template scale (1). `native_plan28` already uses the native shot time scale (additive stat buffs minus (n - 1), network and gameplay clamps; values below 1 accepted). The live brace readiness is the native validator (`native_valid(..., 'shoot_braced', ...)`).

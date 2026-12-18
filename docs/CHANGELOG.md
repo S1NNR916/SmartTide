@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_39 podwójny strzał dubeltówki (część)
+
+- Dubeltówka (P2) w celowaniu natywnie strzela z obu luf, gdy w broni są co najmniej 2 naboje. Gra sama włącza wtedy tryb specjalny na starcie strzału.
+- SmartAiming przed strzałem liczył obrażenia i rozrzut jak dla jednej lufy. Teraz przy 2+ nabojach przewiduje podwójny strzał, a przy 1 naboju zwykły.
+- Pozostałe części tej paczki (ładowanie specjalnych naboi P1/P4, ogłuszenie i rending P4) nie są jeszcze zrobione.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_38 czas zwolnienia bracea plazmy (część)
 
 - Plan plazmy rozważa teraz także najwcześniejszy natywnie legalny strzał z bracea (po 0,75 s) z ładunkiem osiągniętym do tej chwili, obok 35/65/100 procent.

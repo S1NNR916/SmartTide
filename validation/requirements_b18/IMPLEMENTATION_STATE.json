@@ -1764,7 +1764,14 @@
     },
     "R04-SHELL-STATE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_39",
+        "done": "Checklist 1 (P2 part): _weapon_aim_profile projects the special shell for an activate_special_on_required_ammo action (shotgun_p2_m1 action_shoot_zoomed, ammunition_usage 2) before it starts when Ammo.current_ammo_in_clips >= ammunition_usage, per native ActionShoot.start; with less ammo the ordinary shell (allow_shots_with_less_than_required_ammo); damage action, special mode description and mode key (+p39) follow; after start the observed slot special_active rules; no native write; existing special_active_at_start boundary in ResponsiveTrigger unchanged.",
+        "remaining": "Checklist 2-5: ranged_load_special admission (limited pool / reserve) and loader transaction pre/post pool snapshots, P4 stun and rending value, SmartShotgunValue cache keys; live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "R04-THUMPER-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2477,9 +2484,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_38",
-    "unit": "R03-PLASMA-PLAN",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE and DEV_38 R03-PLASMA-PLAN (partial) source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_40 F01-ECONOMY. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_39",
+    "unit": "R04-SHELL-STATE",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_40 F01-ECONOMY. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
