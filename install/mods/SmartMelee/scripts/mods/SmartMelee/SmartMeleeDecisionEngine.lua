@@ -317,6 +317,63 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
             ctx.reticle_hit_zone==nil) or false}
 end
 
+-- DEV35: a native weapon_shout is valued by its own cone cohort, not by
+-- sweep reach, trajectory, cleave or a head prior. Damage is the native
+-- torso shout scalar at the root distance; target_index is the order the
+-- front reaches the rows (dropoff lerp only, as natively). The impact is the
+-- latest credited delivery. Unknown geometry stays non-exact.
+function Engine.project_shout35(action, action_name, powered, ctx, api, edge, f)
+    local targets = ctx.targets
+    local rows = type(targets) == "table" and api.shout_cohort_dev35(action, targets) or nil
+    if not rows then
+        return {action=action_name, shape="shout", exact=false, relative=number(f.attack, 0), expected=nil,
+            control=0, confidence="native-shout-geometry-unknown35", head_probability=0, features=f}
+    end
+    local order = {}
+    for i = 1, min(#targets, 3) do
+        if rows[i] and (i == 1 or targets[i].visible ~= false) then order[#order+1] = i end
+    end
+    table.sort(order, function(a, b) return rows[a].distance < rows[b].distance end)
+    local contributions, variances, seen = {}, {}, {}
+    local sum, evaluated, latest = 0, 0, nil
+    for rank, i in ipairs(order) do
+        local t = targets[i]
+        local u = t.unit
+        if u and not seen[u] then
+            seen[u] = true
+            local row = {}
+            for k, v in pairs(t) do row[k] = v end
+            row.distance = rows[i].distance
+            local dmg = number(api.damage(action, powered, "torso", row,
+                {target_index=rank, charge_level=edge and edge._sms_charge_level, edge=edge}), nil)
+            if dmg and dmg > 0 then
+                local cap16 = number(t.shield_cap_r16, nil)
+                if cap16 then dmg = min(dmg, cap16) end
+                local hp = number(t.hp, i == 1 and ctx.target_health or nil)
+                local amount = hp and min(dmg, max(0, hp)) or dmg
+                contributions[i] = amount
+                variances[i] = 0
+                sum = sum + amount
+                evaluated = evaluated + 1
+                latest = max(latest or 0, rows[i].delay)
+            end
+        end
+    end
+    for i = 1, min(#targets, 3) do
+        if contributions[i] == nil then contributions[i] = 0; variances[i] = 0 end
+    end
+    local control = clamp((number(f.impact,0) + number(f.stagger,0)*2)/35, 0, 1)
+    local primary_target = targets[1]
+    if not rows[1] or (primary_target and primary_target.stagger_immune_r16) then control = 0 end
+    return {action=action_name, shape="shout", expected=sum, primary=contributions[1],
+        impact_delay=latest or number(action.shout_at_time, nil),
+        target_damage=contributions, target_variance_next18=variances,
+        relative=nil, head_probability=0, exact=true, control=control,
+        impact=number(f.impact,0), cleave=0, reach=number(rows.range35, 0),
+        camera_alignment=rows[1] and 1 or 0, evaluated_targets=evaluated,
+        confidence="native-shout-geometry35", features=f, shout35=true}
+end
+
 function Engine.project(action, action_name, powered, ctx, api, edge)
     if type(action) ~= "table" or type(action_name)~="string" or type(ctx)~="table"
         or type(api)~="table" or type(api.features)~="function" then return nil end
@@ -331,6 +388,9 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
     end
     local f = api.features(action, powered, ctx.armor_type)
     if not f or f.direct ~= true then return nil end
+    if action.kind == "weapon_shout" and api.shout_cohort_dev35 then
+        return Engine.project_shout35(action, action_name, powered, ctx, api, edge, f)
+    end
     -- The generic action_reach() falls back to a tuning constant. ONLY the
     -- native swept collision-matrix envelope can prove physical exclusion.
     local physical=type(api.native_reach)=='function' and

@@ -1,3 +1,9 @@
+# offline-142 - Kolejka archiwalna: DEV_35 okrzyk po pushu Arc Maula
+
+- Specjalna kontynuacja po pushu Arc Maula (P3) to natywnie fala w stożku (7 m, około 34 stopni, plus 3 m dookoła), która trafia każdego wroga, gdy do niego dotrze. Wcześniej planer oceniał ją jak zwykły zamach (zasięg, cleave, trafienie w głowę) i doliczał łańcuch błyskawic, którego okrzyk natywnie nie uruchamia.
+- Teraz planer liczy natywne cele w stożku, obrażenia w tors z natywnym spadkiem z odległością i czas dotarcia fali. Gdy geometria jest nieznana, wynik nie jest traktowany jako pewny.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_34 specjalne ataki ogryńskiego młota 2h i Eviscera
 
 - Ogryński młot 2h i Eviscerator (`chainsword_2h_p2_m1`, broń z logu R11) nie mają natywnej klasy specjała ani ładunków. SmartMelee czytał domyślne 0 ładunków jako pusty budżet, więc nigdy nie używał ich specjalnych ataków L/H.

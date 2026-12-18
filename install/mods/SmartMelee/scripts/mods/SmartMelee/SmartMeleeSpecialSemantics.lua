@@ -51,6 +51,73 @@ return function(shared)
         end
     end
 
+    -- DEV35 MELEE04-SHOUT-PROJECTION: native ActionWeaponShout collects its
+    -- targets once at shout_at_time: unit root inside the flat cone
+    -- (acos(dot(flat view, flat direction)) <= template dot in radians and
+    -- 3D distance <= range) or, outside the angle, within 3 m (CLOSE_RANGE 9
+    -- squared, unless close_range_dot_product refuses it). A target is hit
+    -- when the front, moving at range / (shout_time or total_time) * 4,
+    -- reaches it. Lerped template entries use their smaller bound. No LOS in
+    -- native collection; broadphase stepping stays an estimate. Returns
+    -- per-row {distance, delay} or false, or nil when geometry is unknown.
+    local shout_templates35
+    local function shout_bound35(v)
+        if type(v)=='table' then
+            local a,b=tonumber(rawget(v,'lerp_basic')),tonumber(rawget(v,'lerp_perfect'))
+            return a and b and math.min(a,b) or nil
+        end
+        return tonumber(v)
+    end
+    function mod._sms.shout_cohort_dev35(action,targets,ctx)
+        local template=type(ctx)=='table' and ctx.weapon_template
+        if type(action)~='table' or action.kind~='weapon_shout' or type(targets)~='table' or type(template)~='table' then return nil end
+        if shout_templates35==nil then
+            local ok,t=pcall(require,"scripts/settings/equipment/weapon_handling_templates/weapon_shout_templates")
+            shout_templates35=ok and type(t)=='table' and t or false
+        end
+        local name=action.weapon_shout_template or rawget(template,'weapon_shout_template')
+        local raw=shout_templates35 and type(name)=='string' and rawget(shout_templates35,name)
+        if type(raw)~='table' or rawget(raw,'shape')~='cone' then return nil end
+        local range,angle=shout_bound35(rawget(raw,'range')),shout_bound35(rawget(raw,'dot'))
+        local duration=tonumber(action.shout_time) or tonumber(action.total_time)
+        local at=tonumber(action.shout_at_time)
+        if not range or range<=0 or not angle or not duration or duration<=0 or not at then return nil end
+        local speed=range/duration*4
+        local pc=_local_player_ctx_raw();local u=pc and pc.unit
+        local ude=u and ScriptUnit.has_extension(u,'unit_data_system')
+        local close_dot=tonumber(action.close_range_dot_product)
+        local ok,rows=pcall(function()
+            local fp=ude and ude:read_component('first_person')
+            local loco=ude and ude:read_component('locomotion')
+            if not fp or not fp.rotation or not loco or not loco.position then return nil end
+            local forward=Vector3.flat(Quaternion.forward(fp.rotation))
+            if Vector3.length(forward)<=0 then return nil end
+            forward=Vector3.normalize(forward)
+            if action.reverse_direction then forward=-forward end
+            local origin=loco.position
+            local out={range35=range}
+            for i=1,math.min(#targets,3) do
+                local row=targets[i]
+                local unit=type(row)=='table' and row.unit
+                if unit and HEALTH_ALIVE[unit] and row.alive~=false then
+                    local pos=Unit.world_position(unit,1)
+                    local d2=Vector3.distance_squared(pos,origin)
+                    local flat=Vector3.flat(pos-origin)
+                    local dir=Vector3.length(flat)>0 and Vector3.normalize(flat) or forward
+                    local dot=math.max(-1,math.min(1,Vector3.dot(forward,dir)))
+                    local inside=math.acos(dot)<=angle
+                    local near=d2<=9 and not (close_dot and dot<close_dot)
+                    if (inside and d2<=range*range) or (not inside and near) then
+                        local d=math.sqrt(d2)
+                        out[i]={distance=d,delay=at+d/speed}
+                    else out[i]=false end
+                end
+            end
+            return out
+        end)
+        return ok and rows or nil
+    end
+
     -- OFFLINE24: current live slot and immutable sweep power are different authorities.
     -- This record is a decision-local scalar hypothesis, never an input or payment receipt.
     local contact_classes24={WeaponSpecialWarpChargedAttacks='warp',
@@ -841,9 +908,12 @@ return function(shared)
             if action.damage_type_special_active ~= nil and action.damage_type_special_active ~= action.damage_type then
                 f.damage_type = action.damage_type_special_active
             end
-            if action.trigger_chain_while_special_active_only == true then f.aoe = f.aoe + 0.75 end
-            if action.weapon_chain_lightning_template ~= nil then f.aoe = f.aoe + 1.25 end
-            local chain = action.chain_damage_settings
+            -- DEV35: ActionWeaponShout runs no ActionSweep chain setup;
+            -- its declared chain settings are not shout damage.
+            local shout35 = action.kind == "weapon_shout"
+            if action.trigger_chain_while_special_active_only == true and not shout35 then f.aoe = f.aoe + 0.75 end
+            if action.weapon_chain_lightning_template ~= nil and not shout35 then f.aoe = f.aoe + 1.25 end
+            local chain = not shout35 and action.chain_damage_settings or nil
             local chain_profile = type(chain) == "table" and chain.damage_profile or nil
             if type(chain_profile) == "table" then
                 local cpf = mod._sms.profile_features(chain_profile, armor_type)

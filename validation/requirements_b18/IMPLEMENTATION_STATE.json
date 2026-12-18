@@ -1526,7 +1526,14 @@
     "MELEE04-SHOUT-PROJECTION": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "acceptance": "NOT_ATTEMPTED",
-      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_35",
+        "done": "Checklist 1-4 in source: shout_cohort_dev35 reads the action's weapon_shout_template (smaller bound of lerped range / dot), the ActionWeaponShout._collect_targets cone (flat view, acos(dot) <= dot, range) and 3 m close test with close_range_dot_product, per-row delivery shout_at_time + distance / (range / (shout_time or total_time) * 4); Engine.project_shout35 values rows by the existing native torso shout scalar at the root distance with the hit order as dropoff lerp index (Attack.execute index stays 0 in estimate_action_damage), capped at health, impact at the latest credited delivery, no reach/trajectory/cleave/head prior; action_features adds no chain lightning AoE for weapon_shout; unknown geometry returns the non-exact result; no new executor or cache.",
+        "remaining": "Live evidence (cone/close cohort, delivery timing, no false chain damage); broadphase stepping and time scale of the travel phase not modeled.",
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "MELEE04-ACCEPTANCE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2448,9 +2455,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_34",
-    "unit": "MELEE03-UNMETERED-LANE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT and DEV_34 MELEE03-UNMETERED-LANE source slices done (DEV_34: Ogryn 2h hammer and Eviscerator special lane unblocked); DEV_31 reconciled; live evidence pending. Next: DEV_35 MELEE04-SHOUT-PROJECTION. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_35",
+    "unit": "MELEE04-SHOUT-PROJECTION",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE and DEV_35 MELEE04-SHOUT-PROJECTION source slices done; DEV_31 reconciled; live evidence pending. Next: DEV_36 R02-FLAME-VALUE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

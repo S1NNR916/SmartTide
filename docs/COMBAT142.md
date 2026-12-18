@@ -182,6 +182,12 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Arc Maul push follow-up shout (archived queue DEV_35 `MELEE04-SHOUT-PROJECTION`; source-only, not confirmed in game)
+
+`powermaul_p3_m1` `action_pushfollow_special` is a native `weapon_shout` (`powermaul_p3_pushfollow`: cone, range 7 m, dot 0.6 rad, close radius 4; `shout_at_time` 0.1, total 1 s, block 0.65 s). `ActionWeaponShout` collects targets once at `shout_at_time`: unit root inside the flat cone and range, or outside the angle within 3 m (`CLOSE_RANGE` 9 squared). A front moving at range / (shout_time or total_time) x 4 (28 m/s) hits each target when it reaches it: torso, shout attack type, dropoff by distance with the hit order as lerp index, `Attack.execute` without target_index. No ActionSweep chain setup runs.
+
+SmartMelee (`shout_cohort_dev35`, `Engine.project_shout35`): the shout is valued by that cohort (rows 1-3, smaller bound of lerped entries), not by sweep reach, trajectory, cleave or a head prior; damage is the existing native shout scalar at the root distance, capped at row health; the impact is the latest credited delivery. Declared chain lightning settings no longer add AoE for a shout. Unknown geometry stays non-exact. Broadphase stepping is not modeled.
+
 ## Unmetered weapon_extra lane: Ogryn 2h hammer and Eviscerator (archived queue DEV_34 `MELEE03-UNMETERED-LANE`; source-only, not confirmed in game)
 
 `ogryn_hammer_2h_p1_m1` and `chainsword_2h_p2_m1` have no `weapon_special_class` and no special tweak; their special L/H run on the `weapon_extra` input lane (hammer: `start_attack_special` -> `action_melee_start_1_special` / chain-only `action_melee_start_2_special`; Eviscerator: `special_action` -> `action_special_start_1/2`). The slot keeps the native default `num_special_charges = 0`.
