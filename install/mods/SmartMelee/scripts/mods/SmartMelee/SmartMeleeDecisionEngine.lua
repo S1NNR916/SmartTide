@@ -2036,6 +2036,8 @@ function Engine.choose(actions, root, ctx, api)
         second_impact146=best.second_impact146,second_prediction146=best.second_prediction146,
         outcome_reason141=best.outcome_reason141 or 'baseline',
         precontact_risk146=best.precontact_risk146 or 'none',
+        interrupt_t_r11=best.interrupt_t_r11,interrupt_kind_r11=best.interrupt_kind_r11,
+        incoming_unit_r11=ctx.incoming_unit,
         first_hit_preflight146=best.first_hit_preflight146 or 'GEOMETRY_ONLY'},stats
 end
 return Engine

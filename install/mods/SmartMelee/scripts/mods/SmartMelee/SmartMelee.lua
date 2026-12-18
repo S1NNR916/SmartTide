@@ -358,7 +358,7 @@ mod:command('smartmelee_value14627_status','Read-only native melee turn and trig
     end
     local focus=a and a._melee_close360_identity14624
     local assist=a and a._melee_aim_diag33 or {}
-    mod:info('SMARTMELEE14627 STATUS release=146_27 enabled=%s auto_trigger_setting=%s auto_combo_setting=%s aim_enabled=%s trigger=%s reason=%s native_eligible=%s executor_frames=%s owned_input=%s gentle_or_urgent_turns=%s emergency_turns=%s mouse_yields=%s focus_lane=%s value_reason=%s native_group_handoffs=%s focus_visible=%s top_denies=%s',
+    mod:info('SMARTMELEE14627 STATUS release=146_27 enabled=%s auto_trigger_setting=%s auto_combo_setting=%s aim_enabled=%s trigger=%s reason=%s native_eligible=%s executor_frames=%s owned_input=%s gentle_or_urgent_turns=%s emergency_turns=%s mouse_yields=%s focus_lane=%s value_reason=%s native_group_handoffs=%s focus_visible=%s interrupt_commits_r11=%s top_denies=%s',
         tostring(mod:is_enabled()),tostring(mod:get('smart_melee_trigger23')),
         tostring(mod:get('smart_melee_lmb_combo')),tostring(mod:get('smart_melee_aim19')),
         tostring(report.enabled),tostring(report.reason),tostring(stats.eligible_frames or 0),
@@ -369,7 +369,7 @@ mod:command('smartmelee_value14627_status','Read-only native melee turn and trig
         tostring(a and a._melee_close360_last_lane14625 or '-'),
         tostring(a and a._melee_value14627_last_reason or '-'),
         tostring(assist.group_native_handoff14627 or 0),
-        tostring(focus and focus.unit~=nil),table.concat(top,','))
+        tostring(focus and focus.unit~=nil),tostring(stats.interrupt_commit_r11 or 0),table.concat(top,','))
     local plan_reasons={}
     for reason,count in pairs(report.plan_reasons or {}) do
         plan_reasons[#plan_reasons+1]=reason..':'..tostring(count)

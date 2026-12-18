@@ -754,6 +754,20 @@ return function(shared)
             and (owner==nil or owner==a.owner) and (target==nil or target==a.status.unit)
             and not self:busy(now)
     end
+    -- R11 9: a plan whose native combo staggers or kills this very attacker
+    -- before its hit (Engine interrupt credit) removes that attack; the
+    -- block the commit would delay is not needed for it. Measured from the
+    -- commit, so a late start never extends the margin.
+    local function interrupt_first_r11(plan,rec,now)
+        local de=type(plan)=='table' and plan.decision_engine
+        if type(de)~='table' or type(rec)~='table' or not rec.unit or rec.hard_disabler
+            or de.precontact_risk146~='native-interrupt-before-incoming-r11'
+            or de.incoming_unit_r11~=rec.unit or not HEALTH_ALIVE[rec.unit] then return false end
+        local cut=tonumber(de.interrupt_t_r11)
+        local left=shared._remaining_defense_tti14617 and shared._remaining_defense_tti14617(rec,now)
+        if not finite26(cut) or not finite26(left) or cut<0 then return false end
+        return cut+.10<left
+    end
     function T:commit(ctx,ws,now,status,action,new_chain_key)
         if not self:permission(now,ctx.unit,status and status.unit) or self.active.template~=ws.template then
             return self:deny('permission-expired')
@@ -775,7 +789,10 @@ return function(shared)
             end
         elseif shared._manual_attack_would_break_defense and
             shared._manual_attack_would_break_defense(ctx,ws,mod._summary and mod._summary.melee,now,new_chain_key) then
-            return self:deny('attack-would-break-defense')
+            if not interrupt_first_r11(admission.plan,mod._summary and mod._summary.melee,now) then
+                return self:deny('attack-would-break-defense')
+            end
+            self.stats.interrupt_commit_r11=(self.stats.interrupt_commit_r11 or 0)+1
         end
         self.active.status=fresh
         if admission.primary143 then admission.commit_frame143=self.frame139 end

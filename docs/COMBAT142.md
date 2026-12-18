@@ -182,6 +182,26 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 9 - blockers and owner conflicts (source-only, not confirmed in game)
+
+Chain in the log of 2026-12-18 05.27.10 (counters are frames or events, not lost attacks):
+
+| Stage | Count | Cause | State |
+|---|---|---|---|
+| plan -> automatic request | 66 -> 24 | Plans are also built for manual LMB, previews and re-plans of one engagement; the trigger then denied mostly `off-fov-reacquisition-owner-Aiming` 2263 (no in-view target), `manual-override` 1367 (dodge/jump were hard overrides) and `not-normal-state` 297 (dodge/slide/jump/fall) | Dodge/jump and the state gates fixed in R11 3; off-FOV split into `no-target-in-reach-r11` |
+| request -> accepted | 24 -> 23 | One refusal between admission and commit; the log summary does not name it | Commit vetoes reviewed below |
+| accepted -> native start | 23 -> 12 | INPUT_SENT 12 = NATIVE_START 12: no input lost in the native layer; the 11 accepted requests ended before the write (owned hold released on `native-not-walking`, automatic dodge as input owner) | Fixed in R11 3 |
+| special starts | 0 | Eviscerator + crossbow, no qualifying special scene in the log | - |
+| push_follow_up 05:31:42.515 | planned, 0 starts | The native `push_follow_up` input is a duration element; a single-frame LMB at chain time ended the sequence | Fixed in R11 8 (hold through the element) |
+| `gate-no-native-envelope` 1335 | crossbow frames | Not a melee blocker | - |
+| melee sensor empty 642/913 | no enemy inside the native shell | Not a blocker | - |
+
+Reviewed and kept (native or real risk): `native-guard-release` (native `action_block` chains only push, special and wield, not start_attack), the R9 ability window (0.8 s lease, 2 s cool-down only after an unserved lease), the executor rearms (attack 0.04 s, special 0.12 s, mode switch 0.48 s, shock-maul primer 0.9 s next to its native 0.8 s self-chain), the optional-search basic fallback (class A root kept when the shared 3 ms budget ends), sprint and deliberate RMB/special as manual control.
+
+| Veto | Native / combat fact | Change |
+|---|---|---|
+| `attack-would-break-defense` (SmartDefense `_manual_attack_would_break_defense` at trigger commit) refused the attack in the last pre-guard window even when the planned combo natively staggers or kills that very attacker first | The Engine credit (`native-interrupt-before-incoming-r11`, R11 4) is a native stagger/kill projection before the incoming hit; a staggered or dead attacker has no hit to block | The trigger lets the commit pass when the plan's interrupt is for the same attacker and its time plus 0.10 s, measured from the commit, is below the attacker's remaining tti; hard disablers keep the veto. Counter `interrupt_commits_r11` in `SMARTMELEE14627 STATUS` |
+
 ## Saw coating ON/OFF (MELEE02-CROWBAR-MODE, R17; source-only, not confirmed in game)
 
 Native facts (1.14.3, `saw_p1_m1`): `WeaponSpecialActivateToggle`, `set_inactive_func` clears `special_active` only for `manual_toggle`, so the single `action_special_coating_toggle` (activation and deactivation 0.85 s, total 1.3 s, attack/block chain 0.875 s) is the only way in and out. `special_active` swaps every L/H sweep to `damage_profile_special_active`; the on_equip proc `saw_p1_coating_poison_brittleness` adds per melee hit (not on the shield zone; also per sticky damage tick) 3 `saw_rending_debuff` stacks while ON (rending 0.025 each, max 15, 5 s refresh) or 1 `neurotoxin_interval_buff3` stack while OFF (toxin_variant_3, power 500*stacks/30 every 0.35 s, one stack removed per interval, ignores rending). Rending works only on armored, super_armor, resistant and berserker.

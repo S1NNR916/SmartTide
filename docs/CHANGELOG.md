@@ -1,3 +1,10 @@
+# offline-142 - R11 9: weto obrony nie blokuje ataku, który natywnie przerywa atakującego
+
+- Łańcuch z logu 05.27.10 rozpisany w `docs/COMBAT142.md` (R11 9): 66 planów -> 24 żądania -> 23 akceptacje -> 12 startów natywnych. Wejście nie ginie w warstwie natywnej (INPUT_SENT 12 = NATIVE_START 12), a straty wynikały z bramek naprawionych w R11 3 i R11 8.
+- Weto `attack-would-break-defense` przepuszcza teraz atak, jeśli plan natywnie ogłusza lub zabija tego samego atakującego przed jego trafieniem (margines 0,10 s liczony od chwili commitu). Wyjątek: disablery zostają przy wecie. Licznik `interrupt_commits_r11`.
+- Pozostałe bramki sprawdzone i zostawione, bo wynikają z natywnej mechaniki albo realnego ryzyka (blok bez łańcucha do ataku, okno F/G, krótkie rearmy, fallback podstawowego ataku przy budżecie).
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Piła (saw_p1_m1): powłoka włączana i wyłączana automatycznie
 
 - Natywnie ten sam przełącznik (0,85 s, łańcuch do ataku 0,875 s) włącza i wyłącza powłokę. ON daje profile AP i rending na celu (3 stosy na trafienie, maks. 15), OFF zwykłe profile i neurotoksynę. ON wygrywa na pancerzu (armored 0,75 zamiast 0,3), OFF na nieopancerzonych i berserkerach (Rager około +30%).
