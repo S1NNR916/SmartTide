@@ -21,7 +21,14 @@ local function damage_profile(mode)
         local projectile=config.projectile
         impact=projectile and projectile.damage and projectile.damage.impact
     end
-    local d=impact and impact.damage_profile
+    if not impact then
+        -- DEV36: native FlamerAction.damage_target reads the CURRENT action's
+        -- fire_configuration.flamer_gas_template.damage.impact (burst vs auto
+        -- per action; the special gas view is already substituted upstream).
+        local gas=config.flamer_gas_template
+        impact=type(gas)=='table' and type(gas.damage)=='table' and gas.damage.impact or nil
+    end
+    local d=type(impact)=='table' and impact.damage_profile
     return type(d)=='table' and d or nil
 end
 local function average(x)
@@ -101,8 +108,9 @@ function M.evaluate(c)
         return true,'single_projectile_shell',{native_range=max_range}
     end
     if family=='stream' then
+        local gas_profile=damage_profile(mode)
         return true,max_range and 'stream_in_native_range' or 'stream_unknown_range',
-            {native_range=max_range}
+            {native_range=max_range,native_gas_profile36=gas_profile and gas_profile.name or nil}
     end
     if family=='projectile' then
         -- Projectile travel/arcing/AoE is not a shotgun hit footprint.

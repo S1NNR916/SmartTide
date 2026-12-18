@@ -1091,6 +1091,10 @@ return function(shared)
         end
         if out.mode.family=='stream' and not sampled_stream_range
             and we and type(we.size_of_flame_template)=='function' then
+            -- DEV36: ordinary gas damage is native nil-zone (no weakspot from aim).
+            local gas_cfg36=type(out.mode.configuration)=='table' and out.mode.configuration or nil
+            out.native_gas36=gas_cfg36~=nil and type(gas_cfg36.flamer_gas_template)=='table'
+                and not tostring(out.template_name):find('^forcestaff_') or nil
             local ok_size,size=pcall(function()
                 if not slot or type(slot.special_active)~='boolean' then return nil end
                 local expected=slot.special_active and wt.special_size_of_flame_template or wt.size_of_flame_template
@@ -1099,7 +1103,12 @@ return function(shared)
                 if type(expected)~='string' or not tweak or tweak.size_of_flame_template_name~=expected then return nil end
                 return we:size_of_flame_template()
             end)
-            if ok_size and type(size)=='table' then out.native_stream_range146=tonumber(size.range) end
+            if ok_size and type(size)=='table' then
+                out.native_stream_range146=tonumber(size.range)
+                -- DEV36: the same verified lerped size template drives native
+                -- ActionShootFlamerGas[Burst] ray spread (degrees, per ray).
+                out.native_flame_spread36=tonumber(size.spread_angle)
+            end
         end
         if mod._native_range136 and mod._native_range136.active_native_range then
             out.safe_max_native_range63=mod._native_range136.active_native_range(out)

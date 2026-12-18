@@ -81,6 +81,25 @@ local function native_profile(wp)
             minimum=2,limit=8,configuration=cfg,
             evidence='native-current-selected-contact-forecast29'}
     end
+    -- DEV36: ordinary ammo flamer. Native ActionShootFlamerGas[Burst] casts
+    -- rays out to size_of_flame_template().range with per-ray spread_angle
+    -- (degrees); every living contact takes DEFAULT power (gas
+    -- min_power_level_multiplier 1). This is a direct-pulse opportunity
+    -- bound over already ray-admitted rows: no hit count, no burn stacks.
+    if mode.family=='stream' and not name:find('^forcestaff_') then
+        local cfg=type(mode.configuration)=='table' and mode.configuration or nil
+        local gas=cfg and cfg.flamer_gas_template
+        local reach=tonumber(wp.native_stream_range146)
+        local spread=tonumber(wp.native_flame_spread36)
+        if type(gas)~='table' or not finite(reach) or reach<=1 or reach>60
+            or not finite(spread) or spread<=0 or spread>30 then return nil end
+        local cached=M._flame36
+        if cached and cached.reach==reach and cached.spread36==spread and cached.gas36==gas then return cached end
+        cached={kind='cone',reach=reach,angle=spread*math.pi/180,spread36=spread,gas36=gas,
+            direct36=true,burn_deferred36=true,minimum=2,limit=8,evidence='native-current-flame-size36'}
+        M._flame36=cached
+        return cached
+    end
     return nil
 end
 -- Native staff footprint is an opportunity bound, not a hit count or damage.

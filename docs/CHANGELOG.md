@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_36 wartość płomienia zwykłego miotacza
+
+- Zwykły miotacz (`flamer_p1_m1`) natywnie zadaje obrażenia gazem bez strefy trafienia (nie ma bonusu za głowę), z ładunkiem 1 i pełną mocą dla każdego trafionego wroga. Strumień rośnie z każdym kolejnym tikiem na tym samym celu.
+- SmartAiming liczył go jak zwykły strzał w punkt celowania: głowa jako słaby punkt, pancerz strefy, brak ładunku. Teraz liczy natywnie: strefa nil, pancerz bez strefy, ładunek 1, pierwszy tik jako dolna granica. Celuje w środek ciała zamiast w głowę.
+- Dodany stożek płomienia z bieżącego natywnego zasięgu i rozrzutu, liczony tylko na wrogach już potwierdzonych promieniem. Podpalenie nie jest wliczane.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_35 okrzyk po pushu Arc Maula
 
 - Specjalna kontynuacja po pushu Arc Maula (P3) to natywnie fala w stożku (7 m, około 34 stopni, plus 3 m dookoła), która trafia każdego wroga, gdy do niego dotrze. Wcześniej planer oceniał ją jak zwykły zamach (zasięg, cleave, trafienie w głowę) i doliczał łańcuch błyskawic, którego okrzyk natywnie nie uruchamia.

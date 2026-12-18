@@ -288,6 +288,15 @@ return function(shared)
         local immediate_staff28 = staff28 and not action.use_charge
             and (kind=="spawn_projectile" or kind=="flamer_gas_burst")
         local effect_forecast28=staff28 and wp.forecast_effect28
+        -- DEV36: ordinary ammo flamer gas (not Purgatus). Native
+        -- FlamerAction.damage_target sends hit_zone nil, charge 1 and DEFAULT
+        -- power (min_power_level_multiplier 1); the burst uses target_index 1
+        -- and the braced stream ramps per target from 1 on the server only,
+        -- so index 1 is the conservative first-tick bound. Burn stacks stay
+        -- a separate conditional effect and are never priced here.
+        local gas_fc36=not staff28 and (kind=="flamer_gas" or kind=="flamer_gas_burst")
+            and type(action.fire_configuration)=="table" and action.fire_configuration or nil
+        local gas36=gas_fc36~=nil and type(gas_fc36.flamer_gas_template)=="table"
         local selected_scan29=wp and wp.native_collision_config28
         if type(selected_scan29)=='table' and wp.native_collision_kind28=='shoot_hit_scan' then
             charge=1
@@ -299,6 +308,8 @@ return function(shared)
             end
         elseif effect_forecast28=='native-flame-tick' and kind=='flamer_gas' then
             charge=1 -- native FlamerAction.damage_target, not stored charge
+        elseif gas36 then
+            charge=1 -- DEV36: same native FlamerAction.damage_target constant
         elseif effect_forecast28=='native-chain-root-interval' and kind=='chain_lightning' then
             charge=wp.charge_level146
             if type(charge)~='number' or charge~=charge or charge<0 or charge>1 then
@@ -347,6 +358,12 @@ return function(shared)
             and wp.template_name=='dual_stubpistols_p1_m1' and type(candidate.damage_profile)=='table'
             and (candidate.damage_profile.name=='dual_stub_pistols_base' or candidate.damage_profile.name=='dual_stub_pistols_special')
         local target_index = effect_forecast28 and candidate.target_index28 or 1
+        -- DEV36: gas armor comes from the native nil-zone query, not the aim zone.
+        local armor36=candidate.armor_type
+        if gas36 then
+            armor36=_armor_type(target_unit,breed,nil,attack_type_name)
+            if not armor36 then return _damage_unavailable122('native_gas_armor_unknown',wp,action) end
+        end
         if contact29 then
             if wp.native_collision_config28~=contact29.configuration or contact29.unit~=target_unit
                 or contact29.zone~=candidate.hit_zone or contact29.armor~=candidate.armor_type
@@ -375,7 +392,7 @@ return function(shared)
                     local ok_drop, dropoff_scalar = pcall(DamageProfile.dropoff_scalar, distance, dp, lerp_values)
                     if not ok_drop then dropoff_scalar = false end
                     local damage_zone=candidate.native_nil_zone28 and nil or candidate.hit_zone
-                    if candidate.native_nil_zone28 then damage_zone=nil end
+                    if candidate.native_nil_zone28 or gas36 then damage_zone=nil end
                     local hit_weakspot = damage_zone and _natural_weakspot(breed, damage_zone) or false
                     if contact29 then hit_weakspot=contact29.weakspot
                     elseif type(Weakspot)=='table' and type(Weakspot.hit_weakspot)=='function' then
@@ -394,7 +411,7 @@ return function(shared)
                         critical_forecast30==true, hit_weakspot, false, false, false, dropoff_scalar,
                         attack_type, attacker_stat_buffs, target_stat_buffs,
                         attacker_buff_extension, target_buff_extension, false,
-                        target_health_extension, target_toughness_extension, candidate.armor_type,
+                        target_health_extension, target_toughness_extension, armor36,
                         stagger_count, 0, false, distance, target_unit, false, 0, 0,
                         player_unit, nil, nil, target_index)
                     local raw_result=damage
@@ -613,8 +630,10 @@ return function(shared)
         local points = {}
         for i = 1, #points do points[i] = nil end
         wp = wp or {}
-        local useful = weakspot and wp.known and not wp.no_finesse and not wp.pellet and not HEAD_PRIORITY_EXCEPTIONS[name]
-        local damage_candidate = weakspot and wp.known
+        -- DEV36: native gas sends hit_zone nil, so a head is never a damage weakspot.
+        local useful = weakspot and wp.known and not wp.no_finesse and not wp.pellet and not wp.native_gas36
+            and not HEAD_PRIORITY_EXCEPTIONS[name]
+        local damage_candidate = weakspot and wp.known and not wp.native_gas36
         local body_allowed = allow_body or not useful
         local function add(point, node, kind, group, weight, damage_weakspot)
             if point then points[#points + 1] = {
@@ -690,7 +709,7 @@ return function(shared)
                     and "damage_weakspot_hold" or "damage_weakspot"
                 return evaluated_weak
             end
-            if weak and not wp.pellet and not wp.no_finesse then
+            if weak and not wp.pellet and not wp.no_finesse and not wp.native_gas36 then
                 -- Legacy armor heuristic remains a fail-safe when the exact runtime
                 -- calculator was unavailable. A completed exact evaluation that rejected
                 -- the weakspot must not be overridden by this coarse rule.
