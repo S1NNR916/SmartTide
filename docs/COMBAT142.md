@@ -145,7 +145,7 @@ Native signal: `HordePacing._trigger_pre_stinger` / `_trigger_stinger` -> `FxSys
 | Telemetry | `SmartCombatCore.lua` | `SMARTHORDE_REV2 hooks= announced= approached= present= ended= expired=` per mission |
 | SmartAbilities | `SmartAbilitiesActionCoordinator.lua` scan, `SmartAbilitiesPolicy.lua` `candidate` | Reports near count; +3 ranking for group abilities that already have a current reason while a horde approaches or is present. No new reason, no delay, no veto (`HORDE_CONTEXT_ONLY`, `EMERGENCY_OVERRIDE`) |
 | Not used | SmartRecoil (by rule), SmartDefense, SmartAiming, SmartPetCommander | Current threat decides; no horde input needed |
-| Open | SmartMelee special | Cost-free preparation of a holdable special before an approaching horde needs per-family drain data; not done |
+| Not done (native data) | SmartMelee special | Native `WeaponSpecial.update_active` ends a special after `active_duration`. Chain swords / axes / Eviscerators 4 s, P1 power sword and P1 M3 force sword 3 s, P3 power sword 4 s, Ogryn power mauls and 2h power maul M2 4 s, thunder hammers 5 s, force swords (P1, 2h) 3 s: an early activation expires before the horde arrives (7 s pre-stinger hint), so it is not cost-free. Charging power swords (P2, 2h) build heat while charged; the 2h maul loses charges with time. Only `powermaul_2h_p1_m1` holds without a duration, and mode toggles (crowbar, saw, Transonic, P4 sword) are already decided by the current scene. A target-less activation path for one family is a new decision path with small value, and R11 15 ranks horde work below basic combat, so it stays out |
 
 ## R12 Psyker staff strategy (SmartStaffPolicy / SmartStaffController) - source-only, not confirmed in game
 

@@ -1,3 +1,8 @@
+# offline-142 - REV2 D: plan testów na żywo uzupełniony, przygotowanie specjala przed hordą rozstrzygnięte natywnie
+
+- `validation/LIVE_TEST_PLAN.md`: nowe scenariusze 9v-9ac (piła, atak w uniku/ślizgu/skoku, przerwanie ataku elity, ataki online i skok hounda, walka grupowa, sprint i disablery, tarcze bossów, spójność raportów i płynność) z liniami logu do sprawdzenia.
+- REV2 9 (horda): natywnie prawie każdy special wygasa po `active_duration` 3-5 s, czyli przed nadejściem hordy (zapowiedź około 7 s). Bezkosztowo utrzymać da się tylko `powermaul_2h_p1_m1`, a przełączniki trybów i tak decyduje bieżąca scena. Nowa ścieżka aktywacji bez celu nie została dodana (R11 15: horda ma niższy priorytet niż podstawowa walka). Szczegóły w `docs/COMBAT142.md`.
+
 # offline-142 - R11 14: płynność, rozróżnienie przycięć silnika i kosztu modów
 
 - Nowa linia `SMARTPERF_R11` (na koniec misji, wartości z całej sesji): liczba klatek, klatki dłuższe niż 37 ms oraz dla każdego moda liczba wywołań, łączny i maksymalny czas CPU w ramach wspólnego budżetu 3 ms. Te dane były już zbierane, ale nie trafiały do logu. Dużo długich klatek przy małych czasach modów oznacza przyczynę po stronie silnika, renderera, GC lub sieci.
