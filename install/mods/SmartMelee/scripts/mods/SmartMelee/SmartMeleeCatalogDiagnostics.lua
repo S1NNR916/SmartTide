@@ -191,6 +191,23 @@ return function(shared)
             count>0 and (attempts.prep_ms or 0)/count or 0,attempts.max_prep_ms or 0,
             compact42(mod._smart_melee_plan_reasons42),
             compact42(snapshot and snapshot.melee_reasons42),compact42(snapshot and snapshot.reasons42))
+        -- R11 14: session totals already kept by the shared budget. Long main
+        -- frames next to small mod scope times point to engine, renderer, GC
+        -- or network (read with the engine stall and Panic lines), not mods.
+        local frame_state=budget and budget.summary and budget:summary()
+        if frame_state and snapshot then
+            local names={};for name in pairs(snapshot.owners or {}) do names[#names+1]=name end
+            table.sort(names)
+            local rows={}
+            for _,name in ipairs(names) do
+                local row=snapshot.owners[name]
+                rows[#rows+1]=string.format('%s:%d/%.1f/%.2f',name,row.calls or 0,
+                    (row.total_s or 0)*1000,(row.max_s or 0)*1000)
+            end
+            mod:info('SMARTPERF_R11 scope=SESSION frames=%d long_frames_gt37ms=%d tier=%s optional_cpu_owner_calls/total_ms/max_ms=%s shared_cap_ms=3',
+                tonumber(frame_state.frames) or 0,tonumber(frame_state.long_frames) or 0,
+                tostring(frame_state.tier),table.concat(rows,','))
+        end
         local reports=mod._smart_melee_report_stats_next10 or {}
         -- R11 13: the terms add up to local_melee_damage.
         mod:info('SMARTMELEE NATIVE_REPORT next10 local_melee_damage=%d matched_auto=%d auto_collateral=%d manual=%d non_auto_window=%d unmatched=%d attribution=observed-native-start+target+epoch server_effect=UNKNOWN',

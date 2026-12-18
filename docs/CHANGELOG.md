@@ -1,3 +1,9 @@
+# offline-142 - R11 14: płynność, rozróżnienie przycięć silnika i kosztu modów
+
+- Nowa linia `SMARTPERF_R11` (na koniec misji, wartości z całej sesji): liczba klatek, klatki dłuższe niż 37 ms oraz dla każdego moda liczba wywołań, łączny i maksymalny czas CPU w ramach wspólnego budżetu 3 ms. Te dane były już zbierane, ale nie trafiały do logu. Dużo długich klatek przy małych czasach modów oznacza przyczynę po stronie silnika, renderera, GC lub sieci.
+- Sprawdzone w źródle: kosztowna analiza combo nie blokuje podstawowego ataku. Po wyczerpaniu budżetu planer bierze zwykły Light/Heavy klasy A. Obliczenia dodane w R11 4, 7, 8, 13 i R17 mają limity albo pamięć podręczną.
+- Budżety bez zmian. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 13: spójne liczniki raportów IO i pomiar bezczynności między akcjami
 
 - `SMARTMELEE NATIVE_REPORT` rozbija raporty walki wręcz na składniki, które sumują się do `local_melee_damage`: auto (cel główny), auto (kolejne ofiary), ręczne, bez automatycznego zamachu w oknie 4 s, niejednoznaczne. Nic nowego nie jest przypisywane automatyce.

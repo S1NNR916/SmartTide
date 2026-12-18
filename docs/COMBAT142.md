@@ -182,6 +182,18 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 14 - smoothness and decision starvation (source-only, not confirmed in game)
+
+No budget was raised and no working code was rewritten. Findings from source:
+
+| Question | Source answer |
+|---|---|
+| Can optional combo analysis block a basic attack? | No. `build_plan` returns a class-A Light/Heavy root from the live handler's `action_geometry22` when the search was deferred, truncated or found no verified first hit (native vetoes, charge lock and running chain excluded). `decision_plan` is skipped, not waited for, once the shared 3 ms is spent |
+| Are the R11 additions bounded? | Sweep victims (R11 7): at most 16 native evaluations per decision, none after the budget stops. Interrupt projection (R11 4): memoized per action, variant and slot within one decision. Saw comparator (R17): 0.5 s cache, budget stop. Minion anim-event observer (R11 8): per replicated event, table lookups and a distance check, string search only for an already tracked attacker. Report correlation (R11 13): a 12-entry ledger scan per local melee report |
+| Engine, renderer, GC, network or mods? | New per-session line `SMARTPERF_R11` prints values the shared budget already kept but never logged: main frames, frames over 37 ms, and per owner the optional scope calls, total and maximum CPU ms. Many long frames with small owner times point away from mod code; read it with the engine stall lines (main / renderer / fence / Lua / GC frame) and `Panic started` (network snapshots). `SMARTMELEE45 TOTAL` (planner CPU, over 3 ms count) and `SMARTMELEE BUDGET42` stay as before |
+
+Baseline from the REV2 log (above): deepest stall frames were mostly fence waits (35 / 75), Lua 8 / 15, full GC 2 / 0, so most long frames were not mod code. A live log is needed to compare.
+
 ## R11 13 - InformationOverload correlation and idle measurement (source-only, not confirmed in game)
 
 Live decisions keep native state as their source; IO reports only measure. No new collector: Core `SmartDamageEvidence` feeds the IO adapter and calls SmartMelee `record_melee_report`, which writes the existing `_smart_melee_report_stats_next10`.
