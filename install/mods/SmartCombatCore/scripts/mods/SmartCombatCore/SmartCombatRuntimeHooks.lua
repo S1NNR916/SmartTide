@@ -568,6 +568,7 @@ return function(shared)
         mod._move_input = nil
         mod._move_input_t = -100
         mod._hard_override_until = 0
+        mod._manual_dodge_until_r11 = 0
         mod._auto_block_started_t = 0
         mod._block_hold_until = 0
         mod._block_hold_reason = nil

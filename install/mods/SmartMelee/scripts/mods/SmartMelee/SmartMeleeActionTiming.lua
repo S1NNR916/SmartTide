@@ -828,7 +828,10 @@ function M.sprint_action_readiness146(ws,player_ctx,action,now)
         if allowed[action.kind] then return true,'native-sprint-kind-permits-action' end
         return false,'native-sprint-action-not-admitted'
     end
-    if state~='walking' then return false,'native-state-not-walking' end
+    -- R11 3: _validate_action applies sprint_ready_up_time in every non-sprint
+    -- state; dodging/sliding/jumping/falling also update weapon actions natively.
+    if state~='walking' and state~='dodging' and state~='sliding'
+        and state~='jumping' and state~='falling' then return false,'native-state-not-walking' end
     local ready_up=action.sprint_ready_up_time
     if ready_up==nil and ws and ws.template then ready_up=ws.template.sprint_ready_up_time end
     if ready_up==nil then ready_up=0 end

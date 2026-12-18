@@ -23,15 +23,16 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R12 2: per-staff strategy recorded in `docs/COMBAT142.md` (R12 section); Inferno DoT-lethal spread rule from a native warp_fire projection, spread-on-kill talent threshold, Voidstrike charged shot for armored single targets, `_armor_type` nil-zone fix.
 - R12 3: guide text supplied by the user; rules checked natively and applied (Peril band for Warp Rider / Unstable Power, EK single-target LMB, Disrupt Destiny mark priority, FGS single-target middle/high wave); table in `docs/COMBAT142.md` R12 3.
 - R11 items 5, 6: held sprint key no longer a hard trigger override (bounded verified sprint exit kept); started swing guided to contact, only a decisive turn yields (`_melee_decisive_move_r11`).
+- R11 item 3 (part 1): offense continues in native dodging/sliding/jumping/falling (trigger, executor, batch writer, sprint ready-up); automatic dodge no longer owns offense input or cancels the native route; dodge/jump not hard overrides, a physical melee dodge keeps plan/epoch/hold and replaces only automatic defense for 0.12 s; `no-target-in-reach-r11` split from the off-FOV reason.
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
 
 1. SmartAbilities: 43x `Archetype ability "nil" does not exist` (input error, F/G canceled), F/G=0. Fixed in source; needs a live log.
-2. Melee idle between attacks: 66 plans, 24 auto requests, 23 accepted, 12 native starts, 0 special, 0 push_follow_up; deny counters off-fov-reacquisition-owner-Aiming 2263, manual-override 1367, gate-no-native-envelope 1335; melee sensor empty 642/913.
+2. Melee idle between attacks: 66 plans, 24 auto requests, 23 accepted, 12 native starts, 0 special, 0 push_follow_up; deny counters off-fov-reacquisition-owner-Aiming 2263 (now split from no-target-in-reach-r11), manual-override 1367, not-normal-state 297 (state/dodge gates fixed in source); gate-no-native-envelope 1335 = crossbow frames; melee sensor empty 642/913. Open: SmartAiming freezes the melee sensor during an automatic dodge (snapshot TTL 0.18 s).
 3. Follow-through lost on small mouse moves. Fixed in source; needs a live log.
 4. Group in melee stance not handled; proximity_horde rejections; three knock-downs. Online attack detection, hound leap timing/push and push follow-up fixed in source; need a live log.
 5. Still open from REV2 (history file "REV2 - remaining"): live-log-driven deny/special refusal fixes, Sister talent rules, stalls, P1 Horde special preparation, Saw bidirectional coating (MELEE02-CROWBAR-MODE), R01-CONTACT ordinals 10, 12, 22, 24, 25, 27, 29.
 
 ## Continuation point
 
-R11 stage 2: item 8 done in source (needs a live log; R14 counter and horde push enabled). Next items 3, 4, 7. Item 3 finding: AUTO_INPUT_ACCEPTED counts press+hold phases, INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle comes from no in-FOV target (360 shell = reach+0.8 m) and sprint frames (fixed). SmartAbilities wall placement deferred (guide follow-up).
+R11 stage 2: items 8 and 3 (part 1) done in source (need a live log). Next: item 3 remainder (melee sensor publishing without turning during an automatic dodge, `SmartAimingRuntimeAndLifecycle.lua` dodge-view guard), then items 4, 7. Item 3 findings: INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle from no target in reach, user hard overrides, dodge/state gates (fixed). SmartAbilities wall placement deferred (guide follow-up).

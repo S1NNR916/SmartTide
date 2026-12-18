@@ -17,8 +17,11 @@ local function input_owner(mod,now)
     if mod._physical_rmb_held==true then return 'manual-rmb-owner' end
     local hold=finite(mod._block_hold_until) and now<mod._block_hold_until
     -- Reservations are advice until a live due veto or actual guard takes ownership.
-    if hold or mod._auto_block_required==true
-        or mod._dodge_request==true or mod._slide_request==true
+    -- R11 3: an automatic dodge writes only dodge/move channels and native
+    -- dodges during any weapon action (Dodge.check has no action gate except a
+    -- sticky sweep), so it no longer cancels the owned attack/combo. A slide
+    -- request still owns input: weapon input ends native sprint before the slide.
+    if hold or mod._auto_block_required==true or mod._slide_request==true
         or mod._parry_request==true or mod._auto_push_request==true
         or mod._voltaic_request==true then return 'defense' end
     if (finite(mod._input_veto_until) and now<mod._input_veto_until)
@@ -181,7 +184,10 @@ function M.install(mod,clock)
         local ctx=opts.ctx
         if ctx and ctx.unit then
             local state=read_state(ctx.unit)
-            if state~='walking' then return false,'not-native-walking' end
+            -- R11 3: native weapon actions also run while dodging, sliding,
+            -- jumping and falling (no state gate in ActionHandler._validate_action).
+            if state~='walking' and state~='dodging' and state~='sliding'
+                and state~='jumping' and state~='falling' then return false,'not-native-walking' end
         elseif ws.action then
             return false,'local-native-state-unavailable'
         end

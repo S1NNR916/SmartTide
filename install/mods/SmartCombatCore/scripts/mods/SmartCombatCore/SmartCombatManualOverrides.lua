@@ -73,8 +73,11 @@ return function(shared)
     -- R11 5: a held sprint key is reported separately (second return). It is
     -- not a hard override of the melee trigger: the trigger's existing sprint
     -- preflight attacks only a verified target inside the selected native
-    -- sweep reach and asks Core for the bounded sprint exit. Every other
-    -- listed channel stays a hard manual override.
+    -- sweep reach and asks Core for the bounded sprint exit.
+    -- R11 3: dodge and jump are movement channels. The character state
+    -- machine handles them while weapon actions keep running (dodging and
+    -- jumping call update_weapon_actions), so they no longer stop the
+    -- automatic combo. Every other listed channel stays a hard manual override.
     local SPRINT_KEYS_R11={sprint=true,sprinting=true,sprint_pressed=true}
     local function manual_trigger_override23(cache,lookup,index,own_dodge58)
         if _is_hard_user_override(cache,lookup,index) then return true,nil end
@@ -82,12 +85,11 @@ return function(shared)
         -- Old aliases are positive evidence only, never required channels.
         local unknown=false
         local sprint_r11=false
-        local required={'dodge','sprint','sprinting','jump','jump_held','interact_pressed',
+        local required={'sprint','sprinting','interact_pressed',
             'interact_hold','grenade_ability_pressed','grenade_ability_hold',
             'combat_ability_pressed','combat_ability_hold','weapon_reload_pressed','weapon_reload_hold'}
         for _,key in ipairs(required) do
             local value=_cache_get(cache,lookup,key,index)
-            if key=='dodge' and own_dodge58 then value=false end
             if value==true then
                 if not SPRINT_KEYS_R11[key] then return true,sprint_r11 end
                 sprint_r11=true
@@ -98,7 +100,7 @@ return function(shared)
             if value==true then return true,sprint_r11 end
             if value~=false then unknown=true end
         end
-        for _,key in ipairs({'sprint_pressed','jump_pressed','interact','pocketable_ability_pressed'}) do
+        for _,key in ipairs({'sprint_pressed','interact','pocketable_ability_pressed'}) do
             if _cache_get(cache,lookup,key,index)==true then
                 if not SPRINT_KEYS_R11[key] then return true,sprint_r11 end
                 sprint_r11=true
@@ -946,7 +948,32 @@ return function(shared)
         local cached_dodge = _cache_get(input_cache, lookup, "dodge", index) == true
         local physical_dodge = cached_dodge and not own_get_dodge
         if physical_dodge then mod._sd_bump("manual_dodge_seen") end
-        if hard_override or physical_dodge then
+        -- R11 3: on a melee weapon a physical dodge is movement only. Native
+        -- keeps the weapon action and its combo running (dodging calls
+        -- update_weapon_actions; ActionHandler._validate_action has no state
+        -- gate), so the automatic offense keeps its plan, epoch and owned hold.
+        -- The player's dodge still replaces automatic defense for 0.12 s (below):
+        -- our dodge, parry, push and pending block reservation are dropped; an
+        -- automatic block already held stays (native blocks during a dodge).
+        local dodge_only_r11=physical_dodge and not hard_override and ws.melee==true
+        if dodge_only_r11 then
+            mod._manual_dodge_until_r11=now+0.12
+            _sd_cancel_watch146(now,'manual-dodge')
+            mod._sd_bump("manual_dodge_offense_kept_r11")
+        end
+        if now<(mod._manual_dodge_until_r11 or 0) and ws.melee==true then
+            _clear_block_reservation()
+            if mod._dodge_request then
+                mod._sd_settle_dodge_cooldown141(now,false)
+                mod._dodge_request,mod._dodge_request_hard=false,false
+                mod._dodge_move_override,mod._dodge_force_move=nil,false
+                mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+            end
+            mod._parry_request=false
+            _clear_auto_push()
+            _cancel_pending("manual-dodge")
+        end
+        if not dodge_only_r11 and (hard_override or physical_dodge) then
             local cancelling25=not physical_extra25 and _cancel_ranged_push25(now,ctx,ws,self)
             if mod._shivs_cancel then mod._shivs_cancel("manual-override", true, now) end
             _advance_intent_epoch(hard_name or "manual-dodge")

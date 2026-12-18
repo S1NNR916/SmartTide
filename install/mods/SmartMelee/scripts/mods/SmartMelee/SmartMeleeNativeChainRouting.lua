@@ -915,9 +915,12 @@ return function(shared)
             -- The raw writer remains only for legacy offline fixtures.
             write=function(key,value) return write_batch({{key=key,value=value}},tx)==true end
         end
+        -- R11 3: an automatic dodge uses only dodge/move channels; the native
+        -- route continues through it (SmartDefense never plans a dodge into a
+        -- disallow_dodging sticky sweep).
         local defense_takeover=mod._physical_rmb_held==true
             or mod._auto_block_required==true or mod._pending_block_unit~=nil
-            or mod._dodge_request==true or mod._parry_request==true
+            or mod._parry_request==true
             or mod._auto_push_request==true or mod._voltaic_request==true
         if defense_takeover then
             mod._sms.cancel_native_chain146('defense-owner',ws,now,write)

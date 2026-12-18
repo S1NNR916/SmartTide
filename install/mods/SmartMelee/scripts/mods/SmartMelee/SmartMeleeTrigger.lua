@@ -435,9 +435,13 @@ return function(shared)
             if primary then return self:deny('manual-sprint-primary') end
             return self:sprint_preflight(ctx,ws,now,physical)
         end
-        -- Walking is the normal native weapon state. Never initiate offense
-        -- during slide, stagger, grab, dodge, recovery, resimulation or death.
-        if state~='walking' then return self:deny('not-normal-state') end
+        -- R11 3: native walking, dodging, sliding, jumping and falling all run
+        -- update_weapon_actions, and ActionHandler._validate_action has no
+        -- character-state gate (only sprint, lunge, exploding), so offense
+        -- continues there. Stagger, grabs, ladders, interaction, lunge,
+        -- resimulation and death still never start an attack.
+        if state~='walking' and state~='dodging' and state~='sliding'
+            and state~='jumping' and state~='falling' then return self:deny('not-normal-state') end
         local busy=self:busy(now);if busy then return self:deny(busy) end
         -- R9: SmartAbilities asked for the next native chain window for an
         -- F/G it would use now (rejected only because this weapon action
@@ -578,6 +582,7 @@ return function(shared)
             local candidate=scene and scene.priority_unit
             local envelope=mod.smartmelee_close_sensor_envelope14624
                 and mod.smartmelee_close_sensor_envelope14624(now)
+            local candidate_in_reach_r11=false
             if not primary and candidate and envelope and envelope.template==ws.template
                 and (profile=='rage' or profile=='semi_rage' or profile=='custom')
                 and HEALTH_ALIVE and HEALTH_ALIVE[candidate] then
@@ -585,12 +590,16 @@ return function(shared)
                 local pos=shared._unit_position(candidate)
                 local dist=origin and pos and Vector3 and Vector3.distance(origin,pos)
                 if finite26(dist) and dist>=0 and dist<=envelope.reach+.05 then
+                    candidate_in_reach_r11=true
                     mod._smart_melee_turn_intent_next6={unit=candidate,player=ctx.unit,
                         template=ws.template,slot=ws.slot,epoch=mod._intent_epoch or 0,
                         at=now,phase='PREVIEW_ONLY_NO_NATIVE_ATTACK'}
                 end
             end
-            return self:deny('off-fov-reacquisition-owner-Aiming')
+            -- R11 3: name an enemy outside the view but inside native reach
+            -- apart from "no enemy inside native reach at all" in the summary.
+            return self:deny(candidate_in_reach_r11 and 'off-fov-reacquisition-owner-Aiming'
+                or 'no-target-in-reach-r11')
         end
         mod._smart_melee_turn_intent_next6=nil -- native in-FOV status takes over
         -- Build through the SAME learner, chain planner and resource policy as LMB.
@@ -683,7 +692,9 @@ return function(shared)
         end
         -- The native ActionHandler can remain locked by sprint_ready_up_time
         -- after character_state has already transitioned back to walking.
-        if self.sprint.last_state=='walking' and self.sprint.weapon==ws.template then
+        -- sprint_ready_up_time applies in every non-sprint state (R11 3).
+        if self.sprint.last_state~='sprinting' and self.sprint.last_state~=nil
+            and self.sprint.weapon==ws.template then
             local timing=mod._sms.action_timing
             if timing and timing.sprint_action_readiness146 then
                 local ready,reason=timing.sprint_action_readiness146(ws,ctx,plan.aim_action,now)
@@ -840,7 +851,7 @@ return function(shared)
             and receipt.epoch==(mod._intent_epoch or 0) and receipt.action==ws.action_name
             and receipt.start==ws.action_start_t and finite26(receipt.at) and now>=receipt.at
             and now-receipt.at<=1 and self:enabled() and (self.reason=='no-plan'
-                or self.reason=='off-fov-reacquisition-owner-Aiming'
+                or self.reason=='off-fov-reacquisition-owner-Aiming' or self.reason=='no-target-in-reach-r11'
                 or self.reason=='native-windup-branch-unverified') then
             -- The previous release was already submitted. A next-plan denial
             -- is not a request for a synthetic block or another release.

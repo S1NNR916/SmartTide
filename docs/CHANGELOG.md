@@ -1,3 +1,12 @@
+# offline-142 - R11 3: brak czekania między atakami (unik, ślizg, skok nie przerywają ofensywy)
+
+- Natywnie stany dodging, sliding, jumping i falling wywołują `update_weapon_actions`, a `ActionHandler._validate_action` nie sprawdza stanu postaci (tylko sprint, lunge, exploding). Trigger, executor, zapis wsadowy w Core i kontrola `sprint_ready_up_time` przyjmują teraz te stany. Wcześniej `not-normal-state` blokował nowy atak, a executor zwalniał trzymany atak (utrata ładowanego heavy przy uniku).
+- Automatyczny unik nie jest już właścicielem wejścia ofensywy: combo i trzymany atak trwają przez unik (natywny `Dodge.check` nie ma bramki akcji broni poza lepkim zamachem z `disallow_dodging`, którego SmartDefense nie planuje). Żądanie ślizgu nadal jest właścicielem.
+- Unik i skok gracza nie są już twardym przejęciem triggera. Na broni białej fizyczny unik nie resetuje epoki intencji ani planu combo; przez 0,12 s zastępuje tylko automatyczną obronę (unik, parry, push, rezerwacja bloku). Broń dystansowa bez zmian.
+- Telemetria: `no-target-in-reach-r11` oddzielony od `off-fov-reacquisition-owner-Aiming`. `gate-no-native-envelope` w SMART360 to klatki kuszy (równe `reject_ranged`), nie bloker melee.
+- Pozostała luka: podczas automatycznego uniku SmartAiming zamraża kamerę i sensor melee, więc długi unik może zwolnić ładowany heavy jako light.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R15: unik przerywa sprint mimo trzymanego klawisza, blokada ruchu w stronę disablera
 
 - Polecenie użytkownika zapisane dosłownie (`ACTIVE_REQUIREMENTS.md`, R15).

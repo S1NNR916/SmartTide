@@ -182,6 +182,17 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R11 3 - no waiting between attacks (source-only, not confirmed in game)
+
+| Gate (log 2026-12-18 05.27.10) | Native mechanic | Change |
+|---|---|---|
+| `not-normal-state` 297 trigger frames; executor released the owned hold on `native-not-walking` (heavy charge lost in a dodge) | Dodging, sliding, jumping and falling call `update_weapon_actions`; `ActionHandler._validate_action` has no character-state gate (only sprint, lunge, exploding) | Trigger, executor, Core batch writer and sprint ready-up check accept walking/dodging/sliding/jumping/falling; stagger, grabs, ladders, interaction, lunge, resimulation stay excluded |
+| Automatic dodge = `defense` input owner: owned hold canceled, native chain route canceled | `Dodge.check` has no weapon-action gate except a sticky sweep with `disallow_dodging` (SmartDefense never plans a dodge there: `native-inadmissible-sticky`) | `_dodge_request` no longer owns offense input (`SmartCombatMeleeContracts`, `SmartMeleeNativeChainRouting`); slide request still owns it (weapon input ends sprint before the slide) |
+| `manual-override` 1367: dodge, jump, jump_held were hard overrides; a physical dodge advanced the intent epoch and skipped 0.12 s of writes (owned hold dropped) | Dodge and jump are character-state inputs; weapon actions continue | Dodge/jump no longer hard trigger overrides. On a melee weapon a physical dodge keeps the automatic offense (plan, epoch, hold) and only replaces automatic defense for 0.12 s (dodge, parry, push, block reservation; `manual_dodge_offense_kept_r11`). Ranged weapons keep the full takeover |
+| `off-fov-reacquisition-owner-Aiming` 2263 | - | Split: an enemy inside native reach but outside the view keeps the old reason; no enemy inside native reach is `no-target-in-reach-r11` |
+| SMART360 `gate-no-native-envelope` 1335 | - | Not a melee blocker: equals SMARTAIM `reject_ranged` (1329 at 05:32:08), i.e. crossbow frames |
+| Remaining gap | SmartAiming freezes the camera and the melee sensor during an automatic dodge (native dodge direction follows the view); candidate snapshot TTL 0.18 s and bound to the current action | An owned heavy charge can still be released as a light during a long automatic dodge; next step: keep the sensor publishing without turning |
+
 ## R11 8 - offense-defense cooperation (source-only, not confirmed in game)
 
 | Case (log 2026-12-18 05.27.10) | Native mechanic | Change |

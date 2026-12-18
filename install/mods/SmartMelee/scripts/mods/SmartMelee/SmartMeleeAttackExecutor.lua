@@ -535,7 +535,12 @@ return function(shared)
                 _sms_cancel_owned_input146(input_cache,lookup,index,'native-sprinting',ctx,ws,now)
                 return false
             end
-            if state.state_name~='walking' or sprint and
+            -- R11 3: an owned hold/combo survives a dodge, slide, jump or fall;
+            -- native processes weapon actions in those states (no state gate in
+            -- ActionHandler._validate_action), so releasing here broke the combo.
+            local state_r11=state.state_name
+            if (state_r11~='walking' and state_r11~='dodging' and state_r11~='sliding'
+                and state_r11~='jumping' and state_r11~='falling') or sprint and
                 (sprint.is_sprinting==true or sprint.is_sprint_jumping==true) then
                 _sms_cancel_owned_input146(input_cache,lookup,index,'native-not-walking',ctx,ws,now)
                 return false
