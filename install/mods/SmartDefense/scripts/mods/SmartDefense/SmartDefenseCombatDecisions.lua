@@ -921,6 +921,11 @@ parts[2] = function(shared)
         mod:info("SMARTCONTACT_BLAST27 [%s] gauntlet_offers=%d blast_priced_offers=%d damage_outcome=UNKNOWN",
             tostring(reason or "mission-exit"),tonumber(st.gauntlet_contact_offer49) or 0,
             tonumber(st.gauntlet_blast_offer27) or 0)
+        -- DEV27 3: offensive contact evaluations refused because a damaging
+        -- kill would detonate a poxburster on us (frames, not offers).
+        mod:info("SMARTCONTACT_BURSTER27 [%s] target_refusals=%d near_blast_refusals=%d unknown_refusals=%d",
+            tostring(reason or "mission-exit"),tonumber(st.contact_burster_target27) or 0,
+            tonumber(st.contact_burster_near27) or 0,tonumber(st.contact_burster_unknown27) or 0)
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
@@ -2423,6 +2428,65 @@ parts[4] = function(shared)
         end)
         return ok and inside==true
     end
+    -- DEV27 R01-CONTACT 3: a poxburster killed by any damage profile
+    -- detonates the full poxwalker_bomber template (BtChaosPoxwalker-
+    -- ExplodeAction: radius up to 6, close radius 3, override_friendly_fire
+    -- on heroes), always inside contact reach. Returns why an offensive
+    -- contact is unsafe: the target is a burster, or, for the Gauntlet
+    -- melee_explosive special, a live burster inside the native blast
+    -- bound (largest radius entry times the radius stat buffs, plus its
+    -- broadphase radius) that is also inside its own blast radius of us.
+    -- Missing native data with a burster present is unsafe; no burster
+    -- in the scanner cache is safe. Defense-only burster pushes keep
+    -- their existing owner.
+    local ExplosionTemplates27=require("scripts/settings/damage/explosion_templates")
+    function mod._sd_contact_burster_risk27(ctx,unit,action)
+        local ud=unit and ScriptUnit.has_extension(unit,"unit_data_system")
+        local breed=ud and ud:breed()
+        if not ctx or not breed then return "unknown" end
+        if BURSTERS[breed.name] then return "target" end
+        local ex=type(action)=="table" and action.kind=="melee_explosive" and action.explosion_template
+        if not ex then return nil end
+        local near
+        for u,rec in pairs(mod._threat_cache or {}) do
+            if type(rec)=="table" and BURSTERS[rec.name] and HEALTH_ALIVE[u] then
+                near=near or {};near[#near+1]=u
+            end
+        end
+        if not near then return nil end
+        local pox=type(ExplosionTemplates27)=="table" and ExplosionTemplates27.poxwalker_bomber
+        local pox_r=pox and tonumber(pox.radius)
+        local r=ex.radius
+        if type(r)=="table" then r=math.max(tonumber(r[1]) or 0,tonumber(r[2]) or 0) end
+        r=tonumber(r)
+        local offset=action.explosion_offset
+        if not positive49(pox_r) or not positive49(r) or not offset then return "unknown" end
+        local ok,risk=pcall(function()
+            local own=ScriptUnit.has_extension(ctx.unit,"unit_data_system")
+            local fp=own and own:read_component("first_person")
+            local rotation,look=fp and fp.rotation,fp and fp.position
+            local me=POSITION_LOOKUP and POSITION_LOOKUP[ctx.unit]
+            if not rotation or not look or not me then return "unknown" end
+            local buff=ScriptUnit.has_extension(ctx.unit,"buff_system")
+            local st=buff and buff:stat_buffs()
+            local m=st and st.explosion_radius_modifier or 1
+            for _,name in pairs(ex.radius_stat_buffs or {}) do m=m+((st and st[name]) or 1)-1 end
+            if not positive49(m) then return "unknown" end
+            local center=look+Quaternion.rotate(rotation,offset:unbox())
+            for i=1,#near do
+                local u=near[i]
+                local p=POSITION_LOOKUP[u]
+                if not p then return "unknown" end
+                local bud=ScriptUnit.has_extension(u,"unit_data_system")
+                local bb=bud and bud:breed()
+                local margin=bb and tonumber(bb.broadphase_radius) or 0
+                if Vector3.distance(center,p)<=r*m+margin and Vector3.distance(me,p)<pox_r+margin then return "near" end
+            end
+            return nil
+        end)
+        if not ok then return "unknown" end
+        return risk
+    end
     function mod._sd_contact_offer49(ctx,ws,now,request,timing)
         mod._sd_contact_deferred49=nil
         local direct=ws and direct_contact143(ws,request)
@@ -2441,6 +2505,8 @@ parts[4] = function(shared)
             local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop,direct143=direct,held143=held})
             if not hint or not hint.unit or not HEALTH_ALIVE[hint.unit] or hint.disabler
                 or request and request.contact_unit49~=hint.unit then return nil end
+            local burster27=mod._sd_contact_burster_risk27(ctx,hint.unit,nil)
+            if burster27 then mod._sd_bump("contact_burster_"..burster27.."27") return nil end
             local native=mod._sms.action_timing
             local shot=direct and ws.template.actions.action_shoot_hip or ws.template.actions.action_shoot_zoomed
             local normal=request and request.stage=="hold" and request.normal49 or hint.contact_normal49
@@ -2527,6 +2593,8 @@ parts[4] = function(shared)
             if direct then return evaluate(timing) end
             local contact,breed,status,dmgctx=evaluate(timing)
             if not contact then return end
+            local blast27=mod._sd_contact_burster_risk27(ctx,hint.unit,timing.settings)
+            if blast27 then mod._sd_bump("contact_burster_"..blast27.."27") return nil end
             if not positive49(shot.total_time) then return end
             local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions.zoom_shoot
             local repeat_time=repeat_edge and repeat_edge.action_name=="action_shoot_zoomed"

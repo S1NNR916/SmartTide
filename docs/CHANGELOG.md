@@ -1,3 +1,10 @@
+# offline-142 - DEV27 R01-CONTACT pozycja 3: kontakt bez obejść i bez detonacji Poxburstera
+
+- Przegląd kodu: jedyna ofensywna ścieżka kontaktu (`_sd_contact_offer49` -> `_sd_request_contact49`) używa wspólnego żądania specjala Core (jeden właściciel wejścia: request / HOLD / release) i admisji Defense `_sd_contact_safe49`, sprawdzanej ponownie przy zapisie i podczas HOLD. Natywny timing i admisja pochodzą z `_ranged_special_timing25` / `native_admission146`. Zaangażowany twardy disabler i cel-disabler blokują kontakt (bez zmian).
+- Brakowało jednego warunku: kod gry 1.14.3 (`BtChaosPoxwalkerExplodeAction`) przy zabiciu Poxburstera profilem obrażeń odpala pełny wybuch `poxwalker_bomber` (promień do 6 m, bliski 3 m, rani graczy). Zasięg kontaktu zawsze jest w tym promieniu.
+- Nowe `_sd_contact_burster_risk27`: brak ofensywnego kontaktu na Poxburstera; brak specjala Gauntleta, gdy żywy Poxburster jest w natywnym zasięgu wybuchu pięści (największy promień razy modyfikatory promienia, plus promień broadphase) i jednocześnie w promieniu własnego wybuchu od gracza. Brak danych natywnych przy obecnym Poxbursterze = odmowa. Obronne pchnięcie Poxburstera bez zmian.
+- Nowa linia `SMARTCONTACT_BURSTER27`. DEV27 10/29 (tylko źródło). Nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV27 R01-CONTACT pozycja 1: wybuch uderzenia specjalnego Gauntleta w porównaniu
 
 - Porównanie "zwykły pocisk Gauntleta vs uderzenie specjalne" nie wyceniało warunkowego wybuchu uderzenia, więc pięść przegrywała z serią strzałów nawet tam, gdzie natywnie kończy cel szybciej.

@@ -128,6 +128,7 @@
         "state": "PARTIAL_SOURCE",
         "completed_ordinals": [
           2,
+          3,
           8,
           9,
           13,
@@ -137,10 +138,9 @@
           19,
           23
         ],
-        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_2_3_8_9_13_15_16_17_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
         "partial_ordinals": [
           1,
-          3,
           4,
           5,
           7,
@@ -156,7 +156,7 @@
           27
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
-        "remaining": "DEV27 9/29 (2,8,9,13,15,16,17,19,23); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a pure native push (Flamer, Meltagun, Laspistol); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
+        "remaining": "DEV27 10/29 (2,3,8,9,13,15,16,17,19,23); 3: offensive contact reuses the one Core ranged special request/HOLD/release owner (_ranged_push_context25, scope OFFENSIVE_CONTACT) and the Defense admission _sd_contact_safe49, re-checked by the Core writer at write time and by the offer during HOLD; native timing and admission via _ranged_special_timing25 / native_admission146; a committed hard disabler or a disabler target refuses; a poxburster target, or a live burster inside the native Gauntlet blast bound and inside its own poxwalker_bomber radius of us, refuses (_sd_contact_burster_risk27, SMARTCONTACT_BURSTER27); 2: every docs/special_routes143.csv contact candidate has the direct comparison (Autogun P2/P3, Stub revolver, Galvanic, Bolter, Bolt pistol, dual autopistols, Heavy stubber), the Gauntlet offer, the Staff held routes, a defense-only reason (Phosphor, Ripper, Thumper, Shield, Shotgun P2 pellets, Lasgun P2, Arc rifle) or is a pure native push (Flamer, Meltagun, Laspistol); 13: contact value reads the contact action's own native damage_profile via Action.damage_template / DamageProfile.target_settings (heavy bash and boltpistol_weapon_special never inferred from the light one), armor at the hit zone and the action time scale; 16: native PushAttack inner/outer and weak-push geometry, push never priced as offense (96fc29d); 17: Staff p1-p4 and Lasgun P2 held light/heavy routes exact since 98acd21, re-checked against 1.14.3; 24/27 partial: Bolter and Bolt pistol bash added to the direct comparison with bolt-shell arming guard (f3bf6e2), Phosphor, Ripper, Thumper, Shield, Lasgun P2 and Arc rifle contacts stay defense-only because their ordinary shot (burn, pellets, charge, chain lightning) has no priceable native per-shot estimate; preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
         "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
         "gauntlet_delayed_debit": {
           "status": "PARTIAL_SOURCE",
@@ -193,6 +193,13 @@
           "implemented": "Gauntlet ordinary-vs-contact comparison now prices the native conditional close blast of action_execute_special: the melee_explosive contact explodes only when its sweep aborts on the hit with ammunition in the clip (ActionMeleeExplosive._process_hit), explosion_delay later at the first-person look position plus the rotated explosion_offset. Credited only when the target's center-mass node lies inside the template min_close_radius of that point (native WeaponSystem close-hit test, breed.explosion_radius subtracted), estimated with the native close_damage_profile / close_damage_type, static_power_level, charge 1, no dropoff, torso zone and explosion armor (SmartMelee estimate_action_damage gauntlet_explosion27), at half weight like the SmartAiming conditional close effect. A blast-dependent completion lands explosion_delay after the contact. Far (falloff) blast, cover raycast and other units stay unpriced.",
           "log": "SMARTCONTACT_BLAST27 per mission (gauntlet offers / blast-priced offers)",
           "remaining": "Far-radius falloff value, broader reachable contexts, per-mark integration and external acceptance.",
+          "external_acceptance": "NOT_ATTEMPTED"
+        },
+        "contact_safety27": {
+          "ordinal": 3,
+          "state": "SOURCE_IMPLEMENTATION_ONLY",
+          "implemented": "Source review: the only offensive contact path (SmartDefense _sd_contact_offer49 -> _sd_request_contact49) publishes the shared Core ranged special request (_ranged_push_request / _ranged_push_context25) that the Core writer owns alone; the writer re-checks _sd_contact_safe49 on expiry and the offer during HOLD; native route timing and admission come from _ranged_special_timing25 and native_admission146; committed hard disablers and disabler targets refuse. Missing guard added: native 1.14.3 BtChaosPoxwalkerExplodeAction detonates the full poxwalker_bomber template (radius up to 6, close radius 3, override_friendly_fire on heroes) when a damage profile kills the burster, which is always inside contact reach. The offer now refuses a burster target, and for the Gauntlet melee_explosive special a live burster inside the native blast bound (largest radius entry times explosion_radius_modifier and radius_stat_buffs, plus the burster broadphase radius) that is also inside its own blast radius of us; missing native data with a burster present refuses. Defense-only burster push is unchanged.",
+          "log": "SMARTCONTACT_BURSTER27 per mission (target / near-blast / unknown refusals, evaluation frames)",
           "external_acceptance": "NOT_ATTEMPTED"
         }
       },
@@ -4391,7 +4398,7 @@
     "completed_batches": 29,
     "total_units": 63,
     "total_batches": 60,
-    "DEV27": "9/29",
+    "DEV27": "10/29",
     "Novitiate": "0/6",
     "scope": "Original source completion counts retained. Novitiate counts closed contracts, not selectable routes. All acceptance fields remain historical."
   },
