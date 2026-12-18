@@ -1,3 +1,11 @@
+# offline-142 - R10: strzelnica Psykhanium jak zwykła misja, obrona ignoruje uśpionych wrogów
+
+- `tg_shooting_range` / `shooting_range` usunięte z `NON_COMBAT_MISSIONS` i z izolowanego toru treningowego. Strzelnica przechodzi pełną ścieżką walki (melee, obrona, abilities, konsumpcja, aiming) tak jak normalna misja. Samouczek `training_grounds` zostaje poza walką z dotychczasowym torem ręcznego push.
+- Nowy helper `mod._sd_native_dormant_r10(unit)`: natywny blackboard percepcji (`aggro_state` passive / alerted = wróg niezaangażowany, ten sam test co natywny buff znakowania Arbites). W strzelnicy gra wyłącza percepcję, więc manekin zostaje passive, dopóki strzelnica go nie aktywuje jako aggroed. Brak blackboardu (klient online) = nieznane = aktywny, więc zwykłe misje online bez zmian.
+- Skan zagrożeń Core: uśpiony wróg nie daje zagrożenia (dodge, blok, push, 360), licznik `dormant_defense_suppressed_r10`. Ofensywa dalej widzi go jako cel.
+- Metryki misji broni (`real_mission`) dalej pomijają strzelnicę (higiena raportów).
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - MELEE02-CROWBAR-MODE: tryb łomu uzgodniony, naprawiony tryb Transonic
 
 - Łom (crowbar): wszystkie 5 punktów listy już są w kodzie (warunkowe gałęzie natywne wg rzutowanej flagi, porównanie obu kierunków od faktycznej akcji przełączenia, histereza `stance18`, ACK tylko po natywnej zmianie flagi tej samej akcji). Bez nowej luki.

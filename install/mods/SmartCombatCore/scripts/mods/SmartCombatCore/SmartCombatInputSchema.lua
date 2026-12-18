@@ -45,8 +45,9 @@ return function(shared)
         if keep_aim ~= true then _clear_melee_counter_aim_hint() end
     end
 
-    -- Meat Grinder / training-only lane. The whole mission remains NON_COMBAT: no dodge, auto-block,
+    -- Scripted-tutorial (training_grounds) lane. That mission remains NON_COMBAT: no dodge, auto-block,
     -- consumables, abilities, auto-heal, tags, or other SmartDefense ownership is enabled here.
-    -- The sole exception is a manual-RMB melee counter so every weapon's native push graph can be
+    -- R10: the Meat Grinder / Psykhanium shooting range is a combat mission now and no longer uses
+    -- this lane. The sole exception is a manual-RMB melee counter so every weapon's native push graph can be
     -- tested against dummies exactly as it behaves from a player's real active block.
 end

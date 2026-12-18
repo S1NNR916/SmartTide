@@ -542,9 +542,10 @@ return function(shared)
         -- Physical look is sampled only for the actual local player below. Remote
         -- orientation/input handlers must never cancel or commit our camera owner.
 
-        -- Training exception is deliberately isolated before the combat context gate. Meat Grinder
-        -- remains outside mission-report/online-outcome training. Manual combat tests and
-        -- the explicitly enabled melee trigger use this same isolated input lane.
+        -- Training exception is deliberately isolated before the combat context gate. Only the
+        -- non-combat scripted tutorial uses it (R10: the Meat Grinder shooting range runs the full
+        -- combat path below). Manual combat tests and the explicitly enabled melee trigger use
+        -- this same isolated input lane there.
         if _training_counter_mode() then
             local training_ctx = _local_player_ctx_raw()
             local training_ws = training_ctx and _weapon_state(training_ctx) or nil

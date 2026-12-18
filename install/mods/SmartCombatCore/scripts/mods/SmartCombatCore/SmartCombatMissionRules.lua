@@ -24,13 +24,16 @@ return function(shared)
         mod:info("[SmartDefense] " .. (ok and msg or tostring(fmt)))
     end
 
+    -- R10: the Psykhanium shooting range (tg_shooting_range, game mode
+    -- shooting_range) is a combat mission for the Smart family, exactly like a
+    -- normal mission. Dormant range targets are filtered natively per enemy
+    -- (mod._sd_native_dormant_r10), not by vetoing the whole mission. The
+    -- scripted tutorial (training_grounds) stays outside combat.
     NON_COMBAT_MISSIONS = {
         hub_ship = true,
         hub_singleplay = true,
         prologue_hub = true,
-        shooting_range = true,
         training_grounds = true,
-        tg_shooting_range = true,
     }
 
     function _mission_is_combat(mission_name)
@@ -69,10 +72,10 @@ return function(shared)
         return false
     end
 
+    -- R10: only the non-combat scripted tutorial keeps the isolated manual
+    -- block-push training lane. The shooting range now runs the full combat path.
     TRAINING_COUNTER_MISSIONS = {
-        shooting_range = true,
         training_grounds = true,
-        tg_shooting_range = true,
     }
 
     -- Callback hints are Lua player objects. A hint can locate a player when the
@@ -510,6 +513,23 @@ return function(shared)
         if GameSession.has_game_object_field and not GameSession.has_game_object_field(gs, enemy_id, "target_unit_id") then return false end
         local target_id = GameSession.game_object_field(gs, enemy_id, "target_unit_id")
         return target_id ~= nil and target_id ~= NetworkConstants.invalid_game_object_id and target_id == player_id
+    end
+
+    -- R10: native dormant-minion evidence for DEFENSE only. The perception
+    -- blackboard exists where minions are simulated locally (Psykhanium
+    -- shooting range, local host). passive/alerted is the native "not
+    -- engaged" state: an alerted minion turns to its target before aggro and
+    -- does not attack (the native adamant mark buff uses the same test). The
+    -- shooting range disables minion perception, so a target dummy stays
+    -- passive until the range spawns or aggroes it as aggroed. A missing
+    -- blackboard, component or state is UNKNOWN and counts as awake, so
+    -- online clients keep the current defense unchanged.
+    function mod._sd_native_dormant_r10(unit)
+        local boards = unit and rawget(_G, "BLACKBOARDS")
+        local bb = boards and boards[unit]
+        local perception = type(bb) == "table" and bb.perception
+        local state = type(perception) == "table" and perception.aggro_state
+        return state == "passive" or state == "alerted"
     end
 
     function _breed(unit)

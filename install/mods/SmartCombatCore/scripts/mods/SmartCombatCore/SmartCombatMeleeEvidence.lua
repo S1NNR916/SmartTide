@@ -657,6 +657,15 @@ return function(shared)
                                 elseif not target_me then intersects=false end
                             end
                         end
+                        -- R10: a natively dormant minion (passive/alerted) is not a
+                        -- threat. No dodge, block or push episode until it is
+                        -- aggroed; offense still sees the unit as a target.
+                        local dormant_r10 = mod._sd_native_dormant_r10(e)
+                        if dormant_r10 and danger_active then
+                            danger_active,runtime_committed,preemptive,intersects=false,false,false,false
+                            candidate_tti=nil;timing_source='native-dormant-r10'
+                            mod._sd_bump('dormant_defense_suppressed_r10')
+                        end
                         local relevant = danger_active and intersects
                         local rec = mod._threat_cache[e] or {}
                         local was_preemptive = rec.preemptive == true and rec.committed == true
@@ -682,6 +691,7 @@ return function(shared)
                         end
                         rec.target_me, rec.intersects, rec.committed = target_me, intersects, relevant
                         rec.family = family
+                        rec.dormant_r10 = dormant_r10
                         rec.native_target_role14613=target_role14613
                         rec.ally_victim22,rec.ally_victim_id22,rec.ally_phase22,rec.ally_impact22=nil,nil,nil,nil
                         rec.ally_melee_leaf22=nil
