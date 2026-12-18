@@ -68,8 +68,11 @@ function M.install(mod,clock)
             and now>=mod._sprint_t17 and now-mod._sprint_t17<=.18
     end
     function mod.smartmelee_request_sprint_exit_next6(ctx,ws,now,physical,target)
+        -- R11 5: a held sprint key is the approach itself, not a veto. The
+        -- caller (melee trigger sprint preflight) already verified a target
+        -- inside the selected attack's native sweep reach.
         if mod._active~=true or not finite(now) or not ctx or not ctx.unit
-            or mod.physical_sprint17(ctx.unit,now) or not ws or not ws.melee or ws.slot~='slot_primary'
+            or not ws or not ws.melee or ws.slot~='slot_primary'
             or not ws.template or not target or not target.unit
             or type(physical)~='table' or physical.hard==true
             or physical.rmb or physical.rmb_pressed or physical.lmb
@@ -137,8 +140,11 @@ function M.install(mod,clock)
         end
         local state=read_state(x.unit)
         if state~='sprinting' then return nil end
-        -- A physically asserted key is an unconditional manual veto.
-        if raw==true then
+        -- A physically asserted key is a manual veto, except the held
+        -- hold-to-sprint channel during this bounded, verified exit (R11 5):
+        -- that hold is the approach. A toggle press stays a veto.
+        local held_r11=raw==true and action=='sprinting' and mod._sms_hold_to_sprint_next6==true
+        if raw==true and not held_r11 then
             mod._sms_sprint_exit_next6=nil
             mod._sms_sprint_cooldown_next6=now+.15
             return nil

@@ -213,7 +213,9 @@ return function(shared)
             or core._smart_melee_manual_guard_latch or core._auto_block_required or core._auto_block_active
             or core._dodge_request or core._parry_request or core._auto_push_request or core._sa_claw_focus
             or shared._smartdefense_busy(now) or shared._companion_owns_view()
-            or now<(mod._release_until or 0) or shared._melee_manual_move14627(orientation) then return end
+            or shared._melee_decisive_move_r11(orientation,dt,nil,now) then return end
+        -- R11 6: this is an already started native swing; small mouse motion
+        -- (and a stale pre-swing release window) must not waste it.
         local survival=core.smart_survival14608
         if survival and survival.current_melee36014615(core._smart_melee_360_threat14614,now,core._threat_ranked) then return end
         local template=owner.template
@@ -299,7 +301,7 @@ return function(shared)
             if gain then proposal=gain*RAD end
         end
         if proposal==0 then return end
-        local moved=shared._melee_volume_yaw98(orientation,proposal,dt,now,config,constraints)
+        local moved=shared._melee_volume_yaw98(orientation,proposal,dt,now,config,constraints,true)
         if moved then
             self.stats.turns=self.stats.turns+1
             if mod._live_event146 and self.logged142~=wa.start_t then

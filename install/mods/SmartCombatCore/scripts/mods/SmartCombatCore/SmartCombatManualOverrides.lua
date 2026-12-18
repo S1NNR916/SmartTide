@@ -6,30 +6,42 @@ return function(shared)
     mod._sd_dodge_axes138 = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes")
     assert(type(mod._sd_dodge_axes138) == "table" and
         type(mod._sd_dodge_axes138.apply_if_neutral) == "function", "HOTFIX138 dodge axis adapter")
+    -- R11 5: a held sprint key is reported separately (second return). It is
+    -- not a hard override of the melee trigger: the trigger's existing sprint
+    -- preflight attacks only a verified target inside the selected native
+    -- sweep reach and asks Core for the bounded sprint exit. Every other
+    -- listed channel stays a hard manual override.
+    local SPRINT_KEYS_R11={sprint=true,sprinting=true,sprint_pressed=true}
     local function manual_trigger_override23(cache,lookup,index,own_dodge58)
-        if _is_hard_user_override(cache,lookup,index) then return true end
+        if _is_hard_user_override(cache,lookup,index) then return true,nil end
         -- Native input_handler_settings.lua lists these actual cache channels.
         -- Old aliases are positive evidence only, never required channels.
         local unknown=false
+        local sprint_r11=false
         local required={'dodge','sprint','sprinting','jump','jump_held','interact_pressed',
             'interact_hold','grenade_ability_pressed','grenade_ability_hold',
             'combat_ability_pressed','combat_ability_hold','weapon_reload_pressed','weapon_reload_hold'}
         for _,key in ipairs(required) do
             local value=_cache_get(cache,lookup,key,index)
             if key=='dodge' and own_dodge58 then value=false end
-            if value==true then return true end
-            if value~=false then unknown=true end
+            if value==true then
+                if not SPRINT_KEYS_R11[key] then return true,sprint_r11 end
+                sprint_r11=true
+            elseif value~=false then unknown=true end
         end
         for _,entry in ipairs(PlayerCharacterConstants.wield_inputs or {}) do
             local value=_cache_get(cache,lookup,entry.input,index)
-            if value==true then return true end
+            if value==true then return true,sprint_r11 end
             if value~=false then unknown=true end
         end
         for _,key in ipairs({'sprint_pressed','jump_pressed','interact','pocketable_ability_pressed'}) do
-            if _cache_get(cache,lookup,key,index)==true then return true end
+            if _cache_get(cache,lookup,key,index)==true then
+                if not SPRINT_KEYS_R11[key] then return true,sprint_r11 end
+                sprint_r11=true
+            end
         end
-        if unknown then return nil end
-        return false
+        if unknown then return nil,sprint_r11 end
+        return false,sprint_r11
     end
     -- NEXT25 CORE-B: this is the existing ranged-special owner's read-only
     -- lease, including a native cancel. A phase label is not ownership: the
@@ -525,7 +537,7 @@ return function(shared)
             and ticket58.at==now and ticket58.epoch==(mod._intent_epoch or 0)
             and mod.smart_time and ticket58.fixed==mod.smart_time:now('fixed')
         mod._dodge_get_ticket58=nil
-        local raw_hard138=manual_trigger_override23(input_cache,lookup,index,own_get_dodge)
+        local raw_hard138,raw_sprint_r11=manual_trigger_override23(input_cache,lookup,index,own_get_dodge)
         -- Native _parse_input refreshes the cache before this hook. The Core
         -- UI guard may have synthesized RMB upstream in InputService._get.
         -- UI-owned input is not a physical sample and cannot relax defense.
@@ -584,7 +596,7 @@ return function(shared)
                     lmb_release=raw_lmb_release138,primary_release143=primary_release143,primary_alias143=primary_alias143,
                     special_release=raw_special_release138,
                     rmb_pressed=raw_rmb_pressed138,
-                    special=raw_special138,special_hold=raw_special_hold138,hard=hard23}
+                    special=raw_special138,special_hold=raw_special_hold138,hard=hard23,sprint_r11=raw_sprint_r11==true}
                 if mod._sd_expire_reservation_r7 then mod._sd_expire_reservation_r7(now,training_ctx,training_ws) end
                 local auto23=trigger23 and trigger23:request(training_ctx,training_ws,now,phys23,input_service,true)
                 if trigger23 and not auto23 then trigger23:cancel_if_owned(training_ctx,training_ws,now,phys23,input_cache,lookup,index) end
@@ -636,7 +648,8 @@ return function(shared)
         mod._sprint_unit17=sprint17 and ctx.unit or nil
         mod._sprint_t17=now
         if sprint17 then
-            mod._sms_sprint_exit_next6=nil
+            -- R11 5: keep a verified melee sprint exit (bounded by its own
+            -- deadline, epoch and owner). The held key is the approach.
             mod._smart_melee_aim_source33=nil
             if mod._sd_block_watch or mod._auto_block_required or now<(mod._block_hold_until or 0) then
                 _sd_cancel_watch146(now,'physical-sprint')
@@ -966,7 +979,7 @@ return function(shared)
                         and type(raw_rmb_pressed138)=='boolean' and type(raw_special138)=='boolean'
                         and type(raw_special_hold138)=='boolean' and type(raw_hard138)=='boolean',
             lmb=raw_lmb135,lmb_hold=raw_lmb_hold135,rmb=raw_rmb135,
-            hard=raw_hard138,
+            hard=raw_hard138,sprint_r11=raw_sprint_r11==true,
             lmb_release=raw_lmb_release138,primary_release143=primary_release143,primary_alias143=primary_alias143,
             special_release=raw_special_release138,
             rmb_pressed=raw_rmb_pressed138,special=raw_special138,special_hold=raw_special_hold138}

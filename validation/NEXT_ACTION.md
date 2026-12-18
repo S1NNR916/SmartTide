@@ -12,8 +12,8 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 2. SmartAbilities `Archetype ability "nil"` (R11 10): `sprint_conflict_r8` / `AbilityTemplates24[native.ability_template]`, definitions with `inventory_item_name` (Drone) and other classes. Done in source.
 3. No waiting between attacks (R11 3, 9): executor path plan -> accept -> start -> contact; `off-fov-reacquisition-owner-Aiming`, `manual-override`, `gate-no-native-envelope`, empty melee sensor; push_follow_up planned 05:31:42.515 never started.
 4. Continuous fast combos, real TTK incl. group TTK (R11 3, 4, 11).
-5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg).
-6. Attack prepared during approach / sprint (R11 5).
+5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg). Done in source.
+6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).
 7. Autonomous 360 group fight, no minimum distance (R11 7).
 8. Offense-defense cooperation (R11 8): Hound 05:31:06.562 expired dodge, 25 proximity_horde rejections, no counters, three knock-downs; no useless defense during deliberate sprint.
 9. Remaining blockers and owner conflicts (R11 9), IO correlation (R11 13), smoothness (R11 14), then remaining REV2 (section D), then the archived queue (REV2 11.8, `requirements_b18/IMPLEMENTATION_STATE.json`).

@@ -1,3 +1,11 @@
+# offline-142 - R11 5/6: atak w podejściu sprintem, rozpoczęty zamach prowadzony mimo małego ruchu myszy
+
+- Core (`SmartCombatManualOverrides`): trzymany klawisz sprintu nie jest już twardym nadpisaniem wyzwalacza melee (osobny znacznik `sprint_r11`). Dalej działa istniejący sprint preflight wyzwalacza: atak tylko na sprawdzony cel w natywnym zasięgu wybranego ciosu i ograniczone w czasie wyjście ze sprintu (deadline, epoka, właściciel). Fizyczny sprint nie kasuje już tego wyjścia; obrona przy sprincie bez zmian.
+- `SmartCombatMeleeContracts`: `smartmelee_request_sprint_exit_next6` bez weta na trzymany sprint; w trakcie zweryfikowanego wyjścia kanał `sprinting` przy trybie hold-to-sprint jest zwalniany (natywny `Sprint.sprint_input` czyta `hold_to_sprint` przed `sprinting`). Naciśnięcie przełącznika (toggle) dalej jest wetem.
+- SmartAiming: nowy `_melee_decisive_move_r11`. Po natywnym starcie zamachu (ścieżki `contact142` i `_melee_follow_through98`) prowadzenie do kontaktu ustępuje tylko zdecydowanemu ruchowi (szybkość >= 150 st/s albo >= 60 st/s przeciw korekcji), który zwalnia kamerę na okno `user_release_ms`. Mały ruch myszy (dawniej 0,20 st na klatkę i stare okno `_release_until` 180 ms) nie marnuje już ataku. Przed startem i przy celowaniu przed atakiem zasady bez zmian.
+- Weto sprintu w `_melee_aim19` i follow-through tylko przy natywnym sprincie bez trwającego wyjścia melee; trzymany klawisz po wyjściu ze sprintu lub po starcie ciosu nie blokuje prowadzenia.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11: SmartAbilities - błąd `Archetype ability "nil"` usunięty u źródła
 
 - Przyczyna (kod gry 1.14.3): natywna tabela `ability_templates` ma `__index`, który rzuca `ferror` przy każdym brakującym kluczu. Abilities oparte na przedmiocie (`inventory_item_name`: Siostra - koraliki, sztandar, dron, strzykawka, bicz, święty granat; dron Arbites; granaty i skrzynki innych klas) nie mają pola `ability_template`, więc odczyt `AbilityTemplates24[native.ability_template]` w `sprint_conflict_r8` przerywał cały skan F/G (43 błędy w logu, scans=0, F/G=0).

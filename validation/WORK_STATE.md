@@ -15,15 +15,16 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R10 Psykhanium shooting range as combat mission, dormant minions ignored by defense (`0593159`).
 - R11 stage 1: start documents reorganized; full requirements in `validation/ACTIVE_REQUIREMENTS.md`.
 - R11 item 2: SmartAbilities nil template fixed at the source (rawget over the strict native table).
+- R11 items 5, 6: held sprint key no longer a hard trigger override (bounded verified sprint exit kept); started swing guided to contact, only a decisive turn yields (`_melee_decisive_move_r11`).
 
-## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Skitarius, chainsword_2h_p2_m1 + crossbow)
+## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
 
 1. SmartAbilities: 43x `Archetype ability "nil" does not exist` (input error, F/G canceled), F/G=0. Fixed in source; needs a live log.
 2. Melee idle between attacks: 66 plans, 24 auto requests, 23 accepted, 12 native starts, 0 special, 0 push_follow_up; deny counters off-fov-reacquisition-owner-Aiming 2263, manual-override 1367, gate-no-native-envelope 1335; melee sensor empty 642/913.
-3. Follow-through lost on small mouse moves.
+3. Follow-through lost on small mouse moves. Fixed in source; needs a live log.
 4. Group in melee stance not handled; Hound 05:31:06 expired dodge, pounced; proximity_horde rejections; three knock-downs.
 5. Still open from REV2 (history file "REV2 - remaining"): live-log-driven deny/special refusal fixes, Sister talent rules, stalls, P1 Horde special preparation, Saw bidirectional coating (MELEE02-CROWBAR-MODE), R01-CONTACT ordinals 10, 12, 22, 24, 25, 27, 29.
 
 ## Continuation point
 
-R11 stage 2, item 3 of `NEXT_ACTION.md`: melee idle between attacks (executor path and deny counters). Then items 4-8 in order.
+R11 stage 2, item 3 of `NEXT_ACTION.md`: melee idle between attacks (11 accepted requests never sent input, `off-fov-reacquisition-owner-Aiming`, empty melee sensor). Then items 4, 7, 8 (5 and 6 done in source).

@@ -174,6 +174,30 @@ return function(shared)
             +d(mod._last_final_pitch,o.pitch)^2)
         return movement>=.20*RAD
     end
+    -- R11 6: after the native start of a melee attack the started swing
+    -- keeps its contact guidance. Only a decisive physical turn yields
+    -- (fast flick, or a clear turn against the correction); it then
+    -- releases the camera for the user release window. Small mouse motion
+    -- must not waste the attack. Manual control still wins; no time lock.
+    function shared._melee_decisive_move_r11(orientation,dt,dy,now)
+        if finite(now) and now<(mod._melee_release_r11 or 0) then return true end
+        local o=orientation and orientation._orientation
+        if not o or not finite(o.yaw) or not finite(o.pitch)
+            or not finite(mod._last_final_yaw) or not finite(mod._last_final_pitch) then
+            return false
+        end
+        local d=shared._angle_delta
+        local my,mp=d(mod._last_final_yaw,o.yaw),d(mod._last_final_pitch,o.pitch)
+        local step=finite(dt) and dt>0 and math.max(dt,1/240) or 1/60
+        local speed=math.sqrt(my*my+mp*mp)/step
+        local decisive=speed>=150*RAD
+            or finite(dy) and dy~=0 and my*dy<0 and speed>=60*RAD
+        if decisive and finite(now) then
+            local ms=tonumber(shared._safe_setting('user_release_ms',180)) or 180
+            mod._melee_release_r11=now+math.max(.08,math.min(.6,ms/1000))
+        end
+        return decisive
+    end
 
     -- HF14627: value-based decision, not a timed target lock. The only focus
     -- advantage is an actually current native melee plan with an in-reach,
@@ -708,9 +732,11 @@ return function(shared)
     -- Use the same native-volume yaw application for the original correction
     -- and its already-committed continuation. Native constraints and manual
     -- override remain authoritative; no movement or attack input is emitted.
-    function shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints)
+    function shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints,started_r11)
         if not finite(dy) or not finite(dt) or dt<=0 then return nil,'correction-invalid' end
-        if shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
+        if started_r11 then
+            if shared._melee_decisive_move_r11(orientation,dt,dy,now) then return nil,'manual-view-yield' end
+        elseif shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
         local fraction=shared._melee_turn_fraction_next21(config.strength/100,dt,math.abs(dy),config.speed*RAD)
         local step=dy*fraction
         local cap=config.speed*RAD*dt
@@ -723,10 +749,12 @@ return function(shared)
         return step
     end
     function shared._melee_follow_through98(orientation,unit,position,forward,dt,now,constraints)
-        local owner17=get_mod("SmartCombatCore")
-        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
         local w=mod._melee_follow98
         if not w then return false end
+        -- R11 5: a held sprint key no longer stops an already started swing.
+        local owner17=get_mod("SmartCombatCore")
+        if not w.native_start and owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now)
+            and shared._melee_native_sprinting_r11(unit) then return false end
         local function retire() mod._melee_follow98=nil;mod._melee_aim_point19=nil;return false end
         local config=settings()
         local core=get_mod('SmartCombatCore')
@@ -743,7 +771,10 @@ return function(shared)
         -- Immediate native/manual ownership wins, even after the initial
         -- attack input was consumed. Unknown physical RMB is not permission.
         local source=core._smart_melee_aim_source33
-        if shared._melee_manual_move14627(orientation) or now<(mod._release_until or 0)
+        local manual_r11
+        if w.native_start then manual_r11=shared._melee_decisive_move_r11(orientation,dt,nil,now)
+        else manual_r11=shared._melee_manual_move14627(orientation) or now<(mod._release_until or 0) end
+        if manual_r11
             or core._physical_rmb_held~=false or not finite(core._physical_rmb_t)
             or now<core._physical_rmb_t or now-core._physical_rmb_t>.20
             or source and source.unit==unit and source.manual_primary==true
@@ -794,7 +825,7 @@ return function(shared)
             local category,_,dy=mod.smartmelee_geometry_next22(unit,proof,w.action,w.template,position,forward,true)
             if category=='A' then return true end
             if category~='B' or not finite(dy) or math.abs(dy)>fov*RAD then return retire() end
-            local step,why=shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints)
+            local step,why=shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints,true)
             if not step and why=='manual-view-yield' then retire() end
             return true
         end
@@ -811,9 +842,19 @@ return function(shared)
         shared._apply_aim(orientation,fresh,dt,now,position,forward)
         return true
     end
+    -- R11 5: the held sprint key alone is not a veto. Only a native sprint
+    -- that Core is not already ending for a verified melee target is.
+    function shared._melee_native_sprinting_r11(unit)
+        local sprint=shared._read_component(unit,'sprint_character_state')
+        if not sprint or sprint.is_sprinting~=true then return false end
+        local core=get_mod('SmartCombatCore')
+        local x=core and core._sms_sprint_exit_next6
+        return not (x and x.unit==unit and x.phase=='pending')
+    end
     function shared._melee_aim19(orientation,sensor,wp,unit,position,forward,dt,now,hint,constraints)
         local owner17=get_mod("SmartCombatCore")
-        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now) then return false end
+        if owner17 and owner17.physical_sprint17 and owner17.physical_sprint17(unit,now)
+            and shared._melee_native_sprinting_r11(unit) then return false end
         local config=settings()
         local diag=mod._melee_aim_diag33
         if type(diag)~='table' then
