@@ -570,6 +570,13 @@ return function(shared)
                 and (edge.action_name=="action_special_activate_1" or edge.action_name=="action_special_activate_2") then
                 return "mode_toggle"
             end
+            -- R17: the Saw coating is a two-way persistent mode; its single
+            -- native toggle switches ON and OFF (manual_toggle).
+            if ctx.template_name=="saw_p1_m1" and kind=="toggle_special"
+                and edge.action_name=="action_special_coating_toggle"
+                and type(ctx.runtime_special_active)=="boolean" then
+                return "mode_toggle"
+            end
             return ctx.runtime_special_active and "utility" or "activation"
         end
 

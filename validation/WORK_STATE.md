@@ -27,6 +27,7 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - R11 item 4 (part 1): combo Engine credits a hit that natively staggers or kills the committed incoming attacker before its tti and penalizes a verified no-stagger first hit; native projection via `SmartBeastPolicy:impact` with the running-action stagger reduction; `risk=` in CHOICE_NEXT15.
 - R11 item 4 (part 2): interrupt credit for the attacker as a modelled cleave victim (native target_index, conservative slot); `root=` and `light_geo=` in CHOICE_NEXT15 explain a missing Light root.
 - R11 item 7 (part 1): secondary cleave victims from the native sweep volume, hit order and hit mass (`sweep_victims_r11`); side enemies admitted into free cleave slots; the 360 turn prefers a committed attacker inside the same reach tier.
+- MELEE02-CROWBAR-MODE Saw: coating toggled ON and OFF by one native damage comparator with the rending ramp and shared stance hysteresis (R17, COMBAT142 "Saw coating").
 - R16: boss void shield modeled natively in SmartMelee (victim health = remaining shield, per-hit cap, no control while stagger immune, break stagger only for captains); SmartAbilities shield veto kept except the fire grenade; rules table in `docs/COMBAT142.md` R16.
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Sister, chainsword_2h_p2_m1 Eviscerator + crossbow)
@@ -35,8 +36,8 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 2. Melee idle between attacks: 66 plans, 24 auto requests, 23 accepted, 12 native starts, 0 special, 0 push_follow_up; deny counters off-fov-reacquisition-owner-Aiming 2263 (now split from no-target-in-reach-r11), manual-override 1367, not-normal-state 297 (state/dodge gates fixed in source); gate-no-native-envelope 1335 = crossbow frames; melee sensor empty 642/913. Melee sensor now publishes sensor-only during an automatic dodge.
 3. Follow-through lost on small mouse moves. Fixed in source; needs a live log.
 4. Group in melee stance not handled; proximity_horde rejections; three knock-downs. Online attack detection, hound leap timing/push and push follow-up fixed in source; need a live log.
-5. Still open from REV2 (history file "REV2 - remaining"): live-log-driven deny/special refusal fixes, Sister talent rules, stalls, P1 Horde special preparation, Saw bidirectional coating (MELEE02-CROWBAR-MODE), R01-CONTACT ordinals 10, 12, 22, 24, 25, 27, 29.
+5. Still open from REV2 (history file "REV2 - remaining"): live-log-driven deny/special refusal fixes, Sister talent rules, stalls, P1 Horde special preparation, R01-CONTACT ordinals 10, 12, 22, 24, 25, 27, 29.
 
 ## Continuation point
 
-R11 stage 2: items 8, 3 and 4 part 1 done in source (need a live log). Next: item 7 remainder (360 turn choice by group value, crowd sensor ray budget) as far as source allows, then item 9. Item 4 log check: `light_geo=B-dropped` on decisions a Light would win (NEXT22 A-over-B root rule). Item 3 findings: INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle from no target in reach, user hard overrides, dodge/state gates (fixed). SmartAbilities wall placement deferred (guide follow-up).
+R11 stage 2: items 8, 3 and 4 part 1 done in source (need a live log). Saw coating done in source. Next: item 9 (blockers, owner conflicts, IO correlation R11 13, smoothness R11 14); item 7 remainder (360 turn by group value, crowd sensor ray budget) stays optional. Item 4 log check: `light_geo=B-dropped` on decisions a Light would win (NEXT22 A-over-B root rule). Item 3 findings: INPUT_SENT 12 = NATIVE_START 12 (no lost input); idle from no target in reach, user hard overrides, dodge/state gates (fixed). SmartAbilities wall placement deferred (guide follow-up).

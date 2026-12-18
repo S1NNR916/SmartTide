@@ -1,3 +1,9 @@
+# offline-142 - Piła (saw_p1_m1): powłoka włączana i wyłączana automatycznie
+
+- Natywnie ten sam przełącznik (0,85 s, łańcuch do ataku 0,875 s) włącza i wyłącza powłokę. ON daje profile AP i rending na celu (3 stosy na trafienie, maks. 15), OFF zwykłe profile i neurotoksynę. ON wygrywa na pancerzu (armored 0,75 zamiast 0,3), OFF na nieopancerzonych i berserkerach (Rager około +30%).
+- Wcześniej aktywna piła nigdy się nie wyłączała. Teraz oba kierunki liczy jeden komparator: natywne obrażenia tej samej akcji w obu trybach na bieżącym celu plus narastający rending dla ON. Przełączenie tylko, gdy walka trwa co najmniej 2 trafienia i zysk opłaca koszt. Wspólna histereza (1,5 s / 0,4 s / 2 s), więc horda słabych wrogów nie przełącza.
+- Log: `SMARTMELEE SAW_R17`. Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 7 cz. 2: obrót 360 najpierw do atakującego
 
 - W tym samym progu zasięgu obrót 360 wybiera najpierw wroga, który już wyprowadza atak na gracza (świeży rekord natywny), zamiast bliższego bezczynnego. Zagrożenia natychmiastowe i fazy stabilnej kamery bez zmian.

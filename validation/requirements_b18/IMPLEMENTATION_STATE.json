@@ -1435,8 +1435,12 @@
           "note_special_injected pre_mode18 from pre_active; mode ACK requires native_seen146, same action instance or later non-toggle readback and the flip from pre_active; graph change alone no longer ACKs a native toggle (also for other mode_toggle templates)",
           "plan cache stance key includes the live Transonic slot bit"
         ],
+        "saw_done": [
+          "R17 source: special_behavior returns mode_toggle for action_special_coating_toggle in both directions (native set_inactive_func accepts manual_toggle)",
+          "saw_mode_marginal_r17: same representative L/H action in both modes, native estimate_action_damage normal vs damage_profile_special_active on the current target, ON side with the saw_rending_debuff later-hit ramp (number_of_dots_special 3, rending 0.025, cap 15, live stack room, native recompute); neurotoxin_interval_buff3 DoT not credited",
+          "switch only when the live mode needs at least 2 hits and saves >=2 hits, or 1 hit at >=4, or >=15% damage at >=3 hits; shared stance18 dwell/confirmation/attempt cooldown for both directions; preferred-only search flip; native toggle slot flip ACK"
+        ],
         "remaining": [
-          "Saw saw_p1_m1 bidirectional coating comparison: ordinary vs AP profiles, neurotoxin_interval_buff3 (inactive) vs saw_rending_debuff x3 (active, cap 15) against the current debuff stack, after the native 0.85 activation / 1.3 total cost; special_behavior currently treats the active Saw as utility (no automatic off)",
           "Transonic explicit transition block window (toggle_special_with_block block_duration 0.75) not credited as safety value",
           "Live evidence for both directions (LIVE_TEST_PLAN 9u)"
         ],
@@ -2399,7 +2403,7 @@
   "current_work": {
     "batch": "DEV_30",
     "unit": "MELEE02-CROWBAR-MODE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Remaining: Saw bidirectional coating comparison, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Saw bidirectional coating comparison done in source (R17). Remaining: Transonic block window credit and live evidence, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

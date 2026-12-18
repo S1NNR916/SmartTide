@@ -623,6 +623,10 @@ return function(shared)
                 and ws.action_start_t==tx.native_fixed_start21 and ws.action_context_id146==tx.native_context135
             if useful_state and tx.native_seen146 then mod._sms.stance18:ack(template_name,active,now) end
         end
+        if template_name=="saw_p1_m1" and tx.behavior=="mode_toggle" and useful_state and tx.native_seen146
+            and type(active)=="boolean" then
+            mod._sms.stance18:ack(template_name,active,now)
+        end
         if useful_state and tx.native_seen146 then
             if template_name:find('powermaul',1,true) then
                 mod._shockmaul61=mod._shockmaul61 or {auto_inject=0,native_ack=0,unconfirmed=0}

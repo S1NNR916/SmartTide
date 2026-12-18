@@ -305,6 +305,37 @@ return function(shared)
         if added<=0 then return nil end
         return added,stats
     end
+    -- Ratio of the later hit with / without the projected stack, at torso
+    -- and (if present) head; the lower one is used, so a less armored zone
+    -- never inflates the credit.
+    local function rending_later_hit_m02(action,powered,unit,row,ctx,internal,cap,per_proc,rending)
+        local added,stats=debuff_room_m02(unit,internal,cap,per_proc)
+        local breed=added and _breed(unit)
+        if not breed or type(action)~='table' then return nil end
+        local projected={}
+        for k,v in pairs(stats) do projected[k]=v end
+        projected.rending_multiplier=(tonumber(stats.rending_multiplier) or 1)+rending*added
+        local distance=tonumber(row and row.distance) or tonumber(ctx.target_distance) or 0
+        local hp=tonumber(row and (row.native_hp_next18 or row.hp)) or mod._sms.target_health(unit) or -1
+        local best
+        for _,zone in ipairs({'torso','head'}) do
+            local ok_a,armor=pcall(Armor.armor_type,unit,breed,zone,"melee")
+            if ok_a and armor~=nil and (zone=='torso' or breed.hit_zone_weakspot_types
+                and breed.hit_zone_weakspot_types.head~=nil) then
+                local subctx={status={unit=unit,distance=distance},armor_type=armor,hit_zone=zone,
+                    target_health=hp,template_name=ctx.template_name,
+                    power_live_stacks19=ctx.power_live_stacks19,
+                    special_charge_required=ctx.special_charge_required}
+                local ok_b,base=pcall(mod._sms.estimate_action_damage,action,powered==true,subctx,{target_index=1})
+                local ok_p,lifted=pcall(mod._sms.estimate_action_damage,action,powered==true,subctx,
+                    {target_index=1,target_stats_m02=projected})
+                base=ok_b and tonumber(base);lifted=ok_p and tonumber(lifted)
+                if not base or not lifted or base<=0 or lifted<base or lifted==math.huge then return nil end
+                best=math.min(best or math.huge,lifted/base)
+            end
+        end
+        return best
+    end
     function mod._sms.special_debuff_m02(ctx)
         local template=ctx and ctx.weapon_template
         local equip=template and template.buffs and template.buffs.on_equip
@@ -339,40 +370,47 @@ return function(shared)
                     end}
             elseif valid and type(rending)=='number' and rending>0 and rending<1 then
                 return {name=name,internal=internal,duration=duration,per_action=true,
-                    -- Ratio of the later hit with / without the projected
-                    -- stack, at torso and (if present) head; the lower one is
-                    -- used, so a less armored zone never inflates the credit.
                     action_scale=function(action,powered,unit,row,ctx)
-                        local added,stats=debuff_room_m02(unit,internal,cap,per_proc)
-                        local breed=added and _breed(unit)
-                        if not breed or type(action)~='table' then return nil end
-                        local projected={}
-                        for k,v in pairs(stats) do projected[k]=v end
-                        projected.rending_multiplier=(tonumber(stats.rending_multiplier) or 1)+rending*added
-                        local distance=tonumber(row and row.distance) or tonumber(ctx.target_distance) or 0
-                        local hp=tonumber(row and (row.native_hp_next18 or row.hp)) or mod._sms.target_health(unit) or -1
-                        local best
-                        for _,zone in ipairs({'torso','head'}) do
-                            local ok_a,armor=pcall(Armor.armor_type,unit,breed,zone,"melee")
-                            if ok_a and armor~=nil and (zone=='torso' or breed.hit_zone_weakspot_types
-                                and breed.hit_zone_weakspot_types.head~=nil) then
-                                local subctx={status={unit=unit,distance=distance},armor_type=armor,hit_zone=zone,
-                                    target_health=hp,template_name=ctx.template_name,
-                                    power_live_stacks19=ctx.power_live_stacks19,
-                                    special_charge_required=ctx.special_charge_required}
-                                local ok_b,base=pcall(mod._sms.estimate_action_damage,action,powered==true,subctx,{target_index=1})
-                                local ok_p,lifted=pcall(mod._sms.estimate_action_damage,action,powered==true,subctx,
-                                    {target_index=1,target_stats_m02=projected})
-                                base=ok_b and tonumber(base);lifted=ok_p and tonumber(lifted)
-                                if not base or not lifted or base<=0 or lifted<base or lifted==math.huge then return nil end
-                                best=math.min(best or math.huge,lifted/base)
-                            end
-                        end
-                        return best
+                        return rending_later_hit_m02(action,powered,unit,row,ctx,internal,cap,per_proc,rending)
                     end}
             end
         end
         return nil
+    end
+    -- R17 saw_p1_m1: the on_equip proc saw_p1_coating_poison_brittleness
+    -- (on_hit melee outside the shield zone; on_damage_dealt of sticky
+    -- attacks) adds number_of_dots_special saw_rending_debuff stacks per hit
+    -- while special_active (rending_multiplier 0.025 each, max_stacks 15,
+    -- 5 s refresh) and neurotoxin_interval_buff3 stacks while inactive.
+    -- ArmorSettings applies rending only to armored, super_armor, resistant
+    -- and berserker; the native recompute below returns 1 for other armor.
+    -- The neurotoxin DoT (toxin_variant_3, power 500*stacks/30, one stack
+    -- removed per 0.35 s interval) is not credited.
+    local saw_coat_r17
+    function mod._sms.saw_rending_ramp_r17(action,unit,row,ctx)
+        if saw_coat_r17==nil then
+            saw_coat_r17=false
+            if buff_templates_m02==nil then
+                local ok,templates=pcall(require,"scripts/settings/buff/buff_templates")
+                buff_templates_m02=ok and type(templates)=='table' and templates or false
+            end
+            local templates=buff_templates_m02
+            local proc=templates and templates.saw_p1_coating_poison_brittleness
+            local list=type(proc)=='table' and proc.special_enabled_hit_debuffs
+            local internal=type(list)=='table' and #list==1 and list[1]
+            local debuff=internal and templates[internal]
+            local stat_buffs=type(debuff)=='table' and type(debuff.stat_buffs)=='table' and debuff.stat_buffs
+            local rending=stat_buffs and stat_buffs.rending_multiplier
+            local cap=type(debuff)=='table' and debuff.max_stacks
+            local per_proc=type(proc)=='table' and proc.number_of_dots_special
+            if type(rending)=='number' and rending>0 and rending<1 and type(cap)=='number' and cap>=1
+                and type(per_proc)=='number' and per_proc>=1 then
+                saw_coat_r17={internal=internal,rending=rending,cap=cap,per_proc=per_proc}
+            end
+        end
+        local coat=saw_coat_r17
+        if not coat or type(ctx)~='table' then return nil end
+        return rending_later_hit_m02(action,true,unit,row,ctx,coat.internal,coat.cap,coat.per_proc,coat.rending)
     end
 
 end

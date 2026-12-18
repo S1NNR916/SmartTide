@@ -24,7 +24,8 @@ function M.new_stance()
     local api={}
     function api:allow(template,current,desired,now,victim)
         now=number(now,0)
-        if template=='crowbar_p1_m1' then
+        local boolean_mode=template=='crowbar_p1_m1' or template=='saw_p1_m1'
+        if boolean_mode then
             if type(current)~='boolean' or type(desired)~='boolean' or not victim then return false,'unknown-mode' end
         elseif current~='slayer' and current~='dueller' then return false,'unknown-mode' end
         if not state or state.template~=template or now<(state.last_t or 0) then
@@ -38,7 +39,7 @@ function M.new_stance()
         if s.current~=current then
             s.current=current;s.since=now;s.desired=nil;s.want_since=nil
         end
-        if desired==nil or desired==current or (desired==false and template~='crowbar_p1_m1') then
+        if desired==nil or desired==current or (desired==false and not boolean_mode) then
             s.desired=nil;s.victim=nil;s.want_since=nil;return false,'already-suitable'
         end
         if s.desired~=desired or s.victim~=victim then s.desired=desired;s.victim=victim;s.want_since=now end

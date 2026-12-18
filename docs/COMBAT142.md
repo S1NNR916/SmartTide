@@ -182,6 +182,23 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Saw coating ON/OFF (MELEE02-CROWBAR-MODE, R17; source-only, not confirmed in game)
+
+Native facts (1.14.3, `saw_p1_m1`): `WeaponSpecialActivateToggle`, `set_inactive_func` clears `special_active` only for `manual_toggle`, so the single `action_special_coating_toggle` (activation and deactivation 0.85 s, total 1.3 s, attack/block chain 0.875 s) is the only way in and out. `special_active` swaps every L/H sweep to `damage_profile_special_active`; the on_equip proc `saw_p1_coating_poison_brittleness` adds per melee hit (not on the shield zone; also per sticky damage tick) 3 `saw_rending_debuff` stacks while ON (rending 0.025 each, max 15, 5 s refresh) or 1 `neurotoxin_interval_buff3` stack while OFF (toxin_variant_3, power 500*stacks/30 every 0.35 s, one stack removed per interval, ignores rending). Rending works only on armored, super_armor, resistant and berserker.
+
+| Armor (attack lerp max, first target) | OFF (cutting / smiter) | ON (AP) | Better |
+|---|---|---|---|
+| unarmored | 1.1 x 100 | 0.9 x 110 | OFF (+11%) |
+| armored | 0.3 / 0.6 | 0.75 / 0.8 | ON (x2.5 cutting) |
+| super_armor | 0.075 / 0.25 | 0.35 / 0.6 | ON |
+| resistant | 0.8 / 1.0 | 0.7 / 0.8 | about equal, ON with rending ramp on long fights |
+| berserker | 1.0 | 0.7 / 0.75 | OFF (about +30%) |
+| disgustingly_resilient | 1.0 | 0.9 | OFF |
+
+Before: the inactive Saw went through the one-way activation scorer and the active Saw was `utility` (never switched off). Now both directions are `mode_toggle` with one comparator (`mod._sms.saw_mode_marginal_r17`): the same representative L/H action of the current moveset is estimated natively (`estimate_action_damage`) in both modes on the current target and hit zone; the ON side gets the later-hit `saw_rending_debuff` ramp (native recompute with a projected copy of the target stats, live stack room; 1 at the cap or on armor without rending). The switch is taken only when the live mode needs at least 2 more hits and the other mode saves 2 hits, 1 hit at 4 or more, or deals at least 15% more at 3 or more hits; score = switch cost 0.85 + damage gain + 0.5 per saved hit. Both directions share the stance18 dwell 1.5 s, confirmation 0.4 s and attempt cooldown 2 s, so a horde of one-hit trash never toggles. The search flips the mode only on the preferred edge; the ACK is the native slot flip of the started toggle. Log: `SMARTMELEE SAW_R17 coating live= switch= gate= reason= hits=a->b ratio= ramp= armor=`.
+
+Not credited: the neurotoxin DoT (one stack per hit decays each 0.35 s, a few HP), crits (+1 dot), the scene composition beyond the current target.
+
 ## R11 7 - group fight: native sweep victims (source-only, not confirmed in game)
 
 Native facts (1.14.3): `ActionSweep` processes the units its swept box overlaps frame by frame. Each hit adds `HitMass.target_hit_mass * action_armor_hit_mass_mod[armor]`; the hit that reaches `max_hit_mass` (`max(DamageProfile.max_hit_mass attack, impact)`, `math.huge` with `melee_infinite_cleave`), an armor abort (`Armor.aborts_attack` without ignore) or a breed abort aborts the sweep and breaks the hit loop. No artificial minimum enemy distance exists in the melee target path (only maxima: native reach, 3.65 m scene).

@@ -469,6 +469,73 @@ return function(shared)
         return m
     end
 
+    -- R17 Saw saw_p1_m1: native WeaponSpecialActivateToggle whose
+    -- set_inactive_func accepts only manual_toggle, so the same
+    -- action_special_coating_toggle (activation/deactivation_time 0.85,
+    -- total 1.3, attack chain 0.875) turns the coating ON and OFF.
+    -- special_active selects damage_profile_special_active (cutting_ap_am /
+    -- smiter_ap_am): armored 0.75 vs 0.3, super_armor 0.35 vs 0.075, but
+    -- unarmored 0.9 vs 1.1, berserker 0.7 vs 1.0, resistant 0.7 vs 0.8.
+    -- One comparator for both directions: the live mode against the
+    -- opposite mode on the current target, native DamageCalculation through
+    -- the shared breakpoint probe, the ON side with the saw_rending_debuff
+    -- ramp of its later hits. The stance18 dwell/confirmation is the shared
+    -- hysteresis; the toggle is paid only when the fight lasts.
+    local saw_probe_r17
+    function mod._sms.saw_mode_marginal_r17(actions,action_name,edge,ctx,live)
+        local function refused(reason) return {useful=false,score=0,reason=reason} end
+        local toggle=type(actions)=='table' and type(edge)=='table' and actions[edge.action_name]
+        local unit=type(ctx)=='table' and ctx.status and ctx.status.unit
+        if type(live)~='boolean' or type(toggle)~='table' or toggle.kind~='toggle_special' or not unit then
+            return refused('SAW_MODE_UNKNOWN')
+        end
+        local hp=number146(ctx.target_health,0)
+        if hp<=0 then return refused('SAW_HEALTH_UNKNOWN') end
+        -- The SAME representative L/H action in both modes: the mode only
+        -- swaps its damage profile. Initial native contact damage; a sticky
+        -- phase uses the same mode's profile, so the ratio stays comparable.
+        local entries=mod._sms.normal_moveset_entries(actions,action_name)
+        local action,name=mod._sms.best_breakpoint_action(actions,entries,live,ctx)
+        if not action then return refused('SAW_ACTION_UNKNOWN') end
+        local now=number146(ctx.now,_now())
+        local p=saw_probe_r17
+        if not (p and p.unit==unit and p.action==action and p.armor==ctx.armor_type and p.zone==ctx.hit_zone
+            and math.abs(p.hp-hp)<0.5 and now<p.expires and now>=p.at) then
+            local budget=ctx._planner_budget45
+            if budget and budget.stop() then return refused('SAW_BUDGET') end
+            local ok_n,normal=pcall(mod._sms.estimate_action_damage,action,false,ctx)
+            local ok_p,powered=pcall(mod._sms.estimate_action_damage,action,true,ctx)
+            p={unit=unit,action=action,name=name,armor=ctx.armor_type,zone=ctx.hit_zone,hp=hp,at=now,
+                expires=now+CFG.SMART_MELEE_BREAKPOINT_PROBE_INTERVAL,
+                normal=ok_n and number146(normal,0) or 0,powered=ok_p and number146(powered,0) or 0}
+            if p.powered>0 and math.ceil(hp/p.powered-1e-9)>=2 and mod._sms.saw_rending_ramp_r17 then
+                local r=mod._sms.saw_rending_ramp_r17(action,unit,nil,ctx)
+                p.ramp_step=valid146(r) and r>1 and r or nil
+            end
+            saw_probe_r17=p
+        end
+        if p.normal<=0 or p.powered<=0 then return refused('SAW_DAMAGE_UNKNOWN') end
+        local on_hits=math.max(1,math.ceil(hp/p.powered-1e-9))
+        local ramp=p.ramp_step and on_hits>=2 and (1+(on_hits-1)*p.ramp_step)/on_hits or 1
+        local on=p.powered*ramp
+        on_hits=math.max(1,math.ceil(hp/on-1e-9))
+        local off_hits=math.max(1,math.ceil(hp/p.normal-1e-9))
+        local live_dmg,alt_dmg=live and on or p.normal,live and p.normal or on
+        local live_hits,alt_hits=live and on_hits or off_hits,live and off_hits or on_hits
+        -- A target the live mode removes with its next hit never pays the
+        -- 0.875 s toggle before the following attack.
+        if live_hits<=1 then return refused('SAW_LIVE_ONE_HIT') end
+        local saved=live_hits-alt_hits
+        local ratio=alt_dmg/live_dmg
+        local useful=saved>=2 or saved>=1 and live_hits>=4 or saved>=0 and live_hits>=3 and ratio>=1.15
+        local m={useful=useful,ratio_r17=ratio,saved_r17=saved,live_hits_r17=live_hits,alt_hits_r17=alt_hits,
+            ramp_r17=ramp,breakpoint_gain=math.max(0,saved),aim_r17=name,
+            reason=useful and 'SAW_MODE_GAIN' or 'SAW_MODE_HOLD'}
+        m.score=useful and math.min(6,CFG.SMART_MELEE_SOLVER_MODE_SWITCH_COST
+            +math.max(0,ratio-1)+math.max(0,saved)*0.5) or 0
+        return m
+    end
+
     -- Native 1.14.3 transonic_sword_transonic_knife_p1_m1: these actions'
     -- action_condition_func read inventory_slot_component.special_active
     -- (the *_special windups also keep the 0.5s sweep cadence gate that their

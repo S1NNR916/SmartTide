@@ -16,6 +16,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 6. Attack prepared during approach / sprint (R11 5). Done in source (trigger + Aiming sprint vetoes).
 7. Autonomous 360 group fight, no minimum distance (R11 7). Part 1 done in source: native sweep victims (volume order, hit mass, aborts) for cleave and group TTK; side enemies in free cleave slots; no minimum distance in the melee target path; 360 turn prefers a committed attacker.
 8. Offense-defense cooperation (R11 8): done in source (online attack start from animation, hound leap tti and cone-free push, push_follow_up hold, proximity_horde pressure dodge, online counter admission, no dodge while natively sprinting); live log pending.
+Saw coating ON/OFF (MELEE02-CROWBAR-MODE remainder): done in source.
 R16: boss void shields (shield vs exposed window for weapons, blitzes, abilities). Done in source; open: Voidstrike minimal charge to the cap, shock maul P2 primer on a shield.
 R15: a needed dodge breaks sprint even with the key held (sprint resumes afterwards); movement toward an active hound/mutant/trapper is blocked briefly and the dodge may override held movement. Done in source.
 R14: block counter and horde push enabled by default (one-time R11 settings migration; later user changes kept).

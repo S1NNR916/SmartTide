@@ -115,6 +115,34 @@ return function(shared)
                         edge.crowbar_target143=victim
                         return edge,m.score,after.action_name,m
                     end
+                elseif not deactivate_only42 and behavior=="mode_toggle" and ctx.template_name=="saw_p1_m1" then
+                    -- R17: one comparator for both directions of the coating.
+                    local status=ctx.status
+                    local victim=status and status.unit
+                    local m=victim and HEALTH_ALIVE[victim] and status.visible~=false and status.reachable~=false
+                        and type(special_active)=="boolean" and special_active==ctx.runtime_special_active
+                        and mod._sms.saw_mode_marginal_r17(actions,action_name,edge,ctx,special_active) or nil
+                    local useful=m and m.useful==true and type(m.score)=="number" and m.score==m.score
+                        and m.score>=CFG.SMART_MELEE_SOLVER_MODE_SWITCH_THRESHOLD and m.score<math.huge
+                    local desired=special_active
+                    if useful then desired=not special_active end
+                    local allowed,why=false,'no-evidence'
+                    if m then allowed,why=mod._sms.stance18:allow(ctx.template_name,special_active,desired,ctx.now,victim) end
+                    local diag_key=table.concat({"saw_r17",tostring(special_active),tostring(useful),tostring(why),
+                        tostring(m and m.reason or "-"),tostring(m and m.live_hits_r17 or "-"),tostring(m and m.alt_hits_r17 or "-")},"|")
+                    if diag_key~=mod._smart_melee_special_gate_diag then
+                        mod._smart_melee_special_gate_diag=diag_key
+                        mod:info("SMARTMELEE SAW_R17 coating live=%s switch=%s gate=%s reason=%s hits=%s->%s ratio=%.2f ramp=%.2f armor=%s",
+                            tostring(special_active),tostring(useful and allowed or false),tostring(why),
+                            tostring(m and m.reason or "-"),tostring(m and m.live_hits_r17 or "-"),
+                            tostring(m and m.alt_hits_r17 or "-"),tonumber(m and m.ratio_r17) or 0,
+                            tonumber(m and m.ramp_r17) or 1,tostring(ctx.armor_type or "-"))
+                    end
+                    if useful and allowed and mod._sms.edge_safety(edge,target,
+                        mod._sms.action_features(target,false,ctx.armor_type),ctx,0) then
+                        edge.saw_target_r17=victim
+                        return edge,m.score,m.aim_r17,m
+                    end
                 elseif not deactivate_only42 and behavior == "mode_toggle" and mod._sms.is_transonic_mode_template(ctx) then
                     local gain, _, after = mod._sms.mode_switch_context_bonus(actions, action_name, edge.action_name, false, ctx)
                     local edge_ok = mod._sms.transonic_edge_matches_transition(edge, ctx)
@@ -275,8 +303,8 @@ return function(shared)
             elseif special_toggle then
                 -- Mode switches are real runtime transactions, not search-tree flips.
                 -- Only preferred_special_edge may authorize a transonic switch.
-                if (mod._sms.is_transonic_mode_template(ctx) or ctx.template_name=="crowbar_p1_m1")
-                    and not preferred then skip = true end
+                if (mod._sms.is_transonic_mode_template(ctx) or ctx.template_name=="crowbar_p1_m1"
+                    or ctx.template_name=="saw_p1_m1") and not preferred then skip = true end
                 -- Transonic stance is carried by the runtime action graph itself. Do not manufacture
                 -- a stance transition by flipping inventory_slot_component.special_active.
                 if not mod._sms.is_transonic_mode_template(ctx) then next_special = not next_special end
@@ -356,7 +384,7 @@ return function(shared)
                         if marginal and type(marginal.score)=='number' then immediate = immediate + marginal.score end
                     elseif special_toggle then
                         immediate = immediate - CFG.SMART_MELEE_SOLVER_MODE_SWITCH_COST
-                        local mode_gain = preferred and edge.crowbar_target143 and root_comparison.gain
+                        local mode_gain = preferred and (edge.crowbar_target143 or edge.saw_target_r17) and root_comparison.gain
                             or mod._sms.mode_switch_context_bonus(actions, action_name, edge.action_name, next_special, ctx)
                         immediate = immediate + mode_gain
                     end
