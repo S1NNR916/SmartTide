@@ -212,10 +212,14 @@ return function(shared)
             or now<core._physical_rmb_t or now-core._physical_rmb_t>.20
             or core._smart_melee_manual_guard_latch or core._auto_block_required or core._auto_block_active
             or core._dodge_request or core._parry_request or core._auto_push_request or core._sa_claw_focus
-            or shared._smartdefense_busy(now) or shared._companion_owns_view()
-            or shared._melee_decisive_move_r11(orientation,dt,nil,now) then return end
-        -- R11 6: this is an already started native swing; small mouse motion
-        -- (and a stale pre-swing release window) must not waste it.
+            or shared._smartdefense_busy(now) or shared._companion_owns_view() then return end
+        -- R11 6 / R12 1: this is an already started native swing. Mouse
+        -- motion, small or large, does not waste it: a decisive turn means
+        -- the user steers, so the swing re-selects the enemy nearest the NEW
+        -- view inside this action's reach and configured cone (like ranged
+        -- aiming). An empty new view gets no correction. Turning the melee
+        -- aim setting off stays the deliberate off switch.
+        local steer_r12=shared._melee_decisive_move_r11(orientation,dt,nil,now)
         local survival=core.smart_survival14608
         if survival and survival.current_melee36014615(core._smart_melee_360_threat14614,now,core._threat_ranked) then return end
         local template=owner.template
@@ -251,7 +255,7 @@ return function(shared)
         -- Keep a viable point on the same victim throughout a single
         -- native sweep. Never retain coordinates, visibility or permission.
         local focus=self.contact_focus143
-        local prior=focus and focus.player==unit and focus.template==template
+        local prior=not steer_r12 and focus and focus.player==unit and focus.template==template
             and focus.id==owner.id and focus.start==owner.started and focus.action==action
             and focus.auto==owner.automatic and focus.target or nil
         local points,selected,proposal,probes={},nil,nil,0
@@ -284,9 +288,31 @@ return function(shared)
                 if degrees>=config.fov then break end
             end
         end
-        inspect(owner.target)
-        if not selected and prior and prior~=owner.target then inspect(prior) end
-        if not selected or config.group_mode then
+        if steer_r12 then
+            -- Nearest to the user's new line of sight first; same ray budget.
+            local units=shared._nearby_enemy_units146(unit,radius,nil,true)
+            local order={}
+            for i=1,math.min(24,units and #units or 0) do
+                local target=units[i]
+                local p=target and (shared._center_mass_point(target) or shared._node_pos(target,'j_spine'))
+                local err=p and shared._angle(fwd,p-pos)
+                if finite(err) and err<=config.fov*RAD then order[#order+1]={unit=target,err=err} end
+            end
+            table.sort(order,function(a,b) return a.err<b.err end)
+            for i=1,#order do
+                if selected or probes>=4 then break end
+                inspect(order[i].unit)
+            end
+            self.stats.steer_r12=(self.stats.steer_r12 or 0)+1
+        elseif prior and focus.steer_r12 then
+            -- Keep the enemy the user steered to for the rest of this swing.
+            inspect(prior)
+            if not selected and owner.target~=prior then inspect(owner.target) end
+        else
+            inspect(owner.target)
+            if not selected and prior and prior~=owner.target then inspect(prior) end
+        end
+        if not steer_r12 and (not selected or config.group_mode) then
             local units=shared._nearby_enemy_units146(unit,radius,nil,true)
             for i=1,math.min(24,units and #units or 0) do
                 if probes>=4 then break end
@@ -295,7 +321,8 @@ return function(shared)
         end
         if not selected then self.contact_focus143=nil;return end
         self.contact_focus143={player=unit,template=template,id=owner.id,start=owner.started,
-            auto=owner.automatic,action=action,target=selected.unit}
+            auto=owner.automatic,action=action,target=selected.unit,
+            steer_r12=steer_r12 or prior~=nil and prior==selected.unit and focus.steer_r12 or nil}
         if config.group_mode and #points>=3 and config.fov>=1 then
             local gain=G.choose(points,action,template,reach,math.min(5,config.fov),elapsed,selected)
             if gain then proposal=gain*RAD end

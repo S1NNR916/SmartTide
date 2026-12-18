@@ -1,3 +1,11 @@
+# offline-142 - R12: wymagania dopisane do planu; rozpoczęty zamach prowadzony także przy dużym ruchu myszy
+
+- `validation/ACTIVE_REQUIREMENTS.md`: nowa sekcja R12 (dosłownie): follow-through przy dużych ruchach, analiza staffów Psykera, poradnik Havoc 40. `NEXT_ACTION.md` włącza R12 do kolejności R11.
+- SmartAiming `contact142` (rozpoczęty natywny zamach, automatyczny i ręczny): zdecydowany ruch myszy nie wyłącza już prowadzenia. Oznacza, że gracz steruje: przez okno `user_release_ms` zamach wybiera wroga najbliższego NOWEMU kierunkowi widoku w zasięgu bieżącej akcji i w skonfigurowanym stożku (sortowanie po kącie, ten sam limit 4 promieni) i doprowadza cios do kontaktu. Do końca tego zamachu zostaje przy wybranym przez gracza wrogu. Pusty nowy widok = brak korekty. Świadome wyłączenie: ustawienie melee aim.
+- `_melee_volume_yaw98` dla rozpoczętego zamachu nie ustępuje ruchowi myszy (o celu decyduje wywołujący). `_melee_follow_through98` przy zdecydowanym ruchu zwalnia stary punkt i oddaje klatkę zwykłym ścieżkom celowania, zamiast blokować kamerę.
+- Combo: przepinanie celu w trakcie windup (`existing.target19 = replacement`) już istniało; bez zmian.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 8: obrona online widzi start zwykłego ataku wręcz (zdarzenie animacji + natywny czas)
 
 - Przyczyna (log 05:32:14, HP 0,345 -> 0,065 bez zagrożenia i bloku): klient online nie ma drzewa zachowań minionów, a zwykły atak hordy był widoczny tylko przez impuls zbliżenia (raz na podejście). Kolejne zamachy przylegającego wroga były niewidoczne.

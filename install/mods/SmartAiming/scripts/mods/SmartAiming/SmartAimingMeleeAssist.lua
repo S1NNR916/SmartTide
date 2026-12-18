@@ -174,11 +174,11 @@ return function(shared)
             +d(mod._last_final_pitch,o.pitch)^2)
         return movement>=.20*RAD
     end
-    -- R11 6: after the native start of a melee attack the started swing
-    -- keeps its contact guidance. Only a decisive physical turn yields
-    -- (fast flick, or a clear turn against the correction); it then
-    -- releases the camera for the user release window. Small mouse motion
-    -- must not waste the attack. Manual control still wins; no time lock.
+    -- R11 6 / R12 1: after the native start of a melee attack the started
+    -- swing keeps its contact guidance. A decisive physical turn (fast
+    -- flick, or a clear turn against the correction) marks the user as
+    -- steering for the release window: callers then re-select the enemy
+    -- nearest the new view instead of the old one. Small motion is ignored.
     function shared._melee_decisive_move_r11(orientation,dt,dy,now)
         if finite(now) and now<(mod._melee_release_r11 or 0) then return true end
         local o=orientation and orientation._orientation
@@ -734,9 +734,8 @@ return function(shared)
     -- override remain authoritative; no movement or attack input is emitted.
     function shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints,started_r11)
         if not finite(dy) or not finite(dt) or dt<=0 then return nil,'correction-invalid' end
-        if started_r11 then
-            if shared._melee_decisive_move_r11(orientation,dt,dy,now) then return nil,'manual-view-yield' end
-        elseif shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
+        -- R12 1: a started swing (caller owns target choice) never yields here.
+        if not started_r11 and shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
         local fraction=shared._melee_turn_fraction_next21(config.strength/100,dt,math.abs(dy),config.speed*RAD)
         local step=dy*fraction
         local cap=config.speed*RAD*dt
@@ -772,8 +771,12 @@ return function(shared)
         -- attack input was consumed. Unknown physical RMB is not permission.
         local source=core._smart_melee_aim_source33
         local manual_r11
-        if w.native_start then manual_r11=shared._melee_decisive_move_r11(orientation,dt,nil,now)
-        else manual_r11=shared._melee_manual_move14627(orientation) or now<(mod._release_until or 0) end
+        if w.native_start and shared._melee_decisive_move_r11(orientation,dt,nil,now) then
+            -- R12 1: the user steers a started swing elsewhere. Release this
+            -- point and let the normal lanes pick the enemy in the new view.
+            retire();return false
+        end
+        if not w.native_start then manual_r11=shared._melee_manual_move14627(orientation) or now<(mod._release_until or 0) end
         if manual_r11
             or core._physical_rmb_held~=false or not finite(core._physical_rmb_t)
             or now<core._physical_rmb_t or now-core._physical_rmb_t>.20

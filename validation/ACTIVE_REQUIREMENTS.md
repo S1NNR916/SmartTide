@@ -2,10 +2,61 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R12. 2026-12-18 - follow-through on large mouse moves, Psyker staff strategies, Havoc 40 Psyker guide (amends R11, verbatim). Referenced as "R12 n".
 - A. 2026-12-18 - P0 AUTONOMOUS COMBAT RECOVERY & CONTEXT ECONOMY (R11), verbatim. Referenced as "R11 n.m".
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R12. 2026-12-18 - amendment to the current plan (verbatim)
+
+Supplied by the user on 2026-12-18 during R11 stage 2. It does not replace earlier commands.
+
+Uzupełnij aktualny plan o poniższe wymagania. Nie zastępują one dotychczasowych poleceń.
+
+### 1. Melee Attack Follow-Through – R11.6
+
+Prowadzenie rozpoczętego ataku w SmartAimingMeleeAssist.lua nie może ograniczać się wyłącznie do drobnych ruchów myszy.
+
+Ma działać również przy większych ruchach, podobnie jak SmartAiming podczas strzelania.
+
+Jeżeli użytkownik przesunie celownik w innym kierunku, a dostępny jest odpowiedni przeciwnik w zasięgu aktualnej akcji, system powinien płynnie dostosować celowanie, doprowadzić rozpoczęty atak do kontaktu i kontynuować bieżące combo.
+
+Nie resetuj combo, nie przerywaj ofensywy i nie wprowadzaj dodatkowego oczekiwania wyłącznie z powodu ruchu myszy lub zmiany celu. Zachowaj możliwość świadomego wyłączenia automatyki.
+
+### 2. Kompleksowa analiza staffów Psykera
+
+Przeanalizuj dotychczasową implementację staffów przygotowaną przez juniora. Uwzględnij wszystkie rodziny, Mk, profile ataków, akcje podstawowe, ładowane, częściowo ładowane i ciągłe.
+
+Sprawdź, czy obecna logika rzeczywiście wybiera najskuteczniejszą strategię dla każdej broni.
+
+Przykładowo dla Inferno ustal, kiedy korzystniejsze jest kontynuowanie ataku na tym samym przeciwniku, a kiedy rozprowadzanie podpalenia na kolejnych przeciwników i wykorzystanie obrażeń okresowych.
+
+Uwzględnij rzeczywisty TTK, obrażenia grupowe, kumulowanie efektów, stagger, czas ładowania, Peril, pancerz, priorytety celów oraz synergie talentów.
+
+Nie ograniczaj analizy do Inferno. Każdy staff powinien otrzymać strategię odpowiadającą jego rzeczywistym natywnym mechanikom, zamiast stosowania jednej uniwersalnej polityki.
+
+Wykorzystuj InformationOverload jako główne źródło oceny rzeczywistych rezultatów.
+
+### 3. Analiza zaawansowanej rozgrywki Psykerem
+
+Przeanalizuj poradnik:
+
+https://darktide.gameslantern.com/builds/a0a667cd-4d49-4f68-8cf8-2f1ee57eab29/in-depth-havoc-40-melee-psyker-guide-2-builds
+
+Wyciągnij z niego praktyczne zasady skutecznej walki Psykerem na Havoc 40, w szczególności dotyczące combo, talentów, synergii, zarządzania Peril, priorytetów przeciwników, ofensywy i obrony.
+
+Porównaj te zasady z aktualną implementacją SmartTide. Wykorzystaj wartościowe rozwiązania do poprawienia istniejącej logiki, po sprawdzeniu ich zgodności z natywnymi mechanikami gry.
+
+Nie ograniczaj się do dwóch buildów opisanych w poradniku i nie wprowadzaj zależności od konkretnego buildu.
+
+### Zasady wykonania
+
+Włącz powyższe wymagania do aktualnego planu i wykonaj potrzebne poprawki funkcjonalne. Nie rozpoczynaj projektu od nowa.
+
+Zachowaj oszczędne wykorzystanie tokenów i kontekstu, native source READ ONLY / ON DEMAND, ochronę BetterInventory oraz zakaz testów, walidacji i kompilacji.
+
+Po każdej większej logicznej zmianie wykonuj commit i push zgodnie z obowiązującymi zasadami repozytorium.
 
 ## A. 2026-12-18 - P0 AUTONOMOUS COMBAT RECOVERY & CONTEXT ECONOMY (R11)
 
