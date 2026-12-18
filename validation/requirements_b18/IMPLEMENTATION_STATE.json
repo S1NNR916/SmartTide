@@ -1730,7 +1730,8 @@
     },
     "R02-FLAME-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "source_findings_dev36": "Pre-implementation findings (no code yet): native Action.damage_template already returns the gas profile (fire_configuration.flamer_gas_template.damage.impact: burst default_flamer_assault_burst, braced default_flamer_assault), so SmartAiming _action_damage_profiles sees it; SmartWeaponProfiles.damage_profile lacks the gas branch but is only used for shell falloff / hitscan diagnostics, so adding it alone changes nothing. Native ActionShootFlamerGas: spread raycasts from size_of_flame_template (range, spread_angle) with hit-mass budgets; target_index is a per-target tick ramp (damage_times index, +1 per landed tick, -1 when aim drops below 33 percent of the tick), first damage at damage_times[index] + distance / range * 0.4; FlamerAction.damage_target applies it with the raycast hit zone; dot via flamer_assault stacks. The Purgatus native-flame-tick path in SmartAimingDamageAndWeakspots is the closest model."
     },
     "R03-PHOSPHOR-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
