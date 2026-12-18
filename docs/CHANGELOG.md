@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_31 masa trafienia rozliczona, DEV_32 kontynuacja po pushu miecza mocy (Force Sword)
+
+- DEV_31 (P2 combat sword): natywny modyfikator masy trafienia per pancerz jest już liczony w modelu ofiar zamachu z R11 7. Bez nowej zmiany kodu; stan zapisany w `IMPLEMENTATION_STATE.json`.
+- DEV_32 (Force Sword P1): natywna kontynuacja po pushu to wyszukanie celu (0,15 s, cel pod celownikiem do 10 m) i rzut w ten cel na końcu akcji. Wcześniej planer nie umiał jej wycenić, a osiągalność sprawdzał zasięgiem zamachu, więc nigdy jej nie używał.
+- Teraz planer liczy natywne obrażenia rzutu w jeden cel z momentem trafienia po wyszukaniu. Osiągalność sprawdza natywną geometrią celowania (zasięg, przód, tolerancja 0,7 / 0,2 m). Kontrola Peril i trzymanie LPM do rzutu (R11 8) zostają.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - DEV30: przełączenie Transonic i aktywacja power sworda blokują cios
 
 - Natywnie przełączenie trybu Transonic (w obie strony) i aktywacja specjala power sworda P2 / 2h to prawdziwy blok z oknem perfekcyjnego bloku: 0,75 s (Transonic) i 0,6 s (power sword), przeciw atakom melee.

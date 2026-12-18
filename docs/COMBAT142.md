@@ -182,6 +182,13 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## Force Sword push follow-up and hit mass (archived queue DEV_31, DEV_32; source-only, not confirmed in game)
+
+| Unit | Native mechanic | Source |
+|---|---|---|
+| DEV_31 `MELEE02-HIT-MASS` (P2 combat sword) | `ActionSweep._process_hit`: mass += `HitMass.target_hit_mass` x `action_armor_hit_mass_mod[armor]`; abort at max hit mass (max of attack and impact `max_hit_mass`), armor abort or forced breed abort | Already in `sweep_victims_r11` (R11 7). Not credited: infinite cleave from full charge, crit or headshot keywords (unknown at plan time) |
+| DEV_32 `MELEE03-FORCE-PUSH` (`forcesword_p1_m1..m3`) | Push follow-up = `action_find_target` (`target_finder`, 0.15 s, precision target up to 10 m along the view ray) -> `action_end` -> `fling_target` -> `action_fling_target` (`damage_target`, damage at start, `force_sword_push_followup_fling`) | `fling_route_dev32` recognizes only that shape. `Engine.project` values the finder by the fling's native damage on the one precision target, impact at the finder end. `follow_reachable` uses the precision-target geometry (range, front, 0.7 / 0.2 m box tolerance) instead of sweep reach; the Peril check and the R11 8 LMB hold to `action_end` stay |
+
 ## Toggle with block: Transonic mode switch and power sword activation (MELEE02-CROWBAR-MODE, DEV30; source-only, not confirmed in game)
 
 Native `ActionToggleWeaponSpecialWithBlock.start` calls `Block.start_block_action` (perfect block window included) and keeps `is_blocking` for `block_duration`. Melee is blocked by default (`Block.is_blocking` default types), within the weapon's block angles and with a block cost.

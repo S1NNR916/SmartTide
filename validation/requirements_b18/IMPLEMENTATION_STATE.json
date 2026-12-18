@@ -1411,7 +1411,24 @@
     },
     "MELEE02-HIT-MASS": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_31",
+        "checklist_reconciled": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "evidence": "Already in source (R11 7, 474576d and earlier): sweep_victims_r11 (SmartMeleeSpecialSemantics) uses max(DamageProfile.max_hit_mass attack, impact) with the player's damage_profile_lerp_values, melee_infinite_cleave, HitMass.target_hit_mass per victim scaled by the action's own action_armor_hit_mass_mod[armor], accumulated in native sweep-volume order, stop at max mass, Armor.aborts_attack (unless ignore_armor_aborts_attack / use_reduced_hit_mass) or force_abort_breed_tags; api.secondary_hit_r11 memoized per decision, action and powered state (powered selects damage_profile_special_active), at most 16 evaluations, budget stop, nil keeps the old prior; Engine measure_target uses it for slots 2-3.",
+        "remaining": [
+          "fully_charged_attacks_infinite_cleave, melee_infinite_cleave_critical_strike and headshot infinite cleave are not credited (charge completion, crit and zone unknown at plan time; conservative)",
+          "Live evidence with a P2 combat sword in a mixed armored group"
+        ],
+        "acceptance": "NOT_ATTEMPTED"
+      }
     },
     "MELEE02-CROWBAR-MODE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -1464,7 +1481,21 @@
     },
     "MELEE03-FORCE-PUSH": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_32",
+        "done": [
+          "fling_route_dev32: exact native shape target_finder -> conditional action_end fling_target -> damage_target only",
+          "Engine.project values the finder by its damage_target terminal against the one precision target (no cleave), impact at finder total_time + fling fire_time; Engine step adds that offset because a finder has no damage window",
+          "follow_reachable dispatches by kind: target_finder uses finder_reach_dev32 (native precision_target max_range, half width, front dot 0.7, box tolerance 0.7 / 0.2 m from the action's smart_targeting_template, current view and target pose, LOS not hard-blocked), never sweep reach; peril check optional_fling_peril146 kept",
+          "Execution already in source (R11 8): existing push-follow owner holds LMB through the finder until its native action_end fling; no synthetic fling_target"
+        ],
+        "remaining": [
+          "Live evidence with a Force Sword (push then follow-up fling on a single target)"
+        ],
+        "acceptance": "NOT_ATTEMPTED"
+      }
     },
     "MELEE03-IMPACT-EFFECT": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2403,9 +2434,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_30",
-    "unit": "MELEE02-CROWBAR-MODE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Saw bidirectional coating comparison done in source (R17). Transonic block window credited in source (DEV30). Remaining: live evidence, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_32",
+    "unit": "MELEE03-FORCE-PUSH",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice done (crowbar, Transonic incl. block window, Saw); live evidence pending. DEV_31 MELEE02-HIT-MASS reconciled with R11 7 sweep victims (checklist 1-5 in source). DEV_32 MELEE03-FORCE-PUSH source slice done (finder -> fling composite forecast, precision-target reach, execution from R11 8); live evidence pending. Next: DEV_33 MELEE03-IMPACT-EFFECT. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

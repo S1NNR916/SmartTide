@@ -320,6 +320,15 @@ end
 function Engine.project(action, action_name, powered, ctx, api, edge)
     if type(action) ~= "table" or type(action_name)~="string" or type(ctx)~="table"
         or type(api)~="table" or type(api.features)~="function" then return nil end
+    -- DEV32: a native target_finder that flings at action_end is valued by
+    -- its damage_target terminal against the one precision target, with the
+    -- impact at the finder's end. The first action stays the finder.
+    local finder32, finder32_name
+    if action.kind == "target_finder" then
+        local fling, fling_name = api.fling_route_dev32 and api.fling_route_dev32(ctx.weapon_template, action)
+        if not fling then return nil end
+        finder32, finder32_name, action, action_name = action, action_name, fling, fling_name
+    end
     local f = api.features(action, powered, ctx.armor_type)
     if not f or f.direct ~= true then return nil end
     -- The generic action_reach() falls back to a tuning constant. ONLY the
@@ -395,7 +404,7 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
     local primary_unit=primary_target and primary_target.unit
     local secondary_unit=nil
     local forced_abort22=api.forced_primary_abort22 and api.forced_primary_abort22(action,powered,primary_target,ctx)
-    if type(targets) == "table" and not sticky22 and not forced_abort22
+    if type(targets) == "table" and not sticky22 and not forced_abort22 and not finder32
         and not (edge and edge._sms_committed_target_index25) then
         for i=2,min(#targets, 3) do
             local t = targets[i]
@@ -428,6 +437,10 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
     if type(action.sweeps)=='table' and #action.sweeps>1
         and action.sweep_process_mode=='separate' and number(f.profile_count,1)>1 then
         impact_delay=number(action.damage_window_end,impact_delay)
+    end
+    if finder32 then
+        impact_delay=number(finder32.total_time,0)+number(action.fire_time,0)
+        action_name=finder32_name
     end
     return {action=action_name, shape=shape, expected=sum, primary=p.expected,
         impact_delay=impact_delay, sticky_contact22=sticky22, sticky_status22=sticky_status22,
@@ -1489,7 +1502,11 @@ function Engine.choose(actions, root, ctx, api)
                                         else step=math.max(.000001,actual_contact25-state.elapsed) end
                                     end
                                 else step=math.huge end
-                            else step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/impact_scale end
+                            else
+                                -- DEV32: a finder has no damage window; its fling lands at the finder end.
+                                local window_start=number(action.damage_window_start,action.kind=='target_finder' and 0 or impact_delay)
+                                step=step+max(0,impact_delay-window_start)/impact_scale
+                            end
                             -- Native chain_time is measured from action start, while our
                             -- accumulated time ends at each preceding impact.
                             if not native_clock_plan then

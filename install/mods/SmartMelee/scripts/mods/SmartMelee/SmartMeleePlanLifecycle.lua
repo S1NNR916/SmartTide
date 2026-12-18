@@ -383,6 +383,64 @@ return function(shared)
             cleave=first.cleave,continuation=continuation==true,armor=status.armor_type}
     end
 
+    -- DEV32: exact native finder -> fling shape (Force Sword push follow-up):
+    -- target_finder whose conditional action_end input fling_target chains
+    -- into a damage_target action. Nothing else is expanded.
+    function mod._sms.fling_route_dev32(template,action)
+        local actions=type(template)=='table' and template.actions
+        if type(actions)~='table' or type(action)~='table' or action.kind~='target_finder' then return nil end
+        local auto=action.conditional_state_to_action_input
+        local on_end=auto and auto.action_end
+        local link=action.allowed_chain_actions and action.allowed_chain_actions.fling_target
+        local fling=link and actions[link.action_name]
+        if not on_end or on_end.input_name~='fling_target' or type(fling)~='table'
+            or fling.kind~='damage_target' then return nil end
+        return fling,link.action_name
+    end
+    -- DEV32: native PrecisionTargetFinder raycasts the view forward up to
+    -- precision_target.max_range and accepts a unit whose body box, widened
+    -- by within_distance_to_box_x/y (0.7 / 0.2 m), meets the ray, beyond its
+    -- half width and in front (dot > 0.7). Pre-admission only; after the
+    -- finder starts its native target_unit_1 decides.
+    function mod._sms.finder_reach_dev32(ws,action,status)
+        local tpl=action and action.smart_targeting_template
+        local precision=type(tpl)=='table' and tpl.precision_target
+        local max_range=precision and tonumber(precision.max_range)
+        if not max_range or max_range<=0 then return false,'native-targeting-template-unknown' end
+        local unit=status and status.unit
+        if not unit or not HEALTH_ALIVE[unit] or status.reachable~=true or status.hard_wall
+            or status.structural_los=='HARD_BLOCKED' then return false,'target-blocked' end
+        local ok,result,why=pcall(function()
+            local pc=_local_player_ctx_raw()
+            local ude=pc and ScriptUnit.has_extension(pc.unit,'unit_data_system')
+            local fp=ude and ude:read_component('first_person')
+            if not fp or not fp.position or not fp.rotation then return false,'view-unavailable' end
+            local breed=_breed(unit)
+            if not breed then return false,'breed-unknown' end
+            local node=Unit.has_node(unit,'j_spine') and Unit.node(unit,'j_spine')
+            local center=node and Unit.world_position(unit,node)
+            if not center then return false,'target-pose-unavailable' end
+            local offset=center-fp.position
+            local length=Vector3.length(offset)
+            if length<=0 then return false,'target-pose-unavailable' end
+            local half_width=tonumber(breed.half_extent_right) or .3
+            local half_height=(tonumber(Breed.height(unit,breed)) or 1.8)*.5
+            local distance=length-half_width
+            if distance<=half_width or distance>max_range then return false,'outside-native-precision-range' end
+            local rotation=fp.rotation
+            if Vector3.dot(Quaternion.forward(rotation),offset)/length<=.7 then return false,'outside-native-precision-front' end
+            local x=math.abs(Vector3.dot(offset,Quaternion.right(rotation)))
+            local y=math.abs(Vector3.dot(offset,Quaternion.up(rotation)))
+            if x>half_width+(tonumber(precision.within_distance_to_box_x) or .7)
+                or y>half_height+(tonumber(precision.within_distance_to_box_y) or .2) then
+                return false,'off-native-precision-ray'
+            end
+            return true,'native-precision-target'
+        end)
+        if not ok then return false,'native-precision-error' end
+        return result,why
+    end
+
     function mod._sms.follow_reachable(ws, action_name, now)
         if not ws or type(action_name) ~= "string" then return false, "no-action" end
         local actions = ws.template and ws.template.actions
@@ -393,6 +451,12 @@ return function(shared)
             if not timing or not timing.optional_fling_peril146 then return false,'native-peril-unavailable' end
             local safe,why=timing.optional_fling_peril146(ws,_local_player_ctx_raw(),action)
             if safe~=true then return false,why end
+            -- DEV32: the finder picks its target along the view ray
+            -- (smart_targeting_template), never by sweep reach.
+            local status,reason=mod._sms.status(now,ws)
+            if reason=='unavailable' then return false,reason end
+            if not status or not status.unit then return false,reason or 'no-target' end
+            return mod._sms.finder_reach_dev32(ws,action,status)
         end
         local status, reason = mod._sms.status(now,ws)
         if reason == "unavailable" then return false, reason end

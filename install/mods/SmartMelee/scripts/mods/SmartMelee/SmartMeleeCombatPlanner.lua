@@ -395,6 +395,7 @@ return function(shared)
             end,
             sticky_contact22 = mod._sms.sticky_contact22,
             forced_primary_abort22 = mod._sms.forced_primary_abort22,
+            fling_route_dev32 = mod._sms.fling_route_dev32,
         }
         -- R11 4: native stagger of the committed incoming attacker by the
         -- first-damage profile of a sweep. Memoized per action/variant within
