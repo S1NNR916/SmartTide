@@ -225,6 +225,14 @@ function M.install(mod, h)
     local HitZone = load("scripts/utilities/attack/hit_zone")
     local WT = load("scripts/settings/equipment/weapon_templates/weapon_templates")
     local AbilityTemplates24 = load("scripts/settings/ability/ability_templates/ability_templates")
+    -- R11: the native table raises ferror from its __index on any missing key,
+    -- and item-based abilities (Sister beads, banner, drone, syringe, whip;
+    -- Arbites drone; grenades, crates) carry inventory_item_name and no
+    -- ability_template. rawget never reaches __index: missing = nil.
+    local function ability_template_r11(name)
+        return type(name)=="string" and type(AbilityTemplates24)=="table"
+            and rawget(AbilityTemplates24,name) or nil
+    end
     local PlayerConstants24 = load("scripts/settings/player_character/player_character_constants")
     local TalentSettings26 = load("scripts/settings/talent/talent_settings")
     local FixedFrame = load("scripts/utilities/fixed_frame")
@@ -634,7 +642,7 @@ function M.install(mod, h)
                 end
                 local stance_vent
                 if id=="psyker_overcharge_stance" and native and native.ability_template==id then
-                    local template=AbilityTemplates24 and AbilityTemplates24[id]
+                    local template=ability_template_r11(id)
                     local stance=template and template.actions and template.actions.action_stance_change
                     local rule=stance and stance.vent_warp_charge_special_rule
                     if stance and stance.kind=="stance_change" and type(rule)=="string"
@@ -701,7 +709,7 @@ function M.install(mod, h)
                     end
                     local known=false
                     sprint_conflict_r8=false
-                    for _,tpl in ipairs({native and AbilityTemplates24 and AbilityTemplates24[native.ability_template] or false,
+                    for _,tpl in ipairs({native and ability_template_r11(native.ability_template) or false,
                             d.weapon and WT and WT[d.weapon] or false}) do
                         local actions=type(tpl)=="table" and tpl.actions
                         if type(actions)=="table" then
@@ -1087,7 +1095,7 @@ function M.install(mod, h)
                     local age=ok and hint and finite(hint.normal_at135) and t-hint.normal_at135
                     local fire=hint and hint.normal_fire_action137
                     local interval=hint and hint.normal_shot_interval137
-                    local focus_template=AbilityTemplates24 and AbilityTemplates24.broker_focus
+                    local focus_template=ability_template_r11("broker_focus")
                     local activation=focus_template and focus_template.actions and focus_template.actions.action_stance_change
                     if age and age>=0 and age<=.12 and hint.normal_template_ref137==ws.template
                         and hint.normal_unit135==ctx.unit and hint.normal_context137==ws.action_context_id146
@@ -3696,7 +3704,7 @@ function M.install(mod, h)
         if finite(before.context) and finite(a.action_context24) and not changed then return false end
         if not changed and not (finite(before.start_t) and a.action_start24 > before.start_t) then return false end
         if finite(before.start_t) and a.action_start24 < before.start_t then return false end
-        local template=AbilityTemplates24 and AbilityTemplates24[before.template]
+        local template=ability_template_r11(before.template)
         local name=a.action_name24 ~= "none" and a.action_name24 or a.previous_action24
         local action=template and template.actions and template.actions[name]
         -- ActionHandler retains start_t/context and previous_action_name after

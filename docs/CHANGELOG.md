@@ -1,3 +1,10 @@
+# offline-142 - R11: SmartAbilities - błąd `Archetype ability "nil"` usunięty u źródła
+
+- Przyczyna (kod gry 1.14.3): natywna tabela `ability_templates` ma `__index`, który rzuca `ferror` przy każdym brakującym kluczu. Abilities oparte na przedmiocie (`inventory_item_name`: Siostra - koraliki, sztandar, dron, strzykawka, bicz, święty granat; dron Arbites; granaty i skrzynki innych klas) nie mają pola `ability_template`, więc odczyt `AbilityTemplates24[native.ability_template]` w `sprint_conflict_r8` przerywał cały skan F/G (43 błędy w logu, scans=0, F/G=0).
+- `ability_template_r11(name)` czyta przez `rawget` (brak = nil, bez wyjątku) we wszystkich czterech miejscach w `SmartAbilitiesActionCoordinator.lua`. Dla abilities z przedmiotem konflikt ze sprintem liczony jest dalej z akcji szablonu broni przedmiotu (`WT[d.weapon]`), bez wyłączania F/G.
+- Core (`SmartCombatAbilityCompatibility`) już używał bezpiecznego odczytu.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - R11 etap 1: krótkie dokumenty startowe, pełne wymagania na żądanie
 
 - `AGENTS.md` (ok. 5 KB): wspólne stałe zasady Claude Code i Codex, w tym oszczędna praca z kontekstem, logami i `native_source/`, zakaz testów bez polecenia, commit i push. Poprzednia wersja: `docs/history/AGENTS_TO_2026-12-18.md`.

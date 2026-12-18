@@ -14,10 +14,11 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 - MELEE02 checklist 1, 2, 5, 6 (pickaxe, P2 sword debuffs), 7; CROWBAR-MODE crowbar 1-5 and Transonic live mode (`c9f878a`).
 - R10 Psykhanium shooting range as combat mission, dormant minions ignored by defense (`0593159`).
 - R11 stage 1: start documents reorganized; full requirements in `validation/ACTIVE_REQUIREMENTS.md`.
+- R11 item 2: SmartAbilities nil template fixed at the source (rawget over the strict native table).
 
 ## Open problems (R11 log `console-2026-12-18-05.27.10`, hm_strain, Skitarius, chainsword_2h_p2_m1 + crossbow)
 
-1. SmartAbilities: 43x `Archetype ability "nil" does not exist` (input error, F/G canceled), F/G=0.
+1. SmartAbilities: 43x `Archetype ability "nil" does not exist` (input error, F/G canceled), F/G=0. Fixed in source; needs a live log.
 2. Melee idle between attacks: 66 plans, 24 auto requests, 23 accepted, 12 native starts, 0 special, 0 push_follow_up; deny counters off-fov-reacquisition-owner-Aiming 2263, manual-override 1367, gate-no-native-envelope 1335; melee sensor empty 642/913.
 3. Follow-through lost on small mouse moves.
 4. Group in melee stance not handled; Hound 05:31:06 expired dodge, pounced; proximity_horde rejections; three knock-downs.
@@ -25,4 +26,4 @@ Updated 2026-12-18. Active command: `validation/NEXT_ACTION.md` (R11). Full stat
 
 ## Continuation point
 
-R11 stage 2, item 2 of `NEXT_ACTION.md`: SmartAbilities nil template in `SmartAbilitiesActionCoordinator.lua` (`sprint_conflict_r8`). Then items 3-8 in order.
+R11 stage 2, item 3 of `NEXT_ACTION.md`: melee idle between attacks (executor path and deny counters). Then items 4-8 in order.

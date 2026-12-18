@@ -9,7 +9,7 @@ With mouse and keyboard released, the enabled combat systems fight on their own:
 ## Order (R11 17; adapt to code dependencies, skip nothing)
 
 1. Context economy - start docs reorganized (R11 1). Done.
-2. SmartAbilities `Archetype ability "nil"` (R11 10): `sprint_conflict_r8` / `AbilityTemplates24[native.ability_template]`, definitions with `inventory_item_name` (Drone) and other classes.
+2. SmartAbilities `Archetype ability "nil"` (R11 10): `sprint_conflict_r8` / `AbilityTemplates24[native.ability_template]`, definitions with `inventory_item_name` (Drone) and other classes. Done in source.
 3. No waiting between attacks (R11 3, 9): executor path plan -> accept -> start -> contact; `off-fov-reacquisition-owner-Aiming`, `manual-override`, `gate-no-native-envelope`, empty melee sensor; push_follow_up planned 05:31:42.515 never started.
 4. Continuous fast combos, real TTK incl. group TTK (R11 3, 4, 11).
 5. Follow-through to contact despite small mouse moves (R11 6): `SmartAimingMeleeAssist.lua` (`_melee_manual_move14627`, `_melee_follow_seed98`, `_melee_follow_through98`, `_melee_volume_yaw98`, manual-view-yield, 0.20 deg).
