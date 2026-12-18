@@ -1,3 +1,10 @@
+# offline-142 - R11 etap 1: krótkie dokumenty startowe, pełne wymagania na żądanie
+
+- `AGENTS.md` (ok. 5 KB): wspólne stałe zasady Claude Code i Codex, w tym oszczędna praca z kontekstem, logami i `native_source/`, zakaz testów bez polecenia, commit i push. Poprzednia wersja: `docs/history/AGENTS_TO_2026-12-18.md`.
+- `validation/WORK_STATE.md` i `validation/NEXT_ACTION.md` po ok. 2,5 KB: stan, otwarte problemy, kolejność i miejsce kontynuacji. Dawny pełny stan: `docs/history/WORK_STATE_REV2_2026-12-17.md`.
+- Nowy `validation/ACTIVE_REQUIREMENTS.md`: dosłownie polecenie R11, R10, poprawki R1-R9 i pełny tekst REV2 (bez skracania). Odwołania "REV2 n.m" wskazują sekcję D.
+- Bez zmian w kodzie modów.
+
 # offline-142 - R10: strzelnica Psykhanium jak zwykła misja, obrona ignoruje uśpionych wrogów
 
 - `tg_shooting_range` / `shooting_range` usunięte z `NON_COMBAT_MISSIONS` i z izolowanego toru treningowego. Strzelnica przechodzi pełną ścieżką walki (melee, obrona, abilities, konsumpcja, aiming) tak jak normalna misja. Samouczek `training_grounds` zostaje poza walką z dotychczasowym torem ręcznego push.

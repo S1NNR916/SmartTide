@@ -1,72 +1,41 @@
-# SmartTide - shared instructions for Claude Code and Codex
+# SmartTide - shared rules for Claude Code and Codex
 
-SmartTide is a set of cooperating Lua mods for Darktide (Smart Family 1.4.3 B18). Development branch: `offline-142`. Mods live in `install/mods/`. Reference game source: `native_source/Darktide-Source-Code-1.14.3` (pinned `185d23f0469d9e90bf3db0f91dae99052ff35935`).
+SmartTide: cooperating Lua mods for Darktide (Smart Family 1.4.3 B18) in `install/mods/`. Branch `offline-142`. Native reference: `native_source/Darktide-Source-Code-1.14.3` (pinned `185d23f0`).
 
-## Session start
+## Session start and context economy
 
-1. Read this file, `validation/WORK_STATE.md` and `validation/NEXT_ACTION.md`. Nothing else at start.
-2. "Continue the current project plan" ("Kontynuuj aktualny plan projektu") means: take the next open item from `WORK_STATE.md` and execute it under `NEXT_ACTION.md`.
-3. Then read only what that item needs: the named production files, the linked unit in `validation/requirements_b18/units/<id>.json`, and targeted native-source fragments.
-4. Do not re-analyze the whole repository, repeat completed work (see `WORK_STATE.md` and `git log`), or revert/overwrite the other agent's changes. Run `git pull` on `offline-142` first; if the tree has unexpected changes, stop and report.
+1. `git pull --no-rebase origin offline-142`. Unexpected local changes or a conflict: stop and report.
+2. Read only `AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`.
+3. "Kontynuuj aktualny plan projektu" = the continuation point in `WORK_STATE.md`, executed under `NEXT_ACTION.md`.
+4. Read requirement detail only for the current task, with its dependencies: `validation/ACTIVE_REQUIREMENTS.md` (by section), `validation/requirements_b18/` (query keys, `units/<id>.json`), `docs/COMBAT142.md`.
+- Do not re-analyze the whole repository or re-read project history; do not repeat analyses whose results are still current (check `git log`, `docs/CHANGELOG.md`, `docs/COMBAT142.md`, the CSV catalogs in `docs/`).
+- Targeted search by function, class or symbol name; read line ranges; never load large Lua files whole repeatedly. Work from the diff against the previous state.
+- Large logs: filter, count and extract events with line numbers locally; never load a whole log repeatedly; never commit raw or private logs.
+- No long reports after each change; do not repeat requirement text in replies. Record findings in the repository so the next agent need not rediscover them. Keep one implementation plan.
+- Saving context never justifies skipping a binding requirement or a needed code dependency.
 
-## Commit and push - regularly, without asking
+## Native source - read only, on demand
 
-- After each larger, logically complete change: update `validation/WORK_STATE.md` (done, remaining, exact next step), add a short entry to `docs/CHANGELOG.md`, update affected status fields, then commit and push to `offline-142`. Do not wait for the end of the plan or session; do not commit every small single-file edit.
-- Each commit message states concretely what changed. No user approval is needed for ordinary commits and pushes of the current task.
-- No tests, validation or compilation are required before commit and push. Never mark unverified behavior as confirmed in game.
-- Before starting the next stage, `git pull` and take the current remote state into account.
-- No force push, no merge to `main`, no branch deletion, no conflict resolution that overwrites the other agent's changes; on conflict, stop and report.
-- If work is interrupted, leave the project consistent and record the continuation point in `WORK_STATE.md`.
-- Update `validation/NEXT_ACTION.md` only for a new or amended user command; append amendments, never drop original requirements.
+Keep `native_source/` complete; never edit, move or delete it. It is excluded from default search (`.ignore`). Never scan or index it at session start. Open specific functions, templates and classes when needed (`rg --no-ignore -n 'Name' native_source/...`). When a game mechanic is not known, verify it there instead of guessing; it is the authority on real mechanics (mind the game version).
 
-## Authority and precedence
+## No tests or validation by default
 
-1. The user's current explicit instructions.
-2. This file.
-3. `validation/NEXT_ACTION.md` (current command: P0 AUTONOMOUS COMBAT RECOVERY REV2).
-4. Requirement sources: `validation/requirements_b18/` (`MASTER_REQUIREMENTS.md` - 50 original requirements; `IMPLEMENTATION_BATCHES.json` - 60 batches; `IMPLEMENTATION_WORK_QUEUE.json` and `units/` - 63 units; `IMPLEMENTATION_STATE.json`; `INVENTORY_POLICY.md`; `DEFERRED_PENANCES.json`) and `docs/COMBAT142.md`.
-5. `docs/history/` - earlier instructions, checkpoints and reports. Historical only: where it conflicts with items 1-4 (ZIP packaging, archive hashes, authorized offline fixtures, "verify snapshot" steps, OFFLINE-NNN workflow), it is superseded. Its requirements and denominators remain part of scope unless explicitly withdrawn.
+No unit, integration or synthetic tests, harnesses, simulations, compilation, syntax checks, formal validation, SHA256 checks or correctness audits beyond the current problem, and no new tests or validation mechanisms, unless the user gives a separate explicit command. Keep existing tools, harnesses and manifests unchanged. Code, native-mechanic and real-log analysis is allowed and required. The user judges effectiveness in game; never mark anything confirmed in game without a user log or report.
 
-Never shrink scope: all 50 original requirements, 60 batches, 63 units, deferred penances and original acceptance denominators remain. Reference existing sources instead of copying large documents.
+## Commit and push (both agents, no approval needed)
 
-## Overriding project requirements
+After each larger, logically complete change: update the short `WORK_STATE.md` and `NEXT_ACTION.md`, the affected status fields (`requirements_b18/IMPLEMENTATION_STATE.json`), add a short Polish entry at the top of `docs/CHANGELOG.md`, commit with a concrete message, push to `offline-142`. Do not wait for the end of a session or plan; no per-edit commits; no tests before push. Pull before each stage. Never force-push, merge to `main`, delete branches, rewrite history or overwrite the other agent's work; on conflict stop and report. On interruption leave a consistent state and the continuation point in `WORK_STATE.md`. Start documents stay short: no change history in them.
 
-Details are in `validation/NEXT_ACTION.md` and the requirement sources; this list does not replace them.
+## Authority
 
-- Real in-game effectiveness is the top priority.
-- Combat systems are fully autonomous.
-- Remove artificial blockers, excessive restrictions and unjustified vetoes. Keep only real native limits, real risk, focus/authorization and deliberate physical player control.
-- InformationOverload is the primary source of real combat-effectiveness measurement.
-- Use rechargeable F/G abilities and melee specials aggressively.
-- Keep specials active without unjustified ON/OFF oscillation.
-- The current situation takes precedence over future threats.
-- Deliberate manual control takes precedence over automation.
-- Respect the real constraints of native game mechanics; verify them in native source rather than guessing.
-- BetterInventory is frozen: do not change its bytes.
-- No optimization or refactoring for its own sake. Do not split large files.
+1. The user's current explicit instructions. 2. This file. 3. `validation/NEXT_ACTION.md` and `validation/ACTIVE_REQUIREMENTS.md`. 4. `validation/requirements_b18/` and `docs/COMBAT142.md`. 5. `docs/history/` (historical; superseded where it conflicts, e.g. ZIP packaging, archive hashes, offline fixtures, OFFLINE-NNN workflow, but its requirements and denominators stay in scope unless withdrawn).
 
-## Native source - READ ONLY / ON DEMAND
+Never shrink scope: 50 requirements, 60 batches, 63 units, deferred penances and acceptance denominators stay. Do not raise progress counters without real completion. New or amended user commands go into `ACTIVE_REQUIREMENTS.md` (newest first, verbatim) and are summarized in `NEXT_ACTION.md`.
 
-- Keep the full `native_source/` tree in the repository. Never edit, move or delete it.
-- It is read-only reference material. It is excluded from default searches by `.ignore` (honoured by ripgrep, Claude Code Grep/Glob and Codex).
-- Do not read or analyze it wholesale, and never at session start.
-- Open only the fragments a specific task needs: a known path, or a targeted search such as `rg --no-ignore -n 'ActionDauntlessWhip' native_source/Darktide-Source-Code-1.14.3/scripts`.
-- When a native mechanic matters, verify it there instead of guessing. Targeted access is always allowed.
-- Default analysis scope: production code in `install/mods/`, current requirements and documentation.
+## Project priorities
 
-## Tests and validation - forbidden by default
+Real in-game effectiveness first. Combat systems fully autonomous; remove artificial blockers, excessive restrictions and unjustified vetoes; keep real native limits, real risk, focus/authorization and deliberate player control (manual control wins). Current threat before future threat. Use rechargeable F/G and melee specials aggressively; no unjustified special ON/OFF oscillation. InformationOverload is the primary measurement source. BetterInventory frozen (no byte changes); SmartRecoil frozen unless a task names it. No refactoring or optimization for its own sake; do not split large files; no parallel engines, input owners, decision systems or collectors.
 
-Do not run tests, validation, compilation, syntax checks, simulations, correctness audits, harnesses or SHA256 checks, and do not create new tests or validation mechanisms, unless the user gives a separate explicit command for that run. Keep existing tests, harnesses (`validation/harness/`), manifests and tools unchanged. Commands in `docs/START_HERE.md`, `validation/RUN_OFFLINE.md` and `validation/LIVE_TEST_PLAN.md` are for the user or external reviewers only.
+## Production Lua invariants
 
-## Engineering invariants (production Lua)
-
-- Target LuaJIT / Lua 5.1 and the real DMF interfaces. At most 55 upvalues per function; respect local and compiler limits, loader behavior and existing closure/return contracts. Reuse shared controllers, observers and schedulers; no second controller.
-- Read actual native signatures, call sites and lifetimes. Revalidate ownership and context generation before mutation. `pcall` does not protect against native access violations. Release synthetic input when ownership ends.
-- Preserve the shared 3 ms cooperative planner budget, bounded queues/memory/telemetry, manual controls, idempotent hook registration and teardown.
-- Keep English and Polish UI/settings in sync (identifiers, defaults, tooltips, migration). ASCII hyphen-minus in project-owned comments, docs and in-game text.
-- Preserve line endings, native identifiers, third-party bytes, SimpleAssets ordering and frozen components (BetterInventory, SmartRecoil unless a task names it).
-- Never commit raw game logs or private data.
-
-## Context economy
-
-Targeted `rg`/`grep` with paths, partial reads with line ranges, short notes. `validation/requirements_b18/*.json` and `docs/history/WORK_STATE_TO_REV2.md` are large: query specific keys or sections only.
+LuaJIT / Lua 5.1 and real DMF interfaces; at most 55 upvalues per function; respect local/compiler limits, loader behavior and closure/return contracts. Read real native signatures, call sites and lifetimes; revalidate ownership and context generation before mutation; `pcall` does not stop native access violations; release synthetic input when ownership ends. Keep the shared 3 ms planner budget, bounded queues/memory/telemetry, idempotent hooks and teardown. English and Polish UI/settings in sync. ASCII hyphen-minus in project-owned comments, docs and in-game text. Preserve line endings, native identifiers, third-party bytes and SimpleAssets ordering. Never commit private data.
