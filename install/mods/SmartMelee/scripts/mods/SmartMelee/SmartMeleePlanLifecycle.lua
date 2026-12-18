@@ -69,7 +69,9 @@ return function(shared)
         local shock_pending137 = type(mod._sms.shock_direct_post137)=="function"
             and mod._sms.shock_direct_post137(ws, now) or false
         local suppress_special = mod._sms.special_post_policy(ws, now) or shock_pending137
-        local stance_state = transonic and moveset or tostring(special_active)
+        -- The Transonic graph signature lists both slot-guarded movesets;
+        -- the live slot bit is the actual mode.
+        local stance_state = transonic and (tostring(moveset)..'|'..tostring(special_active)) or tostring(special_active)
         local observed_hp=status and status.unit and tonumber(mod._sms.target_health(status.unit)) or nil
         local hp_cache_key=observed_hp and observed_hp==observed_hp and observed_hp>=0
             and observed_hp<math.huge and observed_hp or nil

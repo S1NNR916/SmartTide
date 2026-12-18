@@ -167,9 +167,9 @@ return function(shared)
                         if ctx.hammer146 then
                             if state27.powered and not state27.special_expiry then return nil,'UNKNOWN' end
                             powered=state27.powered==true and start<state27.special_expiry
-                        elseif ctx.runtime_special_active then return nil,'UNKNOWN'
+                        elseif mod._sms.scoring_powered_m02(ctx) then return nil,'UNKNOWN'
                         else powered=false end
-                    else powered=ctx.runtime_special_active==true end
+                    else powered=mod._sms.scoring_powered_m02(ctx) end
                 end
             end
         end
@@ -306,7 +306,13 @@ return function(shared)
         -- Shared with the FGS wave gate: do not rescan a second time when a
         -- bounded forward candidate snapshot was already built this decision.
         ctx.targets = ctx.targets or mod._sms.decision_targets(ctx.status)
-        ctx.runtime_special_active = runtime_powered == true
+        -- The scoring variant is a separate field. Do not overwrite the live
+        -- native slot mode (Transonic passes false here while its slot bit
+        -- still selects the Dueller or Slayer graph).
+        ctx.scoring_special_active_m02 = runtime_powered == true
+        if not mod._sms.is_transonic_mode_template(ctx) then
+            ctx.runtime_special_active = runtime_powered == true
+        end
         local wave=ctx.powered_resource146
         if wave and wave.class=="WeaponSpecialKillCountCharges" then
             local values={}
@@ -883,6 +889,10 @@ return function(shared)
         ctx.action_time_scale18=mod._sms.action_time_scale18
         ctx.template_name = tostring(ws.template_name or (ws.template and (ws.template.name or ws.template.weapon_template)) or "")
         ctx.runtime_special_active = runtime_special_active
+        -- Known native slot bit of this exact weapon state; nil is unknown.
+        if ws.slot_component and type(ws.slot_component.special_active)=='boolean' then
+            ctx.slot_mode_m02=ws.slot_component.special_active
+        end
         local previous19=mod._smart_melee_plan
         if previous19 and previous19.context and previous19.context.template_name==ctx.template_name
             and previous19.context.status and status and previous19.context.status.unit==status.unit then

@@ -1050,6 +1050,8 @@ function Engine.choose(actions, root, ctx, api)
         keys54={}
     end
     local root_powered=ctx.runtime_special_active == true
+    -- Separate damage-variant field (Transonic slot bit is a moveset mode).
+    if ctx.scoring_special_active_m02~=nil then root_powered=ctx.scoring_special_active_m02==true end
     local power_resource=ctx.powered_resource146
     local active_minimum=power_resource and power_resource.active_minimum
     local heat_resource=power_resource and power_resource.heat_rate and power_resource

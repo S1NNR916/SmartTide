@@ -1388,7 +1388,7 @@ return function(shared)
             local normal=plan.first and actions[plan.first.action_name]
             if not normal then return nil end
             local features,damage
-            nvalue,features,damage=mod._sms.attack_utility(normal,ctx.runtime_special_active==true,ctx)
+            nvalue,features,damage=mod._sms.attack_utility(normal,mod._sms.scoring_powered_m02(ctx),ctx)
             if not lifecycle_finite146(nvalue) or (damage and damage.phase_unknown22) then return nil end
         end
         local distance=tonumber(ctx.status.distance)
@@ -1453,7 +1453,7 @@ return function(shared)
                 and (action.damage_window_start~=nil or action.damage_window_end~=nil) then
                 local reach=mod._sms.verified_sweep_reach146(ws,action)
                 if reach and reach>=distance then
-                    local powered=ctx.runtime_special_active==true or action.activate_special_during_sweep==true
+                    local powered=mod._sms.scoring_powered_m02(ctx) or action.activate_special_during_sweep==true
                     local value,features,damage=mod._sms.attack_utility(action,powered,ctx)
                     if features and features.direct and lifecycle_finite146(value)
                         and not (damage and damage.phase_unknown22) then

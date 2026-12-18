@@ -151,8 +151,10 @@ return function(shared)
             ack_deadline_t = (tonumber(now) or _now()) + ack_window,
             pre_action = ws.action_name,
             pre_moveset = moveset,
+            -- Transonic mode is the native slot bit (true Dueller, false
+            -- Slayer); the intended direction is its opposite.
             pre_mode18 = behavior=="mode_toggle" and type(mod._sms.transonic_runtime_mode)=="function"
-                and mod._sms.transonic_runtime_mode({moveset_signature=moveset}) or nil,
+                and mod._sms.transonic_runtime_mode({slot_mode_m02=native_slot_bool146(ws.slot_component)}) or nil,
             pre_moveset_count = moveset_count,
             -- Preserve UNKNOWN. Nil/uninitialized inventory state is not a
             -- known inactive mode and may not corroborate native activation.
@@ -526,23 +528,34 @@ return function(shared)
             -- explicitly gates on this same native slot flag. Observe the
             -- transition only AFTER the matching native action was started;
             -- a cached planner mode or another weapon's buff is not evidence.
-            local current_mode=mod._sms.transonic_runtime_mode({moveset_signature=moveset})
             if mod._sms.is_transonic_mode_template({template_name=template_name}) then
-                local expected=tostring(tx.special_action):find("deactivate",1,true) and "slayer" or "dueller"
-                local graph_changed=current_mode==expected and current_mode~=tx.pre_mode18
+                -- Native toggles flip the bit read at their own start, so the
+                -- intended mode is the opposite of pre_active (generic
+                -- default_start included). A graph or descriptor change alone
+                -- is no ACK: the unconditional graph lists both movesets.
+                local expected=tx.pre_active==false and "dueller" or (tx.pre_active==true and "slayer" or nil)
                 local native_toggle=tx.native_kind146=='toggle_special'
                     or tx.native_kind146=='toggle_special_with_block'
-                local native_slot_changed=native_toggle
-                    and type(active)=='boolean' and type(tx.pre_active)=='boolean'
-                    and active~=tx.pre_active
-                    and ((expected=='dueller' and active==true)
-                        or (expected=='slayer' and active==false))
+                local native_slot_changed=native_toggle and expected~=nil
+                    and type(active)=='boolean' and active~=tx.pre_active
                 local special_windup=actions.action_start_1_special
                 local source_guarded=type(special_windup)=='table'
                     and type(special_windup.action_condition_func)=='function'
+                -- The same observed native toggle instance: while it runs,
+                -- its start, context and start snapshot; after it ended, only
+                -- a later non-toggle action (or none) may carry the readback.
+                local running=ws.template and ws.template.actions and ws.template.actions[ws.action_name]
+                local running_kind=type(running)=='table' and running.kind or nil
+                local same_native=tx.native_seen146~=nil and (native_action_running and ws.action
+                    and ws.action_start_t==tx.native_fixed_start21 and ws.action_context_id146==tx.native_context135
+                    and ws.action.special_active_at_start==tx.pre_active
+                    or not native_action_running and running_kind~='toggle_special'
+                        and running_kind~='toggle_special_with_block'
+                        and (ws.action==nil or type(ws.action_start_t)=='number'
+                            and type(tx.native_fixed_start21)=='number' and ws.action_start_t>tx.native_fixed_start21))
                 -- Do not infer the mode from a target, a timer, or a
                 -- synthetic ACK. Require a source-guarded native slot flip.
-                useful_state=graph_changed or (native_slot_changed and source_guarded)
+                useful_state=native_slot_changed and source_guarded and same_native and true or false
                 if useful_state and mod._sms.stance18 then
                     mod._sms.stance18:ack(template_name,expected,now)
                 end
@@ -558,8 +571,11 @@ return function(shared)
                 local active_changed=native_toggle
                     and type(active)=='boolean' and type(tx.pre_active)=='boolean'
                     and active~=tx.pre_active
-                useful_state=(moveset_count > 0 and moveset ~= tx.pre_moveset)
-                    or active_changed
+                -- A native toggle's receipt is its own slot flip; an unrelated
+                -- graph/hash change is no ACK for it. Only a non-toggle mode
+                -- action keeps the observed graph change as its evidence.
+                if native_toggle then useful_state=active_changed
+                else useful_state=moveset_count > 0 and moveset ~= tx.pre_moveset end
             end
         else
             -- Activation ACK: prefer the explicit powered runtime flag. Charge-gated weapons may also

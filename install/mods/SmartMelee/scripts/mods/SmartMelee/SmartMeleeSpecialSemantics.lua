@@ -14,6 +14,16 @@ return function(shared)
             and tweak and type(tweak.set_inactive_func)=="function"
     end
 
+    -- Damage-variant powered flag used for scoring. The paired Transonic
+    -- slot bit selects its moveset, not a powered damage profile, so its
+    -- scoring variant stays separate; ctx.runtime_special_active keeps the
+    -- live native slot mode for every template.
+    function mod._sms.scoring_powered_m02(ctx)
+        if type(ctx)~='table' then return false end
+        if ctx.scoring_special_active_m02~=nil then return ctx.scoring_special_active_m02==true end
+        return ctx.runtime_special_active==true
+    end
+
     function mod._sms.persistent_mode_after_action18(action,special_variant)
         -- Native ActivateToggle has no sweep-finish or damage-window cost.
         -- The Crowbar and Saw accept an off write only with manual_toggle.

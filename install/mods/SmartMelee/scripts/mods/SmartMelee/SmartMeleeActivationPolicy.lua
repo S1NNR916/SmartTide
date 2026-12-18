@@ -461,17 +461,73 @@ return function(shared)
         return m
     end
 
-    function mod._sms.transonic_alternate_entries(actions, current_entries)
-        local out, seen = {}, {}
-        for i = 1, #(current_entries or {}) do
-            local item = current_entries[i]
-            local name = tostring(item.action_name or "")
-            local alt
-            if string.sub(name, -8) == "_special" then alt = string.sub(name, 1, #name - 8)
-            else alt = name .. "_special" end
-            if actions[alt] and not seen[alt] then
-                seen[alt] = true
-                out[#out + 1] = { kind = item.kind, action_name = alt, depth = item.depth }
+    -- Native 1.14.3 transonic_sword_transonic_knife_p1_m1: these actions'
+    -- action_condition_func read inventory_slot_component.special_active
+    -- (the *_special windups also keep the 0.5s sweep cadence gate that their
+    -- base siblings share). No other L/H node is guarded by the slot bit.
+    -- A projected mode is evaluated from this pinned source table; a native
+    -- callback is never executed on hypothetical state.
+    local transonic_slot_true_m02={action_special_deactivate=true,action_pushfollow_special=true,
+        action_start_pushfollow_special_combo=true,action_light_pushfollow_special_combo=true}
+    for _,name in ipairs({'action_start_1_special','action_light_1_special','action_heavy_1_special',
+        'action_start_2_special','action_light_2_special','action_heavy_2_special',
+        'action_start_3_special','action_light_3_special','action_start_4_special'}) do
+        transonic_slot_true_m02[name]=true
+    end
+    function mod._sms.transonic_slot_guard_m02(actions,name)
+        if transonic_slot_true_m02[name]~=true then return false end
+        -- A listed node without its native guard is not this source graph.
+        local action=type(actions)=='table' and actions[name]
+        if type(action)~='table' or type(action.action_condition_func)~='function' then return nil end
+        return true
+    end
+    -- First-valid native ordered link under a projected slot bit: an earlier
+    -- sibling valid for the same bit shadows the link. Unknown is not valid.
+    local function transonic_link_ok_m02(actions,owner,key,link,live)
+        if type(owner)~='table' or type(key)~='string' or type(link)~='table' then return false end
+        for _,candidate in ipairs(mod._sms.chain_entries(owner,key)) do
+            local guard=mod._sms.transonic_slot_guard_m02(actions,candidate.action_name)
+            if guard==nil or candidate.condition_func then return false end
+            local valid=not guard or live
+            if candidate==link then return valid end
+            if valid then return false end
+        end
+        return false
+    end
+    local function transonic_route_ok_m02(actions,route,name,live)
+        local guard=mod._sms.transonic_slot_guard_m02(actions,name)
+        if guard==nil or guard and not live then return false end
+        local source=actions[route.source_action]
+        if route.start_action then
+            guard=mod._sms.transonic_slot_guard_m02(actions,route.start_action)
+            if guard==nil or guard and not live then return false end
+            return transonic_link_ok_m02(actions,source,route.start_chain_key,route.start_entry,live)
+                and transonic_link_ok_m02(actions,actions[route.start_action],route.chain_key,route.entry,live)
+        end
+        return transonic_link_ok_m02(actions,source,route.chain_key,route.entry,live)
+    end
+    -- L/H entries actually reachable from `node` while the slot holds `live`.
+    -- Transitive: an entry counts only through a valid route whose source is
+    -- the node or an already reachable attack. With transitive=false (a last
+    -- confirmed graph during a transient node) each entry is filtered alone.
+    function mod._sms.transonic_mode_entries_m02(actions,node,live,entries,transitive)
+        local out={}
+        if type(actions)~='table' or type(live)~='boolean' then return out end
+        entries=entries or mod._sms.normal_moveset_entries(actions,node)
+        local reach={[tostring(node)]=true};local added={}
+        local changed,passes=true,0
+        while changed and passes<8 do
+            changed=false;passes=passes+1
+            for _,item in ipairs(entries) do
+                if not added[item] then
+                    for _,route in ipairs(item.routes27 or {}) do
+                        if (transitive==false or reach[route.source_action])
+                            and transonic_route_ok_m02(actions,route,item.action_name,live) then
+                            added[item]=true;out[#out+1]=item;reach[item.action_name]=true;changed=true
+                            break
+                        end
+                    end
+                end
             end
         end
         return out
@@ -480,17 +536,13 @@ return function(shared)
     -- Fatshark defines Transonic attunement semantically, not as a generic DPS toggle:
     -- Slayer -> Unarmoured/Infested/Maniac and sweeping cleave;
     -- Dueller -> Unyielding/Flak/Carapace and single-target finesse.
-    -- Runtime graph names are the authoritative state: *_special is Dueller, normal is Slayer.
+    -- The native slot bit is the authoritative mode: its action_condition_func
+    -- selects the *_special (Dueller) graph when true and the base (Slayer)
+    -- graph when false. The unconditional graph signature lists both, so an
+    -- unknown slot bit is no mode and allows no automatic transition.
     function mod._sms.transonic_runtime_mode(ctx)
-        local sig = string.lower(tostring(ctx and ctx.moveset_signature or ""))
-        if sig == "" or sig == "none" then return nil end
-        -- Important: a Slayer graph can contain action_special_sweep_deactivate_*, which made
-        -- the old substring test falsely report Dueller. Inspect real light/heavy COMBO names.
-        if string.find(sig, "heavy:action_heavy_%d+_special")
-            or string.find(sig, "light:action_light_%d+_special") then return "dueller" end
-        if string.find(sig, "heavy:action_heavy_%d+")
-            or string.find(sig, "light:action_light_%d+") then return "slayer" end
-        return nil
+        if type(ctx)~='table' or type(ctx.slot_mode_m02)~='boolean' then return nil end
+        return ctx.slot_mode_m02 and "dueller" or "slayer"
     end
 
     function mod._sms.transonic_desired_mode(ctx)
@@ -513,22 +565,27 @@ return function(shared)
         local current = ctx and ctx.transonic_current_mode or nil
         local desired = ctx and ctx.transonic_desired_mode or nil
         if not current or not desired or current == desired then return false end
-        local name = string.lower(tostring(edge and edge.action_name or ""))
-        if string.find(name, "deactivate", 1, true) then
-            return current == "dueller" and desired == "slayer"
-        end
-        if string.find(name, "activate", 1, true) then
-            return current == "slayer" and desired == "dueller"
-        end
-        -- Future templates may expose one generic toggle action. Once runtime and desired state are
-        -- both proven, a generic toggle is safe because exactly one transition is needed.
+        local live=ctx.slot_mode_m02
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        local name=edge and edge.action_name
+        local action=type(actions)=='table' and actions[name]
+        if type(live)~='boolean' or current~=(live and "dueller" or "slayer") or type(action)~='table'
+            or (action.kind~='toggle_special' and action.kind~='toggle_special_with_block') then return false end
+        -- Native toggles flip the bit read at start (special_active_at_start).
+        -- The guarded deactivate is valid only while the slot is active.
+        local guard=mod._sms.transonic_slot_guard_m02(actions,name)
+        if guard==nil then return false end
+        if guard then return live end
+        -- The existing emission admission refuses this name on an active slot.
+        if name=="action_special_activate" then return not live end
+        -- A generic toggle (action_special_activate_default_start) flips either way.
         return true
     end
 
     function mod._sms.mode_switch_context_bonus(actions, current_action, next_action, special_active, ctx)
         if not mod._sms.is_transonic_mode_template(ctx) then return -6.0, nil, nil end
         local cache = ctx and ctx.mode_switch_cache or nil
-        local cache_key = tostring(current_action)..'>'..tostring(next_action)
+        local cache_key = tostring(current_action)..'>'..tostring(next_action)..'|'..tostring(ctx and ctx.slot_mode_m02)
         if cache and cache[cache_key] then
             local c = cache[cache_key]
             ctx.transonic_current_mode = c.current_mode
@@ -536,12 +593,19 @@ return function(shared)
             return c.gain, c.before, c.after
         end
 
-        local current_entries = mod._sms.normal_moveset_entries(actions, current_action)
+        -- Source-conditioned graphs: the current node under the live slot bit
+        -- versus the actual transition node (its explicit follow-up L/H) under
+        -- the projected opposite bit. No graph-name suffix guess.
+        local current_mode = mod._sms.transonic_runtime_mode(ctx)
+        if not current_mode then return -6.0, nil, nil end
+        local live = current_mode == "dueller"
+        local current_entries = mod._sms.transonic_mode_entries_m02(actions, current_action, live)
         if #current_entries == 0 and ctx and ctx.moveset_entries and #ctx.moveset_entries > 0 then
             -- During block/stance animation, use the last confirmed graph for this exact weapon.
-            current_entries = ctx.moveset_entries
+            current_entries = mod._sms.transonic_mode_entries_m02(actions, current_action, live,
+                ctx.moveset_entries, false)
         end
-        local alternate_entries = mod._sms.transonic_alternate_entries(actions, current_entries)
+        local alternate_entries = mod._sms.transonic_mode_entries_m02(actions, next_action, not live)
         if #current_entries == 0 or #alternate_entries == 0 then return -6.0, nil, nil end
         local before = mod._sms.entries_frontier_snapshot(actions, current_entries, false, ctx)
         local after = mod._sms.entries_frontier_snapshot(actions, alternate_entries, false, ctx)
@@ -562,7 +626,6 @@ return function(shared)
                 + math.max(-1.5, math.min(2.0, (after.control - before.control) * 0.12))
         end
 
-        local current_mode = mod._sms.transonic_runtime_mode(ctx)
         local desired_mode = mod._sms.transonic_desired_mode(ctx)
         ctx.transonic_current_mode = current_mode
         ctx.transonic_desired_mode = desired_mode

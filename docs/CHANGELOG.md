@@ -1,3 +1,13 @@
+# offline-142 - MELEE02-CROWBAR-MODE: tryb łomu uzgodniony, naprawiony tryb Transonic
+
+- Łom (crowbar): wszystkie 5 punktów listy już są w kodzie (warunkowe gałęzie natywne wg rzutowanej flagi, porównanie obu kierunków od faktycznej akcji przełączenia, histereza `stance18`, ACK tylko po natywnej zmianie flagi tej samej akcji). Bez nowej luki.
+- Transonic (para miecz / nóż): `decision_plan` nadpisywał żywy tryb slotu flagą do wyceny obrażeń (false). Przez to każde automatyczne przejście Dueller -> Slayer było odrzucane przy wysyłce jako `native-mode-changed`. Wariant do wyceny jest teraz osobnym polem (`scoring_special_active_m02`), a `runtime_special_active` trzyma żywy slot.
+- Tryb Transonic czytany z natywnej flagi slotu (true = Dueller, false = Slayer, nieznana = brak automatycznego przełączenia), a nie z nazw w grafie (graf zawiera obie ścieżki, więc broń w Wield mogła wyglądać na Dueller).
+- Alternatywne kombinacje liczone przejściem grafu z natywnymi warunkami slotu (13 strażników z 1.14.3, pierwsza ważna alternatywa) od faktycznej akcji przełączenia i jej jawnych ciosów, zamiast zgadywania po sufiksie `_special`. Ogólny przełącznik (`default_start`) działa w obie strony.
+- ACK trybu: wymagany natywny start, ta sama instancja akcji (start, kontekst, `special_active_at_start`) i zmiana flagi względem stanu przed. Sama zmiana grafu nie jest już ACK dla żadnego natywnego przełącznika.
+- Piła (saw): dwukierunkowe porównanie powłoki (toksyna vs kruchość, profile AP, koszt 0,85 / 1,3 s) jeszcze nie zrobione.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - MELEE02 punkt 6: debuff specjala miecza P2 (rending) w wycenie
 
 - Kod gry 1.14.3: miecz energetyczny P2 (wszystkie trzy warianty) ma założony proc `combatsword_p2_weapon_special_debuff`. Trafienie specjalem (`light_combatsword_p2_special`, `weapon_special = true`) nakłada na trafionego wroga `rending_debuff_medium`: +0,1 do `rending_multiplier` na 5 s, maksymalnie 1 stos z tego procu.

@@ -1415,7 +1415,42 @@
     },
     "MELEE02-CROWBAR-MODE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "batch": "DEV_30",
+        "crowbar_checklist_reconciled": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "crowbar_evidence": "Already in source (38c265c, 20615ea): projected_slot_predicates26.crowbar_p1_m1 with projected_chain_first26 / projected_idle_first27 ordered first-valid alternatives; activation_marginal ordered crowbar path compares reachable_frontier_snapshot from the current node (live mode) with the actual toggle node via ordered_setup_state27 / contact_setup25 (native activation 0, deactivation 0.1, total_time_deactivate, time_scale_1_2, generated 550/600 from-activate actions); preferred_special_edge crowbar mode_toggle with live victim, reticle, route match, threshold, edge_safety and stance18 hysteresis both directions; special_post_policy crowbar ACK requires the same native action start/context, special_active_at_start==pre_active and the flag flip before stance18:ack; no charge debit.",
+        "transonic_done": [
+          "decision_plan keeps the live slot in ctx.runtime_special_active; damage-scoring variant in ctx.scoring_special_active_m02 (mod._sms.scoring_powered_m02, Engine root_powered, planner and chain-routing utility sites)",
+          "transonic_runtime_mode reads ctx.slot_mode_m02 (known slot bool of the same build_plan weapon state); unknown is no mode",
+          "transonic_alternate_entries suffix matching replaced by transonic_mode_entries_m02 (transitive traversal, 13 native slot guards, ordered first-valid shadowing) from the current node under the live bit and from the actual transition node under the projected opposite bit; cache key includes the slot bit",
+          "transonic_edge_matches_transition by native guard and live bit; generic toggle flips either way",
+          "note_special_injected pre_mode18 from pre_active; mode ACK requires native_seen146, same action instance or later non-toggle readback and the flip from pre_active; graph change alone no longer ACKs a native toggle (also for other mode_toggle templates)",
+          "plan cache stance key includes the live Transonic slot bit"
+        ],
+        "remaining": [
+          "Saw saw_p1_m1 bidirectional coating comparison: ordinary vs AP profiles, neurotoxin_interval_buff3 (inactive) vs saw_rending_debuff x3 (active, cap 15) against the current debuff stack, after the native 0.85 activation / 1.3 total cost; special_behavior currently treats the active Saw as utility (no automatic off)",
+          "Transonic explicit transition block window (toggle_special_with_block block_duration 0.75) not credited as safety value",
+          "Live evidence for both directions (LIVE_TEST_PLAN 9u)"
+        ],
+        "files": [
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+          "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua"
+        ],
+        "acceptance": "NOT_ATTEMPTED"
+      }
     },
     "MELEE02-ACCEPTANCE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2362,9 +2397,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_29",
-    "unit": "MELEE02-DIRECT-COMPARISON",
-    "next_step": "DEV_29 MELEE02-DIRECT-COMPARISON source slice done (checklist 1, 2, 5, 6, 7; partial 3, 4 need live evidence). DEV_27 R01-CONTACT paused at 21/29 (partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value). Preserve separate formal acceptance.",
+    "batch": "DEV_30",
+    "unit": "MELEE02-CROWBAR-MODE",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE source slice: Crowbar checklist 1-5 reconciled (already in source), Transonic live slot mode, separate scoring variant, source-conditioned alternate graph and native-flip ACK fixed. Remaining: Saw bidirectional coating comparison, then the next archived queue unit. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
