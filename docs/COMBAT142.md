@@ -182,6 +182,13 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R20 (log c624baaa: melee sensor during mouse turns, plasma dodge, grenade snap; source-only, not confirmed in game)
+
+- Log c624baaa (Dauntless, chainsword): trigger denies `off-fov-reacquisition-owner-Aiming` 1403, `no-target-in-reach-r11` 1398, `no-sprint-target` 1282; SMART360_R6 `turned` 92. Cause: `shared._manual_turn_yield103` returned from the whole SmartAiming hook on any manual turn (and 180 ms after it), so the melee candidate snapshot was cleared and never rebuilt while the player steered: no status when running up, turning to an enemy or turning inside a horde. Fix: on a manual turn a melee weapon keeps the melee lane in sensor-only mode (`sensor_only_r11`, same as the automatic dodge path); every camera writer still yields, ranged returns as before.
+- Plasma gunner (`renegade_plasma_gunner`, BtShootAction `shoot`): the shot fires at `next_shoot_timing = start_shooting t + 2.0 s` (before_shoot_effect timing / ranged_attack_speed), after aim; the old heuristic 0.34 s from action start dodged about 2.4 s early. Now `plasma_tti20`: scratchpad `shooting` -> `next_shoot_timing`, `aiming` -> `aim_duration + 2.0`, `cooldown` -> no threat; without a scratchpad (client) a first-sighting cycle estimate 2.7 s shot / 4.95 s cycle (`plasma-charge-estimate-r20`, confidence predicted).
+- Holy grenade (F, Dauntless): 4 of 17 requests ended with `physical-look-takeover` during `await_snap`. A look before the snap lands now drops the pending snap and re-searches from the new view (`grenade-await-snap-look-research-r20`), R18 rule.
+- Open: banner (G) `ability-weapon-action-incompatible144` 175 and faith affordability 131; dodge `terrain_unsafe` 219 / path 252; block holds during dense hordes (defense 744 frames) - needs a new log after the sensor fix.
+
 ## R19 (melee approach attack and wait next to an enemy; source-only, not confirmed in game)
 
 - Log 0820a0b3 (Dauntless segment): trigger denies `no-target-in-reach-r11` 4098 and `no-sprint-target` 5386; PIPELINE_R3 `AUTO_INPUT_ACCEPTED` 26 (the hold phase) against `INPUT_SENT` 8 (our release write). The holds that end without our release go through `relinquish_charge138`, mostly from `cancel_if_owned` after a denied frame mid-windup, and were not counted; they are now `hold-lost-<deny reason>` in `owned_cancel_reasons`.

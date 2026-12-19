@@ -1,3 +1,10 @@
+# offline-142 - R20: czujnik melee przy ruchu myszy, unik plazmy, granat
+
+- Główna przyczyna braku ataków przy dobieganiu, przy wrogu i w hordzie: każdy ruch myszy (i 180 ms po nim) wyłączał w SmartAiming cały czujnik celu melee, więc wyzwalacz nie widział celu (`no-sprint-target`, `no-target-in-reach-r11`, `off-fov-*`). Teraz przy ruchu myszy czujnik melee działa dalej w trybie tylko-czujnik; kamera nadal ustępuje graczowi.
+- Plasma gunner: unik liczony z natywnego czasu strzału (BtShootAction: strzał 2 s po rozpoczęciu strzelania, po celowaniu), a nie 0.34 s od startu akcji - wcześniej unik był ok. 2.4 s za wcześnie. Na kliencie szacunek cyklu od pierwszego zauważenia.
+- Granat święty (F): ruch myszy przed dokończeniem wycelowania nie przerywa rzutu, tylko szuka celu od nowa z nowego widoku.
+- Nic z tego nie jest jeszcze potwierdzone w grze.
+
 # offline-142 - R19: atak przy dochodzeniu do wroga, bez czekania przy wrogu
 
 - Wróg zbliżający się do gracza (albo gracz idący na wroga) jest atakowany, gdy natywna objętość zamachu obejmie go w oknie obrażeń, a nie dopiero gdy już stoi w zasięgu. Liczone z natywnych prędkości (`current_velocity`): gracz ograniczony do prędkości chodu 4 m/s i najniższego mnożnika ruchu akcji, wyprzedzenie najwyżej 1.2 m. Działa w geometrii SmartAiming, wyzwalaczu, silniku decyzji i ostatniej bramce wykonawcy; LOS i objętość są nadal sprawdzane przy każdym kroku wejścia.

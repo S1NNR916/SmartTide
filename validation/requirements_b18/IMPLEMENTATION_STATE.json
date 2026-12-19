@@ -4715,6 +4715,17 @@
         "live log: hold-lost-* reasons, native_sprint_attacks_r19, no-target-in-reach-r11 share, first-hit timing against approaching enemies"
       ],
       "live_test": "LIVE_TEST_PLAN 9ar"
+    },
+    "r20": {
+      "status": "done_in_source_pending_live_log",
+      "source": "log c624baaa (2026-12-19)",
+      "items": [
+        "melee sensor-only during manual mouse turns (SmartAiming)",
+        "plasma gunner dodge timing from BtShootAction",
+        "holy grenade await_snap look re-search"
+      ],
+      "doc": "docs/COMBAT142.md R20",
+      "live_test": "9as"
     }
   },
   "release_approved": false,

@@ -5548,6 +5548,19 @@ function M.install(mod, h)
                 tx._aim_look_hold_l1219=now
                 bump("grenade-search-look-rebased-l1219")
             end
+            -- R20: a physical look before the committed snap lands is not a
+            -- takeover either (R18). Drop the pending snap, re-search from
+            -- the player's new view; the snap waits while the mouse moves.
+            if tx._aim_stage=="await_snap" and view_allowed66(tx) and not tx._sa_input_issued
+                and (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) then
+                view_release(tx,now,"physical-look-before-snap-r20")
+                tx._aim_stage="search";tx._aim_probe=1;tx._aoe116_anchors=nil
+                tx._aim_yaw=nil;tx._aim_pitch=nil
+                tx._aim_start_seq=mod._sa_look_seq
+                tx._aim_look_hold_l1219=now
+                bump("grenade-await-snap-look-research-r20")
+                return false
+            end
             local preempt47=s.manual and "manual-takeover"
                 or s.ui and "aim-ui-preempted47" or s.busy and "aim-busy-preempted47"
                 or s.defense and "aim-defense-preempted47" or not s.valid and "aim-context-invalid47"

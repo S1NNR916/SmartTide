@@ -2,6 +2,7 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R20. 2026-12-19 - log c624baaa: full autonomy, grenades and melee still fail (plasma dodge, approach, next to an enemy, horde) (verbatim). Referenced as "R20".
 - R19. 2026-12-19 - melee: attack while closing in, no long wait next to an enemy; automatic weapon switching deferred (verbatim). Referenced as "R19".
 - R18. 2026-12-19 - log 2026-12-19 follow-up: melee, mouse look never a blocker, terrain, budget, sword defense, attack as defense, BetterInventory masteries (verbatim). Referenced as "R18".
 - R16. 2026-12-18 - attacks and abilities against boss shields, then continue R11 4 and later items without a log (verbatim). Referenced as "R16".
@@ -13,6 +14,20 @@ Binding requirement text for the current work. The start documents (`AGENTS.md`,
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R20. 2026-12-19 - log c624baaa: autonomy, grenades, melee (verbatim)
+
+The log path is shortened (private upload path); the text is verbatim.
+
+```text
+@"/root/.claude/uploads/.../c624baaa-console-2026-12-19-10.54.50-....log" Pełna autonomia, granaty, melee dalej zawodzi
+Nie dodguje strzału centralnego plasmy
+Nie atakuje melee jak dobiegam
+Granatem nie rzucił
+Nie atakuje melee jak stoje przy przeciwniku
+Po środku chordy nie wie jak się zachować
+Jest ciut lepiej ale dalej tragedia
+```
 
 ## R19. 2026-12-19 - melee approach attack and wait next to an enemy (verbatim)
 

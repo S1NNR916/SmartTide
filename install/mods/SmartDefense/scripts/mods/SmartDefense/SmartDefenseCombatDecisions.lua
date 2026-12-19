@@ -182,6 +182,35 @@ parts[2] = function(shared)
     assert(Trapper102 and type(Trapper102.tti)=='function','Trapper102 policy unavailable')
     mod._sd_trapper102=Trapper102
     local CaptainWindow99 = mod:io_dofile('SmartDefense/scripts/mods/SmartDefense/SmartDefenseCaptainWindow')
+    -- R20: renegade_plasma_gunner `shoot` is BtShootAction: aim (aim_durations
+    -- 0.75 s, scratchpad.aim_duration = absolute end), then the beam after
+    -- before_shoot_effect_template_timing 2 s (scratchpad.next_shoot_timing);
+    -- the native ranged dodge window is the last 0.75 s before that shot
+    -- (shocktrooper shoot_dodge_window). One shot, then cooldown 2-2.4 s.
+    -- A client without a scratchpad times the cycle from the first sighting.
+    local plasma_seen20=setmetatable({},{__mode='k'})
+    local PLASMA_SHOT20,PLASMA_CYCLE20=2.7,4.95
+    local function plasma_tti20(scratchpad,unit,t,native_t)
+        if type(scratchpad)=='table' and native_t then
+            local st=scratchpad.state
+            if st=='cooldown' then return nil,'finished-plasma' end
+            local shot=st=='shooting' and _sd_finite_continued(scratchpad.next_shoot_timing)
+            if not shot and st=='aiming' then
+                local aim_end=_sd_finite_continued(scratchpad.aim_duration)
+                shot=aim_end and aim_end+2.0
+            end
+            if shot and shot>=native_t-0.05 and shot<=native_t+4 then
+                return math.max(0.02,shot-native_t),'scratchpad-plasma-shot'
+            end
+        end
+        if not unit then return 0.34,'heuristic-plasma' end
+        local r=plasma_seen20[unit]
+        if not r or t<r.last or t-r.last>0.6 then r={start=t,last=t};plasma_seen20[unit]=r end
+        r.last=t
+        local left=PLASMA_SHOT20-((t-r.start)%PLASMA_CYCLE20)
+        if left< -0.1 then return nil,'plasma-estimate-cooldown-r20' end
+        return math.max(0.02,left),'plasma-charge-estimate-r20'
+    end
     function _sd_finite_continued(v)
         v=tonumber(v)
         return v and v==v and v~=math.huge and v~=-math.huge and v or nil
@@ -270,7 +299,7 @@ parts[2] = function(shared)
         if FLAMERS[name] and action == "shoot" then return 0.30, "heuristic-flamer" end
         if BOMBERS[name] and (action == "throw_grenade" or action == "quick_throw_grenade") then return 0.45, "heuristic-bomber" end
         if SHOTGUNNERS[name] then return 0.30, "heuristic-shotgunner" end
-        if PLASMA[name] then return 0.34, "heuristic-plasma" end
+        if PLASMA[name] then return plasma_tti20(scratchpad, enemy_unit, t, native_t) end
         if GUNNERS[name] or REAPERS[name] then return 0.34, "heuristic-ranged" end
         if BURSTERS[name] then
             if closing > 0.5 then return math.max(0.08, math.min(0.65, (distance - 2.5) / closing)), "kinematic-burster" end
@@ -290,7 +319,8 @@ parts[2] = function(shared)
         -- R11 8: replicated attack-animation start + live native timing.
         if source == "scratchpad-sniper-shoot"
             or source == "native-trapper-shoot-time" or source == "anim-event-r11"
-            or source == "anim-event-r11-hound-leap" then return "predicted" end
+            or source == "anim-event-r11-hound-leap"
+            or source == "scratchpad-plasma-shot" or source == "plasma-charge-estimate-r20" then return "predicted" end
         if source and source:find("kinematic", 1, true) then return "predicted" end
         return "heuristic"
     end

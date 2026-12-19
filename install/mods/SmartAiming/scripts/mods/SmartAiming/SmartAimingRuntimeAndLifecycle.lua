@@ -592,6 +592,11 @@ return function(shared)
         end
         mod._aim_wield_paused18=nil
         local core=get_mod("SmartCombatCore")
+        -- R20: a manual turn yields every camera writer, but it is not a
+        -- melee blocker (R18). The melee lane keeps running SENSOR-ONLY in
+        -- the player's new view, so the trigger still sees an enemy while the
+        -- player runs up to it or turns inside a horde.
+        local manual_sensor_r20=false
         if shared._manual_turn_yield103(self,unit,t,main_dt) then
             if not mod._aim_manual_paused103 then
                 mod._rear360_resume_identity146=nil
@@ -602,16 +607,18 @@ return function(shared)
             else
                 mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
             end
-            return
+            if _weapon_is_ranged(unit) then return end
+            manual_sensor_r20=true
+        else
+            mod._aim_manual_paused103=nil
         end
-        mod._aim_manual_paused103=nil
         -- Native dodge direction follows live first-person rotation. Do not
         -- rotate the path we just approved; human look input remains untouched.
         -- R11 3: the melee lane still runs SENSOR-ONLY during that dodge so the
         -- candidate snapshot (0.18 s TTL, bound to the current native action)
         -- stays fresh and the automatic combo keeps its owned hold. Every
         -- camera writer below is skipped while sensor_only_r11 is set.
-        local sensor_only_r11=false
+        local sensor_only_r11=manual_sensor_r20
         if core and core._sd_automatic_dodge_view57 and core._sd_automatic_dodge_view57(unit) then
             mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
             if not mod._aim_dodge_paused57 then _suspend_aim(o) end
