@@ -140,14 +140,15 @@ return function(shared)
                     -- Once A exists, B cannot enter this target's first-root
                     -- action map. Avoid paying for unused yaw samples.
                     local allow_turn=p.action_name==committed_name or not (preferred and preferred.class=='A')
-                    local class,reason,yaw=aim.smartmelee_geometry_next22(ctx.unit,item,p.action,ws.template,pos,fwd,allow_turn)
+                    local class,reason,yaw,lead19=aim.smartmelee_geometry_next22(ctx.unit,item,p.action,ws.template,pos,fwd,allow_turn)
                     if class=='A' or class=='B' then
                         yaw=finite22(yaw) and yaw or 0
                         local value=1/math.max(.035,p.remaining+.12*item.distance/p.reach
                             +.08*math.abs(yaw)/(12*math.pi/180))
                         local g={class=class,reason=reason,yaw=yaw,reach=p.reach,remaining=p.remaining,
                             action=p.action,action_name=p.action_name,kind=p.kind,value=value,parser_key=p.parser_key,
-                            basic_edge=not p.continuation_only22 and p.edge or nil}
+                            basic_edge=not p.continuation_only22 and p.edge or nil,
+                            lead19=finite22(lead19) and lead19>0 and math.min(1.2,lead19) or nil}
                         local old=geometries[p.action_name]
                         if not old or value>old.value then geometries[p.action_name]=g end
                         if not preferred or (class=='A' and preferred.class~='A')
@@ -193,6 +194,8 @@ return function(shared)
         status.selected_action22=g.action_name;status.native_reach22=g.reach
         status.offensive_value22=best.value;status.value_kind22='LEGAL_CONTACT_OPPORTUNITY_PROXY'
         status.needs_turn22=g.class=='B';status.turn_yaw22=g.yaw;status.reason22=reason
+        -- R19: closing target, inside the selected sweep by its damage window.
+        status.approach_lead_r19=g.lead19
         status.reachable=true;status.source_at22=snapshot.at;status.source_domain22='main'
         status.source_generation22=snapshot.generation;status.source_player22=ctx.unit;status.source_unit22=status.unit
         status.template22=ws.template;status.source_slot22=ws.slot;status.source_action22=ws.action_name
@@ -260,8 +263,9 @@ return function(shared)
         local pos,fwd=_camera(ctx)
         if not aim or not aim.smartmelee_geometry_next22 or not pos or not fwd
             or not action or ws.template.actions[name]~=action then return nil,'selected-action-unavailable' end
-        local class,reason,yaw=aim.smartmelee_geometry_next22(ctx.unit,status,action,ws.template,pos,fwd,true)
+        local class,reason,yaw,lead19=aim.smartmelee_geometry_next22(ctx.unit,status,action,ws.template,pos,fwd,true)
         status.geometry22=class or 'C';status.needs_turn22=class=='B'
+        status.approach_lead_r19=class=='A' and finite22(lead19) and lead19>0 and math.min(1.2,lead19) or nil
         status.turn_yaw22=finite22(yaw) and yaw or 0
         status.selected_action22=name;status.native_reach22=mod._sms.reach20:action(action,ws.template)
         status.action=name;status.action_reason22=reason
@@ -423,7 +427,8 @@ return function(shared)
         local items={{unit=primary, distance=primary_distance,
             hp=(mod._sms.forecast_health49 or mod._sms.target_health)(primary),head_weakspot=weak and weak.head~=nil and weak.head~="shield" or false,
             hit_zone=status.hit_zone,bearing=primary_bearing,lateral=primary_lateral,
-            geometry_known146=geom_ok and geom_b~=nil and geom_d>0,primary=true}}
+            geometry_known146=geom_ok and geom_b~=nil and geom_d>0,primary=true,
+            approach_lead_r19=tonumber(status.approach_lead_r19)}}
         local ok, extras=pcall(function()
             local pc=_local_player_ctx_raw()
             local origin,forward=_camera(pc)

@@ -327,8 +327,8 @@ mod:command('smartmelee_sprint26_status','Read-only sprint/native-state evidence
     local t=c and c._melee_trigger23
     local d=t and t:summary() or {}
     local s=d.sprint or {}
-    mod:info('SMARTMELEE_SPRINT26 detected=%s exit_requests=%s confirmed=%s native_started=%s contacts=%s server_effects=%s last_reason=%s contract=%s',
-        tostring(s.detected or 0),tostring(s.exit_requests or 0),
+    mod:info('SMARTMELEE_SPRINT26 detected=%s native_sprint_attacks_r19=%s exit_requests=%s confirmed=%s native_started=%s contacts=%s server_effects=%s last_reason=%s contract=%s',
+        tostring(s.detected or 0),tostring(s.native_attacks_r19 or 0),tostring(s.exit_requests or 0),
         tostring(s.exit_confirmed or 0),tostring(s.native_started or 0),
         tostring(s.contacts or 0),tostring(s.server_effects or 0),
         tostring(s.reason or 'UNKNOWN'),tostring(s.exit_owner_contract or 'UNKNOWN'))

@@ -190,6 +190,14 @@ return function(shared)
     function mod._sms.relinquish_charge138(ctx,ws,now,reason)
         local lock=mod._smart_melee_charge_lock
         if not auto_charge138(lock) then return false end
+        -- R19: count why an accepted hold ends without our release (existing
+        -- PIPELINE_R3 owned_cancel_reasons; once per lock, no new collector).
+        if not lock.input_lost138 and not lock.lost_counted_r19 and lock.request21.accepted_phases21
+            and lock.request21.accepted_phases21.hold==true and lock.request21.accepted_phases21.release~=true
+            and mod._sms.pipeline_cancel_r3 then
+            lock.lost_counted_r19=true
+            mod._sms.pipeline_cancel_r3('hold-lost-'..tostring(reason or 'unspecified'))
+        end
         if ctx and ws and lock.owner137==ctx.unit and lock.request21.template_ref==ws.template
             and lock.slot==ws.slot and lock.request21.epoch146==(mod._intent_epoch or 0) then
             local ok=windup_scope138(lock,ctx,ws)
@@ -525,7 +533,13 @@ return function(shared)
                 _sms_cancel_owned_input146(input_cache,lookup,index,'native-state-or-resimulation',ctx,ws,now)
                 return false
             end
-            if state.state_name=='sprinting' then
+            -- R19: the trigger admitted THIS frame's attack in sprint only
+            -- after the native sprint availability of its windup and sweeps;
+            -- ActionHandler then starts it or the queued input ends sprint.
+            local t19=mod._melee_trigger23
+            local a19=t19 and t19.active
+            local sprint_attack19=a19 and a19.sprint19==true and a19.owner==ctx.unit and a19.at==now
+            if state.state_name=='sprinting' and not sprint_attack19 then
                 -- physical-sprint-native-passthrough: Core has already sampled
                 -- manual LMB and sprint. Never synthesize an offense edge, mask
                 -- SHIFT, or claim a native hit; vanilla ActionInputParser may
@@ -539,9 +553,9 @@ return function(shared)
             -- native processes weapon actions in those states (no state gate in
             -- ActionHandler._validate_action), so releasing here broke the combo.
             local state_r11=state.state_name
-            if (state_r11~='walking' and state_r11~='dodging' and state_r11~='sliding'
+            if not sprint_attack19 and ((state_r11~='walking' and state_r11~='dodging' and state_r11~='sliding'
                 and state_r11~='jumping' and state_r11~='falling') or sprint and
-                (sprint.is_sprinting==true or sprint.is_sprint_jumping==true) then
+                (sprint.is_sprinting==true or sprint.is_sprint_jumping==true)) then
                 _sms_cancel_owned_input146(input_cache,lookup,index,'native-not-walking',ctx,ws,now)
                 return false
             end

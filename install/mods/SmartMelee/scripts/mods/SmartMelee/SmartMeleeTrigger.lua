@@ -33,6 +33,7 @@ return function(shared)
         if #s.events>32 then table.remove(s.events,1) end
         if stage=='SPRINT_DETECTED' then s.detected=s.detected+1 end
         if stage=='SPRINT_EXIT_REQUESTED' then s.exit_requests=s.exit_requests+1 end
+        if stage=='SPRINT_NATIVE_ATTACK_R19' then s.native_attacks_r19=(s.native_attacks_r19 or 0)+1 end
         if stage=='SPRINT_EXIT_CONFIRMED' then s.exit_confirmed=s.exit_confirmed+1 end
         if stage=='NATIVE_ACTION_STARTED' then s.native_started=s.native_started+1 end
         if stage=='CONTACT_OBSERVED' then s.contacts=s.contacts+1 end
@@ -165,36 +166,16 @@ return function(shared)
         end
         s.last_state=state
     end
-    function T:sprint_preflight(ctx,ws,now,physical)
+    -- A verified attack choice only REQUESTS a Core-managed sprint exit.
+    -- It never grants melee input in this frame. The native state machine
+    -- must actually report walking before trigger+ActionHandler can proceed.
+    -- R19: used only when the plan's actions are not admitted in sprint.
+    function T:sprint_exit_r19(ctx,ws,now,physical,fresh)
         local s=self.sprint
         local function deny(reason)
             s.reason=reason
             return self:deny(reason)
         end
-        if physical.hard then return deny('manual-sprint-or-hard-override') end
-        local busy=self:busy(now)
-        if busy then return deny(busy) end
-        if not sensor() then return deny('aim-sensor-unavailable') end
-        local status=mod._sms.status(now,ws,ctx)
-        if not status or not status.unit then return deny('no-sprint-target') end
-        if status.reachable~=true or not finite26(status.distance) or status.distance<0 then
-            return deny('sprint-target-not-reachable')
-        end
-        -- A 4 m SENSOR candidate does not justify sprint cancellation. Only
-        -- a selected attack's equipped, native sweep reach counts here.
-        local plan=mod._sms.update_plan(ws,status,now)
-        if not plan or not plan.first or not plan.aim_action then return deny('no-legal-sprint-plan') end
-        local range=mod._sms.reach20 and mod._sms.reach20.action
-            and mod._sms.reach20:action(plan.aim_action,ws.template)
-        if not finite26(range) or range<=0 or status.distance>range then
-            return deny('sprint-target-not-reachable')
-        end
-        local fresh,reason=self:validate(ctx,ws,now,status,plan.aim_action)
-        if not fresh then return deny(reason=='native-reach' and 'sprint-target-not-reachable'
-            or 'no-verified-sprint-target') end
-        -- A verified attack choice only REQUESTS a Core-managed sprint exit.
-        -- It never grants melee input in this frame. The native state machine
-        -- must actually report walking before trigger+ActionHandler can proceed.
         if type(mod.smartmelee_request_sprint_exit_next6)~='function' then
             return deny('sprint-release-owner-unavailable')
         end
@@ -431,16 +412,24 @@ return function(shared)
         if not service or type(service.is_null_service)~='function' or service:is_null_service() then return self:deny('input-unavailable') end
         if training~=true and shared._current_mission_combat_state()~=true then return self:deny('not-combat') end
         if training==true and shared._training_counter_mode()~=true then return self:deny('not-training') end
+        -- R19: in the native sprinting state ActionHandler runs first
+        -- (update_weapon_actions) and starts a melee windup whose template
+        -- sets allowed_during_sprint; any other queued weapon input ends
+        -- sprint itself (_check_input peek_next_input). So sprint is no
+        -- reason to wait: the ordinary path continues, and the plan's root
+        -- windup and sweep must be sprint-admitted below, else the bounded
+        -- Core sprint exit stays the fallback.
+        local sprint19=false
         if state=='sprinting' then
             if primary then return self:deny('manual-sprint-primary') end
-            return self:sprint_preflight(ctx,ws,now,physical)
+            sprint19=true
         end
         -- R11 3: native walking, dodging, sliding, jumping and falling all run
         -- update_weapon_actions, and ActionHandler._validate_action has no
         -- character-state gate (only sprint, lunge, exploding), so offense
         -- continues there. Stagger, grabs, ladders, interaction, lunge,
         -- resimulation and death still never start an attack.
-        if state~='walking' and state~='dodging' and state~='sliding'
+        if not sprint19 and state~='walking' and state~='dodging' and state~='sliding'
             and state~='jumping' and state~='falling' then return self:deny('not-normal-state') end
         local busy=self:busy(now);if busy then return self:deny(busy) end
         -- R9: SmartAbilities asked for the next native chain window for an
@@ -574,6 +563,7 @@ return function(shared)
         -- arbitrates geometry, value, mouse ownership and camera rotation.
         local scene=not status and mod._sms.scene_snapshot(status,now)
         if not sensor() then return self:deny('aim-sensor-unavailable') end
+        if sprint19 and (not status or not status.unit) then return self:deny('no-sprint-target') end
         if not status or not status.unit then
             local lock=mod._smart_melee_charge_lock
             if lock and mod._sms.observe_owned_windup138 then mod._sms.observe_owned_windup138(lock,ctx,ws,now) end
@@ -688,7 +678,27 @@ return function(shared)
                 self.plan_reasons142=reasons
                 reasons[reason]=(reasons[reason] or 0)+1
             end
+            if sprint19 then self.sprint.reason='no-legal-sprint-plan';return self:deny('no-legal-sprint-plan') end
             return self:deny('no-plan')
+        end
+        local sprint_exit19=false
+        if sprint19 then
+            -- R19: a new root windup, the first sweep and the aimed sweep
+            -- must all be admitted in sprint by the native ActionAvailability
+            -- rules; an owned windup or route continues on its sweeps.
+            local timing=mod._sms.action_timing
+            local admit=timing and timing.sprint_action_readiness146
+            local first=plan.first
+            local actions=ws.template.actions
+            local owned19=continuing or committed_plan
+            local start=not owned19 and first.start_action and actions[first.start_action]
+            local sweep=first.action_name and actions[first.action_name]
+            if not admit or (not owned19 and not start)
+                or (start and admit(ws,ctx,start,now)~=true)
+                or (sweep and admit(ws,ctx,sweep,now)~=true)
+                or admit(ws,ctx,plan.aim_action,now)~=true then
+                sprint_exit19=true
+            end
         end
         -- The native ActionHandler can remain locked by sprint_ready_up_time
         -- after character_state has already transitioned back to walking.
@@ -717,6 +727,10 @@ return function(shared)
             if aim and aim.smartmelee_invalidate_next22 then aim.smartmelee_invalidate_next22(status,reason) end
             return self:deny(reason)
         end
+        if sprint_exit19 then return self:sprint_exit_r19(ctx,ws,now,physical,fresh) end
+        if sprint19 and not continuing and not committed_plan then
+            self:sprint_event('SPRINT_NATIVE_ATTACK_R19',now,'allowed-during-sprint')
+        end
         local previous=self.previous
         local owned=previous and previous.owned==true and previous.owner==ctx.unit
             and previous.template==ws.template and now>=previous.at and now-previous.at<=.25
@@ -725,7 +739,7 @@ return function(shared)
             commitment139=(pending139 or phase=='EXISTING_COMMITMENT') and existing or nil,
             route141=continuing and tx or nil,
             request_id22=owned and previous.request_id22 or nil,
-            primary143=primary and physical or nil,
+            primary143=primary and physical or nil,sprint19=sprint19 or nil,
             frame143=self.frame139,epoch143=mod._intent_epoch or 0,
             slot143=ws.slot,action143=ws.action_name,start143=ws.action_start_t,
             context143=ws.action_context_id146,clock143=ws.clock_generation,

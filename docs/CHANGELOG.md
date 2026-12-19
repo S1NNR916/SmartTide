@@ -1,3 +1,12 @@
+# offline-142 - R19: atak przy dochodzeniu do wroga, bez czekania przy wrogu
+
+- Wróg zbliżający się do gracza (albo gracz idący na wroga) jest atakowany, gdy natywna objętość zamachu obejmie go w oknie obrażeń, a nie dopiero gdy już stoi w zasięgu. Liczone z natywnych prędkości (`current_velocity`): gracz ograniczony do prędkości chodu 4 m/s i najniższego mnożnika ruchu akcji, wyprzedzenie najwyżej 1.2 m. Działa w geometrii SmartAiming, wyzwalaczu, silniku decyzji i ostatniej bramce wykonawcy; LOS i objętość są nadal sprawdzane przy każdym kroku wejścia.
+- Wróg przesuwający się między skanami czujnika (0.10-0.60 m) nie wypada już z klasyfikacji: punkt podąża za ruchem korzenia. Wcześniej każdy ruszający się wróg tracił cel na klatki, stąd długie czekanie przy wrogu.
+- Sprint: zamach z `allowed_during_sprint` (np. miecz) startuje natywnie w sprincie, bez czekania na wyjście ze sprintu; w pozostałych przypadkach zostaje ograniczone wyjście ze sprintu przez Core.
+- Przyjęte wciśnięcia bez puszczenia liczone jako `hold-lost-<powód>` w PIPELINE_R3 (do sprawdzenia w następnym logu).
+- Automatyczna zmiana broni (brak amunicji, przeładowanie poniżej 50%) odłożona na prośbę użytkownika.
+- Nie potwierdzone w grze.
+
 # offline-142 - R18: jeden zegar budżetu dla całej rodziny Smart
 
 - Zegar rodziny (`SmartCombatTime`) w domenie `cpu` i nowe `smart_time.cpu_clock()` używają precyzyjnego `Application.time_since_launch`. Zapasowo, gdy go brak, zostaje `os.clock`. Z tego samego zegara korzystają teraz:

@@ -643,6 +643,13 @@ return function(shared)
         end
         return r,'native-sweep-envelope'
     end
+    -- R19: SmartAiming's approach lead (a closing target inside the sweep
+    -- by its native damage window, at most 1.2 m) is the only reach credit.
+    function mod._sms.approach_lead_r19(status)
+        local lead=type(status)=='table' and tonumber(status.approach_lead_r19)
+        if not lifecycle_finite146(lead) or lead<=0 then return 0 end
+        return math.min(1.2,lead)
+    end
     function mod._sms.sweep_target146(ws,action,status)
         local reach,why=mod._sms.verified_sweep_reach146(ws,action)
         if not reach then return false,why end
@@ -651,7 +658,7 @@ return function(shared)
             return false,'target-blocked'
         end
         local d=lifecycle_finite146(tonumber(status.distance))
-        if not d or d<0 or d>reach then return false,'outside-native-sweep' end
+        if not d or d<0 or d-mod._sms.approach_lead_r19(status)>reach then return false,'outside-native-sweep' end
         return true,'native-sweep-envelope'
     end
     -- All route edges must be present in the *currently equipped* weapon's
@@ -744,7 +751,7 @@ return function(shared)
         if not goal_reach or not lifecycle_finite146(distance) or distance<0 then
             return false,why or 'native-goal-distance-unverified'
         end
-        if distance>goal_reach then return false,'outside-native-goal-reach' end
+        if distance-mod._sms.approach_lead_r19(status)>goal_reach then return false,'outside-native-goal-reach' end
         local step_geometry={}
         for index,step in ipairs(path) do
             local action=ws.template.actions[step.to]
@@ -1427,6 +1434,7 @@ return function(shared)
         if not lifecycle_finite146(distance) or distance<0
             or (observed_t~=nil and (not lifecycle_finite146(observed_t)
                 or current_t<observed_t or current_t-observed_t>.20)) then return nil end
+        distance=distance-mod._sms.approach_lead_r19(ctx.status)
         -- NEXT4: do not look only at the final raw input. Force Sword and
         -- other activation -> windup -> L/H routes finish with action_one_hold,
         -- so the old check silently excluded them. Require a PROVEN native

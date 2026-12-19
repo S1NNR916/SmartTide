@@ -57,6 +57,64 @@ return function(shared)
         if x==nil then return false,'native-orientation-unavailable' end
         return r:contains24(action,template,x,y,z)
     end
+    -- R19 approach lead: a target closing on the player (native locomotion
+    -- current_velocity) is inside the selected sweep volume when its native
+    -- damage window runs, although not yet now. The player's part is clamped
+    -- to the native walking move_speed 4 (an attack input ends sprint in
+    -- Sprint.check) and scaled by the action's lowest native movement
+    -- modifier. Horizontal only; the lead never exceeds 1.2 m. A prediction,
+    -- not a hit: the trigger rechecks LOS and volume at every input step.
+    local function velocity19(unit)
+        local ok,ext=pcall(ScriptUnit.has_extension,unit,'locomotion_system')
+        if not ok or not ext or type(ext.current_velocity)~='function' then return nil end
+        local ok2,v=pcall(ext.current_velocity,ext)
+        if not ok2 or not v or not finite22(v.x) or not finite22(v.y) then return nil end
+        return v.x,v.y
+    end
+    local function move_modifier19(action)
+        local curve=action and action.action_movement_curve
+        if type(curve)~='table' then return 1 end
+        local low=tonumber(curve.start_modifier) or 1
+        for i=1,#curve do
+            local m=type(curve[i])=='table' and tonumber(curve[i].modifier)
+            if m and m<low then low=m end
+        end
+        return math.max(0,math.min(1,low))
+    end
+    function shared._melee_approach_r19(player,unit,point,action,template,pos,fwd,extra_t)
+        local core=get_mod('SmartCombatCore')
+        local r=core and core._sms and core._sms.reach20
+        if not point or not unit or not player or not pos or not action or not r or not r.contains24 then return false end
+        local dws,dwe=action.damage_window_start,action.damage_window_end
+        if not finite22(dws) or not finite22(dwe) or dwe<dws or dws<0 then return false end
+        local range=r:action(action,template)
+        if not finite22(range) or range<=0 then return false end
+        local ex,ey=velocity19(unit)
+        if not ex then return false end
+        local px,py=velocity19(player)
+        px,py=px or 0,py or 0
+        local ps=math.sqrt(px*px+py*py)
+        if ps>4 then px,py=px*4/ps,py*4/ps end
+        local k=move_modifier19(action)
+        local vx,vy=ex-k*px,ey-k*py
+        local speed=math.sqrt(vx*vx+vy*vy)
+        if not finite22(speed) or speed<.5 then return false end
+        local dx,dy=point.x-pos.x,point.y-pos.y
+        local dl=math.sqrt(dx*dx+dy*dy)
+        if dl<1e-3 or -(dx*vx+dy*vy)/dl<.5 then return false end
+        extra_t=finite22(extra_t) and extra_t>0 and math.min(extra_t,.6) or 0
+        for i=1,2 do
+            local local_t=i==1 and dws or (dws+dwe)*.5
+            local lead=math.min(1.2,speed*(extra_t+local_t))
+            local s=lead/speed
+            local x,y,z=native_local(player,Vector3(point.x+vx*s,point.y+vy*s,point.z),pos,fwd)
+            if finite22(x) and finite22(y) and finite22(z) and x*x+y*y+z*z<=range*range
+                and r:contains24(action,template,x,y,z,i==2 and local_t or nil)==true then
+                return true,lead,extra_t+local_t
+            end
+        end
+        return false
+    end
     -- NEXT22: one bounded view of points admitted by the existing sensor.
     -- It is a proposal, not an input lease or an observed native hit. The
     -- offensive owner chooses a source-legal action and rechecks LOS at commit.
@@ -133,30 +191,47 @@ return function(shared)
         local core=get_mod('SmartCombatCore')
         local reach=core and core._sms and core._sms.reach20
         if not reach or not sweep_contact49(action,template) then return nil,'native-volume-unavailable' end
+        -- R19: a target walking up to us moves its root between sensor
+        -- scans. Up to .60 m the sampled point follows the root delta (the
+        -- trigger casts fresh rays before any input); beyond, it is stale.
+        local shift19
         if status.root_position_box22 and shared._unit_pos then
             local current_root=shared._unit_pos(status.unit)
-            if not current_root or Vector3.length(current_root-status.root_position_box22:unbox())>.10 then
+            local old_root=status.root_position_box22:unbox()
+            local moved=current_root and Vector3.length(current_root-old_root)
+            if not finite22(moved) or moved>.60 then
                 mod.smartmelee_invalidate_next22(status,'target-moved-after-first-surface')
                 return nil,'target-moved-after-first-surface'
+            end
+            if moved>.10 then
+                shift19=current_root-old_root
+                mod.smartmelee_invalidate_next22(status,'target-moved-shifted-r19')
             end
         end
         local range=reach:action(action,template)
         if not finite22(range) or range<=0 then return nil,'native-reach-unknown' end
         local point=status.surface_box22 and status.surface_box22:unbox() or status.point_box:unbox()
+        if shift19 then point=point+shift19 end
         local x,y,z=native_local(player,point,pos,fwd)
         if not finite22(x) or not finite22(y) or not finite22(z) then return nil,'native-orientation-unavailable' end
         -- Near contact can put the first surface inside the swing while
         -- a visible rig point on that same unit is still in the native volume.
         if status.surface_box22 and status.point_box then
-            local rx,ry,rz=native_local(player,status.point_box:unbox(),pos,fwd)
+            local rig=status.point_box:unbox()
+            if shift19 then rig=rig+shift19 end
+            local rx,ry,rz=native_local(player,rig,pos,fwd)
             if finite22(rx) and finite22(ry) and finite22(rz) and rx*rx+ry*ry+rz*rz<=range*range then
                 local inside,detail=reach:contains24(action,template,rx,ry,rz)
                 if inside then return 'A',detail,0 end
             end
         end
-        if math.sqrt(x*x+y*y+z*z)>range+.000001 then return nil,'outside-native-reach' end
-        local covers,why=reach:contains24(action,template,x,y,z)
+        local covers,why=false,'outside-native-reach'
+        if math.sqrt(x*x+y*y+z*z)<=range+.000001 then covers,why=reach:contains24(action,template,x,y,z) end
         if covers==true then return 'A',why,0 end
+        -- R19: closing on us, inside the sweep by its damage window.
+        local ahead,lead=shared._melee_approach_r19(player,status.unit,point,action,template,pos,fwd)
+        if ahead then return 'A','approach-lead-r19',0,lead end
+        if why=='outside-native-reach' then return nil,why end
         if allow_turn~=true then return nil,why or 'outside-native-sweep' end
         -- A bounded yaw-only geometric proposal. It never rotates the camera
         -- and is reclassified against the real post-turn pose before input.
@@ -222,10 +297,19 @@ return function(shared)
         local function accepted(point,zone,reticle)
             if not point or (shared._is_blocking_shield_zone and shared._is_blocking_shield_zone(zone, unit)) then return nil end
             local contact,reason=shared._melee_contact24(player,point,action,template,pos,fwd)
-            if not contact then return nil end
             local diff=point-pos
             local distance=Vector3.length(diff)
-            if not finite22(distance) or distance>reach+.05 then return nil end
+            if not finite22(distance) then return nil end
+            local lead19=0
+            if not contact then
+                -- R19: offense only; the defensive Burster push keeps contact-now.
+                if defensive_burster==true or distance>reach+1.25 then return nil end
+                local ahead
+                ahead,lead19=shared._melee_approach_r19(player,unit,point,action,template,pos,fwd)
+                if not ahead or not finite22(lead19) then return nil end
+                reason='approach-lead-r19'
+            end
+            if distance>reach+.05+lead19 then return nil end
             local dot=distance>0 and (diff.x*fwd.x+diff.y*fwd.y+diff.z*fwd.z)/distance or 0
             local error=math.acos(math.max(-1,math.min(1,dot)))
             local fresh={};for k,v in pairs(status) do fresh[k]=v end
@@ -237,13 +321,14 @@ return function(shared)
             fresh.first_surface22=true;fresh.los22='FIRST_SURFACE'
             fresh.point_box=Vector3Box(point);fresh.surface_box22=Vector3Box(point)
             fresh.geometry22='A';fresh.needs_turn22=false;fresh.native_reach22=reach
+            fresh.approach_lead_r19=lead19>0 and lead19 or nil
             return fresh
         end
         local hit,_,hp,zone=shared._current_center_first_hits(pos,fwd,unit,reach)
         if hit then local fresh=accepted(hp,zone,true);if fresh then return fresh end end
         local rays=0
         local function probe(point)
-            if not point or rays>=6 or Vector3.length(point-pos)>reach+1 then return nil end
+            if not point or rays>=6 or Vector3.length(point-pos)>reach+1.25 then return nil end
             rays=rays+1
             local visible,_,surface,hit_zone=shared._ray_first_hit(pos,point,unit,false)
             if not visible then return nil end

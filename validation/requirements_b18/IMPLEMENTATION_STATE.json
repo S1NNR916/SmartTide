@@ -4697,6 +4697,24 @@
         "poxburster defense while zoomed with a ranged weapon (L1219 finding)"
       ],
       "live_test": "LIVE_TEST_PLAN 9aq"
+    },
+    "r19": {
+      "status": "SOURCE_IMPLEMENTED_NOT_CONFIRMED_IN_GAME",
+      "command": "ACTIVE_REQUIREMENTS.md R19 (2026-12-19)",
+      "fixes": [
+        "SmartAimingMeleeTrigger: shared._melee_approach_r19 - closing target (native locomotion current_velocity, player clamped to move_speed 4, lowest action movement modifier) inside the selected sweep volume at its damage window; lead at most 1.2 m",
+        "SmartAimingMeleeTrigger: smartmelee_geometry_next22 shifts the sampled point by the root delta for 0.10-0.60 m instead of invalidating; approach returns A with lead; trigger_geometry23 accepts approach contact for offense (Burster push keeps contact-now)",
+        "SmartMeleeTargetGeometry / DecisionEngine / NativeChainRouting: approach_lead_r19 propagated to the primary status, decision target, engine reach check, sweep_target146 and route reach",
+        "SmartMeleeTrigger + AttackExecutor: an allowed_during_sprint root windup and sweeps start in the native sprinting state (no Core sprint-exit wait); otherwise the bounded Core sprint exit after a fresh target check",
+        "SmartMeleeAttackExecutor: accepted holds that end without our release counted as hold-lost-<reason> in PIPELINE_R3 owned_cancel_reasons"
+      ],
+      "deferred_by_user": [
+        "automatic weapon switching (melee when out of ammo; switch during a reload under 50 percent to block) until melee is judged perfect"
+      ],
+      "open": [
+        "live log: hold-lost-* reasons, native_sprint_attacks_r19, no-target-in-reach-r11 share, first-hit timing against approaching enemies"
+      ],
+      "live_test": "LIVE_TEST_PLAN 9ar"
     }
   },
   "release_approved": false,

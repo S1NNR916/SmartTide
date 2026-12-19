@@ -2,6 +2,7 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R19. 2026-12-19 - melee: attack while closing in, no long wait next to an enemy; automatic weapon switching deferred (verbatim). Referenced as "R19".
 - R18. 2026-12-19 - log 2026-12-19 follow-up: melee, mouse look never a blocker, terrain, budget, sword defense, attack as defense, BetterInventory masteries (verbatim). Referenced as "R18".
 - R16. 2026-12-18 - attacks and abilities against boss shields, then continue R11 4 and later items without a log (verbatim). Referenced as "R16".
 - R15. 2026-12-18 - sprint never blocks a needed dodge; movement into disablers blocked (verbatim). Referenced as "R15".
@@ -12,6 +13,12 @@ Binding requirement text for the current work. The start documents (`AGENTS.md`,
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R19. 2026-12-19 - melee approach attack and wait next to an enemy (verbatim)
+
+Triki z autonomiczna zmiana broni np podczas braku amunicji i przeładowania jeśli jest mniej niż 50 procent animacji skończone w celu zablokowania ciosu dodamy jak uznam że melee jest perfekcyjne. Póki co czekamy na logi czy coś jeszcze w melee jest do poprawienia? Nawet nie robi ataku podczas dochodzenia do przeciwnika to widać w poprzednim logu a na atak czasem czeka tak długo przy przeciwnika ze mnie zaatakuje raz albo kilka razy
+
+Note: automatic weapon switching (to melee when out of ammo, or during a reload under 50% to block) is deferred by the user until melee is judged perfect; do not implement it before that.
 
 ## R18. 2026-12-19 - log 2026-12-19 follow-up (verbatim)
 

@@ -193,7 +193,7 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
     local shield = has(lower(zone), "shield") or target.shield == true
     local distance = number(target.distance, number(ctx.target_distance, 99))
     local forecast = number(target.future_distance73, distance)
-    -- Never award extra reach for a target approaching us: only penalize a
+    -- The motion forecast never awards extra reach: it only penalizes a
     -- confirmed retreat before the native damage window completes.
     if forecast > distance and forecast <= distance+0.66 then distance=forecast end
     local weak = primary and ctx.head_weakspot or target.head_weakspot
@@ -219,7 +219,11 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
     -- A valid physical reach is a hard collision admission, not a damage falloff.
     -- Do not award hypothetical HP damage beyond a measured native envelope.
     -- If reach is missing, leave native uncertainty to the existing planner.
-    if f.reach_proven146 and reach and reach>0 and distance>reach+0.05 then
+    -- R19: the primary's approach lead (closing target inside the sweep by
+    -- its damage window, SmartAiming geometry, at most 1.2 m) is the only
+    -- reach credit; a retreat forecast above still lengthens the distance.
+    local lead19 = primary and clamp(number(target.approach_lead_r19, 0), 0, 1.2) or 0
+    if f.reach_proven146 and reach and reach>0 and distance-lead19>reach+0.05 then
         return {exact=false,expected=0,reason='native-reach-outside',head_p=0}
     end
     local cleave = number(f.cleave_attack, 0)
