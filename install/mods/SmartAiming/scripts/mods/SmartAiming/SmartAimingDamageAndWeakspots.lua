@@ -167,8 +167,19 @@ return function(shared)
     -- Resolve a charge-dependent damage type conservatively at the normal/full weapon
     -- charge level used by standard ranged attacks. Charged-action templates are rejected
     -- later unless the selected action itself is already the actual ranged fire action.
-    function _damage_type_for(action, damage_profile, index, charge)
+    function _damage_type_for(action, damage_profile, index, charge, distance, stat_buffs)
         local fc = action and (action.fire_configuration or (action.fire_configurations and action.fire_configurations[index]))
+        -- DEV42: native HitScan.process_hits noncrit armed selection. The armed
+        -- type needs the actual hit distance and live attacker stat_buffs; with
+        -- either unknown the native non-armed type below stays selected.
+        local explode42=fc and action.kind=='shoot_hit_scan' and fc.damage_type_explode
+        local scan42=type(explode42)=='string' and type(fc.hit_scan_template)=='table' and fc.hit_scan_template.damage
+        if type(scan42)=='table' and type(distance)=='number' and distance==distance and distance>=0
+            and type(stat_buffs)=='table' then
+            local arm=scan42.explosion_arming_distance or 0
+            local m=stat_buffs.explosion_arming_distance_multiplier or 1
+            if type(arm)=='number' and type(m)=='number' and arm*m<=distance then return explode42 end
+        end
         -- NEXT28 STAFF-28-001: Action.damage_template resolves the projectile
         -- impact profile; its native damage type lives beside that profile.
         -- ActionShootProjectile takes the active fire configuration's
@@ -373,6 +384,10 @@ return function(shared)
                 or contact29.start~=wp.action_start18 then return nil end
             target_index=contact29.index;charge=contact29.charge
         end
+        -- DEV42: a forecast native explosion victim carries the shot charge and
+        -- the WeaponSystem squared falloff instead of the profile range dropoff.
+        local ex42=type(candidate.explosion42)=='table' and candidate.explosion42 or nil
+        if ex42 then charge=ex42.charge end
         if type(target_index)~='number' or target_index<1 or target_index>8
             or target_index~=math.floor(target_index) then return nil end
         local distance = tonumber(candidate.distance) or 0
@@ -383,7 +398,8 @@ return function(shared)
 
         for i = 1, #profiles do
             local dp = profiles[i]
-            local damage_type = contact29 and contact29.damage_type or _damage_type_for(action, dp, i, charge)
+            local damage_type = contact29 and contact29.damage_type
+                or _damage_type_for(action, dp, i, charge, tonumber(candidate.distance), attacker_buff_extension and attacker_stat_buffs or nil)
             if type(dp) == "table" and damage_type then
                 local ok_target, target_settings = pcall(DamageProfile.target_settings, dp, target_index)
                 local ok_lerp, lerp_values = pcall(DamageProfile.lerp_values, dp, player_unit, target_index)
@@ -392,6 +408,7 @@ return function(shared)
                     power_level = contact29 and contact29.power or power_level * (tonumber(candidate.power_scale) or 1)
                     local ok_drop, dropoff_scalar = pcall(DamageProfile.dropoff_scalar, distance, dp, lerp_values)
                     if not ok_drop then dropoff_scalar = false end
+                    if ex42 then dropoff_scalar=ex42.dropoff end
                     local damage_zone=candidate.native_nil_zone28 and nil or candidate.hit_zone
                     if candidate.native_nil_zone28 or gas36 then damage_zone=nil end
                     local hit_weakspot = damage_zone and _natural_weakspot(breed, damage_zone) or false

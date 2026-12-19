@@ -532,7 +532,16 @@ function M.describe(action,rate)
     local interval=type(rate)=='table' and rate.auto_fire_time
     local startup=type(rate)=='table' and rate.fire_time or nil
     if startup==nil then startup=action.fire_time end
+    -- DEV42: conditional native hitscan effects (Bolt hitmass kill/stop and
+    -- penetration stop). Exact config references only, separate from family,
+    -- cadence and prediction; never `explosive` (N02 exclusion preserved).
+    local scan42=type(fc.hit_scan_template)=='table' and fc.hit_scan_template.damage
+    local hme42=type(scan42)=='table' and type(scan42.impact)=='table' and scan42.impact.hitmass_consumed_explosion
+    if type(hme42)~='table' then hme42=nil end
+    local stop42=hme42 and type(scan42.penetration)=='table' and scan42.penetration.stop_explosion_template or nil
     return {family=family,cadence=cadence,charged=charged,shotshell=shell,max_shots=rate and rate.max_shots,
+        conditional_hitmass42=hme42,conditional_stop42=stop42,
+        conditional_arming42=hme42 and scan42.explosion_arming_distance or nil,
         shot_interval=finite(interval) and interval or nil,
         first_shot_delay=type(startup)=='number' and startup>=0 and startup<math.huge and startup or nil,
         pellet_action=kind=='shoot_pellets',configuration=fc,

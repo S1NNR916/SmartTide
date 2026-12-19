@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_42 Boltery (uzbrojony pocisk i eksplozje)
+
+- Pocisk Boltera natywnie uzbraja się dopiero po kilku metrach (M1 5 m, M2 3 m, skracane przez cechy). Dopiero wtedy wybucha: przy zabiciu celu eksplozja "kill", przy zatrzymaniu na celu eksplozja "stop", a na ścianie za celem eksplozja "stop", jeśli pocisk tam doleci.
+- SmartAiming wcześniej zawsze liczył typ nieuzbrojony i w ogóle pomijał eksplozje. Teraz typ obrażeń wybiera dokładnie wg dystansu, a eksplozje liczy z natywnych promieni, osłony i spadku obrażeń. Przy wyborze celu może więc wybrać cel, którego eksplozja trafi też sąsiadów.
+- Jeśli w promieniu eksplozji jest uśpiony Daemonhost albo cel zakazany, taki strzał jest odrzucany.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_40 uzgodnione, DEV_41 łańcuch Arc Rifle
 
 - DEV_40 (ekonomia zasobów F/G): kontrakt sam zabrania ogólnej przebudowy i wskazuje konkretne jednostki (Assail, rozładowanie, rozliczenie), które są już zrobione. Bez zmian w kodzie.

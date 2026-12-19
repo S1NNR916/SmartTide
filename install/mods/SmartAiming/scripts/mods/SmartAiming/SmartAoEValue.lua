@@ -52,7 +52,8 @@ local function native_profile(wp)
     local p2=name=='ogryn_heavystubber_p2_m2' or name=='ogryn_heavystubber_p2_m3'
     local plasma=name=='plasmagun_p1_m1' or name=='plasmagun_p1_m2'
     local phosphor=name=='phosphor_pistol_p1_m1'
-    if p2 or plasma or phosphor then
+    local bolt=name=='bolter_p1_m1' or name=='bolter_p1_m2' or name=='boltpistol_p1_m1' or name=='boltpistol_p1_m2'
+    if p2 or plasma or phosphor or bolt then
         local cfg=wp.native_collision_config28
         local scan=type(cfg)=='table' and cfg.hit_scan_template
         local d=type(scan)=='table' and scan.damage
@@ -63,6 +64,12 @@ local function native_profile(wp)
             or not finite(scan.range) or scan.range<=0 then return nil end
         if p2 and (type(pen)~='table' or pen.depth~=.75 or pen.target_index_increase~=3) then return nil end
         if plasma and (type(pen)~='table' or not finite(pen.depth) or pen.depth<=0) then return nil end
+        -- DEV42: Bolt conditional effects bind to the exact selected config
+        -- through the mode's own references (SmartFireCycle.describe).
+        if bolt and (type(pen)~='table' or not finite(pen.depth) or pen.depth<=0
+            or not finite(pen.target_index_increase) or not finite(d.explosion_arming_distance)
+            or type(impact.hitmass_consumed_explosion)~='table'
+            or mode.conditional_hitmass42~=impact.hitmass_consumed_explosion) then return nil end
         local width
         if scan.collision_tests~=nil then
             if type(scan.collision_tests)~='table' then return nil end
@@ -88,7 +95,8 @@ local function native_profile(wp)
             end
         end
         return {kind=plasma and 'plasma-conditional' or 'line',native_contacts29=true,
-            effect_deferred29=phosphor and not backblast,backblast37=backblast,reach=scan.range,width=width,
+            effect_deferred29=phosphor and not backblast,backblast37=backblast,bolt42=bolt or nil,
+            reach=scan.range,width=width,
             depth=type(pen)=='table' and pen.depth or nil,
             native_target_index_step=type(pen)=='table' and pen.target_index_increase or nil,
             minimum=2,limit=8,configuration=cfg,
@@ -319,6 +327,11 @@ local function choose_contacts29(items,original,profile,stop,query)
     end
     local ordinary=allowed[original]
     if not ordinary then return nil end
+    local banned42
+    if profile.bolt42 then
+        banned42={}
+        for i=1,#items do if items[i].forbidden then banned42[items[i].unit]=true end end
+    end
     local function score(item,primary_only)
         if stop() then return nil end
         local witness=query(item,stop)
@@ -328,7 +341,8 @@ local function choose_contacts29(items,original,profile,stop,query)
         if first.unit~=item.unit or first.zone~=item.anchor.hit_zone then return nil end
         local value,count,damage,kills=0,0,0,0
         local bb=not primary_only and profile.backblast37 or nil
-        local dealt=bb and {} or nil
+        local bolt=not primary_only and profile.bolt42 or nil
+        local dealt=(bb or bolt) and {} or nil
         for i,r in ipairs(witness.rows) do
             if stop() then return nil end
             if primary_only and i>1 then break end
@@ -384,6 +398,38 @@ local function choose_contacts29(items,original,profile,stop,query)
             end
         end
         witness.backblast37=effect37
+        -- DEV42: one conditional native Bolt explosion: the hitmass kill/stop
+        -- on the depleting contact, or the static stop after surviving hit
+        -- mass. Victims, radius, cover and falloff come from the forecast's
+        -- native estimate; each is a 0.6-confidence forecast, never a receipt.
+        -- A forbidden unit or dormant Daemonhost in the blast rejects the ray.
+        local effect42=0
+        if bolt then
+            for _,e in ipairs(type(witness.effect_geometry)=='table' and witness.effect_geometry or {}) do
+                local list=type(e)=='table' and (e.kind=='hitmass-conditioned' or e.kind=='static-stop-conditioned')
+                    and e.victims42 or nil
+                if type(list)=='table' then
+                    if list.witch42 then return nil end
+                    for _,v in ipairs(list) do
+                        if stop() then return nil end
+                        if banned42[v.unit] then return nil end
+                        local target=allowed[v.unit]
+                        local hp=target and target.health
+                        local left=finite(hp) and hp-(dealt[v.unit] or 0) or 0
+                        if left>0 and finite(v.damage) and v.damage>0 then
+                            local w=weight(target)
+                            local benefit=min(left,v.damage)/hp*w*.6
+                            local k=v.damage>=left*1.05 and .55 or 0
+                            kills=kills+k;damage=damage+benefit
+                            value=value+k*100+benefit*9+(dealt[v.unit] and 0 or w*.6)
+                            if not dealt[v.unit] then count=count+1;effect42=effect42+1 end
+                            dealt[v.unit]=(dealt[v.unit] or 0)+v.damage
+                        end
+                    end
+                end
+            end
+        end
+        witness.bolt42=effect42
         return value,count,damage,kills,witness
     end
     -- Compare ordinary current best on its actual ray, including any
@@ -408,7 +454,7 @@ local function choose_contacts29(items,original,profile,stop,query)
         geometry_source=profile.evidence,native_collision='CURRENT_SELECTED_QUERY',
         server_damage='NOT_OBSERVED',confirmed_kills='NOT_OBSERVED',
         penetration_confidence=bw.exit_status,armor_abort='NATIVE_READ_ONLY_GUARDS',
-        conditional_effect_targets37=bw.backblast37,
+        conditional_effect_targets37=bw.backblast37,conditional_explosion_targets42=bw.bolt42,
         baseline_coverage=bc,selected_action=bw.action}
 end
 -- DEV41: native Arc Rifle chain (ActionShootHitScan._try_make_chain_from_shoot,

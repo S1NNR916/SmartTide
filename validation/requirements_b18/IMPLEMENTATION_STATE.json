@@ -1738,7 +1738,22 @@
     },
     "R01-BOLT-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "SOURCE_SLICE_IMPLEMENTED_AWAITING_LIVE_EVIDENCE",
+        "batch": "DEV_42",
+        "done": [
+          "_damage_type_for armed type at native scaled arming distance with actual hit distance and live stat_buffs; unknown keeps non-armed",
+          "contact forecast hitmass-conditioned kill/stop effect and static-stop-conditioned effect with read-only native victims (radius, cover ray, close/falloff profile)",
+          "SmartFireCycle.describe conditional_hitmass42/conditional_stop42/conditional_arming42; explosive unchanged (N02 exclusion kept)",
+          "SmartAoEValue bolt42 line contact profile; victim credit 0.6; forbidden or dormant Daemonhost in blast rejects ray"
+        ],
+        "remaining": [
+          "native receipt carry of exact shot identity separate from forecast (needs live log)",
+          "N02-ACCURACY eligibility (DEV_43)"
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED"
+      }
     },
     "R02-FLAME-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -2496,9 +2511,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_41",
-    "unit": "R01-ARC-VALUE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE source slices done, DEV_40 F01-ECONOMY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_42 R01-BOLT-VALUE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "batch": "DEV_42",
+    "unit": "R01-BOLT-VALUE",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE and DEV_42 R01-BOLT-VALUE source slices done, DEV_40 F01-ECONOMY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_43 N02-ACCURACY, then DEV_44 R04-THUMPER-VALUE. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",

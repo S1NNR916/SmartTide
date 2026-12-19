@@ -1077,6 +1077,66 @@ return function(shared)
             configuration=cfg,selected_index='NOT_ASSERTED',geometry='EXACT_REGISTERED_PROSPECTIVE_FIRST_CONTACT'}
     end
 
+    -- DEV42: read-only victims of one conditional native Bolt explosion at a
+    -- forecast point (WeaponSystem explosion damage contract): broadphase
+    -- enemies whose center-mass actor lies inside the native radius, the
+    -- native cover ray (any static cover blocks), the close profile inside the
+    -- close radius, else the falloff profile with the native squared dropoff.
+    -- No Explosion.create_explosion or Attack call; never a receipt.
+    local function bolt_victims42(owner,tpl,center,charge,power,skip,stop)
+        local Explosion=require('scripts/utilities/attack/explosion')
+        local buff=ScriptUnit.has_extension(owner,'buff_system')
+        local ob=_breed(owner)
+        local pw=_physics_world()
+        if not buff or type(buff.stat_buffs)~='function' or not ob or not pw then return nil end
+        local stats=buff:stat_buffs()
+        if type(stats)~='table' then return nil end
+        local radius,close=Explosion.radii(tpl,charge,Explosion.lerp_values(owner,tpl.name),'explosion',stats,ob)
+        power=tpl.static_power_level or power
+        if not collision_finite28(radius) or radius<=0 or radius>6 or not collision_finite28(close)
+            or close<0 or close>=radius or not collision_finite28(power) or power<=0
+            or type(tpl.damage_profile)~='table' or type(tpl.close_damage_profile)~='table' then return nil end
+        local units,complete=_nearby_enemy_units146(owner,radius,center,true,stop)
+        if complete~=true or type(units)~='table' then return nil end
+        local out={radius=radius}
+        local core=get_mod('SmartCombatCore');local policy=core and core.daemonhost_policy
+        for _,unit in ipairs(units) do
+            if stop() then return nil end
+            local b=unit~=skip and _health_alive(unit) and not Health.is_ragdolled(unit) and _breed(unit)
+            -- Existing dormant Daemonhost safeguard: the consumer rejects it.
+            if b and b.tags and b.tags.witch and not (policy and type(policy.offensive_tier)=='function'
+                and policy.offensive_tier(unit)==1) then out.witch42=true end
+            if #out>=8 then b=nil end
+            local names=b and HitZone.get_actor_names(unit,HitZone.hit_zone_names.center_mass)
+            local actor=names and names[1] and Unit.actor(unit,names[1])
+            local hit=actor and Unit.world_position(unit,Actor.node(actor))
+            local offset=hit and hit-center
+            local distance=offset and Vector3.length(offset)
+            if collision_finite28(distance) and distance<radius then
+                local blocked=distance>.001 and PhysicsWorld.raycast(pw,hit,-offset/distance,
+                    .95*distance,'closest','types','statics','collision_filter','filter_explosion_cover')
+                if collision_finite28(b.explosion_radius) then distance=math.max(distance-b.explosion_radius,0) end
+                local zone=HitZone.get(unit,actor);zone=zone and zone.name
+                local armor=not blocked and zone and shared._armor_type(unit,b,zone,'explosion')
+                if armor then
+                    local near=distance<close
+                    local drop=false
+                    if not near and tpl.damage_falloff then
+                        drop=(distance-close)/(radius-close);drop=math.max(0,math.min(1,drop*drop))
+                    end
+                    local damage=shared._estimate_noncrit_damage(owner,unit,b,{hit_zone=zone,armor_type=armor,
+                        distance=0,damage_profile=near and tpl.close_damage_profile or tpl.damage_profile,
+                        explosion42={charge=charge,dropoff=drop}},
+                        {damage_action={power_level=power,damage_type=near and tpl.close_damage_type or tpl.damage_type},
+                        attack_type='explosion'})
+                    if collision_finite28(damage) and damage>0 then out[#out+1]={unit=unit,damage=damage,close=near} end
+                end
+            end
+        end
+        if stop() or _physics_world()~=pw then return nil end
+        return out
+    end
+
     -- DEV25: optional read-only contact forecast for the exact selected scan.
     -- Same current native query as first-hit admission; no actor, native hit
     -- array or transient vector survives this call. No attack/explosion API.
@@ -1210,6 +1270,32 @@ return function(shared)
                     local predicted=shared._estimate_noncrit_damage(owner,h.unit,breed,candidate,wp)
                     if not collision_finite28(predicted) or predicted<=0 then break end
                     row.damage=predicted;rows[#rows+1]=row
+                    -- DEV42: native RangedAction.hitmass_explosion for a character
+                    -- whose contact depletes the hit-mass budget past the scaled
+                    -- arming distance, only when no earlier explosion fired: the
+                    -- kill template on a predicted noncrit death (estimated unit
+                    -- center), else the stop template at the hit point.
+                    local hme=impact.hitmass_consumed_explosion
+                    if type(hme)=='table' and row.arming_met and row.hitmass_stop and #effects==0 then
+                        local hp=shared._current_health(h.unit)
+                        local died=collision_finite28(hp) and hp>0 and predicted>=hp
+                        local tpl=collision_finite28(hp) and hp>0
+                            and (died and hme.kill_explosion_template or hme.stop_explosion_template) or nil
+                        if type(tpl)=='table' then
+                            local q=Vector3(h.x,h.y,h.z)
+                            if died then
+                                q=q+direction*((breed.player_locomotion_constrain_radius or breed.broadphase_radius or 1)*.5)
+                            end
+                            local off=hme.explosion_position_offset_along_attack_direction
+                            if collision_finite28(off) then q=q+direction*off end
+                            local victims=bolt_victims42(owner,tpl,q,charge,power,died and h.unit or nil,stop)
+                            if stop() then return nil end
+                            effects[#effects+1]={kind='hitmass-conditioned',template=tpl,died=died,unit=h.unit,
+                                zone=h.zone,x=Vector3.x(q),y=Vector3.y(q),z=Vector3.z(q),victims42=victims,
+                                outcome='CONDITIONAL_SERVER_EFFECT_UNKNOWN'}
+                            row.hitmass_explosion42=died and 'kill' or 'stop'
+                        end
+                    end
                     if halted or abort or #rows>=8 then break end
                 else
                     -- Initial cover is never bypassed. Native ObjectPenetration
@@ -1222,7 +1308,20 @@ return function(shared)
                     if stop() then return nil end
                     local thickness=ep and Vector3.distance(point,ep)
                     if eu~=h.unit or not collision_finite28(thickness) or thickness<=0 or thickness>pen.depth
-                        or pen.destroy_on_exit then outcome.exit_status='UNVERIFIED_OR_STOP';break end
+                        or pen.destroy_on_exit then
+                        outcome.exit_status='UNVERIFIED_OR_STOP'
+                        -- DEV42: native static stop explosion after surviving
+                        -- hit mass: armed, no exit found, explode_once allows.
+                        local st=pen.stop_explosion_template
+                        if not ep and type(st)=='table' and h.distance>=arming
+                            and (impact.explode_once~=true or #effects==0) then
+                            local victims=bolt_victims42(owner,st,point,charge,power,nil,stop)
+                            if stop() then return nil end
+                            effects[#effects+1]={kind='static-stop-conditioned',template=st,unit=h.unit,
+                                x=h.x,y=h.y,z=h.z,victims42=victims,outcome='CONDITIONAL_SERVER_EFFECT_UNKNOWN'}
+                        end
+                        break
+                    end
                     penetrated=true;exit_distance=h.distance+thickness
                     outcome.exit_status='SAME_NATIVE_UNIT_EXIT_FORECAST'
                     outcome.exit_distance=exit_distance
