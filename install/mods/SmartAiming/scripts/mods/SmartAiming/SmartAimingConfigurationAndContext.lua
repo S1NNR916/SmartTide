@@ -964,6 +964,28 @@ return function(shared)
                 end
             end)
         end
+        -- DEV44: Rumbler M2 grenade radii from the exact selected projectile's
+        -- impact/fuse explosion (one template), the native charge 1 of an
+        -- ActionShoot without use_charge, the weapon lerp and stat buffs.
+        if out.template_name=='ogryn_thumper_p1_m2' and type(action)=='table' and action.kind=='shoot_projectile' then
+            pcall(function()
+                local fc=action.fire_configuration
+                local dm=type(fc)=='table' and type(fc.projectile)=='table' and fc.projectile.damage
+                local ex=type(dm)=='table' and type(dm.impact)=='table' and dm.impact.explosion_template
+                if type(ex)~='table' or type(dm.fuse)~='table' or dm.fuse.explosion_template~=ex
+                    or fc.use_charge then return end
+                local E=require('scripts/utilities/attack/explosion')
+                local be=ScriptUnit.has_extension(unit,'buff_system')
+                local stats=be and be:stat_buffs()
+                local br=shared._breed and shared._breed(unit)
+                if type(stats)~='table' or not br then return end
+                local r,c=E.radii(ex,1,E.lerp_values(unit,ex.name),'explosion',stats,br)
+                if type(r)=='number' and r==r and r>0 and r<=15 and type(c)=='number' and c==c and c>=0 and c<r then
+                    out.thumper44={radius=r,close=c,falloff=ex.damage_falloff==true,
+                        first_impact=dm.impact.first_impact_activated==true,min_lifetime=dm.fuse.min_lifetime}
+                end
+            end)
+        end
         out.damage_action=mod._fire_cycle.effective_action(action,out.special_active or prospective39)
         out.damage_action_name=name;out.mode_reason=reason
         if charge_route146 and wa.current_action_name~=charge_route146.charge_name

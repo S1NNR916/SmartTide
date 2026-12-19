@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: DEV_43 celność weterana (uzgodnione), DEV_44 promień Rumblera M2
+
+- DEV_43: gra liczy celność raz na strzał, a eksplozje pocisków Boltera nie dodają strzałów ani pudeł. Asystent penansu celności weterana zostaje bez zmian.
+- Rumbler M2 (granat) ma natywnie promień wybuchu 5-10 m (zależnie od statystyki broni) i strefę bliską 2-3 m. Granat wybucha dopiero po odbiciu albo po zapalniku, nie przy pierwszym trafieniu.
+- SmartAiming wcześniej przyjmował stały okrąg 3 m. Teraz liczy natywny promień ze statystyk broni (minus 1 m na odbicie) i uwzględnia spadek obrażeń poza strefą bliską. M1 i M3 bez zmian.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_42 Boltery (uzbrojony pocisk i eksplozje)
 
 - Pocisk Boltera natywnie uzbraja się dopiero po kilku metrach (M1 5 m, M2 3 m, skracane przez cechy). Dopiero wtedy wybucha: przy zabiciu celu eksplozja "kill", przy zatrzymaniu na celu eksplozja "stop", a na ścianie za celem eksplozja "stop", jeśli pocisk tam doleci.

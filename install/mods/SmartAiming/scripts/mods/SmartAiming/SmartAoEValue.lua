@@ -185,6 +185,22 @@ function M.profile(wp)
     elseif name=='forcestaff_p3_m1' and charged then return PROFILE.electro
     elseif name=='forcestaff_p4_m1' and charged then return PROFILE.voidstrike
     elseif name:match('^ogryn_thumper_p1_m%d$') and mode.family=='projectile' then
+        -- DEV44: M2 uses its native radii (weapon lerp, charge 1, stat buffs).
+        -- first_impact_activated arms on the first hit, so the blast follows a
+        -- bounce or the fuse, not the direct contact: the outer reach is cut by
+        -- 1 m of displacement, never below the native close radius. Unknown
+        -- radii keep the uncertain legacy proxy.
+        local t=name=='ogryn_thumper_p1_m2' and wp.thumper44
+        if type(t)=='table' and finite(t.radius) and finite(t.close) and t.close>=0 and t.close<t.radius then
+            local c=M._thumper44
+            local r=max(t.close,t.radius-1)
+            if not c or c.radius~=r or c.close44~=t.close or c.falloff44~=t.falloff then
+                c={kind='circle',radius=r,close44=t.close,falloff44=t.falloff,displaced44=t.first_impact,
+                    minimum=2,limit=10,evidence='native-thumper-m2-radius44'}
+                M._thumper44=c
+            end
+            return c
+        end
         return PROFILE.thumper
     elseif name=='ogryn_gauntlet_p1_m1' and mode.family=='projectile' then
         return PROFILE.gauntlet
@@ -272,6 +288,15 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
         if not finite(radius) or radius<=0 then return 0 end
         local d2=dx*dx+dy*dy+dz*dz
         if d2>radius*radius then return 0 end
+        -- DEV44: native close profile inside the close radius, else the
+        -- outer profile weighted by the native squared falloff (a decision
+        -- weight, not damage).
+        local close=profile.close44
+        if finite(close) and close<radius then
+            if d2<=close*close then return 1-.1*d2/max(close*close,.01) end
+            local f=(sqrt(d2)-close)/(radius-close)
+            return profile.falloff44 and .65*(1-f*f) or .65
+        end
         return 1-.35*d2/(radius*radius)
     end
     if not origin or not ux then return 0 end
