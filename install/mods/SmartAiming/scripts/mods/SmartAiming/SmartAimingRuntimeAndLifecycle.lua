@@ -596,7 +596,7 @@ return function(shared)
         -- melee blocker (R18). The melee lane keeps running SENSOR-ONLY in
         -- the player's new view, so the trigger still sees an enemy while the
         -- player runs up to it or turns inside a horde.
-        local manual_sensor_r20=false
+        local manual_sensor_r20,manual_ranged_r20=false,false
         if shared._manual_turn_yield103(self,unit,t,main_dt) then
             if not mod._aim_manual_paused103 then
                 mod._rear360_resume_identity146=nil
@@ -607,7 +607,10 @@ return function(shared)
             else
                 mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
             end
-            if _weapon_is_ranged(unit) then return end
+            -- Ranged: the existing HOTFIX146 manual-release lane below fires
+            -- on the player's own center ray without moving the camera; it
+            -- was unreachable while this branch returned for every turn.
+            manual_ranged_r20=_weapon_is_ranged(unit)==true
             manual_sensor_r20=true
         else
             mod._aim_manual_paused103=nil
@@ -907,7 +910,7 @@ return function(shared)
         mod._melee_cached_target = nil
         mod._melee_cached_key = nil
         mod._melee_next_scan_t = 0
-        if sensor_only_r11 then return end
+        if sensor_only_r11 and not manual_ranged_r20 then return end
         if not _weapon_is_ranged(unit) then
             stats.reject_not_ranged = stats.reject_not_ranged + 1
             _suspend_aim(o); return

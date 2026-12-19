@@ -1,3 +1,12 @@
+# offline-142 - R21: ruch myszy nigdy nie blokuje akcji
+
+- Broń dystansowa: ruch myszy wyłączał automatyczny spust; gotowa ścieżka strzału na własnym celowniku gracza była nieosiągalna. Teraz spust działa dalej podczas ruchu myszy (kamera nadal ustępuje).
+- Granat i umiejętności F/G: ruch myszy po wycelowaniu nie przerywa już akcji na żadnym etapie; akcja kończy się z widoku gracza.
+- Assail psykera: ruch myszy nie anuluje ani nie blokuje; pocisk leci przez natywny wybór celu z widoku gracza.
+- Dual shivs: ruch myszy nie blokuje nowego rzutu; podczas ruchu rzut tylko w cel na celowniku, bez szarpania kamerą.
+- SmartPet (płomień): ponowne szukanie po ruchu myszy po 0.05 s zamiast 0.25 s.
+- Niepotwierdzone w grze.
+
 # offline-142 - R20 cd.: unik przed strzałem przy ścianie
 
 - Kod gry przy strzale (plazma, strzelcy, snajper) sprawdza tylko, czy gracz jest w stanie uniku, a nie jak daleko odskoczył. Ściana tuż obok nie blokuje już takiego uniku (wcześniej `terrain_unsafe` odrzucał 219 prób). Urwisko, krawędź i stromy teren dalej blokują; dla melee bez zmian.

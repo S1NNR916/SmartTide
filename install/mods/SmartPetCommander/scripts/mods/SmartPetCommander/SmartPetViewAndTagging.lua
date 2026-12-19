@@ -981,7 +981,7 @@ return function(shared)
     				_fmt("mag=%.5f", tonumber(mod._physical_look_mag) or 0))
     			-- R18: a look is the player's camera, not a target failure: no target
     			-- skip and a short re-search from the new view.
-    			_flame_fail_current(0.25, 0, "snap-player-view-took-over")
+    			_flame_fail_current(0.05, 0, "snap-player-view-took-over") -- R20: no look cooldown
     			return
     		end
     		if not mode_ok then

@@ -2759,8 +2759,15 @@ function M.install(mod, h)
     local function assail_preflight(ctx,s,plan,pw,now)
         if not plan.assail_autotarget then return nil end
         if mod._sa_claw_focus or mod._sa_view or mod._sa_assail_focus or smartpet_camera_busy()
-            or mod._sg_ui_guard_blocked or now-(mod._sa_look_t or -100)<.10 then
+            or mod._sg_ui_guard_blocked then
             return false,"assail-camera-busy-or-manual-look"
+        end
+        -- R20: a moving mouse is not a veto. Fire Assail without camera
+        -- guidance; the native target finder aims from the player's view.
+        if now-(mod._sa_look_t or -100)<.10 then
+            plan.assail_autotarget=false
+            bump("assail-look-native-finder-r20")
+            return nil
         end
         if plan.def and plan.def.kind=='item_brain' and s.psyker
             and s.psyker.native_lock_unit==plan.target then
@@ -5565,7 +5572,13 @@ function M.install(mod, h)
                 or s.ui and "aim-ui-preempted47" or s.busy and "aim-busy-preempted47"
                 or s.defense and "aim-defense-preempted47" or not s.valid and "aim-context-invalid47"
                 or not view_allowed66(tx) and "aim-view-disabled47"
-                or (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) and "physical-look-takeover"
+            -- R20: mouse movement is never an action blocker. A look after the
+            -- snap (or after the aim input) ends camera steering only; the
+            -- throw continues and every release revalidates from the player's view.
+            if not preempt47 and (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) then
+                tx._aim_start_seq=mod._sa_look_seq
+                if not tx._look_free_r18 then tx._look_free_r18=true;bump("grenade-aim-look-continue-r20") end
+            end
             if preempt47 then
                 finish(tx,{why=preempt47,restore=false},now)
                 return false
@@ -6112,6 +6125,13 @@ function M.install(mod, h)
             end
         end
         if s.manual or s.ui or not s.valid then mod._sa_restore = nil end
+        -- R20: mouse movement is never an action blocker. A look after any
+        -- F/G snap ends camera steering; the action continues from the
+        -- player's view (penance-bound views keep their own rule).
+        if mod._sa_view and mod._sa_view.tx==tx and mod._sa_view.stage=="snapped"
+            and mod._sa_look_seq ~= mod._sa_view.snap_seq and not tx._look_free_r18 and view_allowed66(tx) then
+            tx._look_free_r18=true;bump("ability-look-after-snap-continue-r20")
+        end
         if mod._sa_view and mod._sa_view.tx==tx and mod._sa_view.stage=="snapped"
             and mod._sa_look_seq ~= mod._sa_view.snap_seq and not (tx._look_free_r18 and view_allowed66(tx)) then
             local out={why="physical-look-takeover",restore=false,completed=false}
@@ -6123,12 +6143,19 @@ function M.install(mod, h)
         local focus=mod._sa_assail_focus
         if tx.def.class=="psyker" and tx.assail_autotarget then
             local user_look=(mod._sa_look_seq or 0)~=(tx.assail_aim_seq or -1)
-            if not focus or focus.tx~=tx or user_look then
+            -- R20: the player's look is not a takeover of Assail. The camera
+            -- focus yields and the native target finder aims from the new view.
+            if user_look then
+                mod._sa_assail_focus=nil;tx.assail_autotarget=false;focus=nil
+                tx.assail_aim_seq=mod._sa_look_seq
+                bump("assail-look-native-finder-r20")
+            elseif not focus or focus.tx~=tx then
                 mod._sa_assail_focus=nil
                 finish(tx,{why=user_look and "assail-aim-user-takeover"
                     or "assail-focus-lost",restore=not user_look},now)
                 return false
             end
+            if focus then
             if tx.def.kind=="item_assail" and tx.strategy=="assail_aimed" then
                 local finder=comp(ctx.unit,"action_module_target_finder")
                 local selected=native_component_field(finder,"target_unit_1")
@@ -6141,6 +6168,7 @@ function M.install(mod, h)
             if not o.psyker_aim_ready and now>(focus.deadline or tx.phase_t+.95) then
                 finish(tx,{why="psyker-alignment-timeout",restore=false},now)
                 return false
+            end
             end
         end
         if tx.def.throwable==true and tx.phase=="press" and not tx._sa_input_issued

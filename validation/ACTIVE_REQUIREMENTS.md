@@ -2,6 +2,7 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R21. 2026-12-19 - mouse movement is never an action blocker (verbatim). Referenced as "R21".
 - R20. 2026-12-19 - log c624baaa: full autonomy, grenades and melee still fail (plasma dodge, approach, next to an enemy, horde) (verbatim). Referenced as "R20".
 - R19. 2026-12-19 - melee: attack while closing in, no long wait next to an enemy; automatic weapon switching deferred (verbatim). Referenced as "R19".
 - R18. 2026-12-19 - log 2026-12-19 follow-up: melee, mouse look never a blocker, terrain, budget, sword defense, attack as defense, BetterInventory masteries (verbatim). Referenced as "R18".
@@ -14,6 +15,14 @@ Binding requirement text for the current work. The start documents (`AGENTS.md`,
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R21. 2026-12-19 - mouse movement never blocks an action (verbatim)
+
+```text
+Ruch myszki nigdy nie ma być blokerem akcji
+```
+
+Scope: every Smart family action (melee, ranged trigger, F/G, shivs, pet). Mouse movement may end camera steering (manual control wins) but never cancels, vetoes or delays an action; the action continues or re-selects from the player's view.
 
 ## R20. 2026-12-19 - log c624baaa: autonomy, grenades, melee (verbatim)
 

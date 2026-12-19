@@ -4727,6 +4727,19 @@
       ],
       "doc": "docs/COMBAT142.md R20",
       "live_test": "9as"
+    },
+    "r21": {
+      "status": "done_in_source_pending_live_log",
+      "source": "user command 2026-12-19: mouse movement never an action blocker",
+      "items": [
+        "SmartAiming ranged manual-release fire lane reachable",
+        "grenade/F continue after look",
+        "Assail native finder on look",
+        "dual shivs crosshair throw during look",
+        "SmartPet flame retry 0.05 s"
+      ],
+      "doc": "docs/COMBAT142.md R21",
+      "live_test": "9at"
     }
   },
   "release_approved": false,

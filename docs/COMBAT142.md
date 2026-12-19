@@ -182,6 +182,17 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R21 (mouse movement never blocks an action; source-only, not confirmed in game)
+
+Rule: a physical look may end camera steering (manual control wins); it never cancels, vetoes or delays an action.
+
+- SmartAiming ranged: `_manual_turn_yield103` returned from the whole hook for every manual turn (and 180 ms after), so the HOTFIX146 `manual_camera_release146` fire lane (fresh center ray, no camera write) was unreachable and auto-fire stopped while the mouse moved. A ranged weapon now continues into that lane (`manual_ranged_r20`); melee keeps the R20 sensor-only lane.
+- SmartAbilities grenade: the aim preempt no longer lists `physical-look-takeover`; a look rebases `_aim_start_seq` and sets `_look_free_r18` (`grenade-aim-look-continue-r20`); `search` and `await_snap` keep their L1219/R20 re-search. Any F/G with a snapped view continues after a look (`ability-look-after-snap-continue-r20`); penance-bound views keep their rule.
+- Assail (Psyker): a look during the aimed focus or within 0.10 s at admission no longer finishes or vetoes; camera focus drops and the shard fires through the native `action_module_target_finder` from the player's view (`assail-look-native-finder-r20`).
+- Dual shivs: a look no longer blocks a new throw (RECENT_LOOK gate removed from `can_start`); during a recent look a throw starts only at a target already within 2 degrees of the crosshair (no snap against the mouse) and survives further looks (`look_free20`). A snap-based throw still yields its camera on a look and may restart at once.
+- SmartPet flame: re-search after a look 0.05 s instead of 0.25 s.
+- Kept (camera only, not action blockers): SmartAiming melee `physical_mouse_yield`, view release on physical look, follow-through yields.
+
 ## R20 (log c624baaa: melee sensor during mouse turns, plasma dodge, grenade snap; source-only, not confirmed in game)
 
 - Log c624baaa (Dauntless, chainsword): trigger denies `off-fov-reacquisition-owner-Aiming` 1403, `no-target-in-reach-r11` 1398, `no-sprint-target` 1282; SMART360_R6 `turned` 92. Cause: `shared._manual_turn_yield103` returned from the whole SmartAiming hook on any manual turn (and 180 ms after it), so the melee candidate snapshot was cleared and never rebuilt while the player steered: no status when running up, turning to an enemy or turning inside a horde. Fix: on a manual turn a melee weapon keeps the melee lane in sensor-only mode (`sensor_only_r11`, same as the automatic dodge path); every camera writer still yields, ranged returns as before.

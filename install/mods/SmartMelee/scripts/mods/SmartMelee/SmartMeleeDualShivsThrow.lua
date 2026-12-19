@@ -82,7 +82,13 @@ return function(shared)
                 mod._shivs_look_seq = look_seq() + 1
                 mod._shivs_last_look_t = now
                 clear_anchor()
-                if mod._shivs_tx then mod._shivs_cancel("manual-look", true, now) end
+                -- R20: mouse movement is never an action blocker. A throw
+                -- started on the player's own crosshair (no snap) follows
+                -- the new look; only a camera snap yields to the mouse.
+                local tx20 = mod._shivs_tx
+                if tx20 and tx20.look_free20 and (tx20.stage == "requested" or tx20.stage == "aimed") then
+                    tx20.seq = mod._shivs_look_seq
+                elseif tx20 then mod._shivs_cancel("manual-look", true, now) end
                 return true
             end
         end
@@ -301,11 +307,10 @@ return function(shared)
     end
     local function can_start(now, ctx, ws)
         if not ctx or not ctx.unit or not ws or ws.clock_generation==nil or ws.action_simulation_generation==nil
-            or not enabled() or busy() or now < (mod._shivs_next_t or 0)
-            or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then return nil end
+            or not enabled() or busy() or now < (mod._shivs_next_t or 0) then return nil end
         local action, charges, cost = native(ws)
         if not action or not safe_chain(ws, now) or not current_native_admission57(ctx,ws) then return nil end
-        return action, charges, cost
+        return action, charges, cost, now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK
     end
     local function suppress_lmb(cache, lookup, index)
         if lookup.action_one_pressed then _cache_set(cache, lookup, "action_one_pressed", index, false) end
@@ -448,7 +453,7 @@ return function(shared)
         if not lookup.weapon_extra_pressed or not cache[lookup.weapon_extra_pressed]
             or cache[lookup.weapon_extra_pressed][index] == nil
             or physical_rmb or physical_lmb or physical_special or physical_special_hold then return false end
-        local action, charges, cost = can_start(now, ctx, ws)
+        local action, charges, cost, recent_look20 = can_start(now, ctx, ws)
         if not action or now < (mod._shivs_next_scan_t or 0) then return false end
         mod._shivs_next_scan_t = now + CFG_SHIVS.SCAN
         local eye, fwd, rot = _camera(ctx)
@@ -456,6 +461,9 @@ return function(shared)
         local cy, cp = Quaternion.yaw(rot), Quaternion.pitch(rot)
         local ok, picked = pcall(select_target, charges, eye, cy, cp)
         if not ok or not picked then return false end
+        -- R20: while the mouse moves, throw only at a target already on the
+        -- player's crosshair (no camera snap against the mouse).
+        if recent_look20 and not (type(picked.angle)=="number" and picked.angle<=math.rad(2)) then return false end
         if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,picked.unit,
             picked.impact_zone,picked.flight_distance,charges,cost,picked.tags) then return false end
         mod._shivs_tx = {
@@ -466,7 +474,7 @@ return function(shared)
             epoch=mod._intent_epoch or 0,active_daemonhost=picked.active_daemonhost,
             yaw = picked.yaw, pitch = picked.pitch, angle = picked.angle,
             distance = picked.distance, restore = picked.restore,
-            tags = picked.tags,
+            tags = picked.tags, look_free20 = recent_look20 == true,
         }
         -- A single short input reservation, then native special; no independent input hook.
         suppress_lmb(cache, lookup, index)
@@ -508,7 +516,8 @@ return function(shared)
             if now > tx.began_t + CFG_SHIVS.AIM_TIMEOUT or not safe_chain(ws, now)
                 or not current_native_admission57(ctx,ws)
                 or ws.action_context_id146~=tx.source_context or ws.action_start_t~=tx.source_start
-                or not HEALTH_ALIVE[tx.target] or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then
+                or not HEALTH_ALIVE[tx.target]
+                or (not tx.look_free20 and now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK) then
                 mod._shivs_cancel("snap-no-longer-safe", false, now)
                 return
             end
