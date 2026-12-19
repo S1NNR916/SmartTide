@@ -5,8 +5,20 @@ local function finite(v)
     return v and v==v and v~=math.huge and v~=-math.huge and v or nil
 end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
+-- L1219: os.clock has 1 ms resolution in the game (every logged scope
+-- total/max is a whole millisecond), so sub-ms deadlines of this 3 ms budget
+-- were falsely expired. Prefer the sub-ms monotonic Application clock (the
+-- source SmartGraphics WALL48 already reads); one source per budget instance.
+local function precise_clock_l1219()
+    local app=rawget(_G,'Application')
+    local f=app and app.time_since_launch
+    if type(f)~='function' then return nil end
+    local ok,v=pcall(f)
+    if not ok or not finite(v) then return nil end
+    return f
+end
 function M.new(cpu,identity21)
-    cpu=cpu or (os and os.clock)
+    cpu=cpu or precise_clock_l1219() or (os and os.clock)
     local frame_spent,core_spent,frame_serial,owner_stats=0,0,0,{}
     local active,frame_ready,frame_identity21=nil,false,nil
     local last_tick_main21,last_timer42,last_clock42=nil,nil,nil

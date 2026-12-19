@@ -2535,7 +2535,7 @@
   "current_work": {
     "batch": "DEV_44",
     "unit": "R04-THUMPER-VALUE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE and DEV_42 R01-BOLT-VALUE and DEV_44 R04-THUMPER-VALUE source slices done, DEV_40 F01-ECONOMY and DEV_43 N02-ACCURACY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_38/DEV_39 source remainders; DEV_46-DEV_50 acceptance needs an explicit command. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance.",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE and DEV_42 R01-BOLT-VALUE and DEV_44 R04-THUMPER-VALUE source slices done, DEV_40 F01-ECONOMY and DEV_43 N02-ACCURACY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_38/DEV_39 source remainders; DEV_46-DEV_50 acceptance needs an explicit command. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance. Log 2026-12-19 L1219 fixes done in source; a new log checks them (LIVE_TEST_PLAN 9ap).",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
@@ -4667,6 +4667,17 @@
       "dauntless": "6 equipped choices in F/G. Four formerly pending actions now routed. Full talent interactions and actual outcomes unverified.",
       "controls": "Bounded development fixtures and syntax only. No formal case advancement, live client, account operations or release approval.",
       "frozen": "BetterInventory and SmartRecoil unchanged."
+    },
+    "log_l1219": {
+      "status": "SOURCE_IMPLEMENTED_NOT_CONFIRMED_IN_GAME",
+      "log": "console-2026-12-19-05.55.55 (not committed)",
+      "fixes": [
+        "SmartSupportConsumableTransactions: crate placement position kept as Vector3Box (was a frame-temporary Vector3; runtime error at line 501)",
+        "SmartAbilitiesActionCoordinator: physical look in the pre-snap search stage re-bases instead of aborting; no snap while the mouse moved in the last 0.25 s (holy grenade 75/83 physical-look-takeover)",
+        "SmartCombatPerformanceBudget: Application.time_since_launch instead of the 1 ms os.clock for the shared 3 ms budget"
+      ],
+      "open_findings": "docs/COMBAT142.md \"Log 2026-12-19\": Eviscerator 8/89 automatic starts, banner manual takeovers, poxburster without defense during ADS, dodge terrain_unsafe 540, staff stream cancelled by automatic shout",
+      "live_test": "validation/LIVE_TEST_PLAN.md 9ap"
     }
   },
   "release_approved": false,

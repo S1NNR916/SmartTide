@@ -1,3 +1,10 @@
+# offline-142 - Log 2026-12-19: błąd po skrzynce, granat Dauntless, zegar budżetu (L1219)
+
+- Skrzynka: po rozstawieniu skrzynki z amunicją pozycja była zapisana jako tymczasowy wektor ważny tylko jedną klatkę. W następnej klatce dawało to błąd `Vector3 expected, got userdata`. Teraz pozycja jest zapisana trwale (`Vector3Box`).
+- Święty granat Dauntless (F): 75 z 83 prób przerywał dowolny ruch myszy, zanim padło jakiekolwiek wejście. Teraz ruch myszy w fazie szukania nie przerywa. Rzut idzie z bieżącego widoku, gdy natywna trajektoria jest bezpieczna. Obrót kamery czeka, aż mysz stoi 0.25 s. Ruch po obrocie kamery nadal oddaje sterowanie graczowi.
+- Wspólny budżet 3 ms: `os.clock` w grze ma rozdzielczość 1 ms, przez co terminy planowania losowo wygasały. W części z Psykerem dotyczyło to 36% prób planowania melee. Budżet używa teraz precyzyjnego zegara `Application.time_since_launch`.
+- Bez zmian w kodzie (do sprawdzenia w następnym logu): Eviscerator miał 8 automatycznych startów ataków z 89; pozostałe to wejście gracza. Sztandar był przerywany przez ręczne wejścia gracza. Poxburster przy celowaniu z kuszy nie wywołał obrony. 540 uników odrzucono przez teren. Szczegóły: `docs/COMBAT142.md` "Log 2026-12-19".
+
 # offline-142 - Kolejka archiwalna: uzupełnienia DEV_37 (rending Phosphora), DEV_41 (linia wzroku Arc Rifle), DEV_36
 
 - Phosphor: każde trafienie nakłada natywny rending +15% na 20 s. Działa tylko na pancerz (armored, carapace, resistant, berserker). Celowanie liczy teraz zysk z jednego kolejnego strzału w ocalały cel z pancerzem, z połowiczną pewnością. Pełnych 20 s podpalenia celowo nie liczę, bo kontrakt na to nie pozwala.

@@ -36,7 +36,9 @@ parts[9] = function(shared)
                 tx.stage_t = now()
                 tx.return_not_before_t = tx.stage_t + 0.10
                 tx.ping_pending_until = tx.stage_t + CFG.DEPLOY_PING_SCAN
-                tx.place_pos = unit_pos(unit)
+                -- Frame-temporary Vector3 must not survive the frame: box it (L1219 crate fix).
+                local pp = unit_pos(unit)
+                tx.place_pos = pp and Vector3Box and Vector3Box(pp) or nil
                 mod._v44_pending_ping = {
                     item_kind = tx.item_kind,
                     until_t = tx.ping_pending_until,
@@ -498,7 +500,9 @@ parts[9] = function(shared)
                 and ((tx.item_kind=="medical" and native_medical_crate(u))
                     or (tx.item_kind=="ammo" and Unit.has_data(u,"pickup_type")
                         and Unit.get_data(u,"pickup_type")==want)) then
-                local d = tx.place_pos and unit_pos(u) and Vector3.distance(tx.place_pos, unit_pos(u)) or math.huge
+                local box, up = tx.place_pos, unit_pos(u)
+                local pp = box and box.unbox and box:unbox() or nil
+                local d = pp and up and Vector3.distance(pp, up) or math.huge
                 if d <= CFG.DEPLOY_PING_RADIUS and d < best_d then best, best_d = u, d end
             end
         end

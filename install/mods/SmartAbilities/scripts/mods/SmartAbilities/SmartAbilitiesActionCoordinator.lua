@@ -5538,6 +5538,15 @@ function M.install(mod, h)
         end
         if tx._aim_stage and tx._aim_stage ~= "ready" then
             local v=mod._sa_view
+            -- L1219: in "search" no camera snap is committed yet. Physical
+            -- look there is not a takeover: re-base the sequence, keep probing
+            -- the player's own view, and defer any snap while the mouse moves.
+            if tx._aim_stage=="search" and (not v or v.tx~=tx) and not tx._sa_input_issued
+                and (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) then
+                tx._aim_start_seq=mod._sa_look_seq
+                tx._aim_look_hold_l1219=now
+                bump("grenade-search-look-rebased-l1219")
+            end
             local preempt47=s.manual and "manual-takeover"
                 or s.ui and "aim-ui-preempted47" or s.busy and "aim-busy-preempted47"
                 or s.defense and "aim-defense-preempted47" or not s.valid and "aim-context-invalid47"
@@ -5584,6 +5593,10 @@ function M.install(mod, h)
                         bump("grenade100-current-view-verified")
                         return false
                     end
+                end
+                -- L1219: no snap against an active mouse; current view stays probed.
+                if now-(mod._sa_look_t or -100)<.25 or now-(tx._aim_look_hold_l1219 or -100)<.25 then
+                    return false
                 end
                 local result,why=next_penance_aim(tx,ctx,s,ws,pw,now)
                 if result == false then
