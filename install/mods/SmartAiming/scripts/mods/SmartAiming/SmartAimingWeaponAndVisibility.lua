@@ -1077,6 +1077,36 @@ return function(shared)
             configuration=cfg,selected_index='NOT_ASSERTED',geometry='EXACT_REGISTERED_PROSPECTIVE_FIRST_CONTACT'}
     end
 
+    -- DEV41: native ChainLightning jump line of sight (_has_line_of_sight):
+    -- node enemy_aim_target_02 to node, direct then up / right / left offset
+    -- rays on filter_chain_lightning_line_of_sight; a target in cover
+    -- (breed cover_config and blackboard cover.is_in_cover) skips the check.
+    -- Returns true, false, or nil when a node or the world is unknown.
+    function _arc_los41(source,target)
+        local pw=_physics_world()
+        if not pw or not source or not target or not _health_alive(target) then return nil end
+        local b=_breed(target)
+        local boards=rawget(_G,'BLACKBOARDS')
+        local bb=b and b.cover_config and type(boards)=='table' and boards[target]
+        if bb and type(bb.cover)=='table' and bb.cover.is_in_cover==true then return true end
+        if not Unit.has_node(source,'enemy_aim_target_02') or not Unit.has_node(target,'enemy_aim_target_02') then return nil end
+        local from=Unit.world_position(source,Unit.node(source,'enemy_aim_target_02'))
+        local to=Unit.world_position(target,Unit.node(target,'enemy_aim_target_02'))
+        local delta=to-from
+        local distance=Vector3.length(delta)
+        if not collision_finite28(distance) then return nil end
+        if distance<.01 then return true end
+        local direction=delta/distance
+        local right=Vector3.cross(direction,Vector3.up())*.5
+        local starts={from,from+Vector3.up(),from+right,from-right}
+        for i=1,4 do
+            local hit=PhysicsWorld.raycast(pw,starts[i],direction,distance,'any','collision_filter',
+                'filter_chain_lightning_line_of_sight')
+            if not hit then return true end
+        end
+        return false
+    end
+
     -- DEV42: read-only victims of one conditional native Bolt explosion at a
     -- forecast point (WeaponSystem explosion damage contract): broadphase
     -- enemies whose center-mass actor lies inside the native radius, the

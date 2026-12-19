@@ -1,3 +1,10 @@
+# offline-142 - Kolejka archiwalna: uzupełnienia DEV_37 (rending Phosphora), DEV_41 (linia wzroku Arc Rifle), DEV_36
+
+- Phosphor: każde trafienie nakłada natywny rending +15% na 20 s. Działa tylko na pancerz (armored, carapace, resistant, berserker). Celowanie liczy teraz zysk z jednego kolejnego strzału w ocalały cel z pancerzem, z połowiczną pewnością. Pełnych 20 s podpalenia celowo nie liczę, bo kontrakt na to nie pozwala.
+- Arc Rifle: przeskok łańcucha w grze wymaga linii wzroku (4 promienie, cel w osłonie jest wyjątkiem). Celowanie sprawdza to tak samo i nie liczy przeskoków przez ściany. Wyceniane są też przeskoki głębsze niż 3, gdy cechy dodają przeskoki.
+- Miotacz ognia: opcjonalnego dodatkowego skanowania stożka nie dodaję, bo obecna lista celów wystarcza.
+- Tylko źródło, nic nie jest potwierdzone w grze.
+
 # offline-142 - Kolejka archiwalna: DEV_39 uzgodnienie (ładowanie specjalnych naboi, cache)
 
 - Sprawdzone z kodem gry: warunek ładowania specjalnego naboju (P1 z zapasu, P4 z ładunków) i klucze cache oceny strzelby są już zgodne z grą. Bez zmian w kodzie.

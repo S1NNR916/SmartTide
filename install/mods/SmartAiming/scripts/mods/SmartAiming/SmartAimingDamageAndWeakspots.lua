@@ -359,6 +359,12 @@ return function(shared)
             end
         end
         local target_stat_buffs, target_buff_extension = _extension_stats(target_unit, "buff_system")
+        -- DEV37: a prospective native rending debuff adds to the target's
+        -- rending_multiplier stat (base 1) for this forecast only.
+        if type(candidate.rending37)=='number' then
+            target_stat_buffs=setmetatable({rending_multiplier=(tonumber(target_stat_buffs.rending_multiplier) or 1)
+                +candidate.rending37},{__index=target_stat_buffs})
+        end
         local _, target_health_extension = _current_health(target_unit)
         local target_toughness_extension = ScriptUnit.has_extension(target_unit, "toughness_system")
         local attacker_breed = _breed(player_unit)
@@ -616,10 +622,47 @@ return function(shared)
         return tick or nil,burning
     end
 
+    -- DEV37: extra damage of ONE follow-up identical shot on a surviving
+    -- direct target after the native phosphor_rending_debuff (rending only
+    -- acts on ArmorSettings.rending_armor_type_multiplier armor). False when
+    -- the target already carries it (refresh adds nothing) or armor gains 0.
+    local phosphor_rend37,phosphor_rend_at37,REND37={},-math.huge,{}
+    function _phosphor_rend37(player_unit,target_unit,anchor,wp,amount)
+        if not player_unit or not target_unit or type(anchor)~='table' or type(amount)~='number' then return nil end
+        local breed=_breed(target_unit)
+        if type(breed)~='table' or not anchor.hit_zone or not anchor.armor_type then return nil end
+        local ext=ScriptUnit.has_extension(target_unit,'buff_system')
+        if not ext or type(ext.has_buff_using_buff_template)~='function' then return nil end
+        local ok,has=pcall(ext.has_buff_using_buff_template,ext,'phosphor_rending_debuff')
+        if not ok then return nil end
+        if has==true then return false end
+        local mult=type(ArmorSettings)=='table' and type(ArmorSettings.rending_armor_type_multiplier)=='table'
+            and ArmorSettings.rending_armor_type_multiplier[anchor.armor_type]
+        if not mult or mult<=0 then return false end
+        local now=_now()
+        if now-phosphor_rend_at37>2 or now<phosphor_rend_at37 then phosphor_rend37={};phosphor_rend_at37=now end
+        local key=tostring(breed.name)..'|'..tostring(anchor.armor_type)..'|'..tostring(anchor.hit_zone)
+            ..'|'..tostring(wp and wp.mode_key)
+        local v=phosphor_rend37[key]
+        if v==nil then
+            local c=REND37
+            c.hit_zone=anchor.hit_zone;c.armor_type=anchor.armor_type;c.distance=anchor.distance
+            c.damage_profile=anchor.damage_profile;c.rending37=nil
+            local base=_estimate_noncrit_damage(player_unit,target_unit,breed,c,wp)
+            c.rending37=amount
+            local rended=_estimate_noncrit_damage(player_unit,target_unit,breed,c,wp)
+            c.rending37=nil
+            v=type(base)=='number' and type(rended)=='number' and rended>base and rended<math.huge
+                and rended-base or false
+            phosphor_rend37[key]=v
+        end
+        return v
+    end
+
     -- DEV41: native Arc Rifle chain link damage per node depth. ChainLightning
     -- .execute_attack: chain_damage_settings profile, DEFAULT power 500, no
     -- charge, hit zone center_mass, target_index = node depth (1 root, 2 and 3
-    -- jumps), the action's chain damage and attack type. Returns depth 1..3
+    -- jumps), the action's chain damage and attack type. Returns depth 1..5
     -- values (nil when unknown); a forecast, never a receipt.
     local arc_link41,arc_link_at41={},-math.huge
     function _arc_link41(player_unit,target_unit,arc,distance)
@@ -638,7 +681,8 @@ return function(shared)
         local row=arc_link41[key]
         if row==nil then
             row={}
-            for depth=1,3 do
+            -- Depth 4+ uses the profile's native default_target settings.
+            for depth=1,math.min(5,1+(tonumber(arc.jumps) or 2)) do
                 local value=_estimate_noncrit_damage(player_unit,target_unit,breed,
                     {hit_zone='center_mass',armor_type=armor,distance=d,damage_profile=arc.profile,target_index41=depth},
                     {template_name='arc_rifle_p1_m1',attack_type=attack,damage_action_name='arc_chain_link_dev41',
@@ -647,7 +691,7 @@ return function(shared)
             end
             arc_link41[key]=row
         end
-        return row[1] or nil,row[2] or nil,row[3] or nil
+        return row[1] or nil,row[2] or nil,row[3] or nil,row[4] or nil,row[5] or nil
     end
 
     -- Explicit forecast API: prospective charge is never written into the live

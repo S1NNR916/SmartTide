@@ -1738,8 +1738,9 @@
         "state": "PARTIAL_SOURCE",
         "batch": "DEV_41",
         "done": "Checklist 1-3 in source: _weapon_aim_profile reads the exact action's weapon_chain_lightning tweak (hip arc_rifle_p1_arc / braced arc_rifle_p1_arc_braced) and stat buffs through read-only ChainLightning.targeting_parameters into scalar arc_chain41 (angle, effective z limit = third return per native argument order, jumps, radius, chain_damage_settings profile/type/attack); SmartAoEValue arc-chain41 profile and choose_arc41/arc_score41 forecast the native chain over admitted rows: root link when the direct shot leaves the target alive, else the dead-target fallback root within radius, then single-child jumps in the native flat cone with radius and z limit, worst eligible candidate, 0.6 confidence, unknown link = zero credit; _arc_link41 prices link damage per node depth (target_index41, DEFAULT power, center_mass, 2 s memo); redirect needs 2+ covered and margin, urgent/forbidden never displaced, existing disabler/threat gates after choose unchanged; no ray, no native chain execution.",
-        "remaining": "LOS from each source, broadphase radius and in-cover exception not modeled; depth > 3 (default_target) not priced; live evidence.",
-        "formal_acceptance": "NOT_ATTEMPTED"
+        "remaining": "Broadphase radius (center distance used); live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "done_followup": "Jump LOS: _arc_los41 mirrors ChainLightning._has_line_of_sight (enemy_aim_target_02 nodes, direct/up/right/left rays, filter_chain_lightning_line_of_sight, in-cover exemption); blocked worst candidate dropped and next worst tried, unknown ends the credited chain; per-pair memo per decision. Depth 4-5 link values (native default_target)."
       }
     },
     "R01-BOLT-VALUE": {
@@ -1769,8 +1770,9 @@
         "state": "PARTIAL_SOURCE",
         "batch": "DEV_36",
         "done": "Checklist 1-3 in source: SmartWeaponProfiles.damage_profile reads the current action's fire_configuration.flamer_gas_template.damage.impact (burst vs auto per action, special gas view substituted upstream), stream evaluation reports the gas profile; _estimate_noncrit_damage prices ordinary gas (not forcestaff) with hit_zone nil, Armor.armor_type nil-zone armor, charge 1 and target_index 1 per native FlamerAction.damage_target (exact burst, first-tick lower bound for the server-only stream ramp), DEFAULT power unchanged (gas min_power_level_multiplier 1); wp.native_gas36 removes head weakspot points and damage-weakspot candidates and the legacy armor head heuristic for gas; SmartAoEValue native_profile adds a direct-pulse cone (reach native_stream_range146, angle from native_flame_spread36 read from the same verified size_of_flame_template) over already ray-admitted rows, burn stacks not priced; Purgatus Inferno profile unchanged; ResponsiveTrigger admission and braced continuity unchanged.",
-        "remaining": "Checklist 4 optional enumeration not added; live evidence (one vs several targets, near/far cone, brace/unbrace, IO damage vs forecast); stream tick timing and ramp beyond index 1 not credited.",
-        "formal_acceptance": "NOT_ATTEMPTED"
+        "remaining": "Live evidence (one vs several targets, near/far cone, brace/unbrace, IO damage vs forecast); stream tick timing and ramp beyond index 1 not credited.",
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "reconciled_followup": "Checklist 4 optional enumeration intentionally not added (no new world scan; bounded admitted shortlist under S03); pulse continuity unchanged."
       }
     },
     "R03-PHOSPHOR-VALUE": {
@@ -1780,8 +1782,9 @@
         "state": "PARTIAL_SOURCE",
         "batch": "DEV_37",
         "done": "Checklist 1-3 in source: SmartAoEValue.native_profile adds backblast37 only for the exact selected Phosphor hitscan whose impact has explode_on_minion_hit, explode_once and an explosion template with radius <= 3, on_hit_buff_template_name phosphor_burn and a zero-attack profile (effect_deferred29 stays for anything else); choose_contacts29 keeps the direct row value from the existing native contact forecast, then uses its impact-conditioned effect at the first-hit point: admitted neighbors (not forbidden/urgent) inside the native radius get control credit and, with the direct target (on-equip phosphor_burn_on_ranged, 1 stack), one conditional burn interval at half confidence when not already burning; _phosphor_tick37 prices that interval natively (phosphor_burning, power 500, burning, buff attack type, nil zone; per breed/armor, 2 s memo) and reads phosphor_burn presence by has_buff_using_buff_template; TargetEvaluation samples it inside the existing damage budget; existing dot guard, first-surface gate, reload and manual control unchanged; no new hook, ray or writer.",
-        "remaining": "Rending (phosphor_rending_debuff +15 percent, 20 s) and the remaining burn duration are not priced; explosion broadphase radius and cover not modeled (neighbor center within radius only); live evidence.",
-        "formal_acceptance": "NOT_ATTEMPTED"
+        "remaining": "Explosion broadphase radius and cover not modeled (neighbor center within radius only); live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "done_followup": "Rending: wp.phosphor_rending37 from the exact on_equip phosphor_rending_on_ranged and phosphor_rending_debuff stat; _phosphor_rend37 prices one follow-up identical shot on the surviving direct target with the debuff (target stat proxy rending37 in _estimate_noncrit_damage), only on rending_armor_type_multiplier armor and when not already debuffed; half confidence, no kill credit. Full burn duration intentionally not priced (contract: one prospective interval, not 20/.55 ticks)."
       }
     },
     "R03-PLASMA-PLAN": {

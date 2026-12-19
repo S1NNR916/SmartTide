@@ -416,6 +416,14 @@ local function choose_contacts29(items,original,profile,stop,query)
                             local k=burn>0 and burn>=left*1.05 and .46 or 0
                             kills=kills+k;damage=damage+benefit
                             value=value+k*100+benefit*9+(direct and 0 or w*.25)
+                            -- DEV37: on-equip rending on the surviving direct
+                            -- target, priced as ONE follow-up shot's extra damage
+                            -- at half confidence; future value, never a kill.
+                            local rend=direct and target.unit==first.unit and tonumber(target.rend37)
+                            if finite(rend) and rend>0 and left-burn>0 then
+                                local extra=min(left-burn,rend)/hp*w*.5
+                                damage=damage+extra;value=value+extra*9
+                            end
                             if not direct then count=count+1;effect37=effect37+1 end
                         end
                     end
@@ -492,8 +500,8 @@ end
 -- Broadphase order is unknown: the WORST eligible candidate is taken. Links
 -- are 0.6-confidence forecasts; no LOS ray, never a receipt.
 local ARC41={a={},t={},o={}}
-local LINK_KEYS41={'arc_link41_1','arc_link41_2','arc_link41_3'}
-local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
+local LINK_KEYS41={'arc_link41_1','arc_link41_2','arc_link41_3','arc_link41_4','arc_link41_5'}
+local function arc_score41(items,limit,idx,origin,profile,allowed,stop,los)
     local anchor=items[idx]
     local A=anchor and allowed[anchor.unit]
     local hp=A and A.health
@@ -516,9 +524,10 @@ local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
         if not finite(l) or l<=0 or left<=0 then return 0,0 end
         return min(left,l)/item.health*weight(item)*.6,(l>=left*1.05 and .6*.92 or 0)
     end
-    local sx,sy,sz
+    local sx,sy,sz,src
     local tx,ty -- flat travel direction
     if direct<hp then
+        src=A.unit
         local b,k=credit(A,1,hp-direct)
         if b>0 then value=value+k*100+b*9;kills=kills+k;damage=damage+b;links=links+1 end
         sx,sy,sz=pa.x,pa.y,pa.z
@@ -537,18 +546,21 @@ local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
         if not worst then return value,count,damage,kills,links end
         value=value+wk*100+wb*9+weight(worst)*.25;kills=kills+wk;damage=damage+wb
         count=count+1;links=links+1;visited[worst.unit]=true
-        sx,sy,sz=wx,wy,wz
+        sx,sy,sz,src=wx,wy,wz,worst.unit
     end
     tx,ty=po.x-sx,po.y-sy
     local tl=sqrt(tx*tx+ty*ty)
     if tl<.1 then return value,count,damage,kills,links end
     tx,ty=tx/tl,ty/tl
+    local blocked={}
     for depth=2,1+(profile.jumps or 0) do
         local worst,wb,wk,wx,wy,wz
+        for k in pairs(blocked) do blocked[k]=nil end -- LOS is per source
         for i=1,limit do
             if stop() then return nil end
             local it=allowed[items[i].unit]
-            local p=it and not visited[it.unit] and finite(it.health) and it.health>0 and M.xyz(it.position,ARC41.t)
+            local p=it and not visited[it.unit] and not blocked[it.unit] and finite(it.health) and it.health>0
+                and M.xyz(it.position,ARC41.t)
             if p and abs(p.z-sz)<=zlim then
                 local dx,dy=sx-p.x,sy-p.y
                 local fl=sqrt(dx*dx+dy*dy)
@@ -559,8 +571,44 @@ local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
             end
         end
         if not worst then break end
+        -- DEV41: native jump needs line of sight from the source (or target
+        -- cover). A blocked worst candidate is dropped and the next worst is
+        -- tried for the same jump; unknown LOS ends the credited chain.
+        if los then
+            local seen=los(src,worst.unit)
+            if seen==nil then break end
+            if seen==false then
+                blocked[worst.unit]=true
+                local retry=true
+                worst=nil
+                while retry do
+                    retry=false
+                    for i=1,limit do
+                        if stop() then return nil end
+                        local it=allowed[items[i].unit]
+                        local p=it and not visited[it.unit] and not blocked[it.unit] and finite(it.health)
+                            and it.health>0 and M.xyz(it.position,ARC41.t)
+                        if p and abs(p.z-sz)<=zlim then
+                            local dx,dy=sx-p.x,sy-p.y
+                            local fl=sqrt(dx*dx+dy*dy)
+                            if fl>=.1 and dx*dx+dy*dy+(sz-p.z)^2<=r2 and (dx*tx+dy*ty)/fl>=cos_limit then
+                                local b,k=credit(it,depth,it.health)
+                                if not worst or b<wb then worst,wb,wk,wx,wy,wz=it,b,k,p.x,p.y,p.z end
+                            end
+                        end
+                    end
+                    if worst then
+                        local again=los(src,worst.unit)
+                        if again==nil then worst=nil
+                        elseif again==false then blocked[worst.unit]=true;worst=nil;retry=true end
+                    end
+                end
+                if not worst then break end
+            end
+        end
         value=value+wk*100+wb*9+weight(worst)*.25;kills=kills+wk;damage=damage+wb
         count=count+1;links=links+1;visited[worst.unit]=true
+        src=worst.unit
         local nx,ny=sx-wx,sy-wy
         local nl=sqrt(nx*nx+ny*ny)
         if nl<.1 then break end
@@ -569,7 +617,7 @@ local function arc_score41(items,limit,idx,origin,profile,allowed,stop)
     end
     return value,count,damage,kills,links
 end
-local function choose_arc41(items,original,origin,profile,stop)
+local function choose_arc41(items,original,origin,profile,stop,los)
     if type(stop)~='function' then stop=function() return false end end
     local limit=min(#items,profile.limit or 8)
     local allowed={}
@@ -580,13 +628,13 @@ local function choose_arc41(items,original,origin,profile,stop)
     local oi
     for i=1,limit do if items[i].unit==original then oi=i;break end end
     if not oi or not allowed[original] then return nil end
-    local bv,bc=arc_score41(items,limit,oi,origin,profile,allowed,stop)
+    local bv,bc=arc_score41(items,limit,oi,origin,profile,allowed,stop,los)
     if not bv then return nil end
     local best,v2,c2,d2,k2,l2
     for i=1,limit do
         if stop() then return nil end
         if i~=oi and allowed[items[i].unit] then
-            local v,c,d,k,l=arc_score41(items,limit,i,origin,profile,allowed,stop)
+            local v,c,d,k,l=arc_score41(items,limit,i,origin,profile,allowed,stop,los)
             if v and c>=2 and v-bv>=max(2.3,abs(bv)*.20) and (not v2 or v>v2) then
                 best,v2,c2,d2,k2,l2=items[i],v,c,d,k,l
             end
@@ -603,7 +651,7 @@ function M.choose(items,original,origin,profile,original_only,stop18,query29)
     if not profile or type(items)~='table' or #items<2 then return nil end
     if profile.kind=='arc-chain41' then
         if original_only then return nil end
-        return choose_arc41(items,original,origin,profile,stop18)
+        return choose_arc41(items,original,origin,profile,stop18,query29)
     end
     if profile.native_contacts29 then
         if original_only then return nil end

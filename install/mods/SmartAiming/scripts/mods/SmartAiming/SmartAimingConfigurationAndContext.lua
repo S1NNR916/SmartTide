@@ -964,6 +964,24 @@ return function(shared)
                 end
             end)
         end
+        -- DEV37: Phosphor on-equip rending proc (phosphor_rending_on_ranged)
+        -- and its native debuff amount (phosphor_rending_debuff, max 1 stack).
+        if out.template_name=='phosphor_pistol_p1_m1' and type(wt.buffs)=='table'
+            and type(wt.buffs.on_equip)=='table' then
+            pcall(function()
+                local listed=false
+                for _,n in ipairs(wt.buffs.on_equip) do if n=='phosphor_rending_on_ranged' then listed=true end end
+                local bt=listed and require('scripts/settings/buff/buff_templates')
+                local proc=bt and bt.phosphor_rending_on_ranged
+                local deb=bt and bt.phosphor_rending_debuff
+                local v=type(deb)=='table' and type(deb.stat_buffs)=='table' and deb.stat_buffs.rending_multiplier
+                if type(proc)=='table' and type(proc.target_buff_data)=='table'
+                    and proc.target_buff_data.internal_buff_name=='phosphor_rending_debuff'
+                    and deb.max_stacks==1 and type(v)=='number' and v>0 and v<=1 then
+                    out.phosphor_rending37=v
+                end
+            end)
+        end
         -- DEV44: Rumbler M2 grenade radii from the exact selected projectile's
         -- impact/fuse explosion (one template), the native charge 1 of an
         -- ActionShoot without use_charge, the weapon lerp and stat buffs.

@@ -1902,12 +1902,19 @@ return function(shared)
                         if aoe_profile.backblast37 then
                             local okb,tick,burning=pcall(_phosphor_tick37,player_unit,entry.unit)
                             if okb then entry.burn_tick37=tick;entry.burning37=burning end
+                            if wp.phosphor_rending37 then
+                                local okr,rend=pcall(_phosphor_rend37,player_unit,entry.unit,entry.anchor,wp,wp.phosphor_rending37)
+                                entry.rend37=okr and rend or nil
+                            end
                         end
                         -- DEV41: Arc chain link damage per native node depth (scalars).
                         if aoe_profile.kind=='arc-chain41' then
-                            local okl,l1,l2,l3=pcall(_arc_link41,player_unit,entry.unit,aoe_profile.arc41,
+                            local okl,l1,l2,l3,l4,l5=pcall(_arc_link41,player_unit,entry.unit,aoe_profile.arc41,
                                 entry.anchor and entry.anchor.distance)
-                            if okl then entry.arc_link41_1,entry.arc_link41_2,entry.arc_link41_3=l1,l2,l3 end
+                            if okl then
+                                entry.arc_link41_1,entry.arc_link41_2,entry.arc_link41_3=l1,l2,l3
+                                entry.arc_link41_4,entry.arc_link41_5=l4,l5
+                            end
                         end
                     end
                 end
@@ -1935,7 +1942,25 @@ return function(shared)
                                 player_unit,wp,entry.unit,entry.anchor.hit_zone,deadline)
                         end)
                 end
-                return mod._aoe116.choose(aoe_items,best.unit,cam_pos,aoe_profile,false,stop)
+                -- DEV41: native jump line of sight, memoized per pair for
+                -- this decision only; nil (unknown) ends the credited chain.
+                local los41
+                if aoe_profile.kind=='arc-chain41' and shared._arc_los41 then
+                    local memo={}
+                    los41=function(a,b)
+                        if stop() then return nil end
+                        local row=memo[a]
+                        if not row then row={};memo[a]=row end
+                        local v=row[b]
+                        if v==nil then
+                            local ok,r=pcall(shared._arc_los41,a,b)
+                            v=ok and type(r)=='boolean' and r or 'unknown';row[b]=v
+                        end
+                        if v=='unknown' then return nil end
+                        return v
+                    end
+                end
+                return mod._aoe116.choose(aoe_items,best.unit,cam_pos,aoe_profile,false,stop,los41)
             end
             end)
             if chosen and chosen.anchor and chosen.seed and aoe_count>=2
