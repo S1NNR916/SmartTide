@@ -182,6 +182,20 @@ Rules are applied only through live native detection (buffs, outlines, weapon re
 | Walls: rotate along narrow paths, spam against specials | Telekine Shield placement | Deferred: needs native shield placement analysis in SmartAbilities |
 | Sprint, hold heavy, slide release opener | - | Sprint attack done (R11 item 6); slide stays player-owned movement |
 
+## R18 (log 2026-12-19 follow-up; source-only, not confirmed in game)
+
+- Mouse look after a camera snap (SmartAbilities `look-after-snap-revalidate-r18`): a physical look ends camera steering and the view restore only. The holy grenade or F action continues, and every release revalidates the trajectory from the player view. Previously `grenade_cancel25` put the grenade away on any look. SmartPet flame snap: a look re-searches in 0.25 s without skipping the target. The request-time look veto stays a 0.35 s retry.
+- Dodge terrain (`obstacle_short_r18`, `dodge58_short_obstacle_r18`): native evasion is the dodge state, not the distance. `Dodge.is_dodging` plus the `target_dodged_during_attack` latch apply; minion melee reach while dodging is `min(2.4, reach)` and the reach cone is 0.94 instead of 0.75 (`minion_attack.lua` `_check_weapon_reach`). A corridor that fails on terrain is re-probed up to a body-height wall hit minus 0.45 m. It is accepted when at least 0.8 m remains and the floor and ledge checks pass on that shorter path. Rules: a full-length direction scores 1.5 higher; the short distance is used for the destination risk; a radial blast (poxburster, shield, nova) rejects a short dodge. Commit revalidation accepts the same short path. The log had `candidate_terrain_unsafe` 848 of 1273 corridor probes; the sub-reason (wall versus ledge) was not logged.
+- Budget: the shared 3 ms clock is precise since L1219. SmartMelee keeps its own `os.clock` 2 ms shadow check (1 ms resolution) unchanged.
+- Melee with a ranged weapon out: the trigger denies `not-melee` (29522 frames in the log). No automatic switch to melee exists; adding one would be a new input owner and needs a user decision.
+- Sword defense: `SMARTBLOCK_R6 too_late=87 late_attempt=67 native_ack=36`. Most late blocks come from a running swing whose native block chain opens after its `chain_time`. The trigger `defense` deny (886 frames) is the block hold owning input.
+- Attack as defense (`smart_melee_interrupt_over_block_r18`, `smart_melee_interrupt_over_parry_r18`): before arming a block or a parry, SmartDefense asks `T:interrupt_first_r18`. That is the latest admitted plan for the same player and weapon, at most 0.12 s old, whose native hit staggers or kills this attacker 0.10 s before its damage frame (R11 4 credit). If such a plan exists, the block or parry is skipped.
+- Attack as defense, no HP loss (`mod._sd_attack_through_no_hp_r18`, `smart_melee_no_hp_attack_over_block_r18`):
+  - Native melee bleed-through is `lerp(damage, 0, toughness_percent * spillover)` (`damage_taken_calculation.lua`), so at full toughness an ordinary hit costs 0 HP.
+  - The hit still applies the breed's `toughness_absorbed_melee` stun. Human `toughness_melee` has `interrupt_delay` 0.05 (the swing is cut, 0.2 s action delay); Ogryn `ogryn_toughness_melee` has none (`disorientation_settings.lua`, `stun.lua`).
+  - So the block is skipped only when all of these hold: one ordinary horde attacker; toughness at least 99.9%; no spill-over override; spillover modifier at least 1; `melee_toughness_multiplier` at most 1; no catapult; and either an Ogryn or `stun_immune`. The commit veto `attack-would-break-defense` passes in the same case.
+- BetterInventory masteries: unlocked mastery points (`get_all_unlocked_points`) are queued for every owned weapon pattern when `automatic_earned_mastery99` and `auto_crafter_allocate_mastery_points` are on. They no longer require curio acquisition and godroll to be enabled. In the log one of three blessing purchases was BI-owned; the player did two by hand.
+
 ## Log 2026-12-19 (L1219; Psyker staffs and force swords, Dauntless Eviscerator + crossbow; source-only, not confirmed in game)
 
 Fixed in source:

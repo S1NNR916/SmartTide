@@ -353,6 +353,23 @@ function Inventory.actions(mod,s,tick)
             end
         end
     end
+    -- R18: unlocked mastery points are earned rewards like claims. Allocate
+    -- them for every owned weapon pattern, independent of the curio purchase
+    -- and godroll toggles (which previously gated this lane).
+    local points_seen18={}
+    if not s.claims_only and s.entries and s.tracks and mod:get("automatic_earned_mastery99")~=false
+        and mod:get("auto_crafter_allocate_mastery_points")~=false then
+        for _,e in ipairs(s.entries) do
+            tick()
+            if e.pattern and not points_seen18[e.pattern] and s.tracks[e.pattern] and not s.pending[e.gear_id] then
+                local ok,n=pcall(Native.get_all_unlocked_points,s.tracks[e.pattern])
+                if ok and tonumber(n) and n>0 then
+                    add("points",e)
+                    points_seen18[e.pattern]=true
+                end
+            end
+        end
+    end
     if s.claims_only or mod:get("enable_automatic_curio_acquisition")~=true then return actions end
     local weapons=mod:get("automatic_curio_godroll_enabled")==true
     local cleanup=weapons and mod:get("automatic_curio_godroll_cleanup_weaker_copies")~=false
@@ -367,7 +384,7 @@ function Inventory.actions(mod,s,tick)
             if cost then add("empower",e,{cost=cost,target=row.target,cap=row.cap,reserve="RESERVE_MASTERY_POWER_CAP"}) end
         end
     end
-    local seen={}
+    local seen=points_seen18
     local prepare={}
     for _,e in ipairs(s.entries) do
         if e.strict and e.keeper and not e.migration_pending and not e.favorite and not e.shared and not e.move and not s.pending[e.gear_id]

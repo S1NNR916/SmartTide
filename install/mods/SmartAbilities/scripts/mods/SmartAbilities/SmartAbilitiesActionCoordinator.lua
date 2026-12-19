@@ -5541,7 +5541,7 @@ function M.install(mod, h)
             -- L1219: in "search" no camera snap is committed yet. Physical
             -- look there is not a takeover: re-base the sequence, keep probing
             -- the player's own view, and defer any snap while the mouse moves.
-            if tx._aim_stage=="search" and (not v or v.tx~=tx) and not tx._sa_input_issued
+            if tx._aim_stage=="search" and (not v or v.tx~=tx)
                 and (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) then
                 tx._aim_start_seq=mod._sa_look_seq
                 tx._aim_look_hold_l1219=now
@@ -5664,6 +5664,13 @@ function M.install(mod, h)
             local view=mod._sa_view
             local look_takeover=view and view.tx==tx and view.stage=="snapped"
                 and mod._sa_look_seq~=view.snap_seq
+            -- R18: a physical look after the snap ends camera steering only
+            -- (track/restore already stop on the new sequence). The action
+            -- continues and every release revalidates from the player's view.
+            if look_takeover and view_allowed66(tx) then
+                if not tx._look_free_r18 then tx._look_free_r18=true;bump("look-after-snap-revalidate-r18") end
+                look_takeover=false
+            end
             if look_takeover or not view_allowed66(tx) then
                 local out={why=look_takeover and "physical-look-takeover"
                     or "penance-completed-or-deactivated",restore=false,completed=false}
@@ -6092,7 +6099,7 @@ function M.install(mod, h)
         end
         if s.manual or s.ui or not s.valid then mod._sa_restore = nil end
         if mod._sa_view and mod._sa_view.tx==tx and mod._sa_view.stage=="snapped"
-            and mod._sa_look_seq ~= mod._sa_view.snap_seq then
+            and mod._sa_look_seq ~= mod._sa_view.snap_seq and not (tx._look_free_r18 and view_allowed66(tx)) then
             local out={why="physical-look-takeover",restore=false,completed=false}
             local retained=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
             if retained~=nil then return retained end

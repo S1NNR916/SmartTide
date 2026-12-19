@@ -768,6 +768,16 @@ return function(shared)
         if not finite26(cut) or not finite26(left) or cut<0 then return false end
         return cut+.10<left
     end
+    -- R18 attack as defense: SmartDefense asks this before arming a block.
+    -- Only the latest admitted plan (same player and weapon, at most .12 s
+    -- old) whose native hit staggers or kills this attacker before its
+    -- damage frame answers yes. Without a fresh plan the block proceeds.
+    function T:interrupt_first_r18(rec,now,unit,template_name)
+        local a=self.active or self.previous
+        if type(a)~='table' or not unit or a.owner~=unit or a.template_name~=template_name
+            or not finite26(now) or not finite26(a.at) or now<a.at or now-a.at>.12 then return false end
+        return interrupt_first_r11(a.plan,rec,now)
+    end
     function T:commit(ctx,ws,now,status,action,new_chain_key)
         if not self:permission(now,ctx.unit,status and status.unit) or self.active.template~=ws.template then
             return self:deny('permission-expired')

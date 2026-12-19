@@ -2535,7 +2535,7 @@
   "current_work": {
     "batch": "DEV_44",
     "unit": "R04-THUMPER-VALUE",
-    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE and DEV_42 R01-BOLT-VALUE and DEV_44 R04-THUMPER-VALUE source slices done, DEV_40 F01-ECONOMY and DEV_43 N02-ACCURACY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_38/DEV_39 source remainders; DEV_46-DEV_50 acceptance needs an explicit command. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance. Log 2026-12-19 L1219 fixes done in source; a new log checks them (LIVE_TEST_PLAN 9ap).",
+    "next_step": "DEV_30 MELEE02-CROWBAR-MODE, DEV_32 MELEE03-FORCE-PUSH, DEV_33 MELEE03-IMPACT-EFFECT, DEV_34 MELEE03-UNMETERED-LANE DEV_35 MELEE04-SHOUT-PROJECTION DEV_36 R02-FLAME-VALUE, DEV_37 R03-PHOSPHOR-VALUE DEV_38 R03-PLASMA-PLAN (partial) and DEV_39 R04-SHELL-STATE (partial) and DEV_41 R01-ARC-VALUE and DEV_42 R01-BOLT-VALUE and DEV_44 R04-THUMPER-VALUE source slices done, DEV_40 F01-ECONOMY and DEV_43 N02-ACCURACY reconciled; DEV_31 reconciled; live evidence pending. Next: DEV_38/DEV_39 source remainders; DEV_46-DEV_50 acceptance needs an explicit command. DEV_29 MELEE02-DIRECT-COMPARISON partial 3, 4 and DEV_27 R01-CONTACT partial 1, 10, 12, 22, 24, 25, 27, 29 wait for a live log or a native value. Preserve separate formal acceptance. Log 2026-12-19 L1219 fixes done in source; a new log checks them (LIVE_TEST_PLAN 9ap). R18 done in source; a new log checks it (LIVE_TEST_PLAN 9aq).",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_inventory.lua:Lifecycle.migrate_ordinary32",
@@ -4678,6 +4678,24 @@
       ],
       "open_findings": "docs/COMBAT142.md \"Log 2026-12-19\": Eviscerator 8/89 automatic starts, banner manual takeovers, poxburster without defense during ADS, dodge terrain_unsafe 540, staff stream cancelled by automatic shout",
       "live_test": "validation/LIVE_TEST_PLAN.md 9ap"
+    },
+    "r18": {
+      "status": "SOURCE_IMPLEMENTED_NOT_CONFIRMED_IN_GAME",
+      "command": "ACTIVE_REQUIREMENTS.md R18 (2026-12-19)",
+      "fixes": [
+        "SmartAbilitiesActionCoordinator: physical look after a camera snap ends steering only; release revalidates from the player view (look-after-snap-revalidate-r18)",
+        "SmartPetViewAndTagging: flame snap look takeover re-searches in 0.25 s without target skip",
+        "SmartDefenseCombatDecisions: wall-limited dodge of at least 0.8 m accepted (obstacle_short_r18); ledge and missing floor still veto; radial blasts reject short dodges",
+        "SmartDefenseCombatDecisions + SmartMeleeTrigger: block and parry skipped when the fresh plan natively staggers or kills the attacker first (interrupt_first_r18)",
+        "SmartDefenseCombatDecisions: block skipped for a single ordinary hit with 0 HP loss at full toughness and no swing interrupt (Ogryn or stun_immune) (_sd_attack_through_no_hp_r18)",
+        "BetterInventory_inventory: mastery points allocated without curio acquisition and godroll toggles (BI freeze lifted for this path by R18)"
+      ],
+      "open": [
+        "melee automation does not act with a ranged weapon out; no automatic switch to melee (user decision)",
+        "dodge terrain sub-reason (wall vs ledge) not logged",
+        "poxburster defense while zoomed with a ranged weapon (L1219 finding)"
+      ],
+      "live_test": "LIVE_TEST_PLAN 9aq"
     }
   },
   "release_approved": false,

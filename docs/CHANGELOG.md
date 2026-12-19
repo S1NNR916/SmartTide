@@ -1,3 +1,11 @@
+# offline-142 - R18: ruch myszy, unik przy ścianie, atak jako obrona, masterki w BetterInventory
+
+- Ruch myszy: po obrocie kamery do celu ruch myszy już nie chowa granatu ani F. Kamera przestaje być sterowana, a rzut sprawdza trajektorię z widoku gracza. Ogień zwierzaka po ruchu myszy szuka celu ponownie po 0.25 s, bez pomijania celu.
+- Teren przy unikach: w natywnym kodzie unik chroni sam stan uniku. Zasięg ataku wręcz spada do 2.4 m, a stożek trafienia zwęża się. Dlatego unik zatrzymany przez ścianę po co najmniej 0.8 m jest teraz dozwolony. Krawędź i brak podłoża nadal blokują unik. Pełny unik ma pierwszeństwo, a przy wybuchach (poxburster) krótki unik się nie liczy.
+- Atak jako obrona: blok i parowanie są pomijane, gdy świeży plan ataku natywnie ogłusza albo zabija atakującego przed jego trafieniem. Pomijane są też przy pojedynczym zwykłym trafieniu, które przy pełnym toughness nie zabiera HP i nie przerywa zamachu. Dotyczy to Ogryna albo odporności na ogłuszenie. U ludzi takie trafienie przerywa zamach na 0.05 s z przerwą 0.2 s, więc tam blok zostaje.
+- BetterInventory: odblokowane punkty masterki są rozdzielane bez włączonego kupowania ciekawostek i godrolli. Wcześniej ta ścieżka zależała od tych przełączników.
+- Melee z bronią dystansową w ręku nie działa. Automatycznej zmiany broni na melee nie ma. Nic z tego nie jest potwierdzone w grze.
+
 # offline-142 - Log 2026-12-19: błąd po skrzynce, granat Dauntless, zegar budżetu (L1219)
 
 - Skrzynka: po rozstawieniu skrzynki z amunicją pozycja była zapisana jako tymczasowy wektor ważny tylko jedną klatkę. W następnej klatce dawało to błąd `Vector3 expected, got userdata`. Teraz pozycja jest zapisana trwale (`Vector3Box`).

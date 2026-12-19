@@ -2,6 +2,7 @@
 
 Binding requirement text for the current work. The start documents (`AGENTS.md`, `validation/WORK_STATE.md`, `validation/NEXT_ACTION.md`) only point here. Read only the section the current task needs, with its dependencies. Newer sections take precedence where they conflict; nothing is withdrawn unless a newer section says so. Further binding sources: `validation/requirements_b18/` (50 requirements, 60 batches, 63 units, deferred penances) and `docs/COMBAT142.md`.
 
+- R18. 2026-12-19 - log 2026-12-19 follow-up: melee, mouse look never a blocker, terrain, budget, sword defense, attack as defense, BetterInventory masteries (verbatim). Referenced as "R18".
 - R16. 2026-12-18 - attacks and abilities against boss shields, then continue R11 4 and later items without a log (verbatim). Referenced as "R16".
 - R15. 2026-12-18 - sprint never blocks a needed dodge; movement into disablers blocked (verbatim). Referenced as "R15".
 - R14. 2026-12-18 - enable block counter and horde push (verbatim). Referenced as "R14".
@@ -11,6 +12,20 @@ Binding requirement text for the current work. The start documents (`AGENTS.md`,
 - B. 2026-12-18 - Psykhanium shooting range like a normal mission (R10).
 - C. Amendments of 2026-12-17 (R1-R9), newest first. "Section 2" inside them means section D.
 - D. REV2 original command of 2026-12-17, verbatim. Referenced as "REV2 n.m".
+
+## R18. 2026-12-19 - log 2026-12-19 follow-up (verbatim)
+
+A melee i błędy są poprawione?
+Planer melee dziala jak mam wyciągnięte ranged?
+Co z terenem i budżetem?
+Ruch myszy nie powinien być blokersem, co najwyżej szukać najlepszej okazji w nowej pozycji
+Na pewno przejrzałeś cały kod i zrobiłeś poprawki?
+Defense i blokowania mieczem
+Atak najlepszą obroną jeśli nie stracimy hp
+Sprawdź raz jeszcze.
+I dodawania masterek w better inventory
+
+Note: the last line is an explicit user command naming BetterInventory, so the BetterInventory freeze is lifted for the mastery-adding path only.
 
 ## R16. 2026-12-18 - boss shields, then continue without a log (verbatim)
 

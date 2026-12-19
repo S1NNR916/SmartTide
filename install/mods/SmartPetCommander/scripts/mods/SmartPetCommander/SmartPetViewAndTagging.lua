@@ -979,7 +979,9 @@ return function(shared)
     		if (tonumber(mod._physical_look_seq) or 0) > (tonumber(mod._flame_snap_input_seq) or 0) then
     			mod._skill_trace_phase("flame", "HOLD", "snap-physical-look-takeover",
     				_fmt("mag=%.5f", tonumber(mod._physical_look_mag) or 0))
-    			_flame_fail_current(CFG.FLAME_AUTO_RETRY, CFG.FLAME_FAILED_TARGET_SKIP, "snap-player-view-took-over")
+    			-- R18: a look is the player's camera, not a target failure: no target
+    			-- skip and a short re-search from the new view.
+    			_flame_fail_current(0.25, 0, "snap-player-view-took-over")
     			return
     		end
     		if not mode_ok then

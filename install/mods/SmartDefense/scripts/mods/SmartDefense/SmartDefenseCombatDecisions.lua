@@ -1514,6 +1514,47 @@ parts[4] = function(shared)
         if (profile[keys.disorientation_type] or profile[keys.toughness_disorientation_type]) and p.stun_immune~=true then return false end
         return true
     end
+    -- R18 attack as defense, no HP loss: native melee bleed-through is
+    -- lerp(damage,0,toughness_percent*spillover) (damage_taken_calculation),
+    -- so at full toughness an ordinary hit costs 0 HP. The hit still applies
+    -- the breed's toughness_absorbed_melee stun: human "toughness_melee" has
+    -- interrupt_delay .05 (the swing is cut), Ogryn "ogryn_toughness_melee"
+    -- has none. So attacking through it pays off only without that interrupt
+    -- (Ogryn or stun_immune) and only for one attacker at a time.
+    local disorientation_r18
+    function mod._sd_attack_through_no_hp_r18(ctx,rec)
+        if not ctx or not ctx.unit or not rec or rec.family~="melee" or rec.is_horde~=true
+            or rec.hard_disabler or (rec.tags and (rec.tags.witch or rec.tags.monster))
+            or _is_heavy_uncertain(rec) or mod._physical_rmb_held==true
+            or (mod._summary and mod._summary.melee_count or 0)>1
+            or (mod._sg_ui_guard_active and mod._sg_ui_guard_active()) then return false end
+        local api=mod.smart_api
+        if not api or type(api.forecast_protection)~="function" or type(mod._smart_feature_enabled)~="function"
+            or not mod._smart_feature_enabled("SmartMelee") then return false end
+        local profile=_damage_profile_from_rec(rec)
+        if type(profile)~="table" or profile.on_depleted_toughness_function_override_name
+            or (tonumber(profile.toughness_factor_spillover_modifier) or 1)<1
+            or (tonumber(profile.melee_toughness_multiplier) or 1)>1 then return false end
+        local data=ScriptUnit.has_extension(ctx.unit,"unit_data_system")
+        local breed=data and data:breed();local keys=breed and breed.hit_reaction_keys
+        if not keys or profile[keys.catapulting_template] or profile[keys.ignore_stun_immunity] then return false end
+        local te=ScriptUnit.has_extension(ctx.unit,"toughness_system")
+        if not te or type(te.current_toughness_percent)~="function" then return false end
+        local ok,pct=pcall(te.current_toughness_percent,te)
+        if not ok or type(pct)~="number" or pct~=pct or pct<.999 then return false end
+        local p=api:forecast_protection(ctx.unit)
+        if not p then return false end
+        if p.stun_immune~=true then
+            if disorientation_r18==nil then
+                local ok2,ds=pcall(require,"scripts/settings/damage/disorientation_settings")
+                disorientation_r18=ok2 and type(ds)=="table" and ds.disorientation_templates or false
+            end
+            local types=breed.hit_reaction_stun_types
+            local tpl=disorientation_r18 and types and disorientation_r18[types.toughness_absorbed_melee]
+            if type(tpl)~="table" or (type(tpl.stun)=="table" and tpl.stun.interrupt_delay~=nil) then return false end
+        end
+        return true
+    end
     function mod._sd_high_confidence_auto_block(ctx, ws, rec)
         if mod._physical_rmb_held==true or not _opt("auto_block", true) or not ws or not ws.melee or not rec
             or rec.family ~= "melee" or rec.hard_disabler then return false end
@@ -1526,6 +1567,19 @@ parts[4] = function(shared)
         if type(rec.tti) ~= "number" or rec.tti <= 0 then return false end
         if _smart_melee_current_attack_neutralizes(ctx, ws, rec, _now()) then
             mod._sd_bump("smart_melee_attack_over_block")
+            return false
+        end
+        -- R18: attack is the defense when the admitted melee plan natively
+        -- staggers/kills this attacker before its damage frame, or when the
+        -- hit costs no HP and cannot cut the swing (see above).
+        local trigger18=mod._melee_trigger23
+        if trigger18 and type(trigger18.interrupt_first_r18)=="function"
+            and trigger18:interrupt_first_r18(rec,_now(),ctx.unit,ws.template_name) then
+            mod._sd_bump("smart_melee_interrupt_over_block_r18")
+            return false
+        end
+        if mod._sd_attack_through_no_hp_r18(ctx,rec) then
+            mod._sd_bump("smart_melee_no_hp_attack_over_block_r18")
             return false
         end
         -- HOTFIX146_22: an exact native action clock can accompany a server-targeted
@@ -1766,6 +1820,13 @@ parts[4] = function(shared)
         if not rec or rec.target_me~=true or rec.committed~=true or
             rec.intersects~=true or rec.alive==false then return false end
         if not _opt("auto_parry", true) or rec.is_horde or rec.family ~= "melee" then return false end
+        -- R18: a parry would preempt an admitted swing that natively staggers/kills this attacker first.
+        local trigger18=mod._melee_trigger23
+        if trigger18 and type(trigger18.interrupt_first_r18)=="function"
+            and trigger18:interrupt_first_r18(rec,now,ctx and ctx.unit,ws and ws.template_name) then
+            mod._sd_bump("smart_melee_interrupt_over_parry_r18")
+            return false
+        end
         local plan = _parry_chain_plan(ws, now)
         if not plan then return false end
         -- Native Block.attack_is_blockable also admits an unblockable profile
@@ -3322,6 +3383,23 @@ parts[6] = function(shared)
         return true,nav_ok and on_nav and 'terrain-supported-nav' or 'terrain-supported-player-mover',not moving
     end
 
+    -- R18: a wall in the dodge path stops the native mover; it does not drop
+    -- the player. The native benefit is the dodge state (Dodge.is_dodging
+    -- plus target_dodged_during_attack latch): minion melee reach drops to
+    -- min(2.4, reach) and the reach cone tightens to 0.94 (minion_attack.lua).
+    -- So a dodge cut short by a wall still evades once it gives ~0.8 m of
+    -- displacement. Return that bounded distance; floor/ledge checks are
+    -- re-run on it by the caller, so a ledge before the wall still vetoes.
+    local function obstacle_short_r18(pw,origin,dir,distance)
+        if not pw or not origin or not dir or not native_dodge_number23(distance) or distance<1.2 then return nil end
+        local hit,_,dist=PhysicsWorld.raycast(pw,origin+Vector3(0,0,.50),dir,distance,
+            'closest','collision_filter','filter_player_mover')
+        if hit~=true or not native_dodge_number23(dist) then return nil end
+        local short=dist-.45
+        if short<.80 or short>=distance then return nil end
+        return short
+    end
+
     -- Slide and the generic outward-walk caller retain their own distance
     -- contract. Do not require a ready dodge, dodge buffs or dodge cache.
     function _path_clear(ppos,dir,distance)
@@ -3345,7 +3423,7 @@ parts[6] = function(shared)
     -- input sample (including commit after main-thread planning); no cache for
     -- moving support. Cache the expensive corridor only, not input admission.
     function mod._sd_dodge_path58(ctx,dir,travel,prediction,proof,phase)
-        local ok,clear,why=pcall(function()
+        local ok,clear,why,short=pcall(function()
             if not ctx or not proof or proof.unit~=ctx.unit or not dir
                 or not native_dodge_number23(dir.x) or not native_dodge_number23(dir.y) then
                 return false,'terrain-unknown-context'
@@ -3367,20 +3445,33 @@ parts[6] = function(shared)
             for _,entry in ipairs(cache.entries) do
                 if entry.x==dir.x and entry.y==dir.y and entry.distance==travel and entry.nominal==prediction then
                     mod._sd_bump('dodge58_cache_hit')
-                    return entry.safe,entry.reason
+                    return entry.safe,entry.reason,entry.short
                 end
             end
             mod._sd_bump('dodge58_corridor_probe')
-            local safe,reason,static=corridor58(pw,Vector3(proof.x,proof.y,proof.z),dir,travel,prediction,proof.parent,.22)
+            local origin=Vector3(proof.x,proof.y,proof.z)
+            local safe,reason,static=corridor58(pw,origin,dir,travel,prediction,proof.parent,.22)
+            local short
+            if not safe and mod._sd_dodge_reason58(reason)=='terrain_unsafe' then
+                -- R18: wall-limited dodge; floor and ledge re-checked up to the wall.
+                short=obstacle_short_r18(pw,origin,dir,travel)
+                if short then
+                    local ok2,why2,static2=corridor58(pw,origin,dir,short,nil,proof.parent,.22)
+                    if ok2 then
+                        safe,reason,static=true,'terrain-supported-short-obstacle',static2
+                        mod._sd_bump('dodge58_short_obstacle_r18')
+                    else short=nil end
+                end
+            end
             if safe and reason=='terrain-supported-player-mover' then mod._sd_bump('dodge58_player_floor_fallback') end
             if not safe then mod._sd_bump('dodge58_candidate_'..mod._sd_dodge_reason58(reason)) end
             if safe and static and reusable and #cache.entries<4 then
-                cache.entries[#cache.entries+1]={x=dir.x,y=dir.y,distance=travel,nominal=prediction,safe=true,reason=reason}
+                cache.entries[#cache.entries+1]={x=dir.x,y=dir.y,distance=travel,nominal=prediction,safe=true,reason=reason,short=short}
             end
-            return safe,reason
+            return safe,reason,short
         end)
         if not ok then return false,'terrain-unknown-query-error' end
-        return clear==true,why
+        return clear==true,why,clear==true and short or nil
     end
 
     function mod._sd_dodge_reason58(reason)
@@ -3532,15 +3623,18 @@ parts[6] = function(shared)
                 -- dodges; select whichever is more perpendicular to that path.
                 local mutant=rec.family=="mutant"
                 local cross=math.abs(world.x*incoming.y-world.y*incoming.x)
-                local safe,reason
+                local safe,reason,short
                 if (mutant or away >= -0.10) and radial_escape then
-                    safe,reason=mod._sd_dodge_path58(ctx,world,travel,prediction,proof,'preflight')
+                    safe,reason,short=mod._sd_dodge_path58(ctx,world,travel,prediction,proof,'preflight')
+                    -- R18: a wall-limited dodge cannot leave a blast radius.
+                    if safe and short and radial then safe,reason=false,'terrain-unsafe-short-radial' end
                     if not safe then
                         if mod._sd_dodge_reason58(reason)=='terrain_unsafe' then unsafe_seen=true
                         else unknown_seen=true end
                     end
                 end
                 if safe then
+                    if short then future=ppos+world*math.min(prediction,short) end
                     local risk=_dodge_destination_risk97(ctx,future,rec)
                     if risk < math.huge then
                         local score = mutant and (8*cross + away*.75 + (c.side and .25 or 0))
@@ -3555,6 +3649,8 @@ parts[6] = function(shared)
                             if pox_blast then score=score+math.max(0,future_radius-current_radius)*4 end
                         end
                         score=score-risk
+                        -- R18: prefer a full-length direction; a short one still beats none.
+                        if short then score=score-1.5 end
                         if not best_score or score > best_score then
                             best, best_score = { x = c.x, y = c.y }, score
                         end
@@ -5590,6 +5686,8 @@ parts[16] = function(shared)
     function _manual_attack_would_break_defense(ctx, ws, rec, now, chain_key)
         if not _opt("protect_manual_attack", true) or not ws or not ws.melee or not rec then return false end
         if mod._sd_protected_ordinary_r7(ctx,rec) then return false end
+        -- R18: the same no-HP, no-interrupt hit that skips the block must not veto the attack.
+        if mod._sd_attack_through_no_hp_r18 and mod._sd_attack_through_no_hp_r18(ctx,rec) then return false end
         if rec.safety_veto_proven ~= true or not _blockability_proven(ctx, ws, rec) then return false end
         local left=_remaining_defense_tti14617(rec,now)
         if not left or left<=0 then return false end
