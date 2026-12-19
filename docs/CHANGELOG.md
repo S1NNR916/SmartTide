@@ -1,3 +1,9 @@
+# offline-142 - R20 cd.: unik przed strzałem przy ścianie
+
+- Kod gry przy strzale (plazma, strzelcy, snajper) sprawdza tylko, czy gracz jest w stanie uniku, a nie jak daleko odskoczył. Ściana tuż obok nie blokuje już takiego uniku (wcześniej `terrain_unsafe` odrzucał 219 prób). Urwisko, krawędź i stromy teren dalej blokują; dla melee bez zmian.
+- Sztandar (G) w logu c624baaa raz faktycznie stanął (tuż przed przewróceniem przez trappera) - to luka w telemetrii, nie nieudane stawianie.
+- Niepotwierdzone w grze.
+
 # offline-142 - R20: czujnik melee przy ruchu myszy, unik plazmy, granat
 
 - Główna przyczyna braku ataków przy dobieganiu, przy wrogu i w hordzie: każdy ruch myszy (i 180 ms po nim) wyłączał w SmartAiming cały czujnik celu melee, więc wyzwalacz nie widział celu (`no-sprint-target`, `no-target-in-reach-r11`, `off-fov-*`). Teraz przy ruchu myszy czujnik melee działa dalej w trybie tylko-czujnik; kamera nadal ustępuje graczowi.

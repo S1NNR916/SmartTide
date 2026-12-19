@@ -3538,6 +3538,13 @@ parts[6] = function(shared)
             return mod._sd_dodge_path58(ctx,dir,travel,prediction,proof,phase)
         end)
         if not ok then safe,why=false,'terrain-unknown-commit-error' end
+        -- R20: the same wall-adjacent dodge chosen against a ranged shot
+        -- stays valid at delivery (native ranged dodge = dodge state only).
+        local wall20=mod._sd_dodge_ranged_wall_r20
+        if not safe and why=='terrain-unsafe-obstacle' and wall20 and _now()<wall20.until_t
+            and (not planned or (planned.x==wall20.x and planned.y==wall20.y)) then
+            safe,why=true,'terrain-supported-ranged-state-r20'
+        end
         if not safe then mod._sd_bump('dodge58_veto_'..mod._sd_dodge_reason58(why)) end
         return safe==true,why
     end
@@ -3617,6 +3624,8 @@ parts[6] = function(shared)
         -- Repeated dodges are valuable only if the predicted endpoint moves outward.
         local pox_blast = rec.family=="burster"
         local radial = nova or shield_blast or pox_blast
+        local ranged_shot20=(rec.family=="ranged" or rec.family=="sniper")
+            and not tostring(rec.name or ""):find("flamer",1,true)
         local physical=(_now()-(mod._move_input_t or -100)<=CFG.MOVE_CAPTURE_TTL) and mod._move_input or nil
         local adapter=mod._sd_dodge_axes138
         if not physical or not adapter then return nil,'physical-axes-unknown' end
@@ -3658,6 +3667,16 @@ parts[6] = function(shared)
                     safe,reason,short=mod._sd_dodge_path58(ctx,world,travel,prediction,proof,'preflight')
                     -- R18: a wall-limited dodge cannot leave a blast radius.
                     if safe and short and radial then safe,reason=false,'terrain-unsafe-short-radial' end
+                    -- R20: native ranged shots test only Dodge.is_dodging
+                    -- (movement_state.is_dodging + linger), never distance.
+                    -- A wall right next to the player does not stop the
+                    -- dodge state, so it still evades a plasma/gunner/sniper
+                    -- shot. Floor, ledge and slope failures still veto.
+                    if not safe and reason=='terrain-unsafe-obstacle' and ranged_shot20 then
+                        safe,reason,short=true,'terrain-supported-ranged-state-r20',.05
+                        mod._sd_bump('dodge_ranged_wall_state_r20')
+                        mod._sd_dodge_ranged_wall_r20={x=c.x,y=c.y,until_t=_now()+1.2}
+                    end
                     if not safe then
                         if mod._sd_dodge_reason58(reason)=='terrain_unsafe' then unsafe_seen=true
                         else unknown_seen=true end

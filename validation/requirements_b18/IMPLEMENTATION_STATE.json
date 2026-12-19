@@ -4722,7 +4722,8 @@
       "items": [
         "melee sensor-only during manual mouse turns (SmartAiming)",
         "plasma gunner dodge timing from BtShootAction",
-        "holy grenade await_snap look re-search"
+        "holy grenade await_snap look re-search",
+        "ranged/sniper dodge accepted next to a wall (native dodge-state rule)"
       ],
       "doc": "docs/COMBAT142.md R20",
       "live_test": "9as"
