@@ -276,7 +276,8 @@ return function(shared)
         end
         local standalone=budget45==nil
         budget45=budget45 or plan_budget45()
-        local cpu45=os and os.clock
+        -- R18: the Smart Family budget clock (sub-ms), not 1 ms os.clock.
+        local cpu45=mod.smart_time and mod.smart_time.cpu_clock and mod.smart_time.cpu_clock() or (os and os.clock)
         local start_cpu=cpu45 and cpu45()
         ctx._planner_budget45=budget45
         local function finish45(value,reason)
@@ -722,7 +723,7 @@ return function(shared)
             mod._smart_melee_budget_stops45=(mod._smart_melee_budget_stops45 or 0)+1
         end
         if start_cpu then
-            local elapsed_ms = math.max(0, (os.clock() - start_cpu) * 1000)
+            local elapsed_ms = math.max(0, (cpu45() - start_cpu) * 1000)
             local perf = mod._smart_melee_perf or {count=0,sum=0,max_ms=0,fallbacks=0}
             perf.count=perf.count+1
             perf.sum=perf.sum+elapsed_ms
@@ -802,10 +803,11 @@ return function(shared)
                 if p==nil then missing17=true;return nil end
                 return p
             end
-            local cpu17=os and os.clock and os.clock()
+            local clock17=mod.smart_time and mod.smart_time.cpu_clock and mod.smart_time.cpu_clock() or (os and os.clock)
+            local cpu17=clock17 and clock17()
             local safe17=shadow.safe
             shadow.safe=function(...)
-                if budget45.stop() or cpu17 and os.clock()-cpu17>.002 then missing17=true;return false end
+                if budget45.stop() or cpu17 and clock17()-cpu17>.002 then missing17=true;return false end
                 return safe17(...)
             end
             local valid17,before17=pcall(choose,actions,action_name,ctx,shadow)

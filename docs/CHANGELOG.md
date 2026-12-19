@@ -1,3 +1,15 @@
+# offline-142 - R18: jeden zegar budżetu dla całej rodziny Smart
+
+- Zegar rodziny (`SmartCombatTime`) w domenie `cpu` i nowe `smart_time.cpu_clock()` używają precyzyjnego `Application.time_since_launch`. Zapasowo, gdy go brak, zostaje `os.clock`. Z tego samego zegara korzystają teraz:
+  - planer i cykl planu SmartMelee,
+  - sweep melee w SmartAiming,
+  - SmartAbilities,
+  - SmartPet,
+  - profilowanie SmartPuzzleSolver,
+  - wspólny budżet 3 ms (od L1219).
+- Wcześniej limity 1.5-2 ms liczono zegarem o rozdzielczości 1 ms, więc mogły się kończyć za wcześnie albo za późno.
+- Czasy rozgrywki zostają na zegarach gry (main/gameplay/fixed). To inne domeny: pauza, resymulacja, skala czasu.
+
 # offline-142 - R18: ruch myszy, unik przy ścianie, atak jako obrona, masterki w BetterInventory
 
 - Ruch myszy: po obrocie kamery do celu ruch myszy już nie chowa granatu ani F. Kamera przestaje być sterowana, a rzut sprawdza trajektorię z widoku gracza. Ogień zwierzaka po ruchu myszy szuka celu ponownie po 0.25 s, bez pomijania celu.

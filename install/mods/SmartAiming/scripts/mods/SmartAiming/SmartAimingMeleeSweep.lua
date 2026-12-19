@@ -13,6 +13,13 @@ return function(shared)
     end
     local function cap(x,lo,hi) return math.max(lo,math.min(hi,x)) end
     local function dot(a,b) return a.x*b.x+a.y*b.y+a.z*b.z end
+    -- R18: the Smart Family budget clock (SmartCombatTime, sub-ms); os.clock
+    -- (1 ms resolution in the game) only when Core is unavailable.
+    local function cpu_clock18()
+        local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
+        local st=core and core.smart_time
+        return st and st.cpu_clock and st.cpu_clock() or os.clock
+    end
     local function eligible(unit)
         if not shared._health_alive(unit) then return nil end
         local breed,name,tags=shared._breed(unit)
@@ -50,14 +57,15 @@ return function(shared)
         if not action or action.kind~='sweep' then return nil,'no-sweep' end
         local limit=cap(tonumber(limit_deg) or 5,1,6)
         local sample={-limit,-limit*.5,0,limit*.5,limit}
-        local started=os.clock()
+        local clock18=cpu_clock18()
+        local started=clock18()
         local ranked={}
         for _,degrees in ipairs(sample) do
             local a=degrees*RAD
             local c,s=cos(a),sin(a)
             local count,weight,kept=0,0,not required
             for i=1,math.min(#items,8) do
-                if os.clock()-started>.0015 then return nil,'geometry-budget-yield' end
+                if clock18()-started>.0015 then return nil,'geometry-budget-yield' end
                 local e=items[i]
                 local x,y,z=e.x*c+e.y*s,-e.x*s+e.y*c,e.z
                 local ok,hit=pcall(reach20.contains24,reach20,action,template,x,y,z,elapsed)
@@ -111,9 +119,10 @@ return function(shared)
         if type(units)~='table' then result.reason='no-hostile-sensor';return result end
         -- Scan a bounded hostile set. The same relation lookup already drives
         -- the melee target sensor; no new physics rays are emitted here.
-        local started=os.clock()
+        local clock18=cpu_clock18()
+        local started=clock18()
         for i=1,math.min(#units,256) do
-            if os.clock()-started>.0015 then
+            if clock18()-started>.0015 then
                 result.reason='sensor-budget-yield';result.crowd=false
                 self.stats.budget_yield=self.stats.budget_yield+1
                 return result

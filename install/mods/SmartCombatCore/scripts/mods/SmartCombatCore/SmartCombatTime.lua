@@ -7,8 +7,23 @@ local function finite(v)
     return type(v)=='number' and v==v and v>=0 and v<math.huge
 end
 M.finite = finite
+-- R18: one budget/profiling clock for the whole Smart Family. os.clock has
+-- 1 ms resolution in the game (L1219); Application.time_since_launch is the
+-- same engine wall clock at sub-ms resolution. Gameplay timings stay on the
+-- main/gameplay/fixed domains; this is only for CPU budget checks.
+local precise_cpu
+function M.cpu_clock()
+    if precise_cpu==nil then
+        local app=rawget(_G,'Application')
+        local f=app and app.time_since_launch
+        local ok,v=false,nil
+        if type(f)=='function' then ok,v=pcall(f) end
+        precise_cpu=(ok and finite(v)) and f or (os and os.clock) or false
+    end
+    return precise_cpu or nil
+end
 local function read_native(domain)
-    if domain=='cpu' then return os and os.clock and os.clock() or nil end
+    if domain=='cpu' then local c=M.cpu_clock();return c and c() or nil end
     local managers=rawget(_G,'Managers')
     if domain=='fixed' then
         local ext=managers and managers.state and managers.state.extension
@@ -24,7 +39,7 @@ function M.new(options)
     local last={}
     local epoch,simulation_epoch=1,1
     local in_reset=false
-    local api={VERSION=M.VERSION,last_reset_reason='initial',resets=0,fixed_rewinds=0}
+    local api={VERSION=M.VERSION,last_reset_reason='initial',resets=0,fixed_rewinds=0,cpu_clock=M.cpu_clock}
     function api:generation() return epoch end
     function api:simulation_generation() return simulation_epoch end
     function api:reset(reason)

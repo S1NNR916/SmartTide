@@ -4688,7 +4688,8 @@
         "SmartDefenseCombatDecisions: wall-limited dodge of at least 0.8 m accepted (obstacle_short_r18); ledge and missing floor still veto; radial blasts reject short dodges",
         "SmartDefenseCombatDecisions + SmartMeleeTrigger: block and parry skipped when the fresh plan natively staggers or kills the attacker first (interrupt_first_r18)",
         "SmartDefenseCombatDecisions: block skipped for a single ordinary hit with 0 HP loss at full toughness and no swing interrupt (Ogryn or stun_immune) (_sd_attack_through_no_hp_r18)",
-        "BetterInventory_inventory: mastery points allocated without curio acquisition and godroll toggles (BI freeze lifted for this path by R18)"
+        "BetterInventory_inventory: mastery points allocated without curio acquisition and godroll toggles (BI freeze lifted for this path by R18)",
+        "SmartCombatTime: one precise family budget clock (cpu domain, smart_time.cpu_clock = Application.time_since_launch, os.clock fallback); direct os.clock budget checks in SmartMelee, SmartAiming, SmartAbilities, SmartPet and SmartPuzzleSolver switched to it"
       ],
       "open": [
         "melee automation does not act with a ranged weapon out; no automatic switch to melee (user decision)",

@@ -32,7 +32,7 @@ return function(shared)
         -- Count the preparation of this decision against the same deadline.
         -- Cache hits still perform required revalidation and settlement; they
         -- do not allocate a search budget or start another search.
-        local cpu45=os and os.clock
+        local cpu45=mod.smart_time and mod.smart_time.cpu_clock and mod.smart_time.cpu_clock() or (os and os.clock)
         local started45=cpu45 and cpu45()
         now = tonumber(now) or _now()
         local special_active = ws and ws.slot_component and ws.slot_component.special_active == true or false

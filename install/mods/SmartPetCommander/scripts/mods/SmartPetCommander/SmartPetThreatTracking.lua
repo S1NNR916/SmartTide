@@ -54,7 +54,10 @@ return function(shared)
                     local last,tried=mod._pet_shortlist_ok_rev2,mod._pet_shortlist_guard_rev2
                     if (not last or now<last or now-last>=.5) and (not tried or now<tried or now-tried>=.5) then
                         mod._pet_shortlist_guard_rev2=now
-                        local clock=os.clock
+                        -- R18: Smart Family budget clock (sub-ms), os.clock fallback.
+                        local core18=type(get_mod)=='function' and get_mod('SmartCombatCore')
+                        local st18=core18 and core18.smart_time
+                        local clock=st18 and st18.cpu_clock and st18.cpu_clock() or os.clock
                         local t0=clock()
                         local function capped() return clock()-t0>=.0015 end
                         local done,picked=pcall(_pick_target_body,ctx,ignore_blocks,nil,exclude_unit,capped)

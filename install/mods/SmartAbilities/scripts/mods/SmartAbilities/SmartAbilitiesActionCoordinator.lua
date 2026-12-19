@@ -5154,7 +5154,8 @@ function M.install(mod, h)
                         if (not last or now_rev2<last or now_rev2-last>=.5)
                             and (not tried or now_rev2<tried or now_rev2-tried>=.5) then
                             mod._sa_ordinary_guard_rev2=now_rev2
-                            local clock=os.clock
+                            local st18=mod.smart_time
+                            local clock=st18 and st18.cpu_clock and st18.cpu_clock() or os.clock
                             local t0=clock()
                             local function capped(stop_any) return clock()-t0>=.0015 end
                             local ok,a,b=pcall(ordinary_work_rev2,capped)

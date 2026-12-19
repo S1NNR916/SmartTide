@@ -277,7 +277,10 @@ end
 mod:hook_require("scripts/managers/player/player_game_states/human_input_handler",function(H)
     mod:hook(H,"fixed_update",function(func,self,...)
         if not perf.on then return input:fixed(func,self,...) end
-        local before=os.clock();local a,b,c=input:fixed(func,self,...);record_cpu(os.clock()-before);return a,b,c
+        -- R18: same Smart Family clock as the combat budgets (sub-ms).
+        local core=get_mod("SmartCombatCore");local st=core and core.smart_time
+        local clock=st and st.cpu_clock and st.cpu_clock() or os.clock
+        local before=clock();local a,b,c=input:fixed(func,self,...);record_cpu(clock()-before);return a,b,c
     end)
     mod:hook(H,"pre_update",function(func,self,...)return input:pre(func,self,...)end)
 end)
