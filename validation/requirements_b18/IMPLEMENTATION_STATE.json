@@ -1802,8 +1802,9 @@
         "state": "PARTIAL_SOURCE",
         "batch": "DEV_39",
         "done": "Checklist 1 (P2 part): _weapon_aim_profile projects the special shell for an activate_special_on_required_ammo action (shotgun_p2_m1 action_shoot_zoomed, ammunition_usage 2) before it starts when Ammo.current_ammo_in_clips >= ammunition_usage, per native ActionShoot.start; with less ammo the ordinary shell (allow_shots_with_less_than_required_ammo); damage action, special mode description and mode key (+p39) follow; after start the observed slot special_active rules; no native write; existing special_active_at_start boundary in ResponsiveTrigger unchanged.",
-        "remaining": "Checklist 2-5: ranged_load_special admission (limited pool / reserve) and loader transaction pre/post pool snapshots, P4 stun and rending value, SmartShotgunValue cache keys; live evidence.",
-        "formal_acceptance": "NOT_ATTEMPTED"
+        "remaining": "Checklist 3: loader transaction pre/post pool snapshots and native terminal retirement; checklist 4: P4 M1 stun and M2 rending value; live evidence.",
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "reconciled_dev39b": "Checklist 2 admission: SmartMeleeRangedUtility._sd_shotgun_special_loader already applies the native weapon_action_handler_data ranged_load_special contract (special not active; limited pool needs positive num_special_charges, else reserve >= reload_settings.cost) and the candidate revalidates at Core commit. Checklist 5: SmartShotgunValue and SmartWeaponProfiles caches already key on mode_key (with +p39 prospective), actual/prospective shotshell table, configuration, epoch/context/start; no code change."
       }
     },
     "R04-THUMPER-VALUE": {

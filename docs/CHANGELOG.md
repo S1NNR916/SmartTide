@@ -1,3 +1,8 @@
+# offline-142 - Kolejka archiwalna: DEV_39 uzgodnienie (ładowanie specjalnych naboi, cache)
+
+- Sprawdzone z kodem gry: warunek ładowania specjalnego naboju (P1 z zapasu, P4 z ładunków) i klucze cache oceny strzelby są już zgodne z grą. Bez zmian w kodzie.
+- Zostaje: zapis stanu amunicji przed i po ładowaniu oraz wycena ogłuszenia i rendingu P4.
+
 # offline-142 - Kolejka archiwalna: DEV_43 celność weterana (uzgodnione), DEV_44 promień Rumblera M2
 
 - DEV_43: gra liczy celność raz na strzał, a eksplozje pocisków Boltera nie dodają strzałów ani pudeł. Asystent penansu celności weterana zostaje bez zmian.

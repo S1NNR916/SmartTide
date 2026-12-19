@@ -206,7 +206,7 @@ SmartAiming: `_weapon_aim_profile` reads the exact action's tweak (`_weapon_twea
 
 `shotgun_p2_m1` `action_shoot_zoomed` has `activate_special_on_required_ammo`, `allow_shots_with_less_than_required_ammo` and `ammunition_usage` 2: `ActionShoot.start` sets the weapon special active itself when 2 <= current clip ammo (`Ammo.current_ammo_in_clips`), so the shot uses `shotshell_special` (`special_shotgun_shotshell_p2`); with 1 round the ordinary shell fires. Before, SmartAiming read only the already-active slot state, so the idle ADS forecast used the single-barrel shell. Now `_weapon_aim_profile` projects the special shell (damage action and mode, `prospective_special39`, own mode key) for that action before it starts when the clip holds enough; after start the observed slot state rules as before. No native write.
 
-Not done: shell loader admission and transaction snapshots (P1/P4), P4 stun/rending value, SmartShotgunValue cache keys.
+Reconciled without code: the shell loader admission already follows the native `ranged_load_special` condition (special not active; P4 needs a positive `num_special_charges`, P1 a reserve >= `reload_settings.cost`), and the SmartShotgunValue / SmartWeaponProfiles caches already key on the mode key (with `+p39`), the actual or prospective shell table and the action generation. Not done: loader transaction pool snapshots (P1/P4), P4 stun/rending value.
 
 ## Plasma brace release timing (archived queue DEV_38 `R03-PLASMA-PLAN`, partial; source-only, not confirmed in game)
 
